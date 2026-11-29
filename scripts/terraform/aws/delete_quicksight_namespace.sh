@@ -2,7 +2,7 @@
 #######################################
 # Description: Delete all QuickSight namespaces for the current AWS account
 #
-# Usage: ./aws_delete_quicksight_namespace.sh [options]
+# Usage: ./delete_quicksight_namespace.sh [options]
 #   options:
 #     -d, --dry-run Only list the namespaces that would be deleted
 #     -h, --help    Display this help message
@@ -26,7 +26,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables

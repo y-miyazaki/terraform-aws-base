@@ -2,7 +2,7 @@
 #######################################
 # Description: Retrieves ECS task definition families and outputs them in Terraform configuration format
 #
-# Usage: ./aws_ecs_container_sights.sh [options]
+# Usage: ./get_ecs_container_sights.sh [options]
 #   options:
 #     -h, --help    Display this help message
 #
@@ -23,7 +23,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables

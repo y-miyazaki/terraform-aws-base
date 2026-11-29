@@ -2,7 +2,7 @@
 #######################################
 # Description: Collect AWS Lambda, Glue, and RDS available runtime/engine versions and output as CSV
 #
-# Usage: ./aws_get_version.sh [-h] [-v] [-d] [-r REGION] [-c CATEGORIES] [-o OUTPUT_FILE]
+# Usage: ./get_version.sh [-h] [-v] [-d] [-r REGION] [-c CATEGORIES] [-o OUTPUT_FILE]
 #   options:
 #     -h, --help       Display this help message
 #     -v, --verbose    Enable verbose output
@@ -49,7 +49,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables

@@ -2,7 +2,7 @@
 #######################################
 # Description: Deploy ECS scheduled task (task definition + EventBridge rules)
 #
-# Usage: ./aws_deploy_ecs_scheduled_task.sh [options] [action]
+# Usage: ./deploy_ecs_scheduled_task.sh [options] [action]
 #   actions:
 #     apply  Register task definition and apply EventBridge rules (default)
 #     diff   Show diff between local config and remote state
@@ -42,7 +42,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables

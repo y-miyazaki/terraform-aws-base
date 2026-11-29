@@ -49,6 +49,12 @@ Audited: `scripts/go/validate.sh` and `scripts/terraform/validate.sh` resolve a 
 
 Known deviation: `scripts/shell-script/validate.sh` resolves paths against a root derived from its install location and falls back to the repository root; align it the next time it changes.
 
+## File naming (MUST)
+
+The directory states the domain, so a file name starts with the verb: `scripts/terraform/aws/deploy_ecs_service.sh`, `scripts/go/build.sh`. Do not repeat the directory's domain as a prefix (`aws_deploy_ecs_service.sh` in `terraform/`); when a prefix would be needed to tell files apart, make a subdirectory (`terraform/aws/`) and move the files into it. A support directory that serves one script group moves with it (`aws/files/init_state/`). Moving a script changes its `SCRIPT_DIR`-relative paths and its Bats suite path (the suite mirrors the script path). Exceptions: a helper that a distributed skill copies next to its `validate.sh` keeps the name the skill documents (`terraform_attr_order.py`), and a module in `scripts/lib/` is named for what it provides (a noun: `aws.sh`, `csv.sh`), not a verb. Workflow and action names follow the opposite order (domain first) because they cannot nest: see [.github/workflows/CLAUDE.md](../.github/workflows/CLAUDE.md#names-carry-the-domain-first-must).
+
+---
+
 ## Pairing (MUST)
 
 Every script and every `scripts/lib/*.sh` has a Bats suite under `test/bats/` that mirrors its path and names it in a `# Tests for <repo-relative path>` header; the Stop hook `scripts/self/hooks/bats_changed.sh` maps changed files to suites through that header. Entry scripts keep the `if [[ ${BASH_SOURCE[0]} == "$0" ]]; then main "$@"; fi` guard so a suite can source them and call one function.

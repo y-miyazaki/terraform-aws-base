@@ -2,7 +2,7 @@
 #######################################
 # Description: Generate AWS architecture diagram YAML and image from AWS CLI using awsdac with hierarchical VPC structure
 #
-# Usage: ./aws_architecture_generate_diagram.sh [options]
+# Usage: ./generate_architecture_diagram.sh [options]
 #   options:
 #     -h, --help        Display this help message
 #     -v, --verbose     Enable verbose output
@@ -42,12 +42,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables
 #######################################
-REPO_ROOT="$(git rev-parse --show-toplevel 2> /dev/null || echo "${SCRIPT_DIR}/../..")"
+REPO_ROOT="$(git rev-parse --show-toplevel 2> /dev/null || echo "${SCRIPT_DIR}/../../..")"
 VERBOSE=false
 export VERBOSE
 DRY_RUN=false

@@ -2,7 +2,7 @@
 #######################################
 # Description: Deploy ECS service using ecspresso
 #
-# Usage: ./aws_deploy_ecs_service.sh [options] [action]
+# Usage: ./deploy_ecs_service.sh [options] [action]
 #   actions:
 #     deploy   Deploy ECS service with auto-scaling configuration (default)
 #     destroy  Destroy ECS service
@@ -35,7 +35,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables

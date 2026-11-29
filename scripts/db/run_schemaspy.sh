@@ -2,7 +2,7 @@
 #######################################
 # Description: Generate database schema documentation using SchemaSpy via AWS Bastion and Secrets Manager
 #
-# Usage: ./aws_schemaspy.sh [options]
+# Usage: ./run_schemaspy.sh [options]
 #   options:
 #     -h, --help           Display this help message
 #     -v, --verbose        Enable verbose output

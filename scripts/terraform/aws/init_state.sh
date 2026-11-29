@@ -2,7 +2,7 @@
 #######################################
 # Description: Create an S3 bucket for Terraform remote state with secure defaults
 #
-# Usage: ./aws_init_state.sh -r {region} -b {bucket name} [-s]
+# Usage: ./init_state.sh -r {region} -b {bucket name} [-s]
 #   options:
 #     -b {bucket name}   S3 bucket name (required)
 #     -r {region}        AWS region for S3 bucket (required)
@@ -26,7 +26,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables
@@ -156,7 +156,7 @@ function parse_arguments {
 function apply_bucket_policy {
     echo_section "Applying bucket policy"
 
-    local policy_template="${SCRIPT_DIR}/files/aws_init_state/terraform_state_policy.template.json"
+    local policy_template="${SCRIPT_DIR}/files/init_state/terraform_state_policy.template.json"
 
     if [ -f "${policy_template}" ]; then
         log "INFO" "Creating bucket policy from template"

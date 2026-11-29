@@ -2,7 +2,7 @@
 #######################################
 # Description: Retrieves SQS Dead Letter Queue (DLQ) information and outputs them in Terraform configuration format
 #
-# Usage: ./aws_sqs_dlq.sh [options]
+# Usage: ./get_sqs_dlq_info.sh [options]
 #   options:
 #     -h, --help    Display this help message
 #
@@ -26,7 +26,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables

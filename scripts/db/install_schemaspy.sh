@@ -58,7 +58,7 @@ SKIP_GRAPHVIZ=false
 SKIP_SCHEMASPY=false
 SKIP_JDBC=false
 SCHEMASPY_VERSION="7.0.2"
-# Outside the repository tree (tmp/ is not gitignored in every repository); shared with aws_schemaspy.sh
+# Outside the repository tree (tmp/ is not gitignored in every repository); shared with run_schemaspy.sh
 INSTALL_DIR="${SCHEMASPY_CACHE_DIR:-${XDG_CACHE_HOME:-${HOME:-/tmp}/.cache}/schemaspy}"
 
 # JDBC driver versions
@@ -369,7 +369,7 @@ function display_summary {
 
     log "INFO" ""
     log "INFO" "Next steps:"
-    log "INFO" "  Run: ./aws_schemaspy.sh -e <env> -i <identifier> -n <db_name>"
+    log "INFO" "  Run: ./run_schemaspy.sh -e <env> -i <identifier> -n <db_name>"
     log "INFO" ""
 }
 

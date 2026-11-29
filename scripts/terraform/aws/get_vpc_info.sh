@@ -2,7 +2,7 @@
 #######################################
 # Description: Get VPC-related resource information for a specified VPC
 #
-# Usage: ./aws_get_vpc_info.sh <VPC_ID>
+# Usage: ./get_vpc_info.sh <VPC_ID>
 #   options:
 #     -h, --help    Display this help message
 #   arguments:
@@ -28,7 +28,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables

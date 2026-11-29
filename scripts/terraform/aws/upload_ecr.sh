@@ -7,7 +7,7 @@
 #   - For existing image mode (-i option): Docker image must exist locally
 #   - AWS credentials must be configured (aws sts get-caller-identity must work)
 #
-# Usage: ./aws_upload_ecr.sh [options] <repository_name>
+# Usage: ./upload_ecr.sh [options] <repository_name>
 #   options:
 #     -h, --help       Display this help message
 #     -v, --verbose    Enable verbose output
@@ -43,7 +43,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables

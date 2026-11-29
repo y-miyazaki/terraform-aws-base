@@ -2,7 +2,7 @@
 #######################################
 # Description: Deploy Lambda functions using AWS SAM
 #
-# Usage: ./aws_deploy_sam.sh [options] [action]
+# Usage: ./deploy_sam.sh [options] [action]
 #   actions:
 #     deploy   Deploy Lambda stack via SAM (default)
 #     delete   Delete Lambda stack
@@ -35,7 +35,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Load all-in-one library
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
-source "${SCRIPT_DIR}/../lib/all.sh"
+source "${SCRIPT_DIR}/../../lib/all.sh"
 
 #######################################
 # Global variables
@@ -220,7 +220,7 @@ function main {
             ;;
         validate)
             echo_section "Building Lambda binaries"
-            "${SCRIPT_DIR}/../go/build.sh" cmd lambda arm64
+            "${SCRIPT_DIR}/../../go/build.sh" cmd lambda arm64
             echo_section "Validating SAM template"
             sam validate --lint
             log "INFO" "Validate completed"
