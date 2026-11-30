@@ -20,8 +20,7 @@ module "aws_metric_ec2" {
   name_prefix                  = var.name_prefix
   ok_actions                   = [module.aws_sns_subscription_lambda_metric[each.key].arn]
   period                       = each.value.period
+  tags                         = var.tags
   threshold                    = each.value.threshold
   threshold_override           = each.value.threshold_override
-
-  tags = var.tags
 }

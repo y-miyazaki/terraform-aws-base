@@ -69,11 +69,10 @@ resource "aws_cloudwatch_metric_alarm" "commit_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].commit_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -101,11 +100,10 @@ resource "aws_cloudwatch_metric_alarm" "cpu_credit_balance" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].cpu_credit_balance.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -133,11 +131,10 @@ resource "aws_cloudwatch_metric_alarm" "cpu_utilization" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].cpu_utilization.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -165,11 +162,10 @@ resource "aws_cloudwatch_metric_alarm" "database_connections" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].database_connections.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -197,11 +193,10 @@ resource "aws_cloudwatch_metric_alarm" "deadlocks" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].deadlocks.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count/Second"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -229,11 +224,10 @@ resource "aws_cloudwatch_metric_alarm" "delete_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].delete_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -261,11 +255,10 @@ resource "aws_cloudwatch_metric_alarm" "disk_queue_depth" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].disk_queue_depth.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -293,11 +286,10 @@ resource "aws_cloudwatch_metric_alarm" "freeable_memory" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].freeable_memory.value * 1024 * 1024 # input is MB, metric is Bytes
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -325,11 +317,10 @@ resource "aws_cloudwatch_metric_alarm" "read_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].read_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -357,11 +348,10 @@ resource "aws_cloudwatch_metric_alarm" "write_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].write_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -389,11 +379,10 @@ resource "aws_cloudwatch_metric_alarm" "aurora_replica_lag" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].aurora_replica_lag.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -421,11 +410,10 @@ resource "aws_cloudwatch_metric_alarm" "buffer_cache_hit_ratio" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].buffer_cache_hit_ratio.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -453,11 +441,10 @@ resource "aws_cloudwatch_metric_alarm" "engine_uptime" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].engine_uptime.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -485,11 +472,10 @@ resource "aws_cloudwatch_metric_alarm" "free_local_storage" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].free_local_storage.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -517,11 +503,10 @@ resource "aws_cloudwatch_metric_alarm" "network_receive_throughput" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].network_receive_throughput.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes/Second"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -549,11 +534,10 @@ resource "aws_cloudwatch_metric_alarm" "network_transmit_throughput" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].network_transmit_throughput.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes/Second"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -581,11 +565,10 @@ resource "aws_cloudwatch_metric_alarm" "read_iops" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].read_iops.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count/Second"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -613,11 +596,10 @@ resource "aws_cloudwatch_metric_alarm" "read_throughput" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].read_throughput.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes/Second"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -645,11 +627,10 @@ resource "aws_cloudwatch_metric_alarm" "write_iops" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].write_iops.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count/Second"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -677,9 +658,8 @@ resource "aws_cloudwatch_metric_alarm" "write_throughput" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].write_throughput.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes/Second"
-
-  tags = var.tags
 }

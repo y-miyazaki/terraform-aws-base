@@ -54,8 +54,7 @@ resource "aws_cloudwatch_metric_alarm" "this" {
   namespace                 = aws_cloudwatch_log_metric_filter.this[0].metric_transformation[0].namespace
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }

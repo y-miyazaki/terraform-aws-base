@@ -49,12 +49,11 @@ module "aws_lambda_create_lambda_kinesis_data_firehose_cloudwatch_logs_processor
   publish                = false
   runtime                = "nodejs24.x"
   source_path            = local.nodejs_lambda_source_path["kinesis_data_firehose_cloudwatch_logs_processor"]
+  tags                   = var.tags
   timeout                = 300
   tracing_mode           = "PassThrough"
   vpc_security_group_ids = local.lambda_vpc_security_group_ids[local.lambda_vpc_global_key]
   vpc_subnet_ids         = local.lambda_vpc_subnet_ids[local.lambda_vpc_global_key]
-
-  tags = var.tags
 
   # Both functions build from the same source_path (npm install into the same node_modules).
   # Run the builds sequentially: concurrent builds fail with npm ENOTEMPTY and corrupt the zip (source_code_hash mismatch).
@@ -110,10 +109,9 @@ module "aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena_us
   publish                       = false
   runtime                       = "nodejs24.x"
   source_path                   = local.nodejs_lambda_source_path["s3_notification_s3_object_created_for_athena"]
+  tags                          = var.tags
   timeout                       = 300
   tracing_mode                  = "PassThrough"
   vpc_security_group_ids        = local.lambda_vpc_security_group_ids[local.lambda_vpc_global_key]
   vpc_subnet_ids                = local.lambda_vpc_subnet_ids[local.lambda_vpc_global_key]
-
-  tags = var.tags
 }

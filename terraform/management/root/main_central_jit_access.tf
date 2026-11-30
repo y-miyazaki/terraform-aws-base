@@ -24,11 +24,11 @@ module "jit_access" {
     user_mappings       = var.jit_access.slack.user_mappings
     workflow_secret     = var.jit_access.slack.workflow_secret
   }
+  tags            = var.tags
   timezone        = var.jit_access.timezone
   waf_enabled     = true
   waf_web_acl_arn = module.waf_jit_access[0].web_acl_arn
 
-  tags = var.tags
   depends_on = [
     module.api_gateway_account
   ]

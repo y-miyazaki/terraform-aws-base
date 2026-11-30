@@ -34,14 +34,13 @@ module "aws_api_gateway_report_csp" {
   }
   name_prefix = var.name_prefix
   role_arn    = module.aws_iam_role_lambda.arn
+  tags        = var.tags
   vpc_config = var.common_lambda.vpc.is_enabled ? [
     {
       security_group_ids = local.lambda_vpc_security_group_ids["primary"]
       subnet_ids         = local.lambda_vpc_subnet_ids["primary"]
     }
   ] : []
-
-  tags = var.tags
 }
 
 output "report_csp_endpoint" {

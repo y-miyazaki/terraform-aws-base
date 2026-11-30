@@ -22,13 +22,12 @@ resource "aws_config_config_rule" "cloudtrail-s3-dataevents-enabled" {
   region      = local.region
   description = "Checks whether at least one AWS CloudTrail trail is logging Amazon S3 data events for all S3 buckets. The rule is NON_COMPLIANT if trails log data events for S3 buckets is not configured."
   name        = "${local.name_prefix}cloudtrail-s3-dataevents-enabled"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "CLOUDTRAIL_S3_DATAEVENTS_ENABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -41,13 +40,12 @@ resource "aws_config_config_rule" "s3-account-level-public-access-blocks" {
   region      = local.region
   description = "Checks whether the required public access block settings are configured from account level. The rule is NON_COMPLIANT when the public access block settings are not configured from account level."
   name        = "${local.name_prefix}s3-account-level-public-access-blocks"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "S3_ACCOUNT_LEVEL_PUBLIC_ACCESS_BLOCKS"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -133,13 +131,12 @@ resource "aws_config_config_rule" "s3-bucket-level-public-access-prohibited" {
   region      = local.region
   description = "Checks if Amazon Simple Storage Service (Amazon S3) buckets are publicly accessible. This rule is NON_COMPLIANT if an Amazon S3 bucket is not listed in the excludedPublicBuckets parameter and bucket level settings are public."
   name        = "${local.name_prefix}s3-bucket-level-public-access-prohibited"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "S3_BUCKET_LEVEL_PUBLIC_ACCESS_PROHIBITED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -242,13 +239,12 @@ resource "aws_config_config_rule" "s3-bucket-public-read-prohibited" {
   region      = local.region
   description = "Checks that your Amazon S3 buckets do not allow public read access. The rule checks the Block Public Access settings, the bucket policy, and the bucket access control list (ACL)."
   name        = "${local.name_prefix}s3-bucket-public-read-prohibited"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "S3_BUCKET_PUBLIC_READ_PROHIBITED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -286,13 +282,12 @@ resource "aws_config_config_rule" "s3-bucket-public-write-prohibited" {
   region      = local.region
   description = "Checks that your Amazon S3 buckets do not allow public write access. The rule checks the Block Public Access settings, the bucket policy, and the bucket access control list (ACL)."
   name        = "${local.name_prefix}s3-bucket-public-write-prohibited"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "S3_BUCKET_PUBLIC_WRITE_PROHIBITED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -347,13 +342,12 @@ resource "aws_config_config_rule" "s3-bucket-server-side-encryption-enabled" {
   region      = local.region
   description = "Checks that your Amazon S3 bucket either has S3 default encryption enabled or that the S3 bucket policy explicitly denies put-object requests without server side encryption."
   name        = "${local.name_prefix}s3-bucket-server-side-encryption-enabled"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -395,13 +389,12 @@ resource "aws_config_config_rule" "s3-bucket-ssl-requests-only" {
   region      = local.region
   description = "Checks whether S3 buckets have policies that require requests to use Secure Socket Layer (SSL)."
   name        = "${local.name_prefix}s3-bucket-ssl-requests-only"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "S3_BUCKET_SSL_REQUESTS_ONLY"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -438,13 +431,12 @@ resource "aws_config_config_rule" "s3-bucket-versioning-enabled" {
   region      = local.region
   description = "Checks that none of the specified applications are installed on the instance. Optionally, specify the version. Newer versions will not be blacklisted. Optionally, specify the platform to apply the rule only to instances running that platform."
   name        = "${local.name_prefix}s3-bucket-versioning-enabled"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "S3_BUCKET_VERSIONING_ENABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

@@ -64,11 +64,10 @@ resource "aws_cloudwatch_metric_alarm" "reputation_bouncerate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].reputation_bouncerate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -96,11 +95,10 @@ resource "aws_cloudwatch_metric_alarm" "reputation_complaintrate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].reputation_complaintrate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -128,11 +126,10 @@ resource "aws_cloudwatch_metric_alarm" "reject" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].reject.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -160,11 +157,10 @@ resource "aws_cloudwatch_metric_alarm" "bounce" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].bounce.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -192,11 +188,10 @@ resource "aws_cloudwatch_metric_alarm" "complaint" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].complaint.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -224,11 +219,10 @@ resource "aws_cloudwatch_metric_alarm" "send" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].send.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -256,9 +250,8 @@ resource "aws_cloudwatch_metric_alarm" "delivery" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].delivery.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }

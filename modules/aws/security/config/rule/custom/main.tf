@@ -23,6 +23,7 @@ resource "aws_config_config_rule" "this" {
   input_parameters            = each.value.input_parameters
   maximum_execution_frequency = each.value.maximum_execution_frequency
   name                        = each.value.name
+  tags                        = var.tags
 
   dynamic "scope" {
     for_each = try(each.value.scope, [])
@@ -51,6 +52,4 @@ resource "aws_config_config_rule" "this" {
       }
     }
   }
-
-  tags = var.tags
 }

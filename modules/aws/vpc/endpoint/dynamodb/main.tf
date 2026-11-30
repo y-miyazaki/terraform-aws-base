@@ -22,10 +22,9 @@ resource "aws_vpc_endpoint" "this" {
   private_dns_enabled = var.private_dns_enabled
   route_table_ids     = var.route_table_ids
   service_name        = "com.amazonaws.${local.region}.dynamodb"
+  tags                = var.tags
   #  subnet_ids          = var.subnet_ids
   #  security_group_ids  = var.security_group_ids
   vpc_endpoint_type = "Gateway"
   vpc_id            = var.vpc_id
-
-  tags = var.tags
 }

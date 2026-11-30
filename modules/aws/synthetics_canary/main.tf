@@ -152,6 +152,7 @@ resource "aws_synthetics_canary" "this" {
   s3_version               = try(var.aws_synthetics_canary.s3_version, null)
   start_canary             = try(var.aws_synthetics_canary.start_canary, null)
   success_retention_period = try(var.aws_synthetics_canary.success_retention_period, null)
+  tags                     = var.tags
   zip_file                 = try(var.aws_synthetics_canary.zip_file, null)
 
   dynamic "schedule" {
@@ -194,7 +195,6 @@ resource "aws_synthetics_canary" "this" {
     }
   }
 
-  tags = var.tags
   depends_on = [
     aws_iam_role_policy_attachment.this
   ]

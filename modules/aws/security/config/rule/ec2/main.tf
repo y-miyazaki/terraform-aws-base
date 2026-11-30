@@ -85,13 +85,12 @@ resource "aws_config_config_rule" "ebs-optimized-instance" {
   region      = local.region
   description = "Checks whether EBS optimization is enabled for your EC2 instances that can be EBS-optimized."
   name        = "${local.name_prefix}ebs-optimized-instance"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "EBS_OPTIMIZED_INSTANCE"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -151,13 +150,12 @@ resource "aws_config_config_rule" "ec2-instance-detailed-monitoring-enabled" {
   region      = local.region
   description = "Checks whether detailed monitoring is enabled for EC2 instances."
   name        = "${local.name_prefix}ec2-instance-detailed-monitoring-enabled"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "EC2_INSTANCE_DETAILED_MONITORING_ENABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -201,13 +199,12 @@ resource "aws_config_config_rule" "ec2-instance-profile-attached" {
   region      = local.region
   description = "Checks if an Amazon Elastic Compute Cloud (Amazon EC2) instance has an Identity and Access Management (IAM) profile attached to it. This rule is NON_COMPLIANT if no IAM profile is attached to the Amazon EC2 instance."
   name        = "${local.name_prefix}ec2-instance-profile-attached"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "EC2_INSTANCE_PROFILE_ATTACHED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -219,13 +216,12 @@ resource "aws_config_config_rule" "ec2-instances-in-vpc" {
   region      = local.region
   description = "Checks whether your EC2 instances belong to a virtual private cloud (VPC)."
   name        = "${local.name_prefix}ec2-instances-in-vpc"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "INSTANCES_IN_VPC"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -363,13 +359,12 @@ resource "aws_config_config_rule" "ec2-volume-inuse-check" {
   region      = local.region
   description = "Checks whether EBS volumes are attached to EC2 instances."
   name        = "${local.name_prefix}ec2-volume-inuse-check"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "EC2_VOLUME_INUSE_CHECK"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -414,13 +409,12 @@ resource "aws_config_config_rule" "restricted-common-ports" {
   description      = "Checks whether security groups that are in use disallow unrestricted incoming TCP traffic to the specified ports."
   input_parameters = jsonencode(var.restricted_common_ports.input_parameters)
   name             = "${local.name_prefix}restricted-common-ports"
+  tags             = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "RESTRICTED_INCOMING_TRAFFIC"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -432,13 +426,12 @@ resource "aws_config_config_rule" "restricted-ssh" {
   region      = local.region
   description = "Checks whether security groups that are in use disallow unrestricted incoming SSH traffic."
   name        = "${local.name_prefix}restricted-ssh"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "INCOMING_SSH_DISABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

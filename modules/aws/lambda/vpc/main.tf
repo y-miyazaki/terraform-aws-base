@@ -24,9 +24,8 @@ resource "aws_subnet" "this" {
   cidr_block              = each.key
   map_public_ip_on_launch = try(each.value.map_public_ip_on_launch, false)
   outpost_arn             = try(each.value.outpost_arn, null)
+  tags                    = var.tags
   vpc_id                  = try(each.value.vpc_id, null)
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -48,6 +47,7 @@ resource "aws_security_group" "this" {
   region      = local.region
   description = "Allow inbound/outbound traffic"
   name        = try(var.aws_security_group.name)
+  tags        = var.tags
   vpc_id      = try(var.aws_subnet[0].vpc_id)
 
   ingress {
@@ -65,11 +65,10 @@ resource "aws_security_group" "this" {
     #tfsec:ignore:AWS009
     cidr_blocks = ["0.0.0.0/0"]
   }
+
   lifecycle {
     create_before_destroy = true
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

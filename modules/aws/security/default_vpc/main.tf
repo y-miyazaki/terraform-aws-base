@@ -69,12 +69,11 @@ resource "aws_default_network_acl" "this" {
 
   region                 = local.region
   default_network_acl_id = aws_default_vpc.this[0].default_network_acl_id
+  tags                   = var.tags
 
   lifecycle {
     ignore_changes = [subnet_ids]
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -84,9 +83,8 @@ resource "aws_default_security_group" "this" {
   count = local.is_active ? 1 : 0
 
   region = local.region
+  tags   = var.tags
   vpc_id = aws_default_vpc.this[0].id
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

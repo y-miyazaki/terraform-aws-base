@@ -93,9 +93,8 @@ module "waf_jit_access" {
     },
   ]
   scope = "REGIONAL"
+  tags  = var.tags
   visibility_config = {
     metric_name = "${var.name_prefix}jit-access-waf"
   }
-
-  tags = var.tags
 }

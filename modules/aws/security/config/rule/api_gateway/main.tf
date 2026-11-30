@@ -41,13 +41,12 @@ resource "aws_config_config_rule" "api-gw-xray-enabled" {
   region      = local.region
   description = "Checks if AWS X-Ray tracing is enabled on Amazon API Gateway REST APIs. The rule is COMPLIANT if X-Ray tracing is enabled and NON_COMPLIANT otherwise."
   name        = "${local.name_prefix}api-gw-xray-enabled"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "API_GW_XRAY_ENABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

@@ -8,12 +8,11 @@ resource "aws_cloudwatch_log_group" "this" {
   kms_key_id        = try(var.aws_cloudwatch_log_group.kms_key_id, null)
   name              = var.aws_cloudwatch_log_group.name
   retention_in_days = var.aws_cloudwatch_log_group.retention_in_days
+  tags              = var.tags
 
   lifecycle {
     create_before_destroy = true
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -114,10 +113,10 @@ resource "aws_flow_log" "this" {
   region          = local.region
   iam_role_arn    = aws_iam_role.this[0].arn
   log_destination = aws_cloudwatch_log_group.this[0].arn
+  tags            = var.tags
   traffic_type    = "ALL"
   vpc_id          = aws_default_vpc.this[0].id
 
-  tags = var.tags
   depends_on = [
     aws_cloudwatch_log_group.this,
     aws_iam_role.this,

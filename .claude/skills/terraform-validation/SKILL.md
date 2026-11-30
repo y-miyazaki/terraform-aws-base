@@ -17,7 +17,8 @@ metadata:
 - `--fix` (optional): rewrites formatting with `terraform fmt` (and argument order with `--check-order`)
 - `--verbose` (optional)
 - `--changed-only` (optional): validate only the modules (nearest directory with `.tf` files, scanned recursively; `terraform init`/`validate` still run only where `main.tf` exists) of `.tf`/`.tfvars`/`.hcl` files with uncommitted git changes (staged, unstaged, untracked); directory arguments narrow the set; a module at the current directory means the whole tree; exits 0 with nothing checked when none changed
-- `--check-order` (optional): run the argument order check (ORD-01) on top-level arguments of `resource`, `data`, and `module` blocks; requires `python3` and a `terraform_attr_order.py` helper next to `validate.sh`, which this skill does not bundle
+- `--check-order` (optional): run the argument order check (ORD-01) on top-level arguments of `resource`, `data`, `module`, `output`, and `variable` blocks; requires `python3` and the bundled `check_attr_order.py` helper next to `validate.sh`
+- `--order-alphabetical` / `--order-meta-keys` (optional, require `--check-order`): opt-in repository conventions beyond the Terraform style guide. `--order-alphabetical` also requires A-Z order of ordinary arguments (and `locals` blocks); `--order-meta-keys` keeps `create`, `is_enabled` and `region` at the top of `resource`, `data` and `module` blocks. Off by default
 - `--generate-docs` (optional): writes `README.md` in each Terraform module directory with `terraform-docs`; requires `terraform-docs`. Pass it only when the user asks for generated docs, because it changes files
 
 ## Output Specification
@@ -63,16 +64,16 @@ Structured results in the script's order: tflint, terraform validate, terraform 
 
 ### Error Handling
 
-| Condition                                                                                                                         | Severity    | Action                                                                                                               |
-| --------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
-| `scripts/validate.sh` missing                                                                                                     | Fatal       | Stop; report missing script                                                                                          |
-| No `.tf` files under target path                                                                                                  | Info        | Report no reviewable Terraform; stop                                                                                 |
-| Required binary missing (`terraform`, `tflint`, `trivy`; `python3` with `--check-order`; `terraform-docs` with `--generate-docs`) | Fatal       | Stop; report the missing binary; set `Status: ❌ FAIL`                                                               |
-| `--check-order` fails with `can't open file ... terraform_attr_order.py`                                                          | Recoverable | Report argument order as `⊘ Skipped` (helper not bundled), not as an ORD-01 violation; leave ORD-01 to manual review |
-| Single tool fails, others succeed                                                                                                 | Recoverable | Report every tool; mark the failed tool ❌ Fail with exit status                                                     |
-| All tools fail                                                                                                                    | Fatal       | Set `Status: ❌ FAIL` with per-tool stderr summaries in `## Error Details`                                           |
-| `common-checklist.md` unavailable                                                                                                 | Fatal       | Stop; report missing dependency                                                                                      |
-| `common-output-format.md` unavailable                                                                                             | Recoverable | Note missing file; emit `## Summary`, `## Tool Results`, and `## Error Details` only                                 |
+| Condition                                                                                                                         | Severity    | Action                                                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/validate.sh` missing                                                                                                     | Fatal       | Stop; report missing script                                                                                                             |
+| No `.tf` files under target path                                                                                                  | Info        | Report no reviewable Terraform; stop                                                                                                    |
+| Required binary missing (`terraform`, `tflint`, `trivy`; `python3` with `--check-order`; `terraform-docs` with `--generate-docs`) | Fatal       | Stop; report the missing binary; set `Status: ❌ FAIL`                                                                                  |
+| `--check-order` fails with `can't open file ... check_attr_order.py`                                                              | Recoverable | Report argument order as `⊘ Skipped` (helper missing from this installation), not as an ORD-01 violation; leave ORD-01 to manual review |
+| Single tool fails, others succeed                                                                                                 | Recoverable | Report every tool; mark the failed tool ❌ Fail with exit status                                                                        |
+| All tools fail                                                                                                                    | Fatal       | Set `Status: ❌ FAIL` with per-tool stderr summaries in `## Error Details`                                                              |
+| `common-checklist.md` unavailable                                                                                                 | Fatal       | Stop; report missing dependency                                                                                                         |
+| `common-output-format.md` unavailable                                                                                             | Recoverable | Note missing file; emit `## Summary`, `## Tool Results`, and `## Error Details` only                                                    |
 
 ### Examples
 

@@ -24,6 +24,7 @@ resource "aws_kinesis_firehose_delivery_stream" "this" {
   region      = local.region
   destination = "extended_s3"
   name        = each.value.name
+  tags        = var.tags
 
   dynamic "server_side_encryption" {
     for_each = try(each.value.server_side_encryption, [])
@@ -106,8 +107,6 @@ resource "aws_kinesis_firehose_delivery_stream" "this" {
       }
     }
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

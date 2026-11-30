@@ -60,10 +60,9 @@ module "s3_log" {
   policy                               = data.aws_iam_policy_document.s3_log_combined.json
   restrict_public_buckets              = var.common_log.s3_log.restrict_public_buckets
   server_side_encryption_configuration = var.common_log.s3_log.server_side_encryption_configuration
+  tags                                 = var.tags
   versioning                           = var.common_log.s3_log.versioning
   website                              = {}
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -145,8 +144,7 @@ module "s3_cloudtrail" {
   object_ownership                     = "ObjectWriter"
   restrict_public_buckets              = var.common_log.s3_cloudtrail.restrict_public_buckets
   server_side_encryption_configuration = var.common_log.s3_cloudtrail.server_side_encryption_configuration
+  tags                                 = var.tags
   versioning                           = var.common_log.s3_cloudtrail.versioning
   website                              = {}
-
-  tags = var.tags
 }

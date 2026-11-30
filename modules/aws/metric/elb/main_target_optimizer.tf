@@ -29,11 +29,10 @@ resource "aws_cloudwatch_metric_alarm" "mitigated_host_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].mitigated_host_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -61,11 +60,10 @@ resource "aws_cloudwatch_metric_alarm" "target_control_request_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_control_request_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -93,10 +91,9 @@ resource "aws_cloudwatch_metric_alarm" "target_optimizer_anomaly_score" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_optimizer_anomaly_score.value
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -124,11 +121,10 @@ resource "aws_cloudwatch_metric_alarm" "target_control_request_reject_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_control_request_reject_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -156,11 +152,10 @@ resource "aws_cloudwatch_metric_alarm" "target_control_active_channel_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_control_active_channel_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -188,11 +183,10 @@ resource "aws_cloudwatch_metric_alarm" "target_control_channel_error_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_control_channel_error_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -220,11 +214,10 @@ resource "aws_cloudwatch_metric_alarm" "target_control_new_channel_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_control_new_channel_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -252,11 +245,10 @@ resource "aws_cloudwatch_metric_alarm" "target_control_work_queue_length" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_control_work_queue_length.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -284,9 +276,8 @@ resource "aws_cloudwatch_metric_alarm" "target_control_processed_bytes" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_control_processed_bytes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
-
-  tags = var.tags
 }

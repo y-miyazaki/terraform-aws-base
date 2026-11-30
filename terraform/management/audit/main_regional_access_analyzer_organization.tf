@@ -12,7 +12,6 @@ module "access_analyzer_organization" {
 
   analyzer_name = "${var.name_prefix}${var.access_analyzer_organization.analyzer_name}-${each.value}"
   archive_rules = var.access_analyzer_organization.archive_rules
+  tags          = var.tags
   type          = "ORGANIZATION"
-
-  tags = var.tags
 }

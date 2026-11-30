@@ -76,10 +76,9 @@ module "lambda_function_cloudwatch_event_ec2" {
   memory_size                   = 128
   publish                       = false
   runtime                       = "provided.al2023"
+  tags                          = var.tags
   timeout                       = 300
   tracing_mode                  = "PassThrough"
   vpc_security_group_ids        = local.lambda_vpc_security_group_ids["primary"]
   vpc_subnet_ids                = local.lambda_vpc_subnet_ids["primary"]
-
-  tags = var.tags
 }

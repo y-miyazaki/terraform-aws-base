@@ -28,11 +28,10 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_target_4xx_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].httpcode_4xx_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -60,11 +59,10 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_target_5xx_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].httpcode_5xx_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -92,11 +90,10 @@ resource "aws_cloudwatch_metric_alarm" "target_response_time" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_response_time.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -124,11 +121,10 @@ resource "aws_cloudwatch_metric_alarm" "target_tls_negotiation_error_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_tls_negotiation_error_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -157,11 +153,10 @@ resource "aws_cloudwatch_metric_alarm" "unhealthy_host_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].unhealthy_host_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -190,11 +185,10 @@ resource "aws_cloudwatch_metric_alarm" "healthy_host_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].healthy_host_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -222,11 +216,10 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_target_2xx_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].httpcode_target_2xx_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -254,11 +247,10 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_target_3xx_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].httpcode_target_3xx_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -287,11 +279,10 @@ resource "aws_cloudwatch_metric_alarm" "request_count_per_target" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].request_count_per_target.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -319,11 +310,10 @@ resource "aws_cloudwatch_metric_alarm" "target_connection_error_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].target_connection_error_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -352,11 +342,10 @@ resource "aws_cloudwatch_metric_alarm" "anomalous_host_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].anomalous_host_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -385,9 +374,8 @@ resource "aws_cloudwatch_metric_alarm" "zonal_shifted_host_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].zonal_shifted_host_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }

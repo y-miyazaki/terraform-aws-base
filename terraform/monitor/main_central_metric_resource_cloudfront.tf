@@ -18,8 +18,7 @@ module "aws_metric_cloudfront" {
   name_prefix                  = var.name_prefix
   ok_actions                   = [module.aws_sns_subscription_lambda_metric[local.is_enabled_global ? "global" : "primary"].arn]
   period                       = var.metric_resource_cloudfront.period
+  tags                         = var.tags
   threshold                    = var.metric_resource_cloudfront.threshold
   threshold_override           = var.metric_resource_cloudfront.threshold_override
-
-  tags = var.tags
 }

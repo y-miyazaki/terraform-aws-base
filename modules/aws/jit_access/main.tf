@@ -87,10 +87,9 @@ module "dynamodb_table_requests" {
   server_side_encryption_enabled     = var.kms_key_arn != null
   server_side_encryption_kms_key_arn = var.kms_key_arn
   table_class                        = "STANDARD"
+  tags                               = var.tags
   ttl_attribute_name                 = "expires_at"
   ttl_enabled                        = true
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -99,19 +98,17 @@ module "dynamodb_table_requests" {
 resource "aws_ssm_parameter" "approver_channel" {
   region = local.region
   name   = "${var.ssm_parameter_prefix}/config/approver-channel"
+  tags   = var.tags
   type   = "String"
   value  = var.slack.approver_channel_id
-
-  tags = var.tags
 }
 
 resource "aws_ssm_parameter" "state_machine_arn" {
   region = local.region
   name   = "${var.ssm_parameter_prefix}/config/state-machine-arn"
+  tags   = var.tags
   type   = "String"
   value  = module.step_functions.state_machine_arn
-
-  tags = var.tags
 }
 
 resource "aws_ssm_parameter" "profiles" {
@@ -119,6 +116,7 @@ resource "aws_ssm_parameter" "profiles" {
 
   region = local.region
   name   = "${var.ssm_parameter_prefix}/config/profiles/${each.key}"
+  tags   = var.tags
   type   = "String"
   value = jsonencode({
     account_id           = each.value.account_id
@@ -127,8 +125,6 @@ resource "aws_ssm_parameter" "profiles" {
     approvers            = each.value.approvers
     description          = each.value.description
   })
-
-  tags = var.tags
 }
 
 resource "aws_ssm_parameter" "user_mapping" {
@@ -136,10 +132,9 @@ resource "aws_ssm_parameter" "user_mapping" {
 
   region = local.region
   name   = "${var.ssm_parameter_prefix}/user-mapping/${each.key}"
+  tags   = var.tags
   type   = "String"
   value  = each.value
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -327,11 +322,10 @@ module "lambda_jit_access" {
   memory_size            = var.lambda_memory_size
   publish                = false
   runtime                = "provided.al2023"
+  tags                   = var.tags
   timeout                = var.lambda_timeout
   vpc_security_group_ids = try(var.vpc_config.security_group_ids, [])
   vpc_subnet_ids         = try(var.vpc_config.subnet_ids, [])
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -349,12 +343,11 @@ resource "aws_api_gateway_rest_api" "slack" {
   # "Request did not complete." (apparently Slack does not connect over TLS 1.3 only). Verified working after deploy with this policy.
   # Keep TLS 1.2 enabled as long as Slack is the caller.
   security_policy = "SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09"
+  tags            = var.tags
 
   endpoint_configuration {
     types = ["REGIONAL"]
   }
-
-  tags = var.tags
 }
 
 #--- /slack resource ---
@@ -486,6 +479,7 @@ resource "aws_api_gateway_stage" "this" {
   deployment_id = aws_api_gateway_deployment.this.id
   rest_api_id   = aws_api_gateway_rest_api.slack.id
   stage_name    = "v1"
+  tags          = var.tags
 
   access_log_settings {
     destination_arn = aws_cloudwatch_log_group.api_gateway.arn
@@ -500,8 +494,6 @@ resource "aws_api_gateway_stage" "this" {
       status         = "$context.status"
     })
   }
-
-  tags = var.tags
 }
 
 resource "aws_api_gateway_method_settings" "this" {
@@ -763,12 +755,11 @@ module "step_functions" {
   role_arn                          = aws_iam_role.sfn.arn
   service_integrations              = {}
   sfn_state_machine_timeouts        = {}
+  tags                              = var.tags
   trusted_entities                  = []
   type                              = "STANDARD"
   use_existing_cloudwatch_log_group = false
   use_existing_role                 = true
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -834,9 +825,8 @@ resource "aws_sqs_queue" "dlq" {
   kms_master_key_id          = var.kms_key_arn
   message_retention_seconds  = 1209600
   name                       = "${var.name_prefix}jit-access-dlq"
+  tags                       = var.tags
   visibility_timeout_seconds = 300
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -855,8 +845,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_messages" {
   namespace          = "AWS/SQS"
   period             = 300
   statistic          = "Sum"
+  tags               = var.tags
   threshold          = 0
   treat_missing_data = "notBreaching"
-
-  tags = var.tags
 }

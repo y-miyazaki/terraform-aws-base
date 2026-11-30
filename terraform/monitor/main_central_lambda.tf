@@ -65,12 +65,11 @@ module "aws_lambda_create_lambda_kinesis_data_firehose_cloudwatch_logs_processor
   publish                = false
   runtime                = "nodejs24.x"
   source_path            = local.nodejs_lambda_source_path["kinesis_data_firehose_cloudwatch_logs_processor"]
+  tags                   = var.tags
   timeout                = 300
   tracing_mode           = "PassThrough"
   vpc_security_group_ids = local.lambda_vpc_security_group_ids["primary"]
   vpc_subnet_ids         = local.lambda_vpc_subnet_ids["primary"]
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -118,10 +117,9 @@ module "aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena" {
   publish                       = false
   runtime                       = "nodejs24.x"
   source_path                   = local.nodejs_lambda_source_path["s3_notification_s3_object_created_for_athena"]
+  tags                          = var.tags
   timeout                       = 300
   tracing_mode                  = "PassThrough"
   vpc_security_group_ids        = local.lambda_vpc_security_group_ids["primary"]
   vpc_subnet_ids                = local.lambda_vpc_subnet_ids["primary"]
-
-  tags = var.tags
 }

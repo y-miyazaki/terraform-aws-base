@@ -114,10 +114,9 @@ module "s3" {
   object_ownership                          = "ObjectWriter"
   restrict_public_buckets                   = true
   server_side_encryption_configuration      = var.s3_bucket.server_side_encryption_configuration
+  tags                                      = var.tags
   versioning                                = var.s3_bucket.versioning
   website                                   = {}
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

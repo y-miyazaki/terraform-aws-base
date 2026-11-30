@@ -57,13 +57,12 @@ resource "aws_config_config_rule" "alb-waf-enabled" {
   region      = local.region
   description = "Checks if Web Application Firewall (WAF) is enabled on Application Load Balancers (ALBs). This rule is NON_COMPLIANT if key: waf.enabled is set to false."
   name        = "${local.name_prefix}alb-waf-enabled"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "ALB_WAF_ENABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -91,13 +90,12 @@ resource "aws_config_config_rule" "elb-acm-certificate-required" {
   region      = local.region
   description = "This rule checks whether the Elastic Load Balancer(s) uses SSL certificates provided by AWS Certificate Manager. You must use an SSL or HTTPS listener with your Elastic Load Balancer to use this rule."
   name        = "${local.name_prefix}elb-acm-certificate-required"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "ELB_ACM_CERTIFICATE_REQUIRED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -109,13 +107,12 @@ resource "aws_config_config_rule" "elb-cross-zone-load-balancing-enabled" {
   region      = local.region
   description = "Checks if cross-zone load balancing is enabled for the Classic Load Balancers (CLBs). This rule is NON_COMPLIANT if cross-zone load balancing is not enabled for a CLB."
   name        = "${local.name_prefix}elb-cross-zone-load-balancing-enabled"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "ELB_CROSS_ZONE_LOAD_BALANCING_ENABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

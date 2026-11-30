@@ -36,6 +36,7 @@ resource "aws_macie2_classification_job" "this" {
   job_type                   = each.value.job_type
   name                       = each.value.name
   sampling_percentage        = try(each.value.sampling_percentage, null)
+  tags                       = try(each.value.tags, null)
 
   dynamic "s3_job_definition" {
     for_each = try([each.value.s3_job_definition], [])
@@ -196,7 +197,6 @@ resource "aws_macie2_classification_job" "this" {
     }
   }
 
-  tags       = try(each.value.tags, null)
   depends_on = [aws_macie2_account.this]
 }
 
@@ -211,6 +211,7 @@ resource "aws_macie2_findings_filter" "this" {
   description = try(each.value.description, null)
   name        = each.value.name
   position    = try(each.value.position, null)
+  tags        = try(each.value.tags, null)
 
   finding_criteria {
     dynamic "criterion" {
@@ -228,6 +229,5 @@ resource "aws_macie2_findings_filter" "this" {
     }
   }
 
-  tags       = try(each.value.tags, null)
   depends_on = [aws_macie2_account.this]
 }

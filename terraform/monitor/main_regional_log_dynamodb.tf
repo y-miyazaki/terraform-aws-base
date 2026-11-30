@@ -56,8 +56,7 @@ module "dynamodb_table_monitor_log" {
   server_side_encryption_enabled     = var.kms["monitor"].is_enabled
   server_side_encryption_kms_key_arn = var.kms["monitor"].is_enabled ? module.kms_key[each.key].key_arn : null
   table_class                        = "STANDARD"
+  tags                               = var.tags
   ttl_attribute_name                 = "expires_at"
   ttl_enabled                        = true
-
-  tags = var.tags
 }

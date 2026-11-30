@@ -36,6 +36,7 @@ resource "aws_cloudwatch_metric_alarm" "this" {
   ok_actions                            = try(each.value.ok_actions, null)
   period                                = try(each.value.period, null)
   statistic                             = try(each.value.statistic, null)
+  tags                                  = var.tags
   threshold                             = try(each.value.threshold, null)
   threshold_metric_id                   = try(each.value.threshold_metric_id, null)
   treat_missing_data                    = try(each.value.treat_missing_data, null)
@@ -63,6 +64,4 @@ resource "aws_cloudwatch_metric_alarm" "this" {
       }
     }
   }
-
-  tags = var.tags
 }

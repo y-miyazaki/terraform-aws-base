@@ -43,14 +43,6 @@
         "mcp-server-fetch==2026.11.18"
       ]
     },
-    "github": {
-      "type": "stdio",
-      "command": "bash",
-      "args": [
-        "-lc",
-        "TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; exec uvx mcp-compressor==0.38.0 -- https://api.githubcopilot.com/mcp/ -H \"Authorization=Bearer ${TOKEN}\" --auth explicit-headers"
-      ]
-    },
     "codebase-memory-mcp": {
       "type": "stdio",
       "command": "uvx",
@@ -59,6 +51,14 @@
         "--exclude-tools=delete_project",
         "--",
         "codebase-memory-mcp"
+      ]
+    },
+    "github": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "-lc",
+        "TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; exec uvx mcp-compressor==0.34.0 -- https://api.githubcopilot.com/mcp/ -H \"Authorization=Bearer ${env:TOKEN}\" -H \"X-MCP-Readonly=true\" --auth explicit-headers"
       ]
     },
     "hashicorp-terraform-mcp-server": {

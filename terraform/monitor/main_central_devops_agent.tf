@@ -184,6 +184,7 @@ module "devops_agent" {
       name = coalesce(v.name, try(local.devops_agent_skill_frontmatter[each.key][k].name, null))
     }
   }
+  tags = var.tags
   webhook = each.value.webhook.is_enabled ? {
     secret = {
       kms_key_id = var.kms["monitor_devops_agent"].is_enabled ? module.kms_key_devops_agent.key_arn : null
@@ -194,8 +195,6 @@ module "devops_agent" {
     # Event channel service registration name (account level, one per Agent Space).
     service_name = "${var.name_prefix}${each.key}-webhook"
   } : null
-
-  tags = var.tags
 }
 
 output "devops_agent_agent_space_arns" {

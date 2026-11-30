@@ -85,12 +85,11 @@ module "aws_lambda_create_lambda_metric" {
   memory_size                   = 128
   publish                       = false
   runtime                       = "provided.al2023"
+  tags                          = var.tags
   timeout                       = 300
   tracing_mode                  = "PassThrough"
   vpc_security_group_ids        = local.lambda_vpc_security_group_ids[each.key]
   vpc_subnet_ids                = local.lambda_vpc_subnet_ids[each.key]
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -175,10 +174,9 @@ module "aws_lambda_create_lambda_log" {
   memory_size                   = 128
   publish                       = false
   runtime                       = "provided.al2023"
+  tags                          = var.tags
   timeout                       = 300
   tracing_mode                  = "PassThrough"
   vpc_security_group_ids        = local.lambda_vpc_security_group_ids[each.key]
   vpc_subnet_ids                = local.lambda_vpc_subnet_ids[each.key]
-
-  tags = var.tags
 }

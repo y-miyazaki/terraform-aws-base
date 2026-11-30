@@ -31,9 +31,8 @@ resource "aws_subnet" "this" {
   cidr_block              = each.key
   map_public_ip_on_launch = try(each.value.subnet.map_public_ip_on_launch, false)
   outpost_arn             = try(each.value.subnet.outpost_arn, null)
+  tags                    = merge(var.tags, { "Name" = format("%v-subnet-%d", local.name_prefix, each.value.index) })
   vpc_id                  = try(each.value.subnet.vpc_id, null)
-
-  tags = merge(var.tags, { "Name" = format("%v-subnet-%d", local.name_prefix, each.value.index) })
 }
 
 #--------------------------------------------------------------

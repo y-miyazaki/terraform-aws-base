@@ -1,5 +1,25 @@
 {
   "hooks": {
+    "afterFileEdit": [
+      {
+        "command": ".cursor/hooks/common-hooks-cursor/scripts/prettier.sh",
+        "timeout": 120
+      },
+      {
+        "command": ".cursor/hooks/shell-script-hooks-cursor/scripts/shfmt.sh",
+        "timeout": 120
+      },
+      {
+        "command": ".cursor/hooks/terraform-hooks-cursor/scripts/terraform_fmt.sh",
+        "timeout": 120
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": ".cursor/hooks/common-hooks-cursor/scripts/gitleaks_prompt.sh",
+        "timeout": 30
+      }
+    ],
     "stop": [
       {
         "command": ".cursor/hooks/common-hooks-cursor/scripts/actionlint.sh",
@@ -36,26 +56,6 @@
       {
         "command": ".cursor/hooks/terraform-hooks-cursor/scripts/tflint.sh",
         "timeout": 120
-      }
-    ],
-    "afterFileEdit": [
-      {
-        "command": ".cursor/hooks/common-hooks-cursor/scripts/prettier.sh",
-        "timeout": 120
-      },
-      {
-        "command": ".cursor/hooks/shell-script-hooks-cursor/scripts/shfmt.sh",
-        "timeout": 120
-      },
-      {
-        "command": ".cursor/hooks/terraform-hooks-cursor/scripts/terraform_fmt.sh",
-        "timeout": 120
-      }
-    ],
-    "beforeSubmitPrompt": [
-      {
-        "command": ".cursor/hooks/common-hooks-cursor/scripts/gitleaks_prompt.sh",
-        "timeout": 30
       }
     ]
   },

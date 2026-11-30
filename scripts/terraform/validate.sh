@@ -8,7 +8,9 @@
 #     -v, --verbose        Enable verbose output
 #     -g, --generate-docs  Generate README.md using terraform-docs (requires terraform-docs installed)
 #     -f, --fix            Automatically fix formatting issues (terraform fmt); with -o also argument order
-#     -o, --check-order    Check alphabetical argument order (ORD-01) with terraform_attr_order.py (requires python3)
+#     -o, --check-order    Check argument order (ORD-01) with check_attr_order.py (requires python3)
+#         --order-alphabetical  With -o: also require alphabetical order of ordinary arguments (and locals blocks)
+#         --order-meta-keys     With -o: keep create, is_enabled and region at the top of resource/data/module blocks
 #         --changed-only   Validate only modules (nearest directory with .tf files) of Terraform files with uncommitted git changes
 #   arguments:
 #     dirN                 One or more target directories to scope validation (optional)
@@ -17,7 +19,7 @@
 #   - Directories are validated recursively for each main.tf found
 #   - Uses terraform.sh library functions for consistency
 #   - Runs tflint recursively before validation
-#   - Checks alphabetical argument order (ORD-01) only when --check-order is given
+#   - Checks argument order (ORD-01) only when --check-order is given
 #   - Follows common parse_arguments pattern used in other scripts
 #
 # Output:
@@ -46,6 +48,9 @@ TARGET_DIRS=()
 GENERATE_DOCS="false"
 AUTO_FIX="false"
 CHECK_ORDER="false"
+# Options passed to check_attr_order.py (opt-in conventions beyond the Terraform style guide)
+ORDER_ALPHABETICAL="false"
+ORDER_META_KEYS="false"
 # true when --changed-only limits TARGET_DIRS to directories with uncommitted git changes
 CHANGED_ONLY="false"
 # shellcheck disable=SC2034
@@ -96,7 +101,9 @@ Options:
   -g, --generate-docs  Generate README.md using terraform-docs (requires terraform-docs installed)
                        (-d is a deprecated alias; -d is reserved for --dry-run in the other validate scripts)
   -f, --fix            Automatically fix formatting issues (terraform fmt); with -o also argument order
-  -o, --check-order    Check alphabetical argument order (ORD-01) with terraform_attr_order.py (requires python3)
+  -o, --check-order    Check argument order (ORD-01) with check_attr_order.py (requires python3)
+      --order-alphabetical  With -o: also require alphabetical order of ordinary arguments (and locals blocks)
+      --order-meta-keys     With -o: keep create, is_enabled and region at the top of resource/data/module blocks
       --changed-only   Only modules (nearest directory with .tf files, scanned recursively) of .tf/.tfvars/.hcl
                        files with uncommitted git changes (staged, unstaged, untracked);
                        directory arguments narrow the set; a module at the current directory means the
@@ -159,6 +166,12 @@ function parse_arguments {
             -o | --check-order)
                 CHECK_ORDER="true"
                 ;;
+            --order-alphabetical)
+                ORDER_ALPHABETICAL="true"
+                ;;
+            --order-meta-keys)
+                ORDER_META_KEYS="true"
+                ;;
             --changed-only)
                 CHANGED_ONLY="true"
                 ;;
@@ -172,6 +185,10 @@ function parse_arguments {
         esac
         shift
     done
+
+    if [[ $CHECK_ORDER != "true" && ($ORDER_ALPHABETICAL == "true" || $ORDER_META_KEYS == "true") ]]; then
+        error_exit "--order-alphabetical and --order-meta-keys require --check-order"
+    fi
 
     if [[ $CHANGED_ONLY == "true" ]]; then
         local target_dir
@@ -315,14 +332,16 @@ function resolve_changed_module_dirs {
 }
 
 #######################################
-# run_attribute_order_check: Check alphabetical argument order (ORD-01)
+# run_attribute_order_check: Check argument order (ORD-01)
 #
 # Description:
-#   Runs terraform_attr_order.py on resource/data/module blocks. With --fix the files are rewritten in place.
+#   Runs check_attr_order.py on resource/data/module/output/variable blocks (locals only with --order-alphabetical). With --fix the files are rewritten in place.
 #
 # Globals:
 #   TARGET_DIRS - Array of target directories (if scoped)
 #   AUTO_FIX - Rewrite files instead of only checking
+#   ORDER_ALPHABETICAL - Pass --alphabetical to the helper
+#   ORDER_META_KEYS - Pass --meta-keys to the helper
 #   SCRIPT_DIR - Directory of this script
 #
 # Arguments:
@@ -354,8 +373,14 @@ function run_attribute_order_check {
     if [[ $AUTO_FIX == "true" ]]; then
         options+=("--fix")
     fi
+    if [[ $ORDER_ALPHABETICAL == "true" ]]; then
+        options+=("--alphabetical")
+    fi
+    if [[ $ORDER_META_KEYS == "true" ]]; then
+        options+=("--meta-keys")
+    fi
 
-    if ! python3 "${SCRIPT_DIR}/terraform_attr_order.py" ${options[@]+"${options[@]}"} "${targets[@]}"; then
+    if ! python3 "${SCRIPT_DIR}/check_attr_order.py" ${options[@]+"${options[@]}"} "${targets[@]}"; then
         log "ERROR" "Terraform argument order check failed"
         ORDER_FAILED=1
         EXIT_CODE=1

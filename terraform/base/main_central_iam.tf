@@ -12,9 +12,8 @@ module "aws_iam_user_group" {
 
   group       = var.iam.group
   name_prefix = var.name_prefix
+  tags        = var.tags
   user        = var.iam.user
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

@@ -22,7 +22,6 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
   version = "8.13.2"
 
   create = local.devops_agent_mcp_slack_reply_enabled
-
   region = var.region.primary
 
   architectures                           = ["arm64"]
@@ -58,10 +57,9 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
   }
   publish      = false
   runtime      = "provided.al2023"
+  tags         = var.tags
   timeout      = var.devops_agent.primary.mcp_slack_reply.timeout
   tracing_mode = "PassThrough"
-
-  tags = var.tags
 }
 
 output "devops_agent_mcp_slack_reply_function_url" {

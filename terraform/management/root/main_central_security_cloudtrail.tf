@@ -110,12 +110,11 @@ module "lambda_function_cloudtrail" {
   memory_size                   = 128
   publish                       = false
   runtime                       = "provided.al2023"
+  tags                          = var.tags
   timeout                       = 300
   tracing_mode                  = "PassThrough"
   vpc_security_group_ids        = var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? [module.lambda_vpc.default_security_group_id] : [var.common_lambda.vpc.exists.security_group_id] : []
   vpc_subnet_ids                = var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? module.lambda_vpc.private_subnets : var.common_lambda.vpc.exists.private_subnets : []
-
-  tags = var.tags
 
   depends_on = [
     module.lambda_vpc

@@ -19,6 +19,7 @@ module "athena" {
   enabled_ses    = var.athena.enabled_ses
   name_prefix    = var.name_prefix
   ses_log_bucket = var.athena.ses_log_bucket
+  tags           = var.tags
   workgroup_configuration = {
     enforce_workgroup_configuration    = true
     publish_cloudwatch_metrics_enabled = true
@@ -34,6 +35,4 @@ module "athena" {
   workgroup_description = var.athena.workgroup_description
   workgroup_name        = var.athena.workgroup_name
   workgroup_state       = var.athena.workgroup_state
-
-  tags = var.tags
 }

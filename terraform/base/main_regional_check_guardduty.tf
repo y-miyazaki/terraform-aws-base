@@ -79,10 +79,9 @@ module "lambda_function_guardduty" {
   memory_size                   = 128
   publish                       = false
   runtime                       = "provided.al2023"
+  tags                          = var.tags
   timeout                       = 300
   tracing_mode                  = "PassThrough"
   vpc_security_group_ids        = local.lambda_vpc_security_group_ids[each.value]
   vpc_subnet_ids                = local.lambda_vpc_subnet_ids[each.value]
-
-  tags = var.tags
 }

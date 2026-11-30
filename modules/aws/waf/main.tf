@@ -36,6 +36,7 @@ resource "aws_wafv2_web_acl" "this" {
   description = var.description
   name        = var.name
   scope       = var.scope
+  tags        = var.tags
 
   default_action {
     dynamic "allow" {
@@ -170,8 +171,6 @@ resource "aws_wafv2_web_acl" "this" {
     metric_name                = var.visibility_config.metric_name
     sampled_requests_enabled   = var.visibility_config.sampled_requests_enabled
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

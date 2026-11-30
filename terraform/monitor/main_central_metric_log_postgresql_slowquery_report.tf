@@ -74,10 +74,9 @@ module "lambda_function_postgresql_slowquery" {
   memory_size                   = 1024
   publish                       = false
   runtime                       = "provided.al2023"
+  tags                          = var.tags
   timeout                       = 900
   tracing_mode                  = "PassThrough"
   vpc_security_group_ids        = local.lambda_vpc_security_group_ids["primary"]
   vpc_subnet_ids                = local.lambda_vpc_subnet_ids["primary"]
-
-  tags = var.tags
 }

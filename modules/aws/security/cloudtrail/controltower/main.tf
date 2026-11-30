@@ -116,10 +116,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_1" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -168,10 +167,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_2" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -219,10 +217,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_3" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -271,10 +268,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_4" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -318,10 +314,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_5" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -365,10 +360,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_6" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -412,10 +406,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_7" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -459,10 +452,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_8" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -506,10 +498,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_9" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -553,10 +544,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_10" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -600,10 +590,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_11" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -647,10 +636,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_12" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -694,10 +682,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_13" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -741,10 +728,9 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_14" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = 1
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -789,10 +775,9 @@ resource "aws_cloudwatch_metric_alarm" "console_login_failure" {
   namespace                 = aws_cloudwatch_log_metric_filter.console_login_failure[0].metric_transformation[0].namespace
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = var.console_login_failure_threshold
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -817,10 +802,9 @@ resource "aws_cloudwatch_metric_alarm" "unauthorized_operation_burst" {
   namespace                 = aws_cloudwatch_log_metric_filter.cloudwatch_2[0].metric_transformation[0].namespace
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = var.unauthorized_operation_burst_threshold
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -865,10 +849,9 @@ resource "aws_cloudwatch_metric_alarm" "identity_center_login_failure" {
   namespace                 = aws_cloudwatch_log_metric_filter.identity_center_login_failure[0].metric_transformation[0].namespace
   period                    = 300
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = var.identity_center_login_failure_threshold
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -879,11 +862,11 @@ resource "aws_cloudwatch_metric_alarm" "identity_center_login_failure" {
 module "security_service_disable" {
   source = "../../../_internal/security_service_disable_alarm"
 
+  is_enabled = var.is_enabled
+  region     = local.region
+
   alarm_actions  = aws_sns_topic.this[*].arn
-  is_enabled     = var.is_enabled
   log_group_name = var.cloudtrail_log_group_name
   name_prefix    = var.cloudwatch_name_prefix
-  region         = local.region
-
-  tags = var.tags
+  tags           = var.tags
 }

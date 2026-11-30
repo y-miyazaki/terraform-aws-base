@@ -44,9 +44,8 @@ resource "aws_accessanalyzer_analyzer" "this" {
 
   region        = local.region
   analyzer_name = var.analyzer_name
+  tags          = var.tags
   type          = var.type
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -56,8 +55,8 @@ resource "aws_accessanalyzer_analyzer" "this" {
 resource "aws_accessanalyzer_archive_rule" "this" {
   for_each = local.create ? var.archive_rules : {}
 
-  analyzer_name = aws_accessanalyzer_analyzer.this[0].analyzer_name
   region        = local.region
+  analyzer_name = aws_accessanalyzer_analyzer.this[0].analyzer_name
   rule_name     = each.key
 
   dynamic "filter" {

@@ -21,6 +21,7 @@ resource "aws_resourcegroups_group" "this" {
   region      = local.region
   description = var.description
   name        = var.name
+  tags        = var.tags
 
   dynamic "resource_query" {
     for_each = var.resource_query
@@ -30,6 +31,4 @@ resource "aws_resourcegroups_group" "this" {
       type  = try(resource_query.value.type, null)
     }
   }
-
-  tags = var.tags
 }

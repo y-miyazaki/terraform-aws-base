@@ -66,11 +66,10 @@ resource "aws_cloudwatch_metric_alarm" "authentication_failures" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].authentication_failures.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -92,6 +91,7 @@ resource "aws_cloudwatch_metric_alarm" "cache_hit_rate" {
   datapoints_to_alarm = local.effective_thresholds[each.key].cache_hit_rate.datapoints_to_alarm
   evaluation_periods  = local.effective_thresholds[each.key].cache_hit_rate.evaluation_periods
   ok_actions          = var.ok_actions
+  tags                = var.tags
   threshold           = local.effective_thresholds[each.key].cache_hit_rate.value
   treat_missing_data  = "notBreaching"
 
@@ -123,8 +123,6 @@ resource "aws_cloudwatch_metric_alarm" "cache_hit_rate" {
       stat        = "Sum"
     }
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -152,11 +150,10 @@ resource "aws_cloudwatch_metric_alarm" "command_authorization_failures" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].command_authorization_failures.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -184,11 +181,10 @@ resource "aws_cloudwatch_metric_alarm" "curr_connections" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].curr_connections.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -216,11 +212,10 @@ resource "aws_cloudwatch_metric_alarm" "database_memory_usage_percentage" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].database_memory_usage_percentage.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -248,11 +243,10 @@ resource "aws_cloudwatch_metric_alarm" "engine_cpu_utilization" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].engine_cpu_utilization.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -280,11 +274,10 @@ resource "aws_cloudwatch_metric_alarm" "error_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].error_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -312,11 +305,10 @@ resource "aws_cloudwatch_metric_alarm" "evictions" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].evictions.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 #--------------------------------------------------------------
 # For IamAuthenticationExpirations
@@ -343,11 +335,10 @@ resource "aws_cloudwatch_metric_alarm" "iam_authentication_expirations" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].iam_authentication_expirations.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -375,11 +366,10 @@ resource "aws_cloudwatch_metric_alarm" "iam_authentication_throttling" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].iam_authentication_throttling.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -407,11 +397,10 @@ resource "aws_cloudwatch_metric_alarm" "key_authorization_failures" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].key_authorization_failures.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -439,10 +428,9 @@ resource "aws_cloudwatch_metric_alarm" "memory_fragmentation_ratio" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].memory_fragmentation_ratio.value
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -470,11 +458,10 @@ resource "aws_cloudwatch_metric_alarm" "new_connections" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].new_connections.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -502,11 +489,10 @@ resource "aws_cloudwatch_metric_alarm" "replication_bytes" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].replication_bytes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -534,11 +520,10 @@ resource "aws_cloudwatch_metric_alarm" "replication_lag" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].replication_lag.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -566,10 +551,9 @@ resource "aws_cloudwatch_metric_alarm" "save_in_progress" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].save_in_progress.value
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -597,11 +581,10 @@ resource "aws_cloudwatch_metric_alarm" "successful_read_request_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].successful_read_request_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Microseconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -629,11 +612,10 @@ resource "aws_cloudwatch_metric_alarm" "successful_write_request_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].successful_write_request_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Microseconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -661,11 +643,10 @@ resource "aws_cloudwatch_metric_alarm" "swap_usage" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].swap_usage.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -693,10 +674,9 @@ resource "aws_cloudwatch_metric_alarm" "traffic_management_active" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].traffic_management_active.value
   treat_missing_data        = "notBreaching"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -725,11 +705,10 @@ resource "aws_cloudwatch_metric_alarm" "cpu_utilization" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].cpu_utilization.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -757,11 +736,10 @@ resource "aws_cloudwatch_metric_alarm" "bytes_used_for_cache" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].bytes_used_for_cache.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -789,11 +767,10 @@ resource "aws_cloudwatch_metric_alarm" "freeable_memory" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].freeable_memory.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -821,11 +798,10 @@ resource "aws_cloudwatch_metric_alarm" "cache_hits" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].cache_hits.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -853,11 +829,10 @@ resource "aws_cloudwatch_metric_alarm" "cache_misses" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].cache_misses.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -885,11 +860,10 @@ resource "aws_cloudwatch_metric_alarm" "curr_items" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].curr_items.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -917,11 +891,10 @@ resource "aws_cloudwatch_metric_alarm" "network_bytes_in" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].network_bytes_in.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -949,11 +922,10 @@ resource "aws_cloudwatch_metric_alarm" "network_bytes_out" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].network_bytes_out.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -982,9 +954,8 @@ resource "aws_cloudwatch_metric_alarm" "database_capacity_usage_percentage" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].database_capacity_usage_percentage.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
-
-  tags = var.tags
 }

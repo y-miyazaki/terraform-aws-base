@@ -25,13 +25,12 @@ resource "aws_config_config_rule" "cloudfront-accesslogs-enabled" {
   region      = local.region
   description = "Checks if Amazon CloudFront distributions are configured to capture information from Amazon Simple Storage Service (Amazon S3) server access logs. This rule is NON_COMPLIANT if a CloudFront distribution does not have logging configured."
   name        = "${local.name_prefix}cloudfront-accesslogs-enabled"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "CLOUDFRONT_ACCESSLOGS_ENABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -43,13 +42,12 @@ resource "aws_config_config_rule" "cloudfront-associated-with-waf" {
   region      = local.region
   description = "Checks if Amazon CloudFront distributions are associated with either WAF or WAFv2 web access control lists (ACLs). This rule is NON_COMPLIANT if a CloudFront distribution is not associated with a web ACL."
   name        = "${local.name_prefix}cloudfront-associated-with-waf"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "CLOUDFRONT_ASSOCIATED_WITH_WAF"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -61,13 +59,12 @@ resource "aws_config_config_rule" "cloudfront-custom-ssl-certificate" {
   region      = local.region
   description = "Checks if the certificate associated with an Amazon CloudFront distribution is the default Secure Sockets Layer (SSL) certificate. This rule is NON_COMPLIANT if a CloudFront distribution uses the default SSL certificate."
   name        = "${local.name_prefix}cloudfront-custom-ssl-certificate"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "CLOUDFRONT_CUSTOM_SSL_CERTIFICATE"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -79,13 +76,12 @@ resource "aws_config_config_rule" "cloudfront-default-root-object-configured" {
   region      = local.region
   description = "Checks if an Amazon CloudFront distribution is configured to return a specific object that is the default root object. The rule is NON_COMPLIANT if Amazon CloudFront distribution does not have a default root object configured."
   name        = "${local.name_prefix}cloudfront-default-root-object-configured"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "CLOUDFRONT_DEFAULT_ROOT_OBJECT_CONFIGURED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -97,13 +93,12 @@ resource "aws_config_config_rule" "cloudfront-origin-failover-enabled" {
   region      = local.region
   description = "Checks whether an origin group is configured for the distribution of at least 2 origins in the origin group for Amazon CloudFront. This rule is NON_COMPLIANT if there are no origin groups for the distribution."
   name        = "${local.name_prefix}cloudfront-origin-failover-enabled"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "CLOUDFRONT_ORIGIN_FAILOVER_ENABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -115,13 +110,12 @@ resource "aws_config_config_rule" "cloudfront-sni-enabled" {
   region      = local.region
   description = "Checks if Amazon CloudFront distributions are using a custom SSL certificate and are configured to use SNI to serve HTTPS requests. This rule is NON_COMPLIANT if a custom SSL certificate is associated but the SSL support method is a dedicated IP address."
   name        = "${local.name_prefix}cloudfront-sni-enabled"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "CLOUDFRONT_SNI_ENABLED"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -133,13 +127,12 @@ resource "aws_config_config_rule" "cloudfront-viewer-policy-https" {
   region      = local.region
   description = "Checks whether your Amazon CloudFront distributions use HTTPS (directly or via a redirection). The rule is NON_COMPLIANT if the value of ViewerProtocolPolicy is set to 'allow-all' for the defaultCacheBehavior or for the cacheBehaviors."
   name        = "${local.name_prefix}cloudfront-viewer-policy-https"
+  tags        = var.tags
 
   source {
     owner             = "AWS"
     source_identifier = "CLOUDFRONT_VIEWER_POLICY_HTTPS"
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

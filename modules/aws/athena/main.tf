@@ -45,6 +45,7 @@ resource "aws_athena_workgroup" "this" {
   force_destroy = false
   name          = format("%s%s", var.name_prefix, var.workgroup_name)
   state         = var.workgroup_state
+  tags          = var.tags
 
   configuration {
     bytes_scanned_cutoff_per_query  = try(local.workgroup_configuration.bytes_scanned_cutoff_per_query, null)
@@ -74,8 +75,6 @@ resource "aws_athena_workgroup" "this" {
     }
     requester_pays_enabled = try(local.workgroup_configuration.requester_pays_enabled, null)
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

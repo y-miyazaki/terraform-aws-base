@@ -68,11 +68,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_messages_published" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_messages_published.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -100,11 +99,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_delivered" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_delivered.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -132,11 +130,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_failed" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_failed.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -164,11 +161,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_failed_to_redriv
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_failed_to_redrive_to_dlq.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -196,11 +192,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -228,11 +223,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out_inv
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out_invalid_attributes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -260,11 +254,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out_inv
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out_invalid_message_body.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -292,11 +285,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out_mes
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out_message_attributes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -324,11 +316,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out_mes
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out_message_body.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -356,11 +347,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out_no_
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out_no_message_attributes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -388,11 +378,10 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_redriven_to_dlq"
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_redriven_to_dlq.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -420,11 +409,10 @@ resource "aws_cloudwatch_metric_alarm" "publish_size" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].publish_size.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------

@@ -18,7 +18,6 @@ module "aws_security_access_analyzer" {
   region = each.value
 
   analyzer_name = "${var.name_prefix}${var.security_access_analyzer.aws_accessanalyzer_analyzer.analyzer_name}-${each.value}"
+  tags          = var.tags
   type          = var.security_access_analyzer.aws_accessanalyzer_analyzer.type
-
-  tags = var.tags
 }

@@ -61,6 +61,7 @@ resource "aws_cloudwatch_metric_alarm" "error_4xx" {
   evaluation_periods        = local.effective_thresholds[each.key].error4XX.evaluation_periods
   insufficient_data_actions = var.insufficient_data_actions
   ok_actions                = var.ok_actions
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].error4XX.value
   treat_missing_data        = "notBreaching"
 
@@ -94,8 +95,6 @@ resource "aws_cloudwatch_metric_alarm" "error_4xx" {
       unit        = "Count"
     }
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -118,6 +117,7 @@ resource "aws_cloudwatch_metric_alarm" "error_5xx" {
   evaluation_periods        = local.effective_thresholds[each.key].error5XX.evaluation_periods
   insufficient_data_actions = var.insufficient_data_actions
   ok_actions                = var.ok_actions
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].error5XX.value
   treat_missing_data        = "notBreaching"
 
@@ -151,8 +151,6 @@ resource "aws_cloudwatch_metric_alarm" "error_5xx" {
       unit        = "Count"
     }
   }
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -180,11 +178,10 @@ resource "aws_cloudwatch_metric_alarm" "latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
-
-  tags = var.tags
 }
 
 #--------------------------------------------------------------
@@ -212,9 +209,8 @@ resource "aws_cloudwatch_metric_alarm" "integration_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
+  tags                      = var.tags
   threshold                 = local.effective_thresholds[each.key].integration_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
-
-  tags = var.tags
 }
