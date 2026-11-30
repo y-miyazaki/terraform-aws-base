@@ -1794,7 +1794,7 @@ PATTERN
   ]
   #   aws_s3_bucket = {
   #     bucket        = "aws-cloudtrail"
-  #     force_destroy = true
+  #     force_destroy = false
   #     versioning = [
   #       {
   #         enabled = true
@@ -1923,7 +1923,7 @@ security_config = {
   #   aws_s3_bucket = {
   #     # Random suffix is automatically added to the bucket name.
   #     bucket        = "aws-config"
-  #     force_destroy = true
+  #     force_destroy = false
   #     versioning = [
   #       {
   #         enabled = true
