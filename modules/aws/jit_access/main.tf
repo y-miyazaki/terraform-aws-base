@@ -37,7 +37,8 @@ locals {
 # https://registry.terraform.io/modules/terraform-aws-modules/dynamodb-table/aws/latest
 #--------------------------------------------------------------
 module "dynamodb_table_requests" {
-  source  = "terraform-aws-modules/dynamodb-table/aws"
+  source = "terraform-aws-modules/dynamodb-table/aws"
+  # terraform-aws-modules/dynamodb-table/aws 5.5.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-dynamodb-table/releases
   version = "5.5.2"
 
   region = local.region
@@ -288,7 +289,8 @@ resource "aws_iam_role_policy_attachment" "lambda_vpc" {
 # Lambda: jit-access (single function, action-based routing)
 #--------------------------------------------------------------
 module "lambda_jit_access" {
-  source  = "terraform-aws-modules/lambda/aws"
+  source = "terraform-aws-modules/lambda/aws"
+  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.2"
 
   region = local.region
@@ -321,6 +323,8 @@ module "lambda_jit_access" {
   local_existing_package = "${var.lambda_zip_base_path}/go_jit_access.zip"
   memory_size            = var.lambda_memory_size
   publish                = false
+  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
+  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "provided.al2023"
   tags                   = var.tags
   timeout                = var.lambda_timeout
@@ -342,6 +346,7 @@ resource "aws_api_gateway_rest_api" "slack" {
   # Do not use the TLS 1.3-only policy (SecurityPolicy_TLS13_1_3_2025_09): Slack's slash command request failed with
   # "Request did not complete." (apparently Slack does not connect over TLS 1.3 only). Verified working after deploy with this policy.
   # Keep TLS 1.2 enabled as long as Slack is the caller.
+  # SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09: EOL not published; check supported policies before changing: https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html
   security_policy = "SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09"
   tags            = var.tags
 
@@ -657,7 +662,8 @@ resource "aws_iam_role_policy_attachment" "sfn" {
 }
 
 module "step_functions" {
-  source  = "terraform-aws-modules/step-functions/aws"
+  source = "terraform-aws-modules/step-functions/aws"
+  # terraform-aws-modules/step-functions/aws 5.1.1: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-step-functions/releases
   version = "5.1.1"
 
   create = true

@@ -34,7 +34,8 @@ module "aws_cloudwatch_events_guardduty" {
 module "lambda_function_guardduty" {
   for_each = toset(var.region.targets)
 
-  source  = "terraform-aws-modules/lambda/aws"
+  source = "terraform-aws-modules/lambda/aws"
+  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.2"
 
   create = local.is_enabled_check_guardduty
@@ -78,10 +79,12 @@ module "lambda_function_guardduty" {
   logging_system_log_level      = "WARN"
   memory_size                   = 128
   publish                       = false
-  runtime                       = "provided.al2023"
-  tags                          = var.tags
-  timeout                       = 300
-  tracing_mode                  = "PassThrough"
-  vpc_security_group_ids        = local.lambda_vpc_security_group_ids[each.value]
-  vpc_subnet_ids                = local.lambda_vpc_subnet_ids[each.value]
+  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
+  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  runtime                = "provided.al2023"
+  tags                   = var.tags
+  timeout                = 300
+  tracing_mode           = "PassThrough"
+  vpc_security_group_ids = local.lambda_vpc_security_group_ids[each.value]
+  vpc_subnet_ids         = local.lambda_vpc_subnet_ids[each.value]
 }

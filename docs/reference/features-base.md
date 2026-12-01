@@ -72,7 +72,7 @@ The three security standards addressed:
 
 - AWS Foundational Security Best Practices
 - CIS AWS Foundations Benchmark
-- PCI DSS v3.2.1
+- PCI DSS v4.0.1
 
 The following is the security score when only this Terraform is applied.
 

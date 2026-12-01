@@ -2,7 +2,7 @@
 // Simple HTTP server for Docker container
 // Listens on port 8080 and responds with a plain text message
 // ko publish --local --base-import-paths . && docker images | grep ko.local
-// ./scripts/terraform/aws_upload_ecr.sh -i ko.local/server:latest test-server
+// ./scripts/terraform/aws/upload_ecr.sh -i ko.local/server:latest test-server
 package main
 
 import (

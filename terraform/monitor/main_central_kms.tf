@@ -5,7 +5,8 @@
 # Caller access (synchronous operations) is delegated to IAM policies via the default key policy.
 #--------------------------------------------------------------
 module "kms_key_devops_agent" {
-  source  = "terraform-aws-modules/kms/aws"
+  source = "terraform-aws-modules/kms/aws"
+  # terraform-aws-modules/kms/aws 4.2.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-kms/releases
   version = "4.2.2"
 
   create = local.devops_agent_is_primary && var.kms["monitor_devops_agent"].is_enabled

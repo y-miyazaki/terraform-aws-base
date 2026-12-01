@@ -6,7 +6,8 @@ module "kms_key" {
     for region in var.region.targets : region => var.kms["base"] if try(var.kms["base"].is_enabled, true)
   }
 
-  source  = "terraform-aws-modules/kms/aws"
+  source = "terraform-aws-modules/kms/aws"
+  # terraform-aws-modules/kms/aws 4.2.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-kms/releases
   version = "4.2.2"
 
   region = each.key

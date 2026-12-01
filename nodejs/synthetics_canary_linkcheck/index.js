@@ -1,15 +1,15 @@
-const synthetics = require("Synthetics");
-const log = require("SyntheticsLogger");
-const BrokenLinkCheckerReport = require("BrokenLinkCheckerReport");
-const SyntheticsLink = require("SyntheticsLink");
-const syntheticsLogHelper = require("SyntheticsLogHelper");
+const synthetics = require("@aws/synthetics-puppeteer");
+const log = require("@aws/synthetics-logger");
+const BrokenLinkCheckerReport = require("@aws/synthetics-broken-link-checker-report");
+const SyntheticsLink = require("@aws/synthetics-link");
+const syntheticsLogHelper = require("@aws/synthetics-log-helper");
 const syntheticsConfiguration = synthetics.getConfiguration();
 
 // INSERT URL here
 const urls = process.env.URLS.split(",");
 
 // maximum number of links that would be followed
-const limit = process.env.LIMIT;
+const limit = Number(process.env.LIMIT);
 
 // Captures source page annotated screenshot for each link followed on a page.
 const captureSourcePageScreenshot = true;

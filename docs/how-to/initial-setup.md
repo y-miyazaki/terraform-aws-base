@@ -14,23 +14,22 @@ Common prerequisites before running any Terraform stack (`base`, `management/aud
 
 ## Create State Bucket
 
-Use the provided script to create an S3 bucket with optional random suffix:
+Set `AWS_PROFILE` (or other AWS credentials) in your environment, then use the provided script to create an S3 bucket with optional random suffix:
 
 ```bash
-./scripts/terraform/aws_init_state.sh -r {region} -b {bucket-name} -p {profile} [-s]
+./scripts/terraform/aws/init_state.sh -r {region} -b {bucket-name} [-s]
 ```
 
 | Flag | Description                              |
 | ---- | ---------------------------------------- |
 | `-r` | AWS region (e.g., `ap-northeast-1`)      |
 | `-b` | S3 bucket name                           |
-| `-p` | AWS CLI profile name                     |
 | `-s` | Append random hash suffix to bucket name |
 
 **Example:**
 
 ```bash
-./scripts/terraform/aws_init_state.sh -r ap-northeast-1 -b base-terraform-state- -p default -s
+./scripts/terraform/aws/init_state.sh -r ap-northeast-1 -b base-terraform-state- -s
 # Output: bucket_name: base-terraform-state-xxxxxxxxxx
 ```
 

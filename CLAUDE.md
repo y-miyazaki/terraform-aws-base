@@ -58,6 +58,7 @@ Terraform checks — do NOT run manually:
 - **Secrets**: Never in code — use SSM Parameter Store or Secrets Manager
 - **File naming**: `main_<scope>_<feature>.tf` (e.g., `main_regional_guardduty.tf`)
 - **Notifications**: Follow SNS → Lambda → Slack pattern when adding alerts
+- **Version pins (runtime, engine, platform, TLS/security policy, module, provider, base image)**: Scope: Terraform files (`*.tf`, `*.tfvars`) and Dockerfiles; other files (workflows, `go.mod`, `package.json`, `mise.toml`) are managed by Renovate and excluded. No exceptions within scope. Directly above every version setting (for provider blocks, above `source`), comment the official documentation link and the EOL/deprecation date of the currently pinned version; when no date is published, write `EOL not published`. Update the comment whenever the version changes.
 
 ### tfvars Conventions
 

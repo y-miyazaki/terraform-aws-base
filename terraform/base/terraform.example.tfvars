@@ -2298,11 +2298,15 @@ security_securityhub = {
   # Subscribe to the CIS AWS Foundations Benchmark standard.
   # https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html
   enabled_cis_aws_foundations_benchmark = true
+  # Version of the CIS AWS Foundations Benchmark standard (5.0.0: EOL not published). Supported versions are listed at:
+  # https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html
   cis_aws_foundations_benchmark_version = "5.0.0"
   # Subscribe to the PCI DSS standard.
   # COST CONSIDERATION: Security Hub is billed per security check, so each enabled standard adds cost.
   enabled_pci_dss = true
-  pci_dss_version = "3.2.1"
+  # Version of the PCI DSS standard. 3.2.1 was retired by the PCI SSC on 2024-03-31; 4.0.1 is the version AWS recommends (EOL not published). Supported versions (3.2.1, 4.0.1) are listed at:
+  # https://docs.aws.amazon.com/securityhub/latest/userguide/pci-standard.html
+  pci_dss_version = "4.0.1"
   aws_securityhub_member = {
   }
   # CUSTOMIZE: need to change product_subscription.

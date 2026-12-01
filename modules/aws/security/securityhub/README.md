@@ -41,7 +41,7 @@ No modules.
 | <a name="input_enabled_cis_aws_foundations_benchmark"></a> [enabled\_cis\_aws\_foundations\_benchmark](#input\_enabled\_cis\_aws\_foundations\_benchmark) | (Optional) CIS AWS Foundations Benchmark is valid, set it to true. default is true. | `bool` | `true` | no |
 | <a name="input_enabled_pci_dss"></a> [enabled\_pci\_dss](#input\_enabled\_pci\_dss) | (Optional) PCI DSS is valid, set it to true. default is true. | `bool` | `true` | no |
 | <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | (Optional) A boolean flag to enable/disable SecurityHub. Defaults true. | `bool` | `true` | no |
-| <a name="input_pci_dss_version"></a> [pci\_dss\_version](#input\_pci\_dss\_version) | (Optional) PCI DSS version. Please check https://aws.amazon.com/compliance/pci-dss-level-1-faqs/ | `string` | `"3.2.1"` | no |
+| <a name="input_pci_dss_version"></a> [pci\_dss\_version](#input\_pci\_dss\_version) | (Optional) PCI DSS version. Please check https://docs.aws.amazon.com/securityhub/latest/userguide/pci-standard.html | `string` | `"4.0.1"` | no |
 | <a name="input_region"></a> [region](#input\_region) | (Optional) The region name. | `string` | `null` | no |
 
 ## Outputs

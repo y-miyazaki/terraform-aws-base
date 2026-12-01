@@ -18,7 +18,8 @@ locals {
 }
 
 module "aws_lambda_devops_agent_mcp_slack_reply" {
-  source  = "terraform-aws-modules/lambda/aws"
+  source = "terraform-aws-modules/lambda/aws"
+  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.2"
 
   create = local.devops_agent_mcp_slack_reply_enabled
@@ -55,7 +56,9 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
       resources = [module.kms_key["primary"].key_arn]
     }
   }
-  publish      = false
+  publish = false
+  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
+  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime      = "provided.al2023"
   tags         = var.tags
   timeout      = var.devops_agent.primary.mcp_slack_reply.timeout

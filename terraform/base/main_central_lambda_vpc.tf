@@ -24,7 +24,8 @@ data "aws_availability_zones" "lambda_vpc" {
 }
 
 module "lambda_vpc" {
-  source  = "terraform-aws-modules/vpc/aws"
+  source = "terraform-aws-modules/vpc/aws"
+  # terraform-aws-modules/vpc/aws 6.8.0: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-vpc/releases
   version = "6.8.0"
 
   region = var.region.global

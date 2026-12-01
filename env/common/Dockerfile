@@ -1,6 +1,7 @@
 #--------------------------------------------------------------
 # base build image
 #--------------------------------------------------------------
+# Go 1.27: no fixed EOL date; each Go major release is supported until two newer major releases exist. Check before upgrading: https://go.dev/doc/devel/release#policy
 FROM mcr.microsoft.com/devcontainers/go:1.27@sha256:74f45fc4c2abe0de9a9acdb4225ffb3e58e6b28f9af2e209afaa8920a3d3b623
 #--------------------------------------------------------------
 # ARG

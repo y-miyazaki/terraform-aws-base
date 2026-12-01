@@ -53,10 +53,12 @@ module "aws_synthetics_canary" {
         active_tracing     = false
       }
     ]
-    runtime_version = "syn-nodejs-puppeteer-11.0"
+    # syn-nodejs-puppeteer-19.1: not in the deprecated list as of 2026-12-01 (no deprecation date published).
+    # Check before upgrading: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Runtime_Support_Policy.html
+    runtime_version = "syn-nodejs-puppeteer-19.1"
     # ZIP file path based on function name (heartbeat or linkcheck)
     # Updated package structure for syn-nodejs-puppeteer-11.0+: index.js at root level
-    # https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_WritingCanary_Nodejs.html#CloudWatch_Synthetics_Canaries_package
+    # https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_WritingCanary_Nodejs_Pup.html#CloudWatch_Synthetics_Canaries_package
     zip_file = data.archive_file.synthetics_canary[each.key].output_path
     }
   )

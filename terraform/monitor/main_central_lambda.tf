@@ -24,7 +24,8 @@ locals {
 # https://registry.terraform.io/modules/terraform-aws-modules/lambda/aws/latest
 #--------------------------------------------------------------
 module "aws_lambda_create_lambda_kinesis_data_firehose_cloudwatch_logs_processor" {
-  source  = "terraform-aws-modules/lambda/aws"
+  source = "terraform-aws-modules/lambda/aws"
+  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.2"
 
   region = var.region.primary
@@ -61,9 +62,11 @@ module "aws_lambda_create_lambda_kinesis_data_firehose_cloudwatch_logs_processor
   # Each invocation gunzips, JSON-parses and base64-encodes a whole Firehose transformation buffer (up to ~6MB) at once,
   # so memory usage scales with the Firehose transfer (buffer) size. 256MB was at its limit and caused Runtime.OutOfMemory/timeouts; with a 256KB buffer the observed peak is ~366MB, hence 512MB.
   # If the Firehose transfer (buffer) size is increased, review this memory size as well.
-  memory_size            = 512
-  publish                = false
-  runtime                = "nodejs24.x"
+  memory_size = 512
+  publish     = false
+  # Node.js 26 (nodejs26.x): Lambda deprecation date 2029-04-30 (block create 2029-06-01 / block update 2029-07-01).
+  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  runtime                = "nodejs26.x"
   source_path            = local.nodejs_lambda_source_path["kinesis_data_firehose_cloudwatch_logs_processor"]
   tags                   = var.tags
   timeout                = 300
@@ -78,7 +81,8 @@ module "aws_lambda_create_lambda_kinesis_data_firehose_cloudwatch_logs_processor
 # https://registry.terraform.io/modules/terraform-aws-modules/lambda/aws/latest
 #--------------------------------------------------------------
 module "aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena" {
-  source  = "terraform-aws-modules/lambda/aws"
+  source = "terraform-aws-modules/lambda/aws"
+  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.2"
 
   region = var.region.primary
@@ -115,11 +119,13 @@ module "aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena" {
   logging_system_log_level      = "WARN"
   memory_size                   = 128
   publish                       = false
-  runtime                       = "nodejs24.x"
-  source_path                   = local.nodejs_lambda_source_path["s3_notification_s3_object_created_for_athena"]
-  tags                          = var.tags
-  timeout                       = 300
-  tracing_mode                  = "PassThrough"
-  vpc_security_group_ids        = local.lambda_vpc_security_group_ids["primary"]
-  vpc_subnet_ids                = local.lambda_vpc_subnet_ids["primary"]
+  # Node.js 26 (nodejs26.x): Lambda deprecation date 2029-04-30 (block create 2029-06-01 / block update 2029-07-01).
+  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  runtime                = "nodejs26.x"
+  source_path            = local.nodejs_lambda_source_path["s3_notification_s3_object_created_for_athena"]
+  tags                   = var.tags
+  timeout                = 300
+  tracing_mode           = "PassThrough"
+  vpc_security_group_ids = local.lambda_vpc_security_group_ids["primary"]
+  vpc_subnet_ids         = local.lambda_vpc_subnet_ids["primary"]
 }

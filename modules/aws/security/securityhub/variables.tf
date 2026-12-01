@@ -46,7 +46,8 @@ variable "enabled_cis_aws_foundations_benchmark" {
 variable "cis_aws_foundations_benchmark_version" {
   type        = string
   description = "(Optional) CIS AWS Foundations Benchmark version. Please check https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
-  default     = "5.0.0"
+  # 5.0.0: EOL not published; check before upgrading: https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html
+  default = "5.0.0"
 }
 
 variable "enabled_pci_dss" {
@@ -57,8 +58,9 @@ variable "enabled_pci_dss" {
 
 variable "pci_dss_version" {
   type        = string
-  description = "(Optional) PCI DSS version. Please check https://aws.amazon.com/compliance/pci-dss-level-1-faqs/"
-  default     = "3.2.1"
+  description = "(Optional) PCI DSS version. Please check https://docs.aws.amazon.com/securityhub/latest/userguide/pci-standard.html"
+  # 4.0.1: EOL not published (3.2.1 was retired by the PCI SSC on 2024-03-31); check before upgrading: https://docs.aws.amazon.com/securityhub/latest/userguide/pci-standard.html
+  default = "4.0.1"
 }
 
 variable "aws_securityhub_action_target" {

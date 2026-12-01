@@ -52,7 +52,8 @@ resource "aws_scheduler_schedule" "budgets" {
 #--------------------------------------------------------------
 # tfsec:ignore:aws-lambda-enable-tracing
 module "lambda_function_budgets" {
-  source  = "terraform-aws-modules/lambda/aws"
+  source = "terraform-aws-modules/lambda/aws"
+  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.2"
 
   create = var.budgets.is_enabled
@@ -96,10 +97,12 @@ module "lambda_function_budgets" {
   logging_system_log_level      = "WARN"
   memory_size                   = 128
   publish                       = false
-  runtime                       = "provided.al2023"
-  tags                          = var.tags
-  timeout                       = 300
-  tracing_mode                  = "PassThrough"
-  vpc_security_group_ids        = var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? [module.lambda_vpc.default_security_group_id] : [var.common_lambda.vpc.exists.security_group_id] : []
-  vpc_subnet_ids                = var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? module.lambda_vpc.private_subnets : var.common_lambda.vpc.exists.private_subnets : []
+  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
+  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  runtime                = "provided.al2023"
+  tags                   = var.tags
+  timeout                = 300
+  tracing_mode           = "PassThrough"
+  vpc_security_group_ids = var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? [module.lambda_vpc.default_security_group_id] : [var.common_lambda.vpc.exists.security_group_id] : []
+  vpc_subnet_ids         = var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? module.lambda_vpc.private_subnets : var.common_lambda.vpc.exists.private_subnets : []
 }

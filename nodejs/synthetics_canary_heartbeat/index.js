@@ -1,8 +1,8 @@
 const { URL } = require("url");
-const synthetics = require("Synthetics");
-const log = require("SyntheticsLogger");
+const synthetics = require("@aws/synthetics-puppeteer");
+const log = require("@aws/synthetics-logger");
 const syntheticsConfiguration = synthetics.getConfiguration();
-const syntheticsLogHelper = require("SyntheticsLogHelper");
+const syntheticsLogHelper = require("@aws/synthetics-log-helper");
 
 const loadBlueprint = async function () {
     const urls = process.env.URLS.split(",");
@@ -24,10 +24,31 @@ const loadBlueprint = async function () {
         restrictedUrlParameters: [], // Values of these url parameters will be redacted from logs and reports
     });
 
+    // Count hostname occurrences (case-insensitive)
+    const hostnameCounts = new Map();
+    const hostnameCounters = new Map();
+    urls.forEach((url) => {
+        try {
+            const hostname = new URL(url).hostname.toLowerCase();
+            hostnameCounts.set(
+                hostname,
+                (hostnameCounts.get(hostname) || 0) + 1,
+            );
+        } catch (e) {
+            // Invalid URLs will be handled in loadUrl
+        }
+    });
+
     let page = await synthetics.getPage();
 
     for (const url of urls) {
-        await loadUrl(page, url, takeScreenshot);
+        await loadUrl(
+            page,
+            url,
+            takeScreenshot,
+            hostnameCounts,
+            hostnameCounters,
+        );
     }
 };
 
@@ -43,12 +64,28 @@ const resetPage = async function (page) {
     }
 };
 
-const loadUrl = async function (page, url, takeScreenshot) {
+const loadUrl = async function (
+    page,
+    url,
+    takeScreenshot,
+    hostnameCounts,
+    hostnameCounters,
+) {
     let stepName = null;
     let domcontentloaded = false;
 
     try {
-        stepName = new URL(url).hostname;
+        const hostname = new URL(url).hostname;
+        const lowerHostname = hostname.toLowerCase();
+        const count = hostnameCounts.get(lowerHostname) || 1;
+
+        if (count > 1) {
+            const counter = (hostnameCounters.get(lowerHostname) || 0) + 1;
+            hostnameCounters.set(lowerHostname, counter);
+            stepName = hostname + "_" + counter;
+        } else {
+            stepName = hostname;
+        }
     } catch (e) {
         const errorString = `Error parsing url: ${url}. ${e}`;
         log.error(errorString);
@@ -78,7 +115,7 @@ const loadUrl = async function (page, url, takeScreenshot) {
             const status = response.status();
             const statusText = response.statusText();
 
-            logResponseString = `Response from url: ${sanitizedUrl}  Status: ${status}  Status Text: ${statusText}`;
+            const logResponseString = `Response from url: ${sanitizedUrl}  Status: ${status}  Status Text: ${statusText}`;
 
             //If the response status code is not a 2xx success code
             if (response.status() < 200 || response.status() > 299) {

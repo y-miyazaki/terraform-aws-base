@@ -31,7 +31,8 @@ module "aws_cloudwatch_events_ec2" {
 #--------------------------------------------------------------
 # tfsec:ignore:aws-lambda-enable-tracing
 module "lambda_function_cloudwatch_event_ec2" {
-  source  = "terraform-aws-modules/lambda/aws"
+  source = "terraform-aws-modules/lambda/aws"
+  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.2"
 
   create = var.cloudwatch_event_ec2.is_enabled
@@ -75,10 +76,12 @@ module "lambda_function_cloudwatch_event_ec2" {
   logging_system_log_level      = "WARN"
   memory_size                   = 128
   publish                       = false
-  runtime                       = "provided.al2023"
-  tags                          = var.tags
-  timeout                       = 300
-  tracing_mode                  = "PassThrough"
-  vpc_security_group_ids        = local.lambda_vpc_security_group_ids["primary"]
-  vpc_subnet_ids                = local.lambda_vpc_subnet_ids["primary"]
+  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
+  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  runtime                = "provided.al2023"
+  tags                   = var.tags
+  timeout                = 300
+  tracing_mode           = "PassThrough"
+  vpc_security_group_ids = local.lambda_vpc_security_group_ids["primary"]
+  vpc_subnet_ids         = local.lambda_vpc_subnet_ids["primary"]
 }

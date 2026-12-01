@@ -40,7 +40,8 @@ module "aws_sns_subscription_lambda_metric" {
 module "aws_lambda_create_lambda_metric" {
   for_each = local.monitor_regions
 
-  source  = "terraform-aws-modules/lambda/aws"
+  source = "terraform-aws-modules/lambda/aws"
+  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.2"
 
   region = each.value
@@ -84,12 +85,14 @@ module "aws_lambda_create_lambda_metric" {
   logging_system_log_level      = "WARN"
   memory_size                   = 128
   publish                       = false
-  runtime                       = "provided.al2023"
-  tags                          = var.tags
-  timeout                       = 300
-  tracing_mode                  = "PassThrough"
-  vpc_security_group_ids        = local.lambda_vpc_security_group_ids[each.key]
-  vpc_subnet_ids                = local.lambda_vpc_subnet_ids[each.key]
+  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
+  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  runtime                = "provided.al2023"
+  tags                   = var.tags
+  timeout                = 300
+  tracing_mode           = "PassThrough"
+  vpc_security_group_ids = local.lambda_vpc_security_group_ids[each.key]
+  vpc_subnet_ids         = local.lambda_vpc_subnet_ids[each.key]
 }
 
 #--------------------------------------------------------------
@@ -130,7 +133,8 @@ module "aws_sns_subscription_lambda_log" {
 module "aws_lambda_create_lambda_log" {
   for_each = local.monitor_regions
 
-  source  = "terraform-aws-modules/lambda/aws"
+  source = "terraform-aws-modules/lambda/aws"
+  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.2"
 
   region = each.value
@@ -173,10 +177,12 @@ module "aws_lambda_create_lambda_log" {
   logging_system_log_level      = "WARN"
   memory_size                   = 128
   publish                       = false
-  runtime                       = "provided.al2023"
-  tags                          = var.tags
-  timeout                       = 300
-  tracing_mode                  = "PassThrough"
-  vpc_security_group_ids        = local.lambda_vpc_security_group_ids[each.key]
-  vpc_subnet_ids                = local.lambda_vpc_subnet_ids[each.key]
+  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
+  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  runtime                = "provided.al2023"
+  tags                   = var.tags
+  timeout                = 300
+  tracing_mode           = "PassThrough"
+  vpc_security_group_ids = local.lambda_vpc_security_group_ids[each.key]
+  vpc_subnet_ids         = local.lambda_vpc_subnet_ids[each.key]
 }

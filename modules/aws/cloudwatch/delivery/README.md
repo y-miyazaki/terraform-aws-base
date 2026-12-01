@@ -12,7 +12,6 @@ This module creates CloudWatch Logs subscription filters and Kinesis Firehose de
 - Optional server-side encryption with KMS
 - Automatic name transformation for log groups
 - S3 object keys follow `<prefix>/AWSLogs/<account-id>/cloudwatchlogs/<region>/<delivery stream name>/YYYY/MM/DD/HH/` (AWS native log delivery layout), so same-named log groups in different regions do not mix
-- To move objects delivered under the previous layout (`<prefix>/<delivery stream name>/...`), use `scripts/terraform/aws_migrate_firehose_log_prefix.sh`
 
 ## Usage
 

@@ -94,7 +94,8 @@ resource "aws_api_gateway_stage" "this" {
 # For CSP report handler
 #--------------------------------------------------------------
 module "aws_lambda_create_lambda_report_csp" {
-  source  = "terraform-aws-modules/lambda/aws"
+  source = "terraform-aws-modules/lambda/aws"
+  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.2"
 
   create = var.is_enabled
@@ -131,12 +132,14 @@ module "aws_lambda_create_lambda_report_csp" {
   logging_system_log_level                = "WARN"
   memory_size                             = 128
   publish                                 = false
-  runtime                                 = "provided.al2023"
-  tags                                    = var.tags
-  timeout                                 = 300
-  tracing_mode                            = "PassThrough"
-  vpc_security_group_ids                  = length(var.vpc_config) > 0 ? try(var.vpc_config[0]["security_group_ids"], []) : []
-  vpc_subnet_ids                          = length(var.vpc_config) > 0 ? try(var.vpc_config[0]["subnet_ids"], []) : []
+  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
+  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  runtime                = "provided.al2023"
+  tags                   = var.tags
+  timeout                = 300
+  tracing_mode           = "PassThrough"
+  vpc_security_group_ids = length(var.vpc_config) > 0 ? try(var.vpc_config[0]["security_group_ids"], []) : []
+  vpc_subnet_ids         = length(var.vpc_config) > 0 ? try(var.vpc_config[0]["subnet_ids"], []) : []
 }
 
 #--------------------------------------------------------------
