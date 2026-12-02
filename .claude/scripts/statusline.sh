@@ -3,7 +3,9 @@
 # Awesome Statusline - DEFAULT Mode
 # ============================================================================
 # Line 1: 🤖 Model | 🎨 Style | 📂 path 🌿(branch)✅
-# Line 2: 🧠 Context bar % (size) │ 🪙 Token In/Out │ 5H │ 7D
+# Line 2: 🧠 Context bar % (used/size) │ 5H │ 7D
+# Line 3: 🪙 Output last │ 💰 session $ │ 📊 Session In · Cache Write · Cache Read · Out
+#         (cost/session parts only when the payload/transcript provides them)
 # % numbers use gradient end color + Bold
 # ============================================================================
 # v2.1.1 - Updated from v2.1.0
@@ -24,6 +26,8 @@ CONTEXT_SIZE=$(echo "$input" | jq -r '.context_window.context_window_size // 200
 CURRENT_USAGE=$(echo "$input" | jq -r '.context_window.current_usage // null')
 TOTAL_INPUT_RAW=$(echo "$input" | jq -r '.context_window.total_input_tokens // empty')
 TOTAL_OUTPUT_RAW=$(echo "$input" | jq -r '.context_window.total_output_tokens // empty')
+TRANSCRIPT_PATH=$(echo "$input" | jq -r '.transcript_path // empty')
+COST_USD=$(echo "$input" | jq -r '.cost.total_cost_usd // empty')
 OUTPUT_STYLE=$(echo "$input" | jq -r '.output_style.name // ""')
 
 # Rate limits (official API - available for Pro/Max subscribers)
@@ -231,11 +235,42 @@ fi
 CTX_BAR=$(generate_bar "$CONTEXT_PERCENT" 10 "context")
 CTX_END_COLOR=$(get_context_gradient_color "$CONTEXT_PERCENT")
 CTX_SIZE_LABEL=$(format_compact_tokens "$CONTEXT_SIZE")
-CTX_DISPLAY="🧠 ${C_PINK}Context${RESET} ${CTX_BAR} ${BOLD}\033[38;2;${CTX_END_COLOR}m${CONTEXT_PERCENT}%${RESET} ${C_SUBTEXT}(${CTX_SIZE_LABEL})${RESET}"
+CTX_USED_LABEL=$(format_compact_tokens "$TOTAL_INPUT_RAW")
+CTX_DISPLAY="🧠 ${C_PINK}Context${RESET} ${CTX_BAR} ${BOLD}\033[38;2;${CTX_END_COLOR}m${CONTEXT_PERCENT}%${RESET} ${C_SUBTEXT}(${CTX_USED_LABEL}/${CTX_SIZE_LABEL})${RESET}"
 
-TOKEN_IN=$(format_compact_tokens "$TOTAL_INPUT_RAW")
-TOKEN_OUT=$(format_compact_tokens "$TOTAL_OUTPUT_RAW")
-TOKEN_DISPLAY="🪙 ${C_SUBTEXT}Token${RESET} ${C_TOKEN_IN}In ${BOLD}${TOKEN_IN}${RESET} ${C_TOKEN_OUT}Out ${BOLD}${TOKEN_OUT}${RESET}"
+# Token: "last" = output of the most recent response (total_output_tokens is NOT cumulative).
+TOKEN_LAST_OUT=$(format_compact_tokens "$TOTAL_OUTPUT_RAW")
+TOKEN_DISPLAY="🪙 ${C_SUBTEXT}Output${RESET} ${C_TOKEN_OUT}last ${BOLD}${TOKEN_LAST_OUT}${RESET}"
+# cost.total_cost_usd: client-side estimate at list price for the whole session (resets on /clear).
+if [[ -n $COST_USD ]]; then
+    TOKEN_DISPLAY="${TOKEN_DISPLAY} │ 💰 ${C_SUBTEXT}session${RESET} ${C_TOKEN_IN}${BOLD}\$$(printf '%.2f' "$COST_USD")${RESET}"
+fi
+
+# Session usage totals summed from the transcript (main + subagents). One response is written as
+# several JSONL lines with the same message.id, so take the max per id for each field.
+# Prints "<input> <cache_write> <cache_read> <output>", or nothing when no transcript is available.
+session_usage_totals() {
+    local transcript="$1"
+    [[ -z $transcript || ! -f $transcript ]] && return
+    local files=("$transcript")
+    local sub_dir="${transcript%.jsonl}/subagents"
+    compgen -G "$sub_dir/*.jsonl" > /dev/null && files+=("$sub_dir"/*.jsonl)
+    # -R + fromjson?: skip a half-written last line instead of aborting the whole sum.
+    jq -rRn '[inputs | fromjson? | select(.type == "assistant" and .message.usage and .message.id)
+        | {id: .message.id, u: .message.usage}]
+        | group_by(.id)
+        | map({i: (map(.u.input_tokens // 0) | max),
+               w: (map(.u.cache_creation_input_tokens // 0) | max),
+               r: (map(.u.cache_read_input_tokens // 0) | max),
+               o: (map(.u.output_tokens // 0) | max)})
+        | "\(map(.i) | add // 0) \(map(.w) | add // 0) \(map(.r) | add // 0) \(map(.o) | add // 0)"' \
+        "${files[@]}" 2> /dev/null
+}
+LINE3="$TOKEN_DISPLAY"
+read -r S_IN S_CW S_CR S_OUT <<< "$(session_usage_totals "$TRANSCRIPT_PATH")"
+if [[ -n ${S_OUT:-} ]]; then
+    LINE3="${LINE3} │ 📊 ${C_SUBTEXT}Session${RESET} ${C_TOKEN_IN}In ${BOLD}$(format_compact_tokens "$S_IN")${RESET} ${C_SUBTEXT}·${RESET} ${C_TOKEN_IN}Cache Write ${BOLD}$(format_compact_tokens "$S_CW")${RESET} ${C_SUBTEXT}·${RESET} ${C_TOKEN_IN}Cache Read ${BOLD}$(format_compact_tokens "$S_CR")${RESET} ${C_SUBTEXT}·${RESET} ${C_TOKEN_OUT}Out ${BOLD}$(format_compact_tokens "$S_OUT")${RESET}"
+fi
 
 # Format 5H reset as "1h2m"
 format_time_remaining() {
@@ -289,7 +324,7 @@ if [[ -n $FIVE_HOUR_PCT ]]; then
     FIVE_DISPLAY="${C_LAVENDER}5H${RESET} ${FIVE_BAR} ${BOLD}\033[38;2;${FIVE_END_COLOR}m${FIVE_HOUR}%${RESET} (${FIVE_RESET_FMT})"
     SEVEN_DISPLAY="${C_YELLOW}7D${RESET} ${SEVEN_BAR} ${BOLD}\033[38;2;${SEVEN_END_COLOR}m${SEVEN_DAY}%${RESET} (${SEVEN_RESET_FMT})"
 
-    LINE2="${CTX_DISPLAY} │ ${TOKEN_DISPLAY} │ ${FIVE_DISPLAY} │ ${SEVEN_DISPLAY}"
+    LINE2="${CTX_DISPLAY} │ ${FIVE_DISPLAY} │ ${SEVEN_DISPLAY}"
 else
     FIVE_BAR=$(generate_bar 0 10 "5h")
     SEVEN_BAR=$(generate_bar 0 10 "7d")
@@ -297,7 +332,7 @@ else
     SEVEN_END_COLOR=$(get_usage_7d_gradient_color 0)
     FIVE_DISPLAY="${C_LAVENDER}5H${RESET} ${FIVE_BAR} ${BOLD}\033[38;2;${FIVE_END_COLOR}m0%${RESET}"
     SEVEN_DISPLAY="${C_YELLOW}7D${RESET} ${SEVEN_BAR} ${BOLD}\033[38;2;${SEVEN_END_COLOR}m0%${RESET}"
-    LINE2="${CTX_DISPLAY} │ ${TOKEN_DISPLAY} │ ${FIVE_DISPLAY} │ ${SEVEN_DISPLAY} ${C_OVERLAY}(loading..)${RESET}"
+    LINE2="${CTX_DISPLAY} │ ${FIVE_DISPLAY} │ ${SEVEN_DISPLAY} ${C_OVERLAY}(loading..)${RESET}"
 fi
 
 # ============================================================================
@@ -305,3 +340,4 @@ fi
 # ============================================================================
 printf "%b%b\n" "$LINE1" "$CLR"
 printf "%b%b\n" "$LINE2" "$CLR"
+printf "%b%b\n" "$LINE3" "$CLR"

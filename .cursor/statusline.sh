@@ -3,7 +3,7 @@
 # Awesome Statusline — Cursor CLI
 # ============================================================================
 # Line 1: 🤖 Model | 🎨 Style | 📂 path 🌿(branch)✅
-# Line 2: 🧠 Context bar % │ 🪙 Token In/Out [| 5H / 7D when rate_limits present]
+# Line 2: 🧠 Context bar % (used/size) │ 🪙 Output last [| 5H / 7D when rate_limits present]
 # Design aligned with .claude/scripts/statusline.sh; fields omitted when absent.
 # ============================================================================
 
@@ -53,7 +53,6 @@ C_LAVENDER="\033[38;2;180;190;254m"
 C_YELLOW="\033[38;2;249;226;175m"
 C_LATTE_GREEN="\033[38;2;64;160;43m"
 C_LATTE_YELLOW="\033[38;2;223;142;29m"
-C_TOKEN_IN="\033[38;2;137;180;250m"
 C_TOKEN_OUT="\033[38;2;250;179;135m"
 
 # ============================================================================
@@ -261,11 +260,13 @@ fi
 CTX_BAR=$(generate_bar "$CONTEXT_PERCENT" 10 "context")
 CTX_END_COLOR=$(get_context_gradient_color "$CONTEXT_PERCENT")
 CTX_SIZE_LABEL=$(format_compact_tokens "$CONTEXT_SIZE")
-CTX_DISPLAY="🧠 ${C_PINK}Context${RESET} ${CTX_BAR} ${BOLD}\033[38;2;${CTX_END_COLOR}m${CONTEXT_PERCENT}%${RESET} ${C_SUBTEXT}(${CTX_SIZE_LABEL})${RESET}"
+CTX_USED_LABEL=$(format_compact_tokens "$TOTAL_INPUT_RAW")
+CTX_DISPLAY="🧠 ${C_PINK}Context${RESET} ${CTX_BAR} ${BOLD}\033[38;2;${CTX_END_COLOR}m${CONTEXT_PERCENT}%${RESET} ${C_SUBTEXT}(${CTX_USED_LABEL}/${CTX_SIZE_LABEL})${RESET}"
 
-TOKEN_IN=$(format_compact_tokens "$TOTAL_INPUT_RAW")
-TOKEN_OUT=$(format_compact_tokens "$TOTAL_OUTPUT_RAW")
-TOKEN_DISPLAY="🪙 ${C_SUBTEXT}Token${RESET} ${C_TOKEN_IN}In ${BOLD}${TOKEN_IN}${RESET} ${C_TOKEN_OUT}Out ${BOLD}${TOKEN_OUT}${RESET}"
+# Token: total_output_tokens is the most recent response only (not cumulative). No session total:
+# the Cursor transcript JSONL carries no token usage and the payload has no cost field.
+TOKEN_LAST_OUT=$(format_compact_tokens "$TOTAL_OUTPUT_RAW")
+TOKEN_DISPLAY="🪙 ${C_SUBTEXT}Output${RESET} ${C_TOKEN_OUT}last ${BOLD}${TOKEN_LAST_OUT}${RESET}"
 
 if [[ -n $FIVE_HOUR_PCT ]]; then
     FIVE_HOUR=$(printf '%.0f' "$FIVE_HOUR_PCT")

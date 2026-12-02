@@ -50,6 +50,18 @@ locals {
             "arn:aws:bedrock:*::foundation-model/*",
           ]
         },
+        # Note: KMS key access required for writing to CloudWatch Logs encrypted with the root key
+        {
+          Sid    = "AllowKMSCloudWatchLogs"
+          Effect = "Allow"
+          Action = [
+            "kms:Decrypt",
+            "kms:GenerateDataKey*",
+          ]
+          Resource = [
+            module.kms_key["root"].key_arn,
+          ]
+        },
         {
           Sid    = "AllowOrganizationsDescribeAccount"
           Effect = "Allow"
