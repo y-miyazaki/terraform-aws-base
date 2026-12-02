@@ -42,7 +42,7 @@ module "aws_lambda_create_lambda_metric" {
 
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.2"
+  version = "8.13.3"
 
   region = each.value
 
@@ -135,7 +135,7 @@ module "aws_lambda_create_lambda_log" {
 
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.2"
+  version = "8.13.3"
 
   region = each.value
 

@@ -45,7 +45,7 @@ resource "aws_scheduler_schedule" "trusted_advisor" {
 module "lambda_function_trusted_advisor" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.2"
+  version = "8.13.3"
 
   create = var.trusted_advisor.is_enabled
   region = var.region.global

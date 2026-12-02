@@ -67,7 +67,7 @@ module "aws_cloudwatch_alarm_cloudtrail" {
 module "lambda_function_cloudtrail" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.2"
+  version = "8.13.3"
 
   create = var.security_cloudtrail.is_enabled
   region = var.region.primary
