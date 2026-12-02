@@ -34,7 +34,7 @@ permissions:
 
 jobs:
   nodejs-ci:
-    uses: y-miyazaki/config/.github/workflows/ci-nodejs.yaml@5cd3a9ecf11f734c914dec8de79db3cb88f9a3a0 # v1.11.4
+    uses: y-miyazaki/config/.github/workflows/ci-nodejs.yaml@1e236bd61359d4d7f84b3e4ae96e8ebf6245040c # v1.11.5
     with:
       search_paths: nodejs
     permissions:
