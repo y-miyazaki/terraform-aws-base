@@ -7,7 +7,7 @@
 #     -h, --help           Display this help message
 #     -v, --verbose        Enable verbose output
 #     -d, --dry-run        Show what would be done without executing
-#     -e, --environment    Environment name (dev, qa, stg, prd) (required)
+#     -e, --environment    Environment name (dev,stg,prd) (required)
 #     -t, --db-type        Database type (pgsql, pgsql11, mysql, redshift) (default: pgsql11)
 #     -n, --db-name        Database name (required)
 #     -s, --schema-name    Schema name to document (optional: if not specified, uses -all to document all schemas)
@@ -110,7 +110,7 @@ Usage: $(basename "$0") [options]
 Description: Generate database schema documentation using SchemaSpy via AWS Bastion and Secrets Manager.
 
 Required Options:
-  -e, --environment    Environment name (dev, qa, stg, prd)
+  -e, --environment    Environment name (dev,stg,prd)
   -n, --db-name        Database name
 
 Optional Options:

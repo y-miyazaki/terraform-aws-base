@@ -9,7 +9,7 @@
 #     run    Manually trigger a specific EventBridge rule
 #   options:
 #     -h, --help             Display this help message
-#     -e, --env ENV          Target environment: dev, qa, stg, prd (default: dev)
+#     -e, --env ENV          Target environment: dev,stg,prd (default: dev)
 #     -n, --rule-name NAME   EventBridge rule name to trigger (required for run action)
 #     -p, --path PATH        Path to ECS scheduled task directory (required)
 #     -r, --region REGION    AWS region (default: auto-detected via aws configure get region)
@@ -89,7 +89,7 @@ Actions:
 
 Options:
   -h, --help             Display this help message
-  -e, --env ENV          Target environment: dev, qa, stg, prd (default: dev)
+  -e, --env ENV          Target environment: dev,stg,prd (default: dev)
   -n, --rule-name NAME   EventBridge rule name to trigger (required for run action)
   -p, --path PATH        Path to ECS scheduled task directory (required)
   -r, --region REGION    AWS region (default: auto-detected via aws configure)

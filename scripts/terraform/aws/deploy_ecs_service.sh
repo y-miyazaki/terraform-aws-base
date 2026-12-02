@@ -9,7 +9,7 @@
 #     verify   Verify ECS service configuration
 #   options:
 #     -h, --help             Display this help message
-#     -e, --env ENV          Target environment: dev, qa, stg, prd (default: dev)
+#     -e, --env ENV          Target environment: dev,stg,prd (default: dev)
 #     -p, --path PATH        Path to ECS service directory (required)
 #     -r, --region REGION    AWS region (default: auto-detected via aws configure get region)
 #
@@ -82,7 +82,7 @@ Actions:
 
 Options:
   -h, --help             Display this help message
-  -e, --env ENV          Target environment: dev, qa, stg, prd (default: dev)
+  -e, --env ENV          Target environment: dev,stg,prd (default: dev)
   -p, --path PATH        Path to ECS service directory (required)
   -r, --region REGION    AWS region (default: auto-detected via aws configure)
 
