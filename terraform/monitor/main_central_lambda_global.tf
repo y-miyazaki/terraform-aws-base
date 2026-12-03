@@ -7,7 +7,7 @@
 module "aws_lambda_create_lambda_kinesis_data_firehose_cloudwatch_logs_processor_us_east_1" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.2"
+  version = "8.13.3"
 
   create = local.is_enabled_global
   region = "us-east-1"
@@ -78,7 +78,7 @@ module "aws_lambda_create_lambda_kinesis_data_firehose_cloudwatch_logs_processor
 module "aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena_us_east_1" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.2"
+  version = "8.13.3"
 
   create = local.is_enabled_global
   region = "us-east-1"

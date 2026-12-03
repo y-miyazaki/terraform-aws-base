@@ -72,7 +72,7 @@ module "lambda_function_config" {
 
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.2"
+  version = "8.13.3"
 
   create = local.is_enabled_security_config
   region = each.value

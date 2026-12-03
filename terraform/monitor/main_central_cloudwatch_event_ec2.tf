@@ -33,7 +33,7 @@ module "aws_cloudwatch_events_ec2" {
 module "lambda_function_cloudwatch_event_ec2" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.2"
+  version = "8.13.3"
 
   create = var.cloudwatch_event_ec2.is_enabled
   region = var.region.primary
