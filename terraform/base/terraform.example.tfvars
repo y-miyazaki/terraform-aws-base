@@ -2123,6 +2123,11 @@ security_guardduty = {
   # https://docs.aws.amazon.com/guardduty/latest/APIReference/API_DetectorFeatureConfiguration.html
   # COST CONSIDERATION: each enabled feature is billed separately.
   aws_guardduty_detector_feature = {
+    # AI_PROTECTION detects threats to Amazon Bedrock and SageMaker AI workloads (anomalous invocations, cost harvesting, prompt injection).
+    # https://docs.aws.amazon.com/guardduty/latest/ug/ai-protection.html
+    AI_PROTECTION = {
+      status = "ENABLED"
+    }
     EBS_MALWARE_PROTECTION = {
       status = "ENABLED"
     }

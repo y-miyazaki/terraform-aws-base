@@ -31,16 +31,16 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_admin_account_id"></a> [admin\_account\_id](#input\_admin\_account\_id) | AWS account ID to designate as the Macie organization admin account | `string` | n/a | yes |
-| <a name="input_auto_enable"></a> [auto\_enable](#input\_auto\_enable) | Whether to enable Macie automatically for new organization members | `bool` | `true` | no |
+| <a name="input_admin_account_id"></a> [admin\_account\_id](#input\_admin\_account\_id) | (Required) AWS account ID to designate as the Macie organization admin account | `string` | n/a | yes |
+| <a name="input_auto_enable"></a> [auto\_enable](#input\_auto\_enable) | (Optional) Whether to enable Macie automatically for new organization members | `bool` | `true` | no |
 | <a name="input_classification_jobs"></a> [classification\_jobs](#input\_classification\_jobs) | (Optional) List of classification job configurations. Each item requires name, job\_type, and s3\_job\_definition. | `any` | `[]` | no |
-| <a name="input_finding_publishing_frequency"></a> [finding\_publishing\_frequency](#input\_finding\_publishing\_frequency) | Frequency for publishing Macie findings. Valid values are FIFTEEN\_MINUTES, ONE\_HOUR, SIX\_HOURS. | `string` | `"FIFTEEN_MINUTES"` | no |
+| <a name="input_finding_publishing_frequency"></a> [finding\_publishing\_frequency](#input\_finding\_publishing\_frequency) | (Optional) Frequency for publishing Macie findings. Valid values are FIFTEEN\_MINUTES, ONE\_HOUR, SIX\_HOURS. | `string` | `"FIFTEEN_MINUTES"` | no |
 | <a name="input_findings_filters"></a> [findings\_filters](#input\_findings\_filters) | (Optional) List of findings filter configurations. Each item requires name, action, and finding\_criteria. | `any` | `[]` | no |
-| <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | Whether to enable Macie organization configuration | `bool` | `false` | no |
-| <a name="input_is_enabled_admin"></a> [is\_enabled\_admin](#input\_is\_enabled\_admin) | Whether to enable Macie organization admin account designation | `bool` | `false` | no |
+| <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | (Optional) Whether to enable Macie organization configuration | `bool` | `false` | no |
+| <a name="input_is_enabled_admin"></a> [is\_enabled\_admin](#input\_is\_enabled\_admin) | (Optional) Whether to enable Macie organization admin account designation | `bool` | `false` | no |
 | <a name="input_region"></a> [region](#input\_region) | (Optional) AWS region. Defaults to provider region. | `string` | `null` | no |
-| <a name="input_status"></a> [status](#input\_status) | Status for the Macie account. Valid values are ENABLED or PAUSED. | `string` | `"ENABLED"` | no |
-| <a name="input_tags"></a> [tags](#input\_tags) | Tags to apply to classification jobs and findings filters | `map(string)` | `{}` | no |
+| <a name="input_status"></a> [status](#input\_status) | (Optional) Status for the Macie account. Valid values are ENABLED or PAUSED. | `string` | `"ENABLED"` | no |
+| <a name="input_tags"></a> [tags](#input\_tags) | (Optional) Tags to apply to classification jobs and findings filters | `map(string)` | `{}` | no |
 
 ## Outputs
 

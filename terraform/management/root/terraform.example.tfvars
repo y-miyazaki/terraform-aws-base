@@ -593,3 +593,49 @@ jit_access = {
   }
   timezone = "UTC"
 }
+
+#--------------------------------------------------------------
+# IAM Identity Center
+# Groups, users, permission sets and account assignments managed by the aws-ia/iam-identity-center module.
+# Existing Identity Center objects are not imported. Reference them with existing_* and manage only new ones here.
+# The Identity Center instance must exist in region.primary.
+# Customer managed policies are not supported here; use AWS managed policies.
+#--------------------------------------------------------------
+identity_center = {
+  # CUSTOMIZE: Set to true to manage the objects below. Verify with terraform plan that existing assignments are unchanged.
+  is_enabled = false
+  # Assign a group or user to AWS accounts with permission sets. principal_type: GROUP or USER.
+  # principal_idp INTERNAL: the principal is created in this file (sso_groups / sso_users) and principal_name is its map key.
+  # principal_idp EXTERNAL: the principal is an existing group listed in existing_sso_groups, and its map key must equal principal_name (GROUP only).
+  account_assignments = {
+    # example = {
+    #   account_ids     = ["123456789012"]
+    #   permission_sets = ["ViewOnlyAccess"]
+    #   principal_idp   = "INTERNAL"
+    #   principal_name  = "Audit"
+    #   principal_type  = "GROUP"
+    # }
+  }
+  # Existing permission sets referenced by name (not managed).
+  existing_permission_sets = {}
+  # Existing groups referenced by name (not managed).
+  existing_sso_groups = {}
+  # Permission sets backed by AWS managed policies. session_duration is ISO 8601 (max PT12H).
+  permission_sets = {
+    # ViewOnlyAccess = {
+    #   aws_managed_policies = ["arn:aws:iam::aws:policy/job-function/ViewOnlyAccess"]
+    #   description          = "Provides AWS view only permissions."
+    #   session_duration     = "PT3H"
+    #   tags                 = { ManagedBy = "Terraform" }
+    # }
+  }
+  # Groups created in the Identity Store.
+  sso_groups = {
+    # Audit = {
+    #   group_description = "Audit IAM Identity Center Group"
+    #   group_name        = "Audit"
+    # }
+  }
+  # Users created in the Identity Store. Keep personal data out of the example file.
+  sso_users = {}
+}

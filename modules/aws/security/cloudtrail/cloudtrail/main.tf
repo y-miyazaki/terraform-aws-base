@@ -193,6 +193,8 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_2" {
 # (CloudWatch.3) Provides a CloudWatch Log Metric Filter resource.
 # https://docs.aws.amazon.com/securityhub/latest/userguide/cloudwatch-controls.html#cloudwatch-3-remediation
 #--------------------------------------------------------------
+# NOTE: Intentionally disabled (count = 0). CloudWatch.3 (console sign-in without MFA) is not used
+# because MFA is no longer part of this baseline. Do not enable without revisiting that decision.
 resource "aws_cloudwatch_log_metric_filter" "cloudwatch_3" {
   count = 0
 
@@ -214,6 +216,8 @@ PATTERN
 # (CloudWatch.3) Provides a CloudWatch Metric Alarm resource.
 # https://docs.aws.amazon.com/securityhub/latest/userguide/cloudwatch-controls.html#cloudwatch-3-remediation
 #--------------------------------------------------------------
+# NOTE: Intentionally disabled (count = 0). CloudWatch.3 (console sign-in without MFA) is not used
+# because MFA is no longer part of this baseline. Do not enable without revisiting that decision.
 resource "aws_cloudwatch_metric_alarm" "cloudwatch_3" {
   count = 0
 

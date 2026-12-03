@@ -113,25 +113,31 @@ module "aws_lambda_create_lambda_report_csp" {
       statement_id_prefix = null
     }
   } : {}
-  architectures                           = ["arm64"]
-  attach_network_policy                   = length(var.vpc_config) > 0
-  cloudwatch_logs_kms_key_id              = try(var.lambda_function_aws_cloudwatch_log_group.kms_key_id, null)
-  cloudwatch_logs_retention_in_days       = try(var.lambda_function_aws_cloudwatch_log_group.retention_in_days, null)
-  create_current_version_allowed_triggers = false
-  create_package                          = false
-  create_role                             = false
-  description                             = "This program sends the result of report csp to Slack."
-  environment_variables                   = var.lambda_function_environment
-  function_name                           = "${var.name_prefix}report-csp"
-  handler                                 = "report_csp"
-  lambda_role                             = var.role_arn
-  layers                                  = []
-  local_existing_package                  = "${path.module}/../../../../lambda/outputs/api/go_report_csp.zip"
-  logging_application_log_level           = "WARN"
-  logging_log_format                      = "JSON"
-  logging_system_log_level                = "WARN"
-  memory_size                             = 128
-  publish                                 = false
+  architectures                     = ["arm64"]
+  attach_network_policy             = length(var.vpc_config) > 0
+  cloudwatch_logs_kms_key_id        = try(var.lambda_function_aws_cloudwatch_log_group.kms_key_id, null)
+  cloudwatch_logs_retention_in_days = try(var.lambda_function_aws_cloudwatch_log_group.retention_in_days, null)
+  # create_async_event_config is set on every Lambda by policy; it only takes effect for asynchronous invocations.
+  # This function is invoked synchronously by API Gateway (AWS_PROXY), so the values below have no effect.
+  create_async_event_config                   = true
+  create_current_version_allowed_triggers     = false
+  create_package                              = false
+  create_role                                 = false
+  create_unqualified_alias_async_event_config = false
+  description                                 = "This program sends the result of report csp to Slack."
+  environment_variables                       = var.lambda_function_environment
+  function_name                               = "${var.name_prefix}report-csp"
+  handler                                     = "report_csp"
+  lambda_role                                 = var.role_arn
+  layers                                      = []
+  local_existing_package                      = "${path.module}/../../../../lambda/outputs/api/go_report_csp.zip"
+  logging_application_log_level               = "WARN"
+  logging_log_format                          = "JSON"
+  logging_system_log_level                    = "WARN"
+  maximum_event_age_in_seconds                = 21600
+  maximum_retry_attempts                      = 2
+  memory_size                                 = 128
+  publish                                     = false
   # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
   # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "provided.al2023"

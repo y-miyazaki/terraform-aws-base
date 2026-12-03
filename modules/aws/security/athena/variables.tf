@@ -15,7 +15,7 @@ variable "region" {
 
 variable "workgroup" {
   type        = string
-  description = "(Option) Name of the WorkGroup(primary)."
+  description = "(Optional) (Option) Name of the WorkGroup(primary)."
   default     = "primary"
 }
 

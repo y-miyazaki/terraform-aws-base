@@ -61,10 +61,12 @@ module "aws_iam_switch_role_to" {
 # Output
 #--------------------------------------------------------------
 output "iam_user_login_profile" {
-  value     = module.aws_iam_user_group.iam_user_login_profile
-  sensitive = true
+  description = "IAM user login profiles keyed by user (sensitive)"
+  value       = module.aws_iam_user_group.iam_user_login_profile
+  sensitive   = true
 }
 output "iam_access_key" {
-  value     = module.aws_iam_user_group.iam_access_key
-  sensitive = true
+  description = "IAM access keys keyed by user (sensitive)"
+  value       = module.aws_iam_user_group.iam_access_key
+  sensitive   = true
 }

@@ -1,15 +1,15 @@
 variable "tags" {
-  description = "Tags applied to all resources through the AWS provider default_tags (e.g. env, service)"
+  description = "(Required) Tags applied to all resources through the AWS provider default_tags (e.g. env, service)"
   type        = map(any)
 }
 
 variable "name_prefix" {
-  description = "Prefix attached to resource names to identify the project and environment (e.g. base- gives base-lambda)"
+  description = "(Required) Prefix attached to resource names to identify the project and environment (e.g. base- gives base-lambda)"
   type        = string
 }
 
 variable "region" {
-  description = "Region configuration for multi-region deployment"
+  description = "(Required) Region configuration for multi-region deployment"
   type = object({
     global  = string
     primary = string
@@ -27,7 +27,7 @@ variable "region" {
 
 variable "cloudwatch_log_group" {
   description = <<-EOT
-    Common CloudWatch Log Group configuration for all services.
+    (Required) Common CloudWatch Log Group configuration for all services.
 
     Priority order (higher priority overrides lower):
     1. var.cloudwatch_log_group.override.<service_name>.retention_in_days (highest priority)
@@ -73,7 +73,7 @@ variable "cloudwatch_log_group" {
 
 variable "slack" {
   description = <<-EOT
-    Common Slack configuration for all Lambda functions.
+    (Required) Common Slack configuration for all Lambda functions.
 
     Priority order (higher priority overrides lower):
     1. var.slack.override.<function_name> (highest priority)
@@ -124,163 +124,163 @@ variable "slack" {
 }
 
 variable "kms" {
-  description = "KMS customer managed keys keyed by purpose : is_enabled, description, deletion_window_in_days"
+  description = "(Required) KMS customer managed keys keyed by purpose : is_enabled, description, deletion_window_in_days"
   type        = any
 }
 
 variable "common_lambda" {
-  description = "Common Lambda configuration for all monitor Lambda functions (vpc: run in a VPC, create_vpc or use an existing one via exists/new)"
+  description = "(Required) Common Lambda configuration for all monitor Lambda functions (vpc: run in a VPC, create_vpc or use an existing one via exists/new)"
   type        = any
 }
 
 variable "common_log" {
-  description = "Common log storage configuration (e.g. s3_application_log: S3 bucket for application logs)"
+  description = "(Required) Common log storage configuration (e.g. s3_application_log: S3 bucket for application logs)"
   type        = any
 }
 
 variable "delivery_log" {
-  description = "CloudWatch Logs delivery to S3 in the primary region (is_enabled, log group auto-discovery with include/exclude lists)"
+  description = "(Required) CloudWatch Logs delivery to S3 in the primary region (is_enabled, log group auto-discovery with include/exclude lists)"
   type        = any
 }
 
 variable "delivery_log_us_east_1" {
-  description = "CloudWatch Logs delivery to S3 in the global region (region.global); effective only when region.global differs from region.primary"
+  description = "(Required) CloudWatch Logs delivery to S3 in the global region (region.global); effective only when region.global differs from region.primary"
   type        = any
 }
 
 variable "metric_log_application" {
   type        = any
-  description = "CloudWatch Logs (Application) resources on AWS"
+  description = "(Required) CloudWatch Logs (Application) resources on AWS"
 }
 
 variable "metric_log_application_report" {
   type        = any
-  description = "CloudWatch Logs (Application) errors report resources on AWS"
+  description = "(Required) CloudWatch Logs (Application) errors report resources on AWS"
 }
 
 variable "metric_log_waf" {
   type        = any
-  description = "CloudWatch Logs (WAF) resources on AWS"
+  description = "(Required) CloudWatch Logs (WAF) resources on AWS"
 }
 
 variable "metric_log_waf_us_east_1" {
   type        = any
-  description = "CloudWatch Logs (WAF) resources on AWS in us-east-1"
+  description = "(Required) CloudWatch Logs (WAF) resources on AWS in us-east-1"
 }
 
 variable "metric_log_mysql_slowquery" {
   type        = any
-  description = "CloudWatch Logs (MySQL slow query) resources on AWS"
+  description = "(Required) CloudWatch Logs (MySQL slow query) resources on AWS"
 }
 
 variable "metric_log_postgresql" {
   type        = any
-  description = "CloudWatch Logs (PostgreSQL) resources on AWS"
+  description = "(Required) CloudWatch Logs (PostgreSQL) resources on AWS"
 }
 
 variable "metric_log_postgresql_slowquery" {
   type        = any
-  description = "CloudWatch Logs (PostgreSQL slow query) resources on AWS"
+  description = "(Required) CloudWatch Logs (PostgreSQL slow query) resources on AWS"
 }
 
 variable "metric_log_postgresql_slowquery_report" {
   type        = any
-  description = "CloudWatch Logs (PostgreSQL slow query) report resources on AWS"
+  description = "(Required) CloudWatch Logs (PostgreSQL slow query) report resources on AWS"
 }
 
 variable "metric_resource_api_gateway" {
   type        = any
-  description = "CloudWatch metric resource(API Gateway) resources on AWS"
+  description = "(Required) CloudWatch metric resource(API Gateway) resources on AWS"
 }
 
 variable "metric_resource_cloudfront" {
   type        = any
-  description = "CloudWatch metric resource(CloudFront) resources on AWS"
+  description = "(Required) CloudWatch metric resource(CloudFront) resources on AWS"
 }
 
 variable "metric_resource_ec2" {
   type        = any
-  description = "CloudWatch metric resource(EC2) resources on AWS"
+  description = "(Required) CloudWatch metric resource(EC2) resources on AWS"
 }
 
 variable "metric_resource_ecs_container_insights" {
   type        = any
-  description = "CloudWatch metric resource(ECS/ContainerInsights) resources on AWS"
+  description = "(Required) CloudWatch metric resource(ECS/ContainerInsights) resources on AWS"
 }
 
 variable "metric_resource_elasticache" {
   type        = any
-  description = "CloudWatch event(ElastiCache) resources on AWS"
+  description = "(Required) CloudWatch event(ElastiCache) resources on AWS"
 }
 
 variable "metric_resource_elb" {
   type        = any
-  description = "CloudWatch metric resource(ELB - ALB/NLB) resources on AWS"
+  description = "(Required) CloudWatch metric resource(ELB - ALB/NLB) resources on AWS"
 }
 
 variable "metric_resource_eventbridge_scheduler" {
   type        = any
-  description = "CloudWatch event(EventBridge Scheduler) resources on AWS"
+  description = "(Required) CloudWatch event(EventBridge Scheduler) resources on AWS"
 }
 
 variable "metric_resource_lambda" {
   type        = any
-  description = "CloudWatch event(Lambda) resources on AWS"
+  description = "(Required) CloudWatch event(Lambda) resources on AWS"
 }
 
 variable "metric_resource_nat_gateway" {
   type        = any
-  description = "CloudWatch metric resource(NAT Gateway) resources on AWS"
+  description = "(Required) CloudWatch metric resource(NAT Gateway) resources on AWS"
 }
 
 variable "metric_resource_rds_cluster" {
   type        = any
-  description = "CloudWatch metric resource(RDS) resources on AWS"
+  description = "(Required) CloudWatch metric resource(RDS) resources on AWS"
 }
 
 variable "metric_resource_redshift" {
   type        = any
-  description = "CloudWatch event(Redshift) resources on AWS"
+  description = "(Required) CloudWatch event(Redshift) resources on AWS"
 }
 
 variable "metric_resource_ses" {
   type        = any
-  description = "CloudWatch event(SES) resources on AWS"
+  description = "(Required) CloudWatch event(SES) resources on AWS"
 }
 
 variable "metric_resource_sns" {
   type        = any
-  description = "CloudWatch event(SNS) resources on AWS"
+  description = "(Required) CloudWatch event(SNS) resources on AWS"
 }
 
 variable "metric_resource_sqs" {
   type        = any
-  description = "CloudWatch event(SQS) resources on AWS"
+  description = "(Required) CloudWatch event(SQS) resources on AWS"
 }
 
 variable "cloudwatch_event_ec2" {
   type        = any
-  description = "CloudWatch event(EC2) resources on AWS"
+  description = "(Required) CloudWatch event(EC2) resources on AWS"
 }
 
 variable "metric_synthetics_canary" {
   type        = any
-  description = "Synthetics canary resources on AWS. Map of function name to configuration (e.g., heartbeat, linkcheck)"
+  description = "(Required) Synthetics canary resources on AWS. Map of function name to configuration (e.g., heartbeat, linkcheck)"
 }
 
 variable "athena" {
   type        = any
-  description = "Athena resources on AWS"
+  description = "(Required) Athena resources on AWS"
 }
 
 variable "report_csp" {
   type        = any
-  description = "API Gateway resources on AWS"
+  description = "(Required) API Gateway resources on AWS"
 }
 
 variable "eventbridge" {
   type        = any
-  description = "EventBridge resources on AWS"
+  description = "(Required) EventBridge resources on AWS"
 }
 
 variable "devops_agent" {

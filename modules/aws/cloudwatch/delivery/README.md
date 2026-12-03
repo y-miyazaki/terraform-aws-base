@@ -292,7 +292,7 @@ No direct resources are created by this module. All resources are managed by sub
 | <a name="input_create_auto_log_group_names"></a> [create\_auto\_log\_group\_names](#input\_create\_auto\_log\_group\_names) | (Optional) Builds a list of log group name to automatically set log\_group\_names. If this is true, the log\_group\_names setting will be ignored. | `bool` | `false` | no |
 | <a name="input_distribution"></a> [distribution](#input\_distribution) | (Optional) Distribution method for the subscription filter. | `string` | `"Random"` | no |
 | <a name="input_filter_pattern"></a> [filter\_pattern](#input\_filter\_pattern) | (Optional) Filter pattern for the CloudWatch Logs subscription filter. | `string` | `""` | no |
-| <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | (Required) Enable or disable the log delivery resources. | `bool` | `true` | no |
+| <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | (Optional) Enable or disable the log delivery resources. | `bool` | `true` | no |
 | <a name="input_lambda_processor_arn"></a> [lambda\_processor\_arn](#input\_lambda\_processor\_arn) | (Optional) ARN of the Lambda function for processing logs in Kinesis Firehose. If null, processing is disabled. | `string` | `null` | no |
 | <a name="input_log_group_names"></a> [log\_group\_names](#input\_log\_group\_names) | (Optional) If create\_auto\_log\_group\_names is set to false, List of CloudWatch Log Group names to subscribe. | `list(string)` | `[]` | no |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | (Required) Name prefix for all resources. | `string` | n/a | yes |

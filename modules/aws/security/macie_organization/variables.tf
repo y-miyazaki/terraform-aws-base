@@ -1,34 +1,34 @@
 variable "is_enabled" {
-  description = "Whether to enable Macie organization configuration"
+  description = "(Optional) Whether to enable Macie organization configuration"
   type        = bool
   default     = false
 }
 
 variable "is_enabled_admin" {
-  description = "Whether to enable Macie organization admin account designation"
+  description = "(Optional) Whether to enable Macie organization admin account designation"
   type        = bool
   default     = false
 }
 
 variable "admin_account_id" {
-  description = "AWS account ID to designate as the Macie organization admin account"
+  description = "(Required) AWS account ID to designate as the Macie organization admin account"
   type        = string
 }
 
 variable "auto_enable" {
-  description = "Whether to enable Macie automatically for new organization members"
+  description = "(Optional) Whether to enable Macie automatically for new organization members"
   type        = bool
   default     = true
 }
 
 variable "status" {
-  description = "Status for the Macie account. Valid values are ENABLED or PAUSED."
+  description = "(Optional) Status for the Macie account. Valid values are ENABLED or PAUSED."
   type        = string
   default     = "ENABLED"
 }
 
 variable "finding_publishing_frequency" {
-  description = "Frequency for publishing Macie findings. Valid values are FIFTEEN_MINUTES, ONE_HOUR, SIX_HOURS."
+  description = "(Optional) Frequency for publishing Macie findings. Valid values are FIFTEEN_MINUTES, ONE_HOUR, SIX_HOURS."
   type        = string
   default     = "FIFTEEN_MINUTES"
 }
@@ -46,7 +46,7 @@ variable "findings_filters" {
 }
 
 variable "tags" {
-  description = "Tags to apply to classification jobs and findings filters"
+  description = "(Optional) Tags to apply to classification jobs and findings filters"
   type        = map(string)
   default     = {}
 }

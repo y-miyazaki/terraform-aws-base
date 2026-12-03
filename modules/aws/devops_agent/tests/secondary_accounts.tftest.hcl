@@ -23,7 +23,7 @@ variables {
   }
   secondary_accounts = {
     dev = { account_id = "111111111111", role_name = "DevOpsAgentRole-SecondaryAccount" }
-    qa  = { account_id = "222222222222", role_name = "DevOpsAgentRole-SecondaryAccount" }
+    stg = { account_id = "222222222222", role_name = "DevOpsAgentRole-SecondaryAccount" }
   }
 }
 

@@ -11,6 +11,11 @@ terraform {
       source  = "hashicorp/aws"
       version = ">= 6.0.0, < 7.0.0"
     }
+    awscc = {
+      # hashicorp/awscc provider constraint: EOL not published; check before upgrading: https://registry.terraform.io/providers/hashicorp/awscc/latest
+      source  = "hashicorp/awscc"
+      version = ">= 1.104.0, < 2.0.0"
+    }
   }
   backend "s3" {
   }
@@ -22,4 +27,9 @@ provider "aws" {
   default_tags {
     tags = var.tags
   }
+}
+
+# AWS Cloud Control provider — declared in the required_providers of the aws-ia/iam-identity-center module.
+provider "awscc" {
+  region = var.region.primary
 }

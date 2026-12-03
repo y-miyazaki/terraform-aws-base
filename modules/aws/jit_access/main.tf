@@ -298,9 +298,14 @@ module "lambda_jit_access" {
   architectures                     = ["arm64"]
   cloudwatch_logs_kms_key_id        = var.kms_key_arn
   cloudwatch_logs_retention_in_days = var.lambda_log_retention_days
-  create_package                    = false
-  create_role                       = false
-  description                       = "JIT Access: Slack handler, grant/revoke access, cleanup checker"
+  # create_async_event_config is set on every Lambda by policy; it only takes effect for asynchronous invocations.
+  # This function is invoked synchronously by API Gateway and Step Functions (values have no effect there) and asynchronously by EventBridge Scheduler (cleanup).
+  # The role policy also allows lambda:InvokeFunction on this function itself (statement LambdaInvoke); the invocation type of that path is not verified.
+  create_async_event_config                   = true
+  create_package                              = false
+  create_role                                 = false
+  create_unqualified_alias_async_event_config = false
+  description                                 = "JIT Access: Slack handler, grant/revoke access, cleanup checker"
   environment_variables = merge(
     {
       APPROVER_CHANNEL_ID  = var.slack.approver_channel_id
@@ -317,12 +322,14 @@ module "lambda_jit_access" {
     },
     var.slack.workflow_secret != null ? { WORKFLOW_SECRET = var.slack.workflow_secret } : {},
   )
-  function_name          = "${var.name_prefix}jit-access"
-  handler                = "jit_access"
-  lambda_role            = aws_iam_role.lambda.arn
-  local_existing_package = "${var.lambda_zip_base_path}/go_jit_access.zip"
-  memory_size            = var.lambda_memory_size
-  publish                = false
+  function_name                = "${var.name_prefix}jit-access"
+  handler                      = "jit_access"
+  lambda_role                  = aws_iam_role.lambda.arn
+  local_existing_package       = "${var.lambda_zip_base_path}/go_jit_access.zip"
+  maximum_event_age_in_seconds = 21600
+  maximum_retry_attempts       = 2
+  memory_size                  = var.lambda_memory_size
+  publish                      = false
   # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
   # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "provided.al2023"
@@ -807,6 +814,8 @@ resource "aws_iam_role_policy_attachment" "scheduler" {
   role       = aws_iam_role.scheduler.name
 }
 
+# NOTE: target dead_letter_config is intentionally omitted for now (no DLQ consumer or alarm exists yet).
+# Failed invocations are retried per retry_policy and then dropped. Add a DLQ with a depth alarm to enable.
 resource "aws_scheduler_schedule" "cleanup" {
   region              = local.region
   group_name          = "default"
@@ -820,6 +829,10 @@ resource "aws_scheduler_schedule" "cleanup" {
     arn      = module.lambda_jit_access.lambda_function_arn
     role_arn = aws_iam_role.scheduler.arn
     input    = jsonencode({ action = "cleanup" })
+    retry_policy {
+      maximum_event_age_in_seconds = 3600
+      maximum_retry_attempts       = 3
+    }
   }
 }
 

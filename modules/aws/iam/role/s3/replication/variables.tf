@@ -31,7 +31,7 @@ variable "aws_iam_policy" {
       path = optional(string)
     }
   )
-  description = "(Required) Provides an IAM policy."
+  description = "(Optional) Provides an IAM policy."
   default = {
     description = "IAM policy for S3 replication."
     name        = "s3-replication-policy"

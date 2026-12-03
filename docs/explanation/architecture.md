@@ -8,7 +8,7 @@ Multi-account AWS Organization with delegated administration for security servic
 
 - **Root account** — Organization management, billing
 - **Audit account** — Delegated admin for security services (SecurityHub, GuardDuty, Access Analyzer, Inspector2)
-- **Workload accounts** — Per-environment (dev/qa/stg/prd) or per-project
+- **Workload accounts** — Per-environment (dev/stg/prd) or per-project
 - **Log Archive account** — Centralized log storage
 
 To check actual account IDs and profiles, refer to `~/.aws/config` or the credentials file specified in the project.

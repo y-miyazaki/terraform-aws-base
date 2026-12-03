@@ -9,7 +9,7 @@ variable "name_prefix" {
 }
 
 variable "region" {
-  description = "Region configuration for multi-region deployment"
+  description = "(Required) Region configuration for multi-region deployment"
   type = object({
     global  = string
     primary = string
@@ -27,7 +27,7 @@ variable "region" {
 
 variable "cloudwatch_log_group" {
   description = <<-EOT
-    Common CloudWatch Log Group configuration for all services.
+    (Required) Common CloudWatch Log Group configuration for all services.
 
     Priority order (higher priority overrides lower):
     1. var.cloudwatch_log_group.override.<service_name>.retention_in_days (highest priority)
@@ -67,7 +67,7 @@ variable "cloudwatch_log_group" {
 
 variable "slack" {
   description = <<-EOT
-    Common Slack configuration for all Lambda functions.
+    (Required) Common Slack configuration for all Lambda functions.
 
     Priority order (higher priority overrides lower):
     1. var.slack.override.<function_name> (highest priority)
@@ -267,7 +267,7 @@ variable "security_cloudtrail" {
 
 variable "jit_access" {
   description = <<-EOT
-    JIT (Just-In-Time) privileged access configuration.
+    (Required) JIT (Just-In-Time) privileged access configuration.
     Manages temporary IAM Identity Center Permission Set assignments via Slack.
   EOT
   type = object({
@@ -297,4 +297,64 @@ variable "jit_access" {
     # Timezone for Lambda (TZ environment variable).
     timezone = optional(string, "UTC")
   })
+}
+
+variable "identity_center" {
+  description = <<-EOT
+    (Required) IAM Identity Center configuration managed by the aws-ia/iam-identity-center module.
+    Only the listed groups, users, permission sets and account assignments are managed; existing ones are referenced with the existing_* maps and are not imported.
+    The Identity Center instance must exist in region.primary (the Identity Center home Region).
+  EOT
+  type = object({
+    is_enabled = bool
+    # Account assignments (group or user -> permission sets -> AWS accounts).
+    account_assignments = optional(map(object({
+      account_ids     = list(string)
+      permission_sets = list(string)
+      principal_idp   = optional(string, "INTERNAL")
+      principal_name  = string
+      principal_type  = string
+    })), {})
+    # Existing permission sets referenced by name (not managed).
+    existing_permission_sets = optional(map(object({
+      permission_set_name = string
+    })), {})
+    # Existing groups referenced by name (not managed).
+    existing_sso_groups = optional(map(object({
+      group_name = string
+    })), {})
+    # Permission sets backed by AWS managed policies.
+    permission_sets = optional(map(object({
+      aws_managed_policies = optional(list(string), [])
+      description          = optional(string)
+      session_duration     = optional(string, "PT1H")
+      tags                 = optional(map(string), {})
+    })), {})
+    # Groups created in the Identity Store.
+    sso_groups = optional(map(object({
+      group_description = optional(string)
+      group_name        = string
+    })), {})
+    # Users created in the Identity Store (personal data; keep out of the example file).
+    sso_users = optional(map(object({
+      email            = string
+      family_name      = string
+      given_name       = string
+      group_membership = list(string)
+      user_name        = string
+    })), {})
+  })
+
+  validation {
+    condition = alltrue([
+      for a in values(var.identity_center.account_assignments) : contains(["GROUP", "USER"], a.principal_type) && contains(["INTERNAL", "EXTERNAL"], a.principal_idp) && !(a.principal_type == "USER" && a.principal_idp == "EXTERNAL")
+    ])
+    error_message = "account_assignments.principal_type must be GROUP or USER, and principal_idp must be INTERNAL or EXTERNAL. USER with EXTERNAL is not supported because existing users are not passed to the module."
+  }
+  validation {
+    condition = alltrue(flatten([
+      for a in values(var.identity_center.account_assignments) : [for id in a.account_ids : can(regex("^[0-9]{12}$", id))]
+    ]))
+    error_message = "account_assignments.account_ids must be 12-digit AWS account IDs."
+  }
 }

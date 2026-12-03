@@ -42,5 +42,5 @@ No modules.
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_sns_topic_arn"></a> [sns\_topic\_arn](#output\_sns\_topic\_arn) | n/a |
+| <a name="output_sns_topic_arn"></a> [sns\_topic\_arn](#output\_sns\_topic\_arn) | ARN of the SNS topic for GuardDuty notifications (null when the module is disabled) |
 <!-- END_TF_DOCS -->

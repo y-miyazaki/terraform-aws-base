@@ -65,6 +65,8 @@ locals {
 #--------------------------------------------------------------
 # Provides an EventBridge Scheduler Schedule resource for DISABLE (stop ECS task rule).
 #--------------------------------------------------------------
+# NOTE: target dead_letter_config is intentionally omitted for now (no DLQ consumer or alarm exists yet).
+# Failed invocations are retried per retry_policy and then dropped. Add a DLQ with a depth alarm to enable.
 resource "aws_scheduler_schedule" "stop" {
   for_each = {
     for k, v in local.final_schedules : k => v
@@ -98,6 +100,8 @@ resource "aws_scheduler_schedule" "stop" {
 #--------------------------------------------------------------
 # Provides an EventBridge Scheduler Schedule resource for ENABLE (start ECS task rule).
 #--------------------------------------------------------------
+# NOTE: target dead_letter_config is intentionally omitted for now (no DLQ consumer or alarm exists yet).
+# Failed invocations are retried per retry_policy and then dropped. Add a DLQ with a depth alarm to enable.
 resource "aws_scheduler_schedule" "start" {
   for_each = {
     for k, v in local.final_schedules : k => v

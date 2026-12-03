@@ -91,6 +91,8 @@ resource "aws_sns_topic_policy" "this" {
 # - sns (reshaped into a Chatbot custom notification)
 # https://docs.aws.amazon.com/chatbot/latest/adminguide/custom-notifs.html
 #--------------------------------------------------------------
+# NOTE: dead_letter_config is intentionally omitted for now (no DLQ consumer or alarm exists yet).
+# Delivery failures are retried per retry_policy and then dropped. Add a DLQ with a depth alarm to enable.
 resource "aws_cloudwatch_event_target" "sns_publish" {
   count = var.is_enabled ? 1 : 0
 

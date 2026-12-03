@@ -3,7 +3,7 @@
 #--------------------------------------------------------------
 variable "region" {
   type        = string
-  description = "AWS region where Inspector2 will be enabled. Defaults to provider region."
+  description = "(Optional) AWS region where Inspector2 will be enabled. Defaults to provider region."
   default     = null
 }
 
@@ -15,6 +15,6 @@ variable "is_enabled" {
 
 variable "resource_types" {
   type        = list(string)
-  description = "(Required) Type of resources to scan. Valid values are EC2, ECR, LAMBDA, LAMBDA_CODE, CODE_REPOSITORY."
+  description = "(Optional) Type of resources to scan. Valid values are EC2, ECR, LAMBDA, LAMBDA_CODE, CODE_REPOSITORY."
   default     = ["EC2", "ECR", "LAMBDA", "LAMBDA_CODE"]
 }

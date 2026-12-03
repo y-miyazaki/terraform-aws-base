@@ -144,6 +144,7 @@ Enables threat detection features across all member accounts.
 guardduty_organization = {
   auto_enable_organization_members = "ALL"
   features = {
+    AI_PROTECTION          = { auto_enable = "ALL" }
     EBS_MALWARE_PROTECTION = { auto_enable = "ALL" }
     EKS_AUDIT_LOGS         = { auto_enable = "ALL" }
     LAMBDA_NETWORK_LOGS    = { auto_enable = "ALL" }

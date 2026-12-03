@@ -14,7 +14,7 @@ variable "description" {
 
 variable "scope" {
   type        = string
-  description = "(Required) Scope of the Web ACL. Valid values: CLOUDFRONT, REGIONAL."
+  description = "(Optional) Scope of the Web ACL. Valid values: CLOUDFRONT, REGIONAL."
   default     = "REGIONAL"
 
   validation {

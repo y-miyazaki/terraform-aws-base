@@ -39,6 +39,8 @@ locals {
 #--------------------------------------------------------------
 # Provides an EventBridge Scheduler Schedule resource for STOP.
 #--------------------------------------------------------------
+# NOTE: target dead_letter_config is intentionally omitted for now (no DLQ consumer or alarm exists yet).
+# Failed invocations are retried per retry_policy and then dropped. Add a DLQ with a depth alarm to enable.
 resource "aws_scheduler_schedule" "stop" {
   for_each = {
     for k, v in local.schedules : k => v
@@ -70,6 +72,8 @@ resource "aws_scheduler_schedule" "stop" {
 #--------------------------------------------------------------
 # Provides an EventBridge Scheduler Schedule resource for START.
 #--------------------------------------------------------------
+# NOTE: target dead_letter_config is intentionally omitted for now (no DLQ consumer or alarm exists yet).
+# Failed invocations are retried per retry_policy and then dropped. Add a DLQ with a depth alarm to enable.
 resource "aws_scheduler_schedule" "start" {
   for_each = {
     for k, v in local.schedules : k => v

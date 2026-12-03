@@ -2742,7 +2742,7 @@ devops_agent = {
   #   primary   : hosts the Agent Spaces (primary.agent_spaces) and associates primary.secondary_accounts as source accounts.
   #   secondary : creates only the read-only cross-account role (DevOpsAgentRole-SecondaryAccount) that trusts
   #               secondary.primary_agent_space_arn in secondary.primary_account_id.
-  # Rollout (primary = prd, secondary = dev / qa / stg). Values that only exist after an apply are placeholders until then.
+  # Rollout (primary = prd, secondary = dev / stg). Values that only exist after an apply are placeholders until then.
   #   1) Before the first primary apply, register the account-level services in the primary account and replace the
   #      placeholder service_id ("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx") in the primary tfvars. IDs from another account do not work.
   #        - primary.github_registrations.<name>.service_id    : register GitHub in the AWS DevOps Agent console (see "Prerequisite for GitHub" above), then

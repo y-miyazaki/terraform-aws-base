@@ -55,7 +55,7 @@ variable "aws_cloudwatch_event_target" {
 
 variable "tags" {
   type        = map(any)
-  description = "tags - (Optional) A mapping of tags to assign to the resource."
+  description = "(Optional) tags - (Optional) A mapping of tags to assign to the resource."
   default     = null
 }
 

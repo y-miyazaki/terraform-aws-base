@@ -7,7 +7,7 @@ This document defines repository behavior, infrastructure intent, environment-sp
 | Item           | Detail                                                              |
 | -------------- | ------------------------------------------------------------------- |
 | Stacks         | base/, management/audit/, management/root/, monitor/                |
-| Environments   | dev, qa, stg, prd, audit, root                                      |
+| Environments   | dev, stg, prd, audit, root                                          |
 | Cloud Provider | AWS                                                                 |
 | Exclusions     | Application-specific infra, networking beyond default VPC hardening |
 
@@ -68,7 +68,7 @@ Import expectations:
 - **Feature toggles**: `is_enabled` flags in tfvars allow per-environment feature activation without code changes
 - **Control Tower integration**: `control_tower.managed_services` flags prevent conflicts with organization-managed services
 
-Promotion workflow: Changes are applied to dev → qa → stg → prd sequentially. Each environment uses the same module code with different tfvars.
+Promotion workflow: Changes are applied to dev → stg → prd sequentially. Each environment uses the same module code with different tfvars.
 
 ## Security Considerations
 

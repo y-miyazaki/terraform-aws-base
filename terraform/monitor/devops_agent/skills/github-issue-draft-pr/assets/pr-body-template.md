@@ -93,7 +93,7 @@ last_followup: the follow-up bot sets this to the UTC time of its latest run; wr
 | ----------------- | ----------------------------------------------------- |
 | response_language | <language code, e.g. ja>                              |
 | incident          | <Incident value>                                      |
-| environment       | <dev \| qa \| stg \| prd>                             |
+| environment       | <dev \| stg \| prd>                                   |
 | repository        | <owner>/<repo>                                        |
 | root_cause_status | <confirmed \| suspected>                              |
 | created_by        | devops-agent (<agent name>) at <YYYY-MM-DDTHH:MM:SSZ> |

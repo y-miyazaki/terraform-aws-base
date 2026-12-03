@@ -89,7 +89,7 @@ repository: the <owner>/<repo> full name (plain text, no link inside this table)
 | ----------------- | ----------------------------------------------------- |
 | response_language | <language code, e.g. ja>                              |
 | incident          | <Incident value>                                      |
-| environment       | <dev \| qa \| stg \| prd>                             |
+| environment       | <dev \| stg \| prd>                                   |
 | repository        | <owner>/<repo>                                        |
 | root_cause_status | <confirmed \| suspected>                              |
 | created_by        | devops-agent (<agent name>) at <YYYY-MM-DDTHH:MM:SSZ> |

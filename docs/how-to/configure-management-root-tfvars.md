@@ -209,6 +209,29 @@ jit_access = {
 
 </details>
 
+### IAM Identity Center
+
+Manages Identity Center groups, users, permission sets and account assignments with the [aws-ia/iam-identity-center](https://registry.terraform.io/modules/aws-ia/iam-identity-center/aws/1.0.4) module, pinned to version 1.0.4. The setting is `identity_center` in `terraform.<env>.tfvars`; it is disabled by default (`is_enabled = false`).
+
+**Prerequisites:**
+
+1. IAM Identity Center is enabled, and its instance is in `region.primary` (the Identity Center home Region).
+2. The `hashicorp/awscc` provider is required by the module. Run `terraform init -upgrade` once after pulling this change.
+
+**Behavior:**
+
+- Existing Identity Center objects are not imported. Terraform manages only the groups, users, permission sets and assignments listed in `identity_center`.
+- Reference existing groups and permission sets with `existing_sso_groups` and `existing_permission_sets` so that new assignments can use them without managing them.
+- In `account_assignments`, `principal_idp = "INTERNAL"` refers to a group or user created in `sso_groups` / `sso_users`, and `principal_name` is its map key. `principal_idp = "EXTERNAL"` refers to an existing group in `existing_sso_groups`, and its map key must equal `principal_name`. `USER` with `EXTERNAL` is rejected by validation.
+- Permission sets use AWS managed policies only. Customer managed policies, inline policies and permissions boundaries are not exposed because tfvars cannot call `jsonencode()`.
+- New permission sets create `AWSReservedSSO_*` roles in the assigned accounts. The CloudWatch.4 exclusions in `security_cloudtrail.cloudwatch_4_event_exclusions` already cover role-policy changes made by `AWSServiceRoleForSSO`.
+
+**Trial procedure:**
+
+1. Add one new group, one new permission set and one assignment to a non-production account.
+2. Set `is_enabled = true` and run `terraform plan`. Confirm that only the new objects are created and no existing assignment changes.
+3. Apply, then confirm sign-in through the access portal.
+
 ## Validation Checklist
 
 | Category   | Check                                              |

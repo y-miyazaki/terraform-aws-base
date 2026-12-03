@@ -3,7 +3,7 @@
 #--------------------------------------------------------------
 variable "account_id" {
   type        = string
-  description = "AWS account ID to check for delegated service principals."
+  description = "(Required) AWS account ID to check for delegated service principals."
 }
 
 variable "region" {

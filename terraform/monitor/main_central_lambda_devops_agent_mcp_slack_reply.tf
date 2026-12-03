@@ -25,15 +25,19 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
   create = local.devops_agent_mcp_slack_reply_enabled
   region = var.region.primary
 
-  architectures                           = ["arm64"]
-  attach_policy_statements                = true
-  authorization_type                      = "AWS_IAM"
-  cloudwatch_logs_kms_key_id              = module.kms_key["primary"].key_arn
-  cloudwatch_logs_retention_in_days       = var.cloudwatch_log_group.retention_in_days
-  create_current_version_allowed_triggers = false
-  create_lambda_function_url              = true
-  create_package                          = false
-  description                             = "MCP server that lets AWS DevOps Agent reply to Slack alert threads."
+  architectures                     = ["arm64"]
+  attach_policy_statements          = true
+  authorization_type                = "AWS_IAM"
+  cloudwatch_logs_kms_key_id        = module.kms_key["primary"].key_arn
+  cloudwatch_logs_retention_in_days = var.cloudwatch_log_group.retention_in_days
+  # create_async_event_config is set on every Lambda by policy; it only takes effect for asynchronous invocations.
+  # This function is invoked synchronously via Lambda Function URL, so the values below have no effect.
+  create_async_event_config                   = true
+  create_current_version_allowed_triggers     = false
+  create_lambda_function_url                  = true
+  create_package                              = false
+  create_unqualified_alias_async_event_config = false
+  description                                 = "MCP server that lets AWS DevOps Agent reply to Slack alert threads."
   environment_variables = {
     LOGGER_FORMATTER          = "json"
     LOGGER_LEVEL              = "info"
@@ -47,6 +51,8 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
   logging_application_log_level = "INFO"
   logging_log_format            = "JSON"
   logging_system_log_level      = "WARN"
+  maximum_event_age_in_seconds  = 21600
+  maximum_retry_attempts        = 2
   memory_size                   = var.devops_agent.primary.mcp_slack_reply.memory_size
   # The execution role writes to the KMS-encrypted log group, so it needs access to that key only.
   policy_statements = {

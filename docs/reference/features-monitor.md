@@ -117,7 +117,7 @@ One Agent Space in the primary account can investigate other AWS accounts. An ac
 | Block                    | Creates                                                                                                        | Used in                                      |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `devops_agent.primary`   | Agent Spaces and, for every `devops_agent.primary.secondary_accounts` entry, a source association              | The account that hosts the Agent Space (prd) |
-| `devops_agent.secondary` | Only the read-only cross-account IAM role `DevOpsAgentRole-SecondaryAccount` (module `devops_agent_secondary`) | Every other account (dev, qa, stg)           |
+| `devops_agent.secondary` | Only the read-only cross-account IAM role `DevOpsAgentRole-SecondaryAccount` (module `devops_agent_secondary`) | Every other account (dev,stg)                |
 
 The two blocks are independent. If you enable both in one account, the account hosts Agent Spaces that investigate itself and is also investigated by the Agent Space of another primary account.
 

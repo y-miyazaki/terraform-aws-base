@@ -9,7 +9,7 @@ variable "name_prefix" {
 }
 
 variable "region" {
-  description = "Region configuration for multi-region deployment"
+  description = "(Required) Region configuration for multi-region deployment"
   type = object({
     # Region => account IDs allowed in that region (allowlist).
     # Regions without a key apply to all accounts.
@@ -38,7 +38,7 @@ variable "region" {
 
 variable "cloudwatch_log_group" {
   description = <<-EOT
-    Common CloudWatch Log Group configuration for all services.
+    (Required) Common CloudWatch Log Group configuration for all services.
 
     Priority order (higher priority overrides lower):
     1. var.cloudwatch_log_group.override.<service_name>.retention_in_days (highest priority)

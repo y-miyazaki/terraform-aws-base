@@ -1,6 +1,8 @@
 #--------------------------------------------------------------
 # Provides a CloudWatch Events Schedule resource for Application errors report
 #--------------------------------------------------------------
+# NOTE: target dead_letter_config is intentionally omitted for now (no DLQ consumer or alarm exists yet).
+# Failed invocations are retried per retry_policy and then dropped. Add a DLQ with a depth alarm to enable.
 resource "aws_scheduler_schedule" "application_errors" {
   count = var.metric_log_application_report.is_enabled ? 1 : 0
 
@@ -48,14 +50,17 @@ module "lambda_function_application_errors" {
       statement_id_prefix = null
     }
   }
-  architectures                           = ["arm64"]
-  attach_network_policy                   = var.common_lambda.vpc.is_enabled
-  cloudwatch_logs_kms_key_id              = module.kms_key["primary"].key_arn
-  cloudwatch_logs_retention_in_days       = coalesce(try(var.cloudwatch_log_group.override.metric_log_application.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
-  create_current_version_allowed_triggers = false
-  create_package                          = false
-  create_role                             = false
-  description                             = "This program sends the result of application errors report to Slack."
+  architectures                     = ["arm64"]
+  attach_network_policy             = var.common_lambda.vpc.is_enabled
+  cloudwatch_logs_kms_key_id        = module.kms_key["primary"].key_arn
+  cloudwatch_logs_retention_in_days = coalesce(try(var.cloudwatch_log_group.override.metric_log_application.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
+  # create_async_event_config is set on every Lambda by policy; it only takes effect for asynchronous invocations.
+  create_async_event_config                   = true
+  create_current_version_allowed_triggers     = false
+  create_package                              = false
+  create_role                                 = false
+  create_unqualified_alias_async_event_config = false
+  description                                 = "This program sends the result of application errors report to Slack."
   environment_variables = merge({
     LOGGER_FORMATTER = "json"
     LOGGER_OUT       = "stdout"
@@ -72,8 +77,12 @@ module "lambda_function_application_errors" {
   logging_application_log_level = "WARN"
   logging_log_format            = "JSON"
   logging_system_log_level      = "WARN"
-  memory_size                   = 1024
-  publish                       = false
+  # NOTE: destination_on_failure / dead_letter_target_arn are intentionally omitted for now (no consumer or alarm exists yet).
+  # Failed async invocations are retried per the values below (service defaults) and then dropped. Add a DLQ or on-failure destination with an alarm to enable.
+  maximum_event_age_in_seconds = 21600
+  maximum_retry_attempts       = 2
+  memory_size                  = 1024
+  publish                      = false
   # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
   # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "provided.al2023"

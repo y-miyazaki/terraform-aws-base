@@ -114,16 +114,16 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_auto_schedules_exclude_list"></a> [auto\_schedules\_exclude\_list](#input\_auto\_schedules\_exclude\_list) | Exclude filter list | `list(string)` | `[]` | no |
-| <a name="input_auto_schedules_include_list"></a> [auto\_schedules\_include\_list](#input\_auto\_schedules\_include\_list) | Include filter list (empty = include all) | `list(string)` | `[]` | no |
-| <a name="input_create_auto_schedules"></a> [create\_auto\_schedules](#input\_create\_auto\_schedules) | Whether to create auto-discovered schedules (true) or use manual schedules (false) | `bool` | `false` | no |
-| <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | Master switch to enable/disable the entire module | `bool` | `true` | no |
-| <a name="input_manual_schedules"></a> [manual\_schedules](#input\_manual\_schedules) | Manual schedules map (when create\_auto\_schedules = false) | `map(any)` | `{}` | no |
-| <a name="input_primary_key"></a> [primary\_key](#input\_primary\_key) | The primary key name to use for filtering (e.g., 'instance\_id' for EC2, 'db\_cluster\_identifier' for RDS, 'ecs\_service' for ECS) | `string` | n/a | yes |
+| <a name="input_auto_schedules_exclude_list"></a> [auto\_schedules\_exclude\_list](#input\_auto\_schedules\_exclude\_list) | (Optional) Exclude filter list | `list(string)` | `[]` | no |
+| <a name="input_auto_schedules_include_list"></a> [auto\_schedules\_include\_list](#input\_auto\_schedules\_include\_list) | (Optional) Include filter list (empty = include all) | `list(string)` | `[]` | no |
+| <a name="input_create_auto_schedules"></a> [create\_auto\_schedules](#input\_create\_auto\_schedules) | (Optional) Whether to create auto-discovered schedules (true) or use manual schedules (false) | `bool` | `false` | no |
+| <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | (Optional) Master switch to enable/disable the entire module | `bool` | `true` | no |
+| <a name="input_manual_schedules"></a> [manual\_schedules](#input\_manual\_schedules) | (Optional) Manual schedules map (when create\_auto\_schedules = false) | `map(any)` | `{}` | no |
+| <a name="input_primary_key"></a> [primary\_key](#input\_primary\_key) | (Required) The primary key name to use for filtering (e.g., 'instance\_id' for EC2, 'db\_cluster\_identifier' for RDS, 'ecs\_service' for ECS) | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | (Optional) AWS region. Defaults to provider region. | `string` | `null` | no |
-| <a name="input_schedule_expression_start"></a> [schedule\_expression\_start](#input\_schedule\_expression\_start) | Default start schedule expression to apply when a schedule omits it | `string` | `null` | no |
-| <a name="input_schedule_expression_stop"></a> [schedule\_expression\_stop](#input\_schedule\_expression\_stop) | Default stop schedule expression to apply when a schedule omits it | `string` | `null` | no |
-| <a name="input_source_schedules"></a> [source\_schedules](#input\_source\_schedules) | Source schedules map to filter (from caller's data processing logic) | `map(any)` | `{}` | no |
+| <a name="input_schedule_expression_start"></a> [schedule\_expression\_start](#input\_schedule\_expression\_start) | (Optional) Default start schedule expression to apply when a schedule omits it | `string` | `null` | no |
+| <a name="input_schedule_expression_stop"></a> [schedule\_expression\_stop](#input\_schedule\_expression\_stop) | (Optional) Default stop schedule expression to apply when a schedule omits it | `string` | `null` | no |
+| <a name="input_source_schedules"></a> [source\_schedules](#input\_source\_schedules) | (Optional) Source schedules map to filter (from caller's data processing logic) | `map(any)` | `{}` | no |
 
 ## Outputs
 

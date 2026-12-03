@@ -3,7 +3,7 @@
 #--------------------------------------------------------------
 variable "is_enabled" {
   type        = bool
-  description = "(Required) Enable or disable the log delivery resources."
+  description = "(Optional) Enable or disable the log delivery resources."
   default     = true
 }
 

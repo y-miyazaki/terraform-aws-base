@@ -68,6 +68,7 @@ nav:
       - Architecture: explanation/architecture.md
       - Design: explanation/design.md
       - Design Decisions: explanation/design-decisions.md
+      - Security Hub Migration: explanation/security-hub-migration.md
   - Report:
       - DevOps Agent Findings: report/devops-agent-findings.md
   - ADR:

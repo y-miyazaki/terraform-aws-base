@@ -47,6 +47,6 @@ No modules.
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_iam_access_key"></a> [iam\_access\_key](#output\_iam\_access\_key) | n/a |
-| <a name="output_iam_user_login_profile"></a> [iam\_user\_login\_profile](#output\_iam\_user\_login\_profile) | n/a |
+| <a name="output_iam_access_key"></a> [iam\_access\_key](#output\_iam\_access\_key) | IAM access keys keyed by user (contains secrets; handle as sensitive) |
+| <a name="output_iam_user_login_profile"></a> [iam\_user\_login\_profile](#output\_iam\_user\_login\_profile) | IAM user login profiles keyed by user (contains the PGP-encrypted initial password; handle as sensitive) |
 <!-- END_TF_DOCS -->

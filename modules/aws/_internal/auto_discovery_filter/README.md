@@ -88,13 +88,13 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_create_auto"></a> [create\_auto](#input\_create\_auto) | Whether to create auto-discovered resources (true) or use manual dimensions (false) | `bool` | `false` | no |
-| <a name="input_exclude_list"></a> [exclude\_list](#input\_exclude\_list) | Exclude filter list | `list(string)` | `[]` | no |
-| <a name="input_include_list"></a> [include\_list](#input\_include\_list) | Include filter list (empty = include all) | `list(string)` | `[]` | no |
-| <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | Master switch to enable/disable the entire module | `bool` | `true` | no |
-| <a name="input_manual_dimensions"></a> [manual\_dimensions](#input\_manual\_dimensions) | Manual dimensions list (when create\_auto = false) | `any` | `null` | no |
+| <a name="input_create_auto"></a> [create\_auto](#input\_create\_auto) | (Optional) Whether to create auto-discovered resources (true) or use manual dimensions (false) | `bool` | `false` | no |
+| <a name="input_exclude_list"></a> [exclude\_list](#input\_exclude\_list) | (Optional) Exclude filter list | `list(string)` | `[]` | no |
+| <a name="input_include_list"></a> [include\_list](#input\_include\_list) | (Optional) Include filter list (empty = include all) | `list(string)` | `[]` | no |
+| <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | (Optional) Master switch to enable/disable the entire module | `bool` | `true` | no |
+| <a name="input_manual_dimensions"></a> [manual\_dimensions](#input\_manual\_dimensions) | (Optional) Manual dimensions list (when create\_auto = false) | `any` | `null` | no |
 | <a name="input_region"></a> [region](#input\_region) | (Optional) AWS region. Defaults to provider region. | `string` | `null` | no |
-| <a name="input_source_list"></a> [source\_list](#input\_source\_list) | Source list to filter (from data source or external script) | `list(string)` | `[]` | no |
+| <a name="input_source_list"></a> [source\_list](#input\_source\_list) | (Optional) Source list to filter (from data source or external script) | `list(string)` | `[]` | no |
 
 ## Outputs
 

@@ -237,6 +237,11 @@ guardduty_organization = {
   auto_enable_organization_members = "ALL"
   features = {
     # https://docs.aws.amazon.com/guardduty/latest/APIReference/API_DetectorFeatureConfiguration.html
+    # AI_PROTECTION detects threats to Amazon Bedrock and SageMaker AI workloads (anomalous invocations, cost harvesting, prompt injection).
+    # https://docs.aws.amazon.com/guardduty/latest/ug/ai-protection.html
+    AI_PROTECTION = {
+      auto_enable = "ALL"
+    }
     EBS_MALWARE_PROTECTION = {
       auto_enable = "ALL"
     }
