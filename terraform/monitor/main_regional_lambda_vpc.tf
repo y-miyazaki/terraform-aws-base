@@ -14,7 +14,7 @@ module "lambda_vpc" {
 
   source = "terraform-aws-modules/vpc/aws"
   # terraform-aws-modules/vpc/aws 6.8.0: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-vpc/releases
-  version = "6.8.0"
+  version = "6.9.0"
 
   region = each.value
 
