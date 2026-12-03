@@ -8,7 +8,7 @@ module "dynamodb_table_monitor_log" {
 
   source = "terraform-aws-modules/dynamodb-table/aws"
   # terraform-aws-modules/dynamodb-table/aws 5.5.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-dynamodb-table/releases
-  version = "5.5.2"
+  version = "5.5.3"
 
   region = each.value
 
