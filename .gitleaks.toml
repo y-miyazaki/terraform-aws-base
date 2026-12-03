@@ -23,6 +23,7 @@ minVersion = "v8.25.0"
 description = "global allow lists"
 paths = [
     '''gitleaks\.toml''',
+    '''(?:^|/)sops/[^/]+\.enc\.yaml$''',
     '''(?:^|/)terraform\..*\.tfvars$''',
     '''(?:^|/)\.terraform(?:/.*)?$''',
     '''(?i)\.(?:bmp|gif|jpe?g|png|svg|tiff?)$''',

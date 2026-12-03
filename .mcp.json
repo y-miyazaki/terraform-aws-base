@@ -18,7 +18,7 @@
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "awslabs.aws-documentation-mcp-server==1.2.6"
+        "awslabs.aws-documentation-mcp-server==1.2.7"
       ]
     },
     "aws-pricing-mcp-server": {

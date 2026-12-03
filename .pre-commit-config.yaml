@@ -35,8 +35,9 @@ repos:
       - id: detect-secrets
         args: ["--disable-plugin", "Base64HighEntropyString"]
         # args: ['--baseline', '.secrets.baseline']
-        # Exclude go tests, gitleaks config, lock/checksums, .loop/ state, terraform.*.tfvars
-        exclude: '(.*_test.go|.gitleaks.toml|apm.lock.yaml|aqua-checksums.json|(?:^|/)\.loop/|(?:^|/)(?:.*/)?terraform\.(?!example\.)[^.]+\.tfvars$)'
+        # Exclude go tests, gitleaks config, lock/checksums, .loop/ state, terraform.*.tfvars,
+        # and the SOPS-encrypted files (the Secret Keyword plugin flags key names such as master_password next to ENC[...] ciphertext)
+        exclude: '(.*_test.go|.gitleaks.toml|apm.lock.yaml|aqua-checksums.json|(?:^|/)\.loop/|(?:^|/)(?:.*/)?terraform\.(?!example\.)[^.]+\.tfvars$|(?:^|/)sops/[^/]+\.enc\.yaml$)'
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
@@ -150,7 +151,7 @@ repos:
   # For Renovate
   # --------------------------------------------------------------
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 44.263.5
+    rev: 44.263.6
     hooks:
       - id: renovate-config-validator
         # The hook default only matches renovate.json(c|5) / .renovaterc; also cover shared presets under renovate/.
