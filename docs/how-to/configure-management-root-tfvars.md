@@ -60,9 +60,11 @@ Same centralized pattern as other stacks. See [Base Terraform Configuration Guid
 
 ### Slack Notifications
 
+> **Secrets:** `slack.oauth_access_token`, `jit_access.bot_token` and `jit_access.signing_secret` are not set in tfvars. Keep them in `terraform/management/root/sops/root.enc.yaml` (SOPS); Terraform decrypts the file at plan time. Before the first plan, create the encrypted file: see [Manage Secrets with SOPS](./manage-secrets-with-sops.md).
+
 ```hcl
 slack = {
-  oauth_access_token = "xoxb-..."
+  # oauth_access_token is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
   channel_id         = "C0XXXXXXXXX"
   override = {
     budgets             = { channel_id = "C-FINANCE" }
@@ -186,8 +188,8 @@ jit_access = {
     }
   }
   approver_channel_id = "CXXXXXXXXXX"
-  bot_token           = "xoxb-..."
-  signing_secret      = "..."
+  # bot_token is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
+  # signing_secret is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
   user_mappings       = {}
   workflow_secret     = null  # Set to enable Workflow Builder integration
 }
@@ -242,7 +244,7 @@ Manages Identity Center groups, users, permission sets and account assignments w
 | CloudTrail | Metric filters configured for critical events      |
 | GitHub     | OIDC repositories listed, admin policy disabled    |
 | KMS        | Key rotation enabled, deletion window set          |
-| JIT Access | `bot_token` and `signing_secret` set               |
+| JIT Access | `bot_token` and `signing_secret` in SOPS           |
 | JIT Access | `approver_channel_id` correct                      |
 | JIT Access | At least one profile with valid Permission Set ARN |
 | JIT Access | Lambda zip exists at expected path                 |

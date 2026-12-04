@@ -76,7 +76,7 @@ Centralized Slack configuration with per-function channel overrides.
 
 ```hcl
 slack = {
-  oauth_access_token = "xoxb-..."    # Bot token from Slack app
+  # oauth_access_token is not set here; it is kept in terraform/base/sops/<env>.enc.yaml
   channel_id         = "C0XXXXXXXXX" # Default notification channel
   override = {
     guardduty           = { channel_id = "C-SECURITY" }
@@ -87,6 +87,8 @@ slack = {
 ```
 
 **Priority order:** `override.<function>` > `channel_id` (default)
+
+**Secret:** The common Slack bot token (`slack.oauth_access_token`) is not set in tfvars. Keep it in `terraform/base/sops/<env>.enc.yaml` (SOPS); Terraform decrypts it at plan time. Before the first plan, create the encrypted file: see [Manage Secrets with SOPS](./manage-secrets-with-sops.md).
 
 <details markdown>
 <summary>Available override functions</summary>

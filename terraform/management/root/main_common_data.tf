@@ -2,3 +2,20 @@
 # my account id
 #--------------------------------------------------------------
 data "aws_caller_identity" "current" {}
+
+#--------------------------------------------------------------
+# SOPS
+# Secrets of this environment (not kept in tfvars). The file is encrypted with the KMS key
+# alias/base-sops-key created by scripts/terraform/aws/init_sops_kms.sh; see sops/README.md.
+# NOTE: The decrypted values of a data source are stored in the state (sensitive, but not hidden),
+# so keep the state backend encrypted and access-controlled.
+#--------------------------------------------------------------
+data "sops_file" "secrets" {
+  source_file = "${path.root}/sops/root.enc.yaml"
+}
+
+locals {
+  sops_secrets = yamldecode(data.sops_file.secrets.raw)
+  # Common Slack bot token of the alert Lambda functions.
+  slack_oauth_access_token = local.sops_secrets.slack.oauth_access_token
+}

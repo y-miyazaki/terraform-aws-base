@@ -10,7 +10,7 @@ locals {
     [var.slack.channel_id],
     [
       for k, v in try(var.slack.override, {}) : try(v.channel_id, null)
-      if try(v.oauth_access_token, null) == null || try(v.oauth_access_token, null) == var.slack.oauth_access_token
+      if try(v.oauth_access_token, null) == null || try(v.oauth_access_token, null) == nonsensitive(local.slack_oauth_access_token)
     ]
   )))
   devops_agent_mcp_slack_reply_enabled = local.devops_agent_is_primary && var.devops_agent.primary.mcp_slack_reply.is_enabled
@@ -19,7 +19,7 @@ locals {
 
 module "aws_lambda_devops_agent_mcp_slack_reply" {
   source = "terraform-aws-modules/lambda/aws"
-  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
+  # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.3"
 
   create = local.devops_agent_mcp_slack_reply_enabled
@@ -43,7 +43,7 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
     LOGGER_LEVEL              = "info"
     LOGGER_OUT                = "stdout"
     SLACK_ALLOWED_CHANNEL_IDS = join(",", local.devops_agent_mcp_slack_reply_channel_ids)
-    SLACK_OAUTH_ACCESS_TOKEN  = var.slack.oauth_access_token
+    SLACK_OAUTH_ACCESS_TOKEN  = local.slack_oauth_access_token
   }
   function_name                 = local.devops_agent_mcp_slack_reply_name
   handler                       = "bootstrap"

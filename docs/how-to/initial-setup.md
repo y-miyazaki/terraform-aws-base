@@ -33,6 +33,10 @@ Set `AWS_PROFILE` (or other AWS credentials) in your environment, then use the p
 # Output: bucket_name: base-terraform-state-xxxxxxxxxx
 ```
 
+## Prepare Secrets
+
+Secrets are kept encrypted with SOPS, not in tfvars. Before the first `plan`, create the KMS key and the encrypted file of the stack: see [Manage Secrets with SOPS](./manage-secrets-with-sops.md).
+
 ## Run Terraform
 
 ```bash
@@ -44,6 +48,7 @@ terraform -chdir=terraform/{stack} apply -var-file=terraform.tfvars
 
 ## Next Steps
 
+- [Manage Secrets with SOPS](./manage-secrets-with-sops.md)
 - [Base Terraform Configuration Guide](./configure-base-tfvars.md)
 - [Monitor Terraform Configuration Guide](./configure-monitor-tfvars.md)
 - [Management Audit Terraform Configuration Guide](./configure-management-audit-tfvars.md)

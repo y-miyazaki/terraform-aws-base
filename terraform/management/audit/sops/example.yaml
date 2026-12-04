@@ -1,0 +1,8 @@
+# Plaintext template of sops/audit.enc.yaml (the only plaintext SOPS file kept in Git).
+#
+# The audit stack has no secrets yet, so the file is empty and Terraform does not read it (see README.md, "Status").
+# When a secret is needed:
+#   1. Add it as a top-level key with a comment that says what it is, where Terraform uses it and how to get it.
+#      Write every value as a quoted string.
+#   2. Encrypt the file to audit.enc.yaml and delete the plaintext copy (see README.md, "Set up a new file from example.yaml").
+secrets: {}

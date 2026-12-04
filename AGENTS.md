@@ -34,6 +34,7 @@ Every rule is mandatory.
 - Never weaken, remove, or bypass tests or validations solely to make checks pass.
 - Fix the root cause; do not suppress errors or warnings, special-case test inputs, or add retries or sleeps to hide a failure unless the request asks for it.
 - Do not rely on training knowledge for version-specific APIs, library behavior, or toolchain details. Verify, in this order: repository code, tests, and docs; then official primary sources (vendor documentation, release notes, source repository) via a documentation tool or web fetch.
+- Do not stop an investigation or review early and answer "unverified", "unknown", or an equivalent hedge: read the sources the claim depends on, in the order listed above. Report it only for what those sources, or a permission, environment, or disproportionate-cost limit (see Escalation), leave unanswerable, and name that limit. Why: a premature "unverified" hands back work the agent could finish.
 - Do not manually run lint, format, or static-analysis checks that hooks, pre-commit, or CI already run automatically; act on their output instead. Run the tests for the changed behavior yourself, except tests a hook already runs (for example a test hook on file save or session stop); for those, act on the hook output (a targeted run in the test-first red/green loop is allowed). Never bypass or disable hooks.
 
 ## Fixing Bugs and Anti-Patterns

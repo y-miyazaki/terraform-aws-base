@@ -6,7 +6,7 @@
 #--------------------------------------------------------------
 module "kms_key_devops_agent" {
   source = "terraform-aws-modules/kms/aws"
-  # terraform-aws-modules/kms/aws 4.2.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-kms/releases
+  # terraform-aws-modules/kms/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-kms/releases
   version = "4.2.2"
 
   create = local.devops_agent_is_primary && var.kms["monitor_devops_agent"].is_enabled

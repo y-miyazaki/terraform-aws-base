@@ -15,7 +15,7 @@ locals {
 #--------------------------------------------------------------
 module "s3_log" {
   source = "terraform-aws-modules/s3-bucket/aws"
-  # terraform-aws-modules/s3-bucket/aws 5.18.0: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
+  # terraform-aws-modules/s3-bucket/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
   version = "5.18.0"
 
   region = var.region.primary
@@ -111,7 +111,7 @@ data "aws_iam_policy_document" "s3_log_combined" {
 #--------------------------------------------------------------
 module "s3_cloudtrail" {
   source = "terraform-aws-modules/s3-bucket/aws"
-  # terraform-aws-modules/s3-bucket/aws 5.18.0: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
+  # terraform-aws-modules/s3-bucket/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
   version = "5.18.0"
 
   region = var.region.primary

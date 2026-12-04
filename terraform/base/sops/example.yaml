@@ -1,0 +1,17 @@
+# Plaintext template of sops/<env>.enc.yaml (the only plaintext SOPS file kept in Git).
+#
+# How to use:
+#   1. Copy this file and replace the dummy values (all values are dummies).
+#   2. Put the ARN of your KMS key in a rule for the new file in .sops.yaml (see README.md).
+#   3. Encrypt the copy to <env>.enc.yaml and delete the plaintext copy (see README.md, "Set up a new environment from example.yaml").
+#
+# Keys: Terraform reads each key below through local.sops_secrets (main_common_data.tf).
+#   A secret is kept here instead of terraform.<env>.tfvars so that no plaintext secret is stored in Git.
+#   Write every value as a quoted string.
+
+# slack.oauth_access_token
+#   Common Slack bot token (xoxb-...) of the alert Lambda functions; used as SLACK_OAUTH_ACCESS_TOKEN.
+#   A function that sets slack.override.<function_name>.oauth_access_token in tfvars uses that token instead.
+#   Get it from api.slack.com -> Your App -> OAuth & Permissions -> Bot User OAuth Token.
+slack:
+  oauth_access_token: "xoxb-xxxxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx" # pragma: allowlist secret

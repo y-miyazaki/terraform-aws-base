@@ -79,9 +79,10 @@ variable "slack" {
     1. var.slack.override.<function_name> (highest priority)
     2. var.slack (lowest priority - common defaults)
 
+    The common bot token (oauth_access_token) is not a variable; it is read from sops/<env>.enc.yaml.
+
     Example:
       slack = {
-        oauth_access_token = "xoxb-common-token"
         channel_id         = "C-common-channel"
         override = {
           common_lambda_log = {
@@ -91,8 +92,7 @@ variable "slack" {
       }
   EOT
   type = object({
-    oauth_access_token = string
-    channel_id         = string
+    channel_id = string
     override = optional(object({
       apigateway_report_csp = optional(object({
         oauth_access_token = optional(string)

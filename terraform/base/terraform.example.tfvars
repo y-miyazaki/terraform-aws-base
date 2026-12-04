@@ -171,12 +171,15 @@ cloudwatch_log_group = {
 # 2. slack (lowest priority - common defaults)
 #
 # Use slack.override for centralized management.
+#
+# SECRETS (not in this file):
+#   The common Slack bot token (slack.oauth_access_token) is kept in SOPS, not here.
+#   SOPS stores the secrets encrypted in Git (terraform/base/sops/<env>.enc.yaml); Terraform decrypts the file at plan time with a KMS key.
+#   To change a value, run `sops edit terraform/base/sops/<env>.enc.yaml` (see terraform/base/sops/README.md).
 #--------------------------------------------------------------
 slack = {
-  # CUSTOMIZE: need to change SLACK_OAUTH_ACCESS_TOKEN (bot token xoxb-xxxxxx....)
-  # Get this from your Slack app's OAuth & Permissions page
-  # Format: xoxb-XXXXXXXXX-XXXXXXXXX-XXXXXXXXXXXXXXXXXXXXXXXX
-  oauth_access_token = "xoxb-xxxxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx"
+  # oauth_access_token is not set here: it is read from SOPS (see SECRETS in the header of this section).
+  # Per-function tokens, if needed, are set in override.<function_name>.oauth_access_token.
   # CUSTOMIZE: need to change SLACK_CHANNEL_ID
   # Right-click on your Slack channel and select "Copy link" to find the channel ID
   channel_id = "C0XXXXXXXXX"

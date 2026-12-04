@@ -2,7 +2,7 @@
 #######################################
 # Description:
 #   Creates (or converges) the customer managed KMS key that encrypts the SOPS files
-#   under terraform/application/sops. The key lives outside the Terraform stack on purpose: the
+#   under **/sops. The key lives outside the Terraform stack on purpose: the
 #   stack decrypts the SOPS files at plan time, so a key created by the same stack
 #   cannot exist before the first plan, and destroying the stack would make the
 #   encrypted files unreadable.
@@ -91,7 +91,7 @@ function show_usage {
     cat << EOF
 Usage: $(basename "$0") --alias <alias> [options]
 
-Description: Creates or converges the KMS key used by SOPS (see terraform/application/sops).
+Description: Creates or converges the KMS key used by SOPS (see **/sops).
              Prints the key ARN on stdout.
 
 Options:

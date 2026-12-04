@@ -32,7 +32,7 @@ module "aws_cloudwatch_events_ec2" {
 # tfsec:ignore:aws-lambda-enable-tracing
 module "lambda_function_cloudwatch_event_ec2" {
   source = "terraform-aws-modules/lambda/aws"
-  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
+  # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.3"
 
   create = var.cloudwatch_event_ec2.is_enabled
@@ -66,7 +66,7 @@ module "lambda_function_cloudwatch_event_ec2" {
     LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
     # Override SLACK_* with priority: override > defaults
-    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.cloudwatch_event_ec2.oauth_access_token, null), var.slack.oauth_access_token)
+    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.cloudwatch_event_ec2.oauth_access_token, null), local.slack_oauth_access_token)
     SLACK_CHANNEL_ID         = coalesce(try(var.slack.override.cloudwatch_event_ec2.channel_id, null), var.slack.channel_id)
   }, var.cloudwatch_event_ec2.aws_lambda_function.environment)
   function_name                 = "${var.name_prefix}cloudwatch-event-ec2-to-slack"

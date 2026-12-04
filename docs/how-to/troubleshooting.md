@@ -120,7 +120,7 @@ If a global service (Scheduler/Lambda) is accidentally deployed to multiple regi
 **Resolution**:
 
 1. Verify the Slack app is installed in the workspace and added to the channel.
-2. Confirm `slack_oauth_token` and `slack_channel_id` in tfvars are correct.
+2. Confirm `slack_channel_id` in tfvars and `slack.oauth_access_token` in `terraform/<stack>/sops/<env>.enc.yaml` (`sops decrypt`; the output shows the secret) are correct.
 3. Check Lambda CloudWatch Logs for error messages:
 
 ```sh

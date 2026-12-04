@@ -832,7 +832,7 @@ resource "aws_iam_role_policy_attachment" "this" {
 #--------------------------------------------------------------
 module "s3" {
   source = "terraform-aws-modules/s3-bucket/aws"
-  # terraform-aws-modules/s3-bucket/aws 5.18.0: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
+  # terraform-aws-modules/s3-bucket/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
   version = "5.18.0"
 
   region = local.region

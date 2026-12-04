@@ -11,6 +11,11 @@ terraform {
       source  = "hashicorp/aws"
       version = ">= 6.0.0, < 7.0.0"
     }
+    sops = {
+      # carlpett/sops provider constraint: EOL not published; check before upgrading: https://registry.terraform.io/providers/carlpett/sops/latest
+      source  = "carlpett/sops"
+      version = ">= 1.3.0, < 2.0.0"
+    }
   }
   backend "s3" {
     # Configuration provided via backend config file or CLI flags

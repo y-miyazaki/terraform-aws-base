@@ -13,7 +13,7 @@
 #tfsec:ignore:aws-s3-specify-public-access-block
 module "s3_application_log" {
   source = "terraform-aws-modules/s3-bucket/aws"
-  # terraform-aws-modules/s3-bucket/aws 5.18.0: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
+  # terraform-aws-modules/s3-bucket/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
   version = "5.18.0"
 
   region = var.region.primary
@@ -68,7 +68,7 @@ module "s3_application_log" {
 #--------------------------------------------------------------
 module "s3_application_log_notification_cloudfront" {
   source = "terraform-aws-modules/s3-bucket/aws//modules/notification"
-  # terraform-aws-modules/s3-bucket/aws 5.18.0: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
+  # terraform-aws-modules/s3-bucket/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
   version = "5.18.0"
 
   region = var.region.primary

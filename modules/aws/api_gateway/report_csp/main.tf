@@ -95,7 +95,7 @@ resource "aws_api_gateway_stage" "this" {
 #--------------------------------------------------------------
 module "aws_lambda_create_lambda_report_csp" {
   source = "terraform-aws-modules/lambda/aws"
-  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
+  # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.3"
 
   create = var.is_enabled

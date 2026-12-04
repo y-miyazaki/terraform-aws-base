@@ -38,7 +38,7 @@ locals {
 #--------------------------------------------------------------
 module "dynamodb_table_requests" {
   source = "terraform-aws-modules/dynamodb-table/aws"
-  # terraform-aws-modules/dynamodb-table/aws 5.5.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-dynamodb-table/releases
+  # terraform-aws-modules/dynamodb-table/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-dynamodb-table/releases
   version = "5.5.3"
 
   region = local.region
@@ -290,7 +290,7 @@ resource "aws_iam_role_policy_attachment" "lambda_vpc" {
 #--------------------------------------------------------------
 module "lambda_jit_access" {
   source = "terraform-aws-modules/lambda/aws"
-  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
+  # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.3"
 
   region = local.region
@@ -670,7 +670,7 @@ resource "aws_iam_role_policy_attachment" "sfn" {
 
 module "step_functions" {
   source = "terraform-aws-modules/step-functions/aws"
-  # terraform-aws-modules/step-functions/aws 5.1.1: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-step-functions/releases
+  # terraform-aws-modules/step-functions/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-step-functions/releases
   version = "5.1.1"
 
   create = true

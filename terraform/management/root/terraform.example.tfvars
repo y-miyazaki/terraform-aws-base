@@ -98,12 +98,15 @@ cloudwatch_log_group = {
 # 2. slack (lowest priority - common defaults)
 #
 # Use slack.override for centralized management.
+#
+# SECRETS (not in this file):
+#   The common Slack bot token (slack.oauth_access_token) is kept in SOPS, not here.
+#   SOPS stores the secrets encrypted in Git (terraform/management/root/sops/root.enc.yaml); Terraform decrypts the file at plan time with a KMS key.
+#   To change a value, run `sops edit terraform/management/root/sops/root.enc.yaml` (see terraform/management/root/sops/README.md).
 #--------------------------------------------------------------
 slack = {
-  # CUSTOMIZE: need to change SLACK_OAUTH_ACCESS_TOKEN (bot token xoxb-xxxxxx....)
-  # Get this from your Slack app's OAuth & Permissions page
-  # Format: xoxb-XXXXXXXXX-XXXXXXXXX-XXXXXXXXXXXXXXXXXXXXXXXX
-  oauth_access_token = "xoxb-xxxxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx"
+  # oauth_access_token is not set here: it is read from SOPS (see SECRETS in the header of this section).
+  # Per-function tokens, if needed, are set in override.<function_name>.oauth_access_token.
   # CUSTOMIZE: need to change SLACK_CHANNEL_ID
   # Right-click on your Slack channel and select "Copy link" to find the channel ID
   channel_id = "C0XXXXXXXXX"
@@ -462,7 +465,9 @@ PATTERN
 # 3. Define profiles with Permission Set ARNs and approvers
 #
 # SECURITY NOTES:
-# - signing_secret and bot_token should be stored in a secure location
+# - bot_token and signing_secret are not set in this file; they are kept in SOPS (terraform/management/root/sops/root.enc.yaml, keys jit_access.bot_token and jit_access.signing_secret).
+#   SOPS stores the secrets encrypted in Git and Terraform decrypts the file at plan time with a KMS key.
+#   To change a value, run `sops edit terraform/management/root/sops/root.enc.yaml` (see terraform/management/root/sops/README.md).
 # - approvers list should be kept minimal (least privilege)
 # - max_duration_minutes should be set to the minimum required time
 #--------------------------------------------------------------
@@ -544,7 +549,7 @@ jit_access = {
     #   - users:read       (read user info)
     #   - users:read.email (read user email addresses)
     #---------------------------------------------------------------------------
-    bot_token = "xoxb-xxxxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx"
+    # bot_token is not set here: it is read from SOPS (see SECURITY NOTES in the header of this section).
 
     #---------------------------------------------------------------------------
     # signing_secret: Slack App Signing Secret (for request verification)
@@ -555,7 +560,7 @@ jit_access = {
     #   3. Click "Basic Information" in the left menu
     #   4. Under "App Credentials", click "Show" next to "Signing Secret" and copy
     #---------------------------------------------------------------------------
-    signing_secret = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" # pragma: allowlist secret
+    # signing_secret is not set here: it is read from SOPS (see SECURITY NOTES in the header of this section).
 
     #---------------------------------------------------------------------------
     # user_mappings: Slack User ID -> Identity Center User ID mapping

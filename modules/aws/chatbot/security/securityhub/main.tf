@@ -319,7 +319,7 @@ module "step_functions" {
   count = var.is_enabled ? 1 : 0
 
   source = "terraform-aws-modules/step-functions/aws"
-  # terraform-aws-modules/step-functions/aws 5.1.1: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-step-functions/releases
+  # terraform-aws-modules/step-functions/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-step-functions/releases
   version = "5.1.1"
 
   create = true

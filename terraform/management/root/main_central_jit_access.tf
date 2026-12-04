@@ -19,8 +19,8 @@ module "jit_access" {
   profiles                    = var.jit_access.profiles
   slack = {
     approver_channel_id = var.jit_access.slack.approver_channel_id
-    bot_token           = var.jit_access.slack.bot_token
-    signing_secret      = var.jit_access.slack.signing_secret
+    bot_token           = local.sops_secrets.jit_access.bot_token
+    signing_secret      = local.sops_secrets.jit_access.signing_secret
     user_mappings       = var.jit_access.slack.user_mappings
     workflow_secret     = var.jit_access.slack.workflow_secret
   }

@@ -407,13 +407,13 @@ The output contains the API Gateway URLs pre-populated — no manual URL substit
 ### 3. Get Signing Secret
 
 1. Navigate to "Basic Information" -> "App Credentials"
-2. Copy **Signing Secret** -> set as Terraform `slack.signing_secret`
+2. Copy **Signing Secret** -> set as `jit_access.signing_secret` in `terraform/management/root/sops/root.enc.yaml`
 
 ### 4. Install App and Get Bot Token
 
 1. Navigate to "OAuth & Permissions" -> "Install to Workspace"
 2. Authorize permissions
-3. Copy **Bot User OAuth Token** (`xoxb-...`) -> set as Terraform `slack.bot_token`
+3. Copy **Bot User OAuth Token** (`xoxb-...`) -> set as `jit_access.bot_token` in `terraform/management/root/sops/root.enc.yaml`
 
 ### 5. Invite Bot to Channel
 

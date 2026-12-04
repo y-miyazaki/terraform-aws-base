@@ -118,9 +118,10 @@ variable "slack" {
     2. var.<function_name>.aws_lambda_function.environment.SLACK_* (middle priority)
     3. var.slack (lowest priority - common defaults)
 
+    The common bot token (oauth_access_token) is not a variable; it is read from sops/<env>.enc.yaml.
+
     Example:
       slack = {
-        oauth_access_token = "xoxb-common-token"
         channel_id         = "C-common-channel"
         override = {
           budgets = {
@@ -134,8 +135,7 @@ variable "slack" {
       }
   EOT
   type = object({
-    oauth_access_token = string
-    channel_id         = string
+    channel_id = string
     override = optional(object({
       budgets = optional(object({
         oauth_access_token = optional(string)

@@ -6,7 +6,7 @@ module "kms_key" {
   for_each = local.monitor_regions
 
   source = "terraform-aws-modules/kms/aws"
-  # terraform-aws-modules/kms/aws 4.2.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-kms/releases
+  # terraform-aws-modules/kms/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-kms/releases
   version = "4.2.2"
 
   create = var.kms["monitor"].is_enabled

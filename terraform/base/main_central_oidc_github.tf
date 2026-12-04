@@ -30,7 +30,7 @@ module "oidc_github" {
   for_each = var.oidc_github.settings
 
   source = "unfunco/oidc-github/aws"
-  # unfunco/oidc-github/aws 3.1.0: EOL not published (semver releases); check before upgrading: https://github.com/unfunco/terraform-aws-oidc-github/releases
+  # unfunco/oidc-github/aws: EOL not published (semver releases); check before upgrading: https://github.com/unfunco/terraform-aws-oidc-github/releases
   version = "3.1.0"
 
   create = var.oidc_github.is_enabled

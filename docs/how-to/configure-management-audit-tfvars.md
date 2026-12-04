@@ -6,6 +6,7 @@ Configuration for the **Audit account** in an AWS Control Tower landing zone. Th
 
 **Stack:** `terraform/management/audit/`
 **Example file:** [terraform.example.tfvars](https://github.com/y-miyazaki/terraform-aws-base/blob/main/terraform/management/audit/terraform.example.tfvars)
+**Secrets:** The stack has no secrets yet. `terraform/management/audit/sops/audit.enc.yaml` is an empty SOPS scaffold that Terraform does not read; see [Manage Secrets with SOPS](./manage-secrets-with-sops.md).
 **Initial setup:** See [Initial Setup (Common)](./initial-setup.md)
 
 **Customization markers:** In `terraform.example.tfvars` (and env copies), search for `CUSTOMIZE` comments — they mark values that require environment-specific changes.

@@ -17,6 +17,7 @@ _Task-oriented guides for specific goals._
 - [Monitor Terraform Configuration Guide](how-to/configure-monitor-tfvars.md) - Monitor stack configuration (metrics, logs, events)
 - [Management Audit Terraform Configuration Guide](how-to/configure-management-audit-tfvars.md) - Audit account configuration
 - [Management Root Terraform Configuration Guide](how-to/configure-management-root-tfvars.md) - Root account configuration
+- [Manage Secrets with SOPS](how-to/manage-secrets-with-sops.md) - Keep secrets encrypted in Git with SOPS and AWS KMS (setup, edit, rotate)
 - [Terraform for Infrastructure](how-to/configure-development-environment.md) - Local development environment (devcontainer)
 - [Troubleshooting](how-to/troubleshooting.md) - Common issues, diagnostics, and recovery steps
 

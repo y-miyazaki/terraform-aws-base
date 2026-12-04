@@ -7,7 +7,7 @@
 #--------------------------------------------------------------
 module "s3_account_public_access" {
   source = "terraform-aws-modules/s3-bucket/aws//modules/account-public-access"
-  # terraform-aws-modules/s3-bucket/aws 5.18.0: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
+  # terraform-aws-modules/s3-bucket/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-s3-bucket/releases
   version = "5.18.0"
 
   create = var.security_s3.is_enabled

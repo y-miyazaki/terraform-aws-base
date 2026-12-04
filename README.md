@@ -41,8 +41,9 @@ Each feature is toggled on/off via `terraform.example.tfvars`. The directory is 
    Search for `CUSTOMIZE` comments to find environment-specific settings.
 
 3. Configure features — see [Configuration Guide](https://y-miyazaki.github.io/terraform-aws-base/how-to/configure-base-tfvars/)
+4. Prepare the secrets (Slack tokens) — see [Manage Secrets with SOPS](./docs/how-to/manage-secrets-with-sops.md)
 
-4. Apply:
+5. Apply:
 
    ```bash
    terraform -chdir=terraform/base init

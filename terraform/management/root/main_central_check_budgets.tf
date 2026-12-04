@@ -55,7 +55,7 @@ resource "aws_scheduler_schedule" "budgets" {
 # tfsec:ignore:aws-lambda-enable-tracing
 module "lambda_function_budgets" {
   source = "terraform-aws-modules/lambda/aws"
-  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
+  # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.3"
 
   create = var.budgets.is_enabled
@@ -89,7 +89,7 @@ module "lambda_function_budgets" {
     LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
     # Override SLACK_* with priority: override > defaults
-    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.budgets.oauth_access_token, null), var.slack.oauth_access_token)
+    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.budgets.oauth_access_token, null), local.slack_oauth_access_token)
     SLACK_CHANNEL_ID         = coalesce(try(var.slack.override.budgets.channel_id, null), var.slack.channel_id)
   }, var.budgets.aws_lambda_function.environment)
   function_name                 = "${var.name_prefix}cloudwatch-schedule-budgets-all-to-slack"

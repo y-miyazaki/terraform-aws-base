@@ -74,9 +74,10 @@ variable "slack" {
     2. var.<function_name>.aws_lambda_function.environment.SLACK_* (middle priority)
     3. var.slack (lowest priority - common defaults)
 
+    The common bot token (oauth_access_token) is not a variable; it is read from sops/root.enc.yaml.
+
     Example:
       slack = {
-        oauth_access_token = "xoxb-common-token"
         channel_id         = "C-common-channel"
         override = {
           budgets = {
@@ -86,8 +87,7 @@ variable "slack" {
       }
   EOT
   type = object({
-    oauth_access_token = string
-    channel_id         = string
+    channel_id = string
     override = optional(object({
       budgets = optional(object({
         oauth_access_token = optional(string)
@@ -275,10 +275,7 @@ variable "jit_access" {
     slack = object({
       # Slack channel ID for approval notifications.
       approver_channel_id = string
-      # Slack Bot OAuth token (xoxb-...).
-      bot_token = string
-      # Slack App signing secret for request verification.
-      signing_secret = string
+      # The Slack bot token and the signing secret are not variables; they are read from sops/root.enc.yaml (jit_access.bot_token, jit_access.signing_secret).
       # Slack User ID → Identity Center User ID mapping for users whose Slack email doesn't match Identity Center UserName.
       user_mappings = optional(map(string), {})
       # Shared secret for Slack Workflow Builder webhook authentication. Set null to disable.

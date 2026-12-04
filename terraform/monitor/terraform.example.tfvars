@@ -119,12 +119,15 @@ cloudwatch_log_group = {
 #
 # These values can be overridden in individual Lambda function configurations if needed.
 # Use slack.override for centralized management instead of environment variables.
+#
+# SECRETS (not in this file):
+#   The common Slack bot token (slack.oauth_access_token) is kept in SOPS, not here.
+#   SOPS stores the secrets encrypted in Git (terraform/monitor/sops/<env>.enc.yaml); Terraform decrypts the file at plan time with a KMS key.
+#   To change a value, run `sops edit terraform/monitor/sops/<env>.enc.yaml` (see terraform/monitor/sops/README.md).
 #--------------------------------------------------------------
 slack = {
-  # CUSTOMIZE: need to change SLACK_OAUTH_ACCESS_TOKEN (bot token xoxb-xxxxxx....)
-  # Get this from your Slack app's OAuth & Permissions page
-  # Format: xoxb-XXXXXXXXX-XXXXXXXXX-XXXXXXXXXXXXXXXXXXXXXXXX
-  oauth_access_token = "xoxb-xxxxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx"
+  # oauth_access_token is not set here: it is read from SOPS (see SECRETS in the header of this section).
+  # Per-function tokens, if needed, are set in override.<function_name>.oauth_access_token.
   # CUSTOMIZE: need to change SLACK_CHANNEL_ID
   # Right-click on your Slack channel and select "Copy link" to find the channel ID
   channel_id = "C0XXXXXXXXX"
@@ -353,13 +356,13 @@ common_lambda = {
         # Both values come from the primary account (prd):
         #   URL         : terraform output -json devops_agent_webhook_urls | jq -r '."<name>"'
         #   HMAC secret : aws secretsmanager get-secret-value --secret-id <name_prefix without "-">/<name>/webhook --query SecretString --output text | jq -r .webhook_secret
-        # The HMAC secret is kept in tfvars and in the Lambda environment, like SLACK_OAUTH_ACCESS_TOKEN. Never commit it to a public repository.
+        # The HMAC secret is not set here: keep it in terraform/monitor/sops/<env>.enc.yaml (devops_agent.webhook_hmac_secret).
+        # Terraform injects it as DEVOPS_AGENT_WEBHOOK_HMAC_SECRET into the Lambda environment.
         # Notes:
         #   - The webhook exists only in the primary account (agent_spaces.<name>.webhook.is_enabled = true there). Apply it first.
         #   - Re-creating the webhook (destroy, or renaming the Agent Space key) changes both values. Update every account afterwards.
         #   - Set the same values for every Lambda that sends to the webhook (metric and log).
         # DEVOPS_AGENT_WEBHOOK_URL = "https://example.invalid/webhook" # pragma: allowlist secret
-        # DEVOPS_AGENT_WEBHOOK_HMAC_SECRET = "xxxxxxxx" # pragma: allowlist secret
       }
     }
   }
@@ -389,13 +392,13 @@ common_lambda = {
         # Both values come from the primary account (prd):
         #   URL         : terraform output -json devops_agent_webhook_urls | jq -r '."<name>"'
         #   HMAC secret : aws secretsmanager get-secret-value --secret-id <name_prefix without "-">/<name>/webhook --query SecretString --output text | jq -r .webhook_secret
-        # The HMAC secret is kept in tfvars and in the Lambda environment, like SLACK_OAUTH_ACCESS_TOKEN. Never commit it to a public repository.
+        # The HMAC secret is not set here: keep it in terraform/monitor/sops/<env>.enc.yaml (devops_agent.webhook_hmac_secret).
+        # Terraform injects it as DEVOPS_AGENT_WEBHOOK_HMAC_SECRET into the Lambda environment.
         # Notes:
         #   - The webhook exists only in the primary account (agent_spaces.<name>.webhook.is_enabled = true there). Apply it first.
         #   - Re-creating the webhook (destroy, or renaming the Agent Space key) changes both values. Update every account afterwards.
         #   - Set the same values for every Lambda that sends to the webhook (metric and log).
         # DEVOPS_AGENT_WEBHOOK_URL = "https://example.invalid/webhook" # pragma: allowlist secret
-        # DEVOPS_AGENT_WEBHOOK_HMAC_SECRET = "xxxxxxxx" # pragma: allowlist secret
       }
     }
   }
@@ -2755,8 +2758,9 @@ devops_agent = {
   #        - Webhook URL     : terraform output -json devops_agent_webhook_urls | jq -r '."devops-agent"'
   #        - HMAC secret     : aws secretsmanager get-secret-value --secret-id "$(terraform output -json devops_agent_webhook_secret_arns | jq -r '."devops-agent"')" --query SecretString --output text | jq -r .webhook_secret
   #   4) In every secondary tfvars, replace secondary.primary_agent_space_arn (placeholder ".../agentspace/set-after-prd-apply") with the ARN from 3), and apply.
-  #   5) In every tfvars (primary and secondary), set DEVOPS_AGENT_WEBHOOK_URL and DEVOPS_AGENT_WEBHOOK_HMAC_SECRET from 3) in
-  #      metric.aws_lambda_function.environment and log.aws_lambda_function.environment, and apply.
+  #   5) In every tfvars (primary and secondary), set DEVOPS_AGENT_WEBHOOK_URL from 3) in
+  #      metric.aws_lambda_function.environment and log.aws_lambda_function.environment. Set the HMAC secret from 3) as
+  #      devops_agent.webhook_hmac_secret in terraform/monitor/sops/<env>.enc.yaml (sops edit). Then apply.
   #      Until then the alert Lambda functions in that account do not forward alarms to AWS DevOps Agent.
   #   Re-creating the Agent Space (renaming its key, or changing kms["monitor_devops_agent"].is_enabled) changes the ARN: repeat 3) and 4).
   #   Re-creating the webhook changes the URL and the HMAC secret: repeat 3) and 5).

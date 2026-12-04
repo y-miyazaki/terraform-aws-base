@@ -41,7 +41,7 @@ module "aws_lambda_create_lambda_metric" {
   for_each = local.monitor_regions
 
   source = "terraform-aws-modules/lambda/aws"
-  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
+  # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.3"
 
   region = each.value
@@ -75,9 +75,9 @@ module "aws_lambda_create_lambda_metric" {
     LOGGER_LEVEL        = "warn"
     DYNAMODB_TABLE_NAME = module.dynamodb_table_monitor_log[each.key].dynamodb_table_id
     # Override SLACK_* with priority: override > defaults
-    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.common_lambda_metric.oauth_access_token, null), var.slack.oauth_access_token)
+    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.common_lambda_metric.oauth_access_token, null), local.slack_oauth_access_token)
     SLACK_CHANNEL_ID         = coalesce(try(var.slack.override.common_lambda_metric.channel_id, null), var.slack.channel_id)
-  }, local.devops_agent_webhook_locale_environment, var.common_lambda.metric.aws_lambda_function.environment)
+  }, local.devops_agent_webhook_locale_environment, local.devops_agent_webhook_hmac_secret_environment, var.common_lambda.metric.aws_lambda_function.environment)
   function_name                 = "${var.name_prefix}cloudwatch-alarm-metric-to-sns-to-slack"
   handler                       = "cloudwatch_alarm_to_sns_to_slack"
   lambda_role                   = module.aws_iam_role_lambda.arn
@@ -141,7 +141,7 @@ module "aws_lambda_create_lambda_log" {
   for_each = local.monitor_regions
 
   source = "terraform-aws-modules/lambda/aws"
-  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
+  # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.3"
 
   region = each.value
@@ -174,9 +174,9 @@ module "aws_lambda_create_lambda_log" {
     LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
     # Override SLACK_* with priority: override > defaults
-    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.common_lambda_log.oauth_access_token, null), var.slack.oauth_access_token)
+    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.common_lambda_log.oauth_access_token, null), local.slack_oauth_access_token)
     SLACK_CHANNEL_ID         = coalesce(try(var.slack.override.common_lambda_log.channel_id, null), var.slack.channel_id)
-  }, local.devops_agent_webhook_locale_environment, var.common_lambda.log.aws_lambda_function.environment)
+  }, local.devops_agent_webhook_locale_environment, local.devops_agent_webhook_hmac_secret_environment, var.common_lambda.log.aws_lambda_function.environment)
   function_name                 = "${var.name_prefix}cloudwatch-alarm-log-to-sns-to-slack"
   handler                       = "cloudwatch_alarm_to_sns_to_slack"
   lambda_role                   = module.aws_iam_role_lambda.arn

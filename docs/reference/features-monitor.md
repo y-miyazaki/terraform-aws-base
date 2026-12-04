@@ -130,7 +130,7 @@ Rollout order (the secondary trust policy needs the Agent Space ARN, and the ass
 1. Apply the primary account with `primary.agent_spaces.<name>.webhook.is_enabled = true`. Read the Agent Space ARN with `terraform output -json devops_agent_agent_space_arns`, the webhook URL with `devops_agent_webhook_urls`, and the HMAC secret from the secret (see [Generic Webhook](#generic-webhook)).
 2. In each secondary account, set `secondary.is_enabled = true`, `secondary.primary_account_id` and `secondary.primary_agent_space_arn`, then apply.
 3. In the primary account, add the accounts to `primary.secondary_accounts`, then apply.
-4. In every account (primary and secondary), set `DEVOPS_AGENT_WEBHOOK_URL` and `DEVOPS_AGENT_WEBHOOK_HMAC_SECRET` in `metric.aws_lambda_function.environment` and `log.aws_lambda_function.environment`, then apply.
+4. In every account (primary and secondary), set `DEVOPS_AGENT_WEBHOOK_URL` in `metric.aws_lambda_function.environment` and `log.aws_lambda_function.environment`, and the HMAC secret as `devops_agent.webhook_hmac_secret` in `terraform/monitor/sops/<env>.enc.yaml` (`sops edit`), then apply.
 
 Re-creating the Agent Space (for example renaming its key or changing `kms.monitor_devops_agent.is_enabled`) changes the ARN: update `secondary.primary_agent_space_arn` in every secondary account and apply again.
 
@@ -347,7 +347,7 @@ aws secretsmanager get-secret-value \
   --query SecretString --output text
 ```
 
-The alert Lambda functions (`metric` and `log`) in every account send to the webhook of the primary account. Set `DEVOPS_AGENT_WEBHOOK_URL` (`devops_agent_webhook_urls` output) and `DEVOPS_AGENT_WEBHOOK_HMAC_SECRET` (`webhook_secret` in the secret) in `metric.aws_lambda_function.environment` and `log.aws_lambda_function.environment`. The HMAC secret is then stored in the tfvars and the Lambda environment, as `SLACK_OAUTH_ACCESS_TOKEN` already is. When the webhook is re-created, update both values in every account.
+The alert Lambda functions (`metric` and `log`) in every account send to the webhook of the primary account. Set `DEVOPS_AGENT_WEBHOOK_URL` (`devops_agent_webhook_urls` output) in `metric.aws_lambda_function.environment` and `log.aws_lambda_function.environment`. Set the HMAC secret (`webhook_secret` in the secret) as `devops_agent.webhook_hmac_secret` in `terraform/monitor/sops/<env>.enc.yaml`; Terraform injects it as `DEVOPS_AGENT_WEBHOOK_HMAC_SECRET` into the Lambda environment, so it is not stored in the tfvars. When the webhook is re-created, update the URL and the secret in every account.
 
 In the primary account, `DEVOPS_AGENT_LOCALE` (for example `ja-JP`) is injected automatically into the `metric` and `log` Lambda environments from `agent_spaces.<name>.locale` of the Agent Space that has `webhook.is_enabled = true` (the first by name when several; nothing is injected when `locale` is null). The Lambda code can use it to request the answer language in the webhook payload. Values set in `aws_lambda_function.environment` take priority. Secondary accounts have no Agent Space, so set `DEVOPS_AGENT_LOCALE` there in `aws_lambda_function.environment` when needed.
 

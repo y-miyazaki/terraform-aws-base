@@ -50,6 +50,7 @@ nav:
       - Configure Monitor tfvars: how-to/configure-monitor-tfvars.md
       - Configure Management Audit tfvars: how-to/configure-management-audit-tfvars.md
       - Configure Management Root tfvars: how-to/configure-management-root-tfvars.md
+      - Manage Secrets with SOPS: how-to/manage-secrets-with-sops.md
       - Configure Development Environment: how-to/configure-development-environment.md
       - Troubleshooting: how-to/troubleshooting.md
   - Reference:

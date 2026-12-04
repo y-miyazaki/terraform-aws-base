@@ -59,7 +59,7 @@ cloudwatch_log_group = {
 
 ```hcl
 slack = {
-  oauth_access_token = "xoxb-..."
+  # oauth_access_token is not set here; it is kept in terraform/monitor/sops/<env>.enc.yaml
   channel_id         = "C0XXXXXXXXX"
   override = {
     common_lambda_log          = { channel_id = "C-ALERTS" }
@@ -67,6 +67,8 @@ slack = {
   }
 }
 ```
+
+**Secret:** The common Slack bot token (`slack.oauth_access_token`) is not set in tfvars. Keep it in `terraform/monitor/sops/<env>.enc.yaml` (SOPS); Terraform decrypts it at plan time. Before the first plan, create the encrypted file: see [Manage Secrets with SOPS](./manage-secrets-with-sops.md).
 
 <details markdown>
 <summary>Available override functions</summary>
@@ -179,7 +181,7 @@ Automatic resource scheduling (stop at night, start in morning).
 | `devops_agent.primary.agent_spaces.<name>.reinvestigation_cooldown_hours`         | `null`  | Integer 1-720 (Linear and GitHub). When the alarm already has an open `devops-agent` Issue whose last agent activity is newer than this many hours, the investigation ends right away with no Slack reply, no skill, and nothing created. `null` investigates every firing                                                               |
 | `devops_agent.primary.agent_spaces.<name>.skills`                                 | `{}`    | Skills (`content_file` is the `SKILL.md` of a skill directory, relative to `terraform/monitor`, e.g. `devops_agent/skills/github-issue-draft-pr/SKILL.md`; text files under `references/` and `assets/` in that directory are attached automatically)                                                                                    |
 | `devops_agent.primary.agent_spaces.<name>.custom_agents`                          | `{}`    | Custom agents with schedule triggers                                                                                                                                                                                                                                                                                                     |
-| `devops_agent.primary.agent_spaces.<name>.webhook.is_enabled`                     | `false` | Generic webhook (HMAC)                                                                                                                                                                                                                                                                                                                   |
+| `devops_agent.primary.agent_spaces.<name>.webhook.is_enabled`                     | `false` | Generic webhook (HMAC). The HMAC secret is kept in SOPS as `devops_agent.webhook_hmac_secret`                                                                                                                                                                                                                                            |
 | `devops_agent.primary.agent_spaces.<name>.webhook.secret.recovery_window_in_days` | `7`     | Days before the secret is deleted after destroy (`0` or `7`-`30`)                                                                                                                                                                                                                                                                        |
 
 Names derived from the Agent Space name (map key):

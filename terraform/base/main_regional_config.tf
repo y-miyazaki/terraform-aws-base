@@ -71,7 +71,7 @@ module "lambda_function_config" {
   for_each = toset(var.region.targets)
 
   source = "terraform-aws-modules/lambda/aws"
-  # terraform-aws-modules/lambda/aws 8.13.2: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
+  # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.3"
 
   create = local.is_enabled_security_config
@@ -105,7 +105,7 @@ module "lambda_function_config" {
     LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
     # Override SLACK_* with priority: override > defaults
-    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.security_config.oauth_access_token, null), var.slack.oauth_access_token)
+    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.security_config.oauth_access_token, null), local.slack_oauth_access_token)
     SLACK_CHANNEL_ID         = coalesce(try(var.slack.override.security_config.channel_id, null), var.slack.channel_id)
   }
   function_name                 = "${var.name_prefix}cloudwatch-event-config-to-slack"
