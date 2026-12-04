@@ -16,8 +16,8 @@
     "vscode": {
       "settings": {
         "extensions.autoUpdate": true,
-        "extensions.autoCheckUpdates": true,
-        "extensions.verifySignature": true
+        "extensions.autoCheckUpdates": true
+        // "extensions.verifySignature": true
       },
       "extensions": [
         "3w36zj6.textlint@0.13.0",

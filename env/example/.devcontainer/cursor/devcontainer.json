@@ -16,8 +16,8 @@
     "vscode": {
       "settings": {
         "extensions.autoUpdate": true,
-        "extensions.autoCheckUpdates": true,
-        "extensions.verifySignature": true
+        "extensions.autoCheckUpdates": true
+        // "extensions.verifySignature": true
       },
       // Cursor installs from Open VSX: pin versions published there (not Visual Studio Marketplace)
       "extensions": [
