@@ -34,7 +34,7 @@ resource "aws_iam_role" "this" {
   name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
@@ -72,7 +72,7 @@ resource "aws_iam_policy" "this" {
   path        = try(var.aws_iam_policy.path, "/")
   policy      = data.aws_iam_policy_document.this.json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_policy.name })
 }
 
 #--------------------------------------------------------------

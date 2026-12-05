@@ -29,7 +29,7 @@ resource "aws_cloudwatch_metric_alarm" "lambda_internal_error" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-lambda-internal-error" })
   threshold                 = local.effective_thresholds[each.key].lambda_internal_error.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -61,7 +61,7 @@ resource "aws_cloudwatch_metric_alarm" "lambda_target_processed_bytes" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-lambda-target-processed-bytes" })
   threshold                 = local.effective_thresholds[each.key].lambda_target_processed_bytes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
@@ -93,7 +93,7 @@ resource "aws_cloudwatch_metric_alarm" "lambda_user_error" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-lambda-user-error" })
   threshold                 = local.effective_thresholds[each.key].lambda_user_error.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"

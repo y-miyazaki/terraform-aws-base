@@ -3,6 +3,7 @@
 # Purpose: Manage default VPC baseline resources (VPC, route table, network ACL, security group, subnets, optional EC2 interface endpoint) for governance or transitional hardening.
 # Notes: Uses default VPC constructs which are generally discouraged in production; future improvement: optionally skip creation and enforce deletion, plus parameterize endpoint services.
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 #--------------------------------------------------------------
@@ -46,7 +47,7 @@ resource "aws_default_vpc" "this" {
 
   region = local.region
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "default-vpc" })
 }
 
 #--------------------------------------------------------------
@@ -58,7 +59,7 @@ resource "aws_default_route_table" "this" {
   region                 = local.region
   default_route_table_id = aws_default_vpc.this[0].default_route_table_id
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "default-route-table" })
 }
 
 #--------------------------------------------------------------
@@ -69,7 +70,7 @@ resource "aws_default_network_acl" "this" {
 
   region                 = local.region
   default_network_acl_id = aws_default_vpc.this[0].default_network_acl_id
-  tags                   = var.tags
+  tags                   = merge(var.tags, { Name = "default-network-acl" })
 
   lifecycle {
     ignore_changes = [subnet_ids]
@@ -83,7 +84,7 @@ resource "aws_default_security_group" "this" {
   count = local.is_active ? 1 : 0
 
   region = local.region
-  tags   = var.tags
+  tags   = merge(var.tags, { Name = "default-security-group" })
   vpc_id = aws_default_vpc.this[0].id
 }
 
@@ -98,7 +99,7 @@ resource "aws_default_subnet" "this" {
   availability_zone       = each.key
   map_public_ip_on_launch = false
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "default-subnet-${each.key}" })
 }
 
 #--------------------------------------------------------------

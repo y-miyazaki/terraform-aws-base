@@ -3,7 +3,7 @@
 #--------------------------------------------------------------
 module "kms_key" {
   for_each = {
-    for region in var.region.targets : region => var.kms["base"] if try(var.kms["base"].is_enabled, true)
+    for region in var.region.targets : region => var.kms["base"] if contains(keys(var.kms), "base") && try(var.kms["base"].is_enabled, true)
   }
 
   source = "terraform-aws-modules/kms/aws"

@@ -79,6 +79,7 @@ resource "aws_api_gateway_stage" "this" {
   deployment_id = aws_api_gateway_deployment.this[0].id
   rest_api_id   = var.aws_api_gateway_rest_api_id
   stage_name    = "base"
+  tags          = merge(var.tags, { Name = "${var.name_prefix}report-csp" })
   dynamic "access_log_settings" {
     for_each = length(keys(var.access_log_settings)) == 0 ? [] : [var.access_log_settings]
 
@@ -87,6 +88,36 @@ resource "aws_api_gateway_stage" "this" {
       format          = try(access_log_settings.value.format, null)
     }
   }
+}
+
+#--------------------------------------------------------------
+# Provides API Gateway method settings (throttling and CloudWatch metrics) for all methods of the stage.
+# -1 for a throttling limit means unlimited (the API Gateway default).
+#--------------------------------------------------------------
+resource "aws_api_gateway_method_settings" "this" {
+  count = var.is_enabled ? 1 : 0
+
+  region      = local.region
+  method_path = "*/*"
+  rest_api_id = var.aws_api_gateway_rest_api_id
+  stage_name  = aws_api_gateway_stage.this[0].stage_name
+
+  settings {
+    metrics_enabled        = var.method_settings.metrics_enabled
+    throttling_burst_limit = var.method_settings.throttling_burst_limit
+    throttling_rate_limit  = var.method_settings.throttling_rate_limit
+  }
+}
+
+#--------------------------------------------------------------
+# Provides a WAFv2 Web ACL association for the stage (optional).
+#--------------------------------------------------------------
+resource "aws_wafv2_web_acl_association" "this" {
+  count = var.is_enabled && var.waf_web_acl_arn != null ? 1 : 0
+
+  region       = local.region
+  resource_arn = aws_api_gateway_stage.this[0].arn
+  web_acl_arn  = var.waf_web_acl_arn
 }
 
 #--------------------------------------------------------------
@@ -140,8 +171,9 @@ module "aws_lambda_create_lambda_report_csp" {
   publish                                     = false
   # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
   # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
-  runtime                = "provided.al2023"
-  tags                   = var.tags
+  runtime = "provided.al2023"
+  tags    = var.tags
+  # NOTE: API Gateway REST integrations time out at 29 seconds by default, so the HTTP caller never waits longer than that; the function itself may run up to this value (left unchanged).
   timeout                = 300
   tracing_mode           = "PassThrough"
   vpc_security_group_ids = length(var.vpc_config) > 0 ? try(var.vpc_config[0]["security_group_ids"], []) : []

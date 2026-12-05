@@ -15,8 +15,13 @@ variable "is_enabled" {
 
 variable "kms_master_key_id" {
   type        = string
-  description = "(Optional) KMS key ID to set for SNS Topic."
+  description = "(Optional) Customer managed KMS key ID or ARN to encrypt the SNS topic. Do not use the AWS managed key (alias/aws/sns): EventBridge cannot publish to a topic encrypted with it. The key policy MUST allow the events.amazonaws.com service principal (kms:Decrypt and kms:GenerateDataKey*; scope with aws:SourceArn of the rule of this module) and allow AWS Chatbot / the subscribing endpoint to decrypt as required, otherwise findings are silently dropped. This module does not manage the key policy."
   default     = null
+
+  validation {
+    condition     = var.kms_master_key_id == null || !startswith(var.kms_master_key_id, "alias/aws/")
+    error_message = "kms_master_key_id must be a customer managed key; the AWS managed key alias/aws/sns does not allow EventBridge to publish."
+  }
 }
 
 variable "cloudwatch_log_group_kms_key_id" {

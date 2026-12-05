@@ -63,8 +63,6 @@ variable "default_policy_statements" {
       sid = "AllowReadMetadata"
       actions = [
         "cloudformation:ListStacks",
-        "cloudwatch:DescribeAlarmHistory",
-        "cloudwatch:DescribeAlarms",
         "ecs:ListClusters",
         "eks:ListClusters",
         "kms:GetKeyRotationStatus",
@@ -76,8 +74,19 @@ variable "default_policy_statements" {
       resources = ["*"]
     },
     {
-      sid       = "AllowReadGlueTriggers"
-      actions   = ["glue:GetTrigger", "glue:GetTriggers"]
+      sid = "AllowReadCloudWatchAlarms"
+      actions = [
+        "cloudwatch:DescribeAlarmHistory",
+        "cloudwatch:DescribeAlarms"
+      ]
+      resources = ["arn:aws:cloudwatch:*:*:alarm:*"]
+    },
+    {
+      sid = "AllowReadGlueTriggers"
+      actions = [
+        "glue:GetTrigger",
+        "glue:GetTriggers"
+      ]
       resources = ["*"]
     },
     {

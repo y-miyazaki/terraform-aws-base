@@ -21,7 +21,7 @@ resource "aws_resourcegroups_group" "this" {
   region      = local.region
   description = var.description
   name        = var.name
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = var.name })
 
   dynamic "resource_query" {
     for_each = var.resource_query

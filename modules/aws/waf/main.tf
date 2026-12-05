@@ -25,7 +25,7 @@ resource "aws_cloudwatch_log_group" "this" {
   name              = coalesce(var.logging.log_group_name, "aws-waf-logs-${var.name}")
   retention_in_days = var.logging.retention_in_days
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = coalesce(var.logging.log_group_name, "aws-waf-logs-${var.name}") })
 }
 
 #--------------------------------------------------------------
@@ -36,7 +36,7 @@ resource "aws_wafv2_web_acl" "this" {
   description = var.description
   name        = var.name
   scope       = var.scope
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = var.name })
 
   default_action {
     dynamic "allow" {

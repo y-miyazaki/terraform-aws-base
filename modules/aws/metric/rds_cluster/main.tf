@@ -69,7 +69,7 @@ resource "aws_cloudwatch_metric_alarm" "commit_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-commit-latency" })
   threshold                 = local.effective_thresholds[each.key].commit_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
@@ -100,7 +100,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_credit_balance" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-cpu-credit-balance" })
   threshold                 = local.effective_thresholds[each.key].cpu_credit_balance.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -131,7 +131,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_utilization" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-cpu-utilization" })
   threshold                 = local.effective_thresholds[each.key].cpu_utilization.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -162,7 +162,7 @@ resource "aws_cloudwatch_metric_alarm" "database_connections" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-database-connections" })
   threshold                 = local.effective_thresholds[each.key].database_connections.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -193,7 +193,7 @@ resource "aws_cloudwatch_metric_alarm" "deadlocks" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-deadlocks" })
   threshold                 = local.effective_thresholds[each.key].deadlocks.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count/Second"
@@ -224,7 +224,7 @@ resource "aws_cloudwatch_metric_alarm" "delete_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-delete-latency" })
   threshold                 = local.effective_thresholds[each.key].delete_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
@@ -255,7 +255,7 @@ resource "aws_cloudwatch_metric_alarm" "disk_queue_depth" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-disk-queue-depth" })
   threshold                 = local.effective_thresholds[each.key].disk_queue_depth.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -286,7 +286,7 @@ resource "aws_cloudwatch_metric_alarm" "freeable_memory" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-freeable-memory" })
   threshold                 = local.effective_thresholds[each.key].freeable_memory.value * 1024 * 1024 # input is MB, metric is Bytes
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
@@ -317,7 +317,7 @@ resource "aws_cloudwatch_metric_alarm" "read_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-read-latency" })
   threshold                 = local.effective_thresholds[each.key].read_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
@@ -348,7 +348,7 @@ resource "aws_cloudwatch_metric_alarm" "write_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-write-latency" })
   threshold                 = local.effective_thresholds[each.key].write_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
@@ -379,7 +379,7 @@ resource "aws_cloudwatch_metric_alarm" "aurora_replica_lag" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-aurora-replica-lag" })
   threshold                 = local.effective_thresholds[each.key].aurora_replica_lag.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
@@ -410,7 +410,7 @@ resource "aws_cloudwatch_metric_alarm" "buffer_cache_hit_ratio" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-buffer-cache-hit-ratio" })
   threshold                 = local.effective_thresholds[each.key].buffer_cache_hit_ratio.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -441,7 +441,7 @@ resource "aws_cloudwatch_metric_alarm" "engine_uptime" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-engine-uptime" })
   threshold                 = local.effective_thresholds[each.key].engine_uptime.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
@@ -472,7 +472,7 @@ resource "aws_cloudwatch_metric_alarm" "free_local_storage" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-free-local-storage" })
   threshold                 = local.effective_thresholds[each.key].free_local_storage.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
@@ -503,7 +503,7 @@ resource "aws_cloudwatch_metric_alarm" "network_receive_throughput" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-network-receive-throughput" })
   threshold                 = local.effective_thresholds[each.key].network_receive_throughput.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes/Second"
@@ -534,7 +534,7 @@ resource "aws_cloudwatch_metric_alarm" "network_transmit_throughput" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-network-transmit-throughput" })
   threshold                 = local.effective_thresholds[each.key].network_transmit_throughput.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes/Second"
@@ -565,7 +565,7 @@ resource "aws_cloudwatch_metric_alarm" "read_iops" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-read-iops" })
   threshold                 = local.effective_thresholds[each.key].read_iops.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count/Second"
@@ -596,7 +596,7 @@ resource "aws_cloudwatch_metric_alarm" "read_throughput" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-read-throughput" })
   threshold                 = local.effective_thresholds[each.key].read_throughput.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes/Second"
@@ -627,7 +627,7 @@ resource "aws_cloudwatch_metric_alarm" "write_iops" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-write-iops" })
   threshold                 = local.effective_thresholds[each.key].write_iops.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count/Second"
@@ -658,7 +658,7 @@ resource "aws_cloudwatch_metric_alarm" "write_throughput" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-write-throughput" })
   threshold                 = local.effective_thresholds[each.key].write_throughput.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes/Second"

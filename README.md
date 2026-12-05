@@ -20,7 +20,7 @@ Each feature is toggled on/off via `terraform.example.tfvars`. The directory is 
 | ------------------------------------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | [base](./terraform/base)                         | Core security, IAM, cost controls      | [tfvars guide](https://y-miyazaki.github.io/terraform-aws-base/how-to/configure-base-tfvars/)             |
 | [management/audit](./terraform/management/audit) | Organization-level security monitoring | [tfvars guide](https://y-miyazaki.github.io/terraform-aws-base/how-to/configure-management-audit-tfvars/) |
-| [management/root](./terraform/management/root)   | Root account governance and policies   | [tfvars guide](https://y-miyazaki.github.io/terraform-aws-base/how-to/configure-management-root-tfvars/)  |
+| [management/root](./terraform/management/root)   | Root account governance and OIDC       | [tfvars guide](https://y-miyazaki.github.io/terraform-aws-base/how-to/configure-management-root-tfvars/)  |
 | [monitor](./terraform/monitor)                   | CloudWatch metrics, logs, events       | [tfvars guide](https://y-miyazaki.github.io/terraform-aws-base/how-to/configure-monitor-tfvars/)          |
 
 ## Quick Start

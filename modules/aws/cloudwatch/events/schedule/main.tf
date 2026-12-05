@@ -22,7 +22,7 @@ resource "aws_cloudwatch_event_rule" "this" {
   schedule_expression = try(var.aws_cloudwatch_event_rule.schedule_expression, null)
   state               = try(var.aws_cloudwatch_event_rule.state, "ENABLED")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_cloudwatch_event_rule.name })
 }
 
 #--------------------------------------------------------------
@@ -36,7 +36,7 @@ resource "aws_cloudwatch_event_target" "this" {
   input      = try(var.aws_cloudwatch_event_target.input, null)
   input_path = try(var.aws_cloudwatch_event_target.input_path, null)
   # role_arn is used for ecs_target
-  role_arn  = try(var.aws_cloudwatch_event_target.target_role_arn, null)
+  role_arn  = try(var.aws_cloudwatch_event_target.role_arn, null)
   rule      = aws_cloudwatch_event_rule.this.name
   target_id = try(var.aws_cloudwatch_event_target.target_id, null)
 

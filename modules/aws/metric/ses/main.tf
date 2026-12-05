@@ -64,7 +64,7 @@ resource "aws_cloudwatch_metric_alarm" "reputation_bouncerate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ses-${local.alarm_name_infix[each.key]}reputation-bouncerate" })
   threshold                 = local.effective_thresholds[each.key].reputation_bouncerate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -95,7 +95,7 @@ resource "aws_cloudwatch_metric_alarm" "reputation_complaintrate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ses-${local.alarm_name_infix[each.key]}reputation-complaintrate" })
   threshold                 = local.effective_thresholds[each.key].reputation_complaintrate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -126,7 +126,7 @@ resource "aws_cloudwatch_metric_alarm" "reject" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ses-${local.alarm_name_infix[each.key]}reject" })
   threshold                 = local.effective_thresholds[each.key].reject.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -157,7 +157,7 @@ resource "aws_cloudwatch_metric_alarm" "bounce" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ses-${local.alarm_name_infix[each.key]}bounce" })
   threshold                 = local.effective_thresholds[each.key].bounce.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -188,7 +188,7 @@ resource "aws_cloudwatch_metric_alarm" "complaint" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ses-${local.alarm_name_infix[each.key]}complaint" })
   threshold                 = local.effective_thresholds[each.key].complaint.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -219,7 +219,7 @@ resource "aws_cloudwatch_metric_alarm" "send" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ses-${local.alarm_name_infix[each.key]}send" })
   threshold                 = local.effective_thresholds[each.key].send.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -250,7 +250,7 @@ resource "aws_cloudwatch_metric_alarm" "delivery" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ses-${local.alarm_name_infix[each.key]}delivery" })
   threshold                 = local.effective_thresholds[each.key].delivery.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"

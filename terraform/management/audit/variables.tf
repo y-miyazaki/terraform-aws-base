@@ -14,7 +14,6 @@ variable "region" {
     # Region => account IDs allowed in that region (allowlist).
     # Regions without a key apply to all accounts.
     account_allowlist = optional(map(list(string)), {})
-    global            = string
     primary           = string
     targets           = list(string)
   })

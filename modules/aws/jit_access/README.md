@@ -72,6 +72,8 @@
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_cleanup_schedule_expression"></a> [cleanup\_schedule\_expression](#input\_cleanup\_schedule\_expression) | (Optional) EventBridge schedule expression for the cleanup checker. | `string` | `"rate(15 minutes)"` | no |
+| <a name="input_dlq_alarm_actions"></a> [dlq\_alarm\_actions](#input\_dlq\_alarm\_actions) | (Optional) ARNs (for example SNS topics) notified when the DLQ alarm enters ALARM state. When the topic is encrypted with a customer managed key, the key policy must allow cloudwatch.amazonaws.com to kms:Decrypt and kms:GenerateDataKey*. | `list(string)` | `[]` | no |
+| <a name="input_dlq_ok_actions"></a> [dlq\_ok\_actions](#input\_dlq\_ok\_actions) | (Optional) ARNs (for example SNS topics) notified when the DLQ alarm returns to OK state. | `list(string)` | `[]` | no |
 | <a name="input_kms_key_arn"></a> [kms\_key\_arn](#input\_kms\_key\_arn) | (Optional) KMS key ARN for encrypting CloudWatch Logs, DynamoDB, SQS, SNS and the Step Functions state machine. | `string` | `null` | no |
 | <a name="input_lambda_log_retention_days"></a> [lambda\_log\_retention\_days](#input\_lambda\_log\_retention\_days) | (Optional) CloudWatch Logs retention in days for Lambda functions. | `number` | `30` | no |
 | <a name="input_lambda_memory_size"></a> [lambda\_memory\_size](#input\_lambda\_memory\_size) | (Optional) Memory size in MB for Lambda functions. | `number` | `128` | no |

@@ -34,7 +34,7 @@ resource "aws_cloudwatch_event_rule" "this" {
   name  = var.aws_cloudwatch_event_rule.name
   state = var.aws_cloudwatch_event_rule.state
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_cloudwatch_event_rule.name })
 }
 
 #--------------------------------------------------------------

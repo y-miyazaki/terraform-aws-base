@@ -64,7 +64,7 @@ resource "aws_cloudwatch_metric_alarm" "invocation_attempt_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sch-${each.key}-invocation-attempt-count" })
   threshold                 = local.effective_thresholds[each.key].invocation_attempt_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -95,7 +95,7 @@ resource "aws_cloudwatch_metric_alarm" "target_error_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sch-${each.key}-target-error-count" })
   threshold                 = local.effective_thresholds[each.key].target_error_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -126,7 +126,7 @@ resource "aws_cloudwatch_metric_alarm" "target_error_throttled_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sch-${each.key}-target-error-throttled-count" })
   threshold                 = local.effective_thresholds[each.key].target_error_throttled_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -157,7 +157,7 @@ resource "aws_cloudwatch_metric_alarm" "invocation_dropped_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sch-${each.key}-invocation-dropped-count" })
   threshold                 = local.effective_thresholds[each.key].invocation_dropped_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -188,7 +188,7 @@ resource "aws_cloudwatch_metric_alarm" "invocation_throttle_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sch-${each.key}-invocation-throttle-count" })
   threshold                 = local.effective_thresholds[each.key].invocation_throttle_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"

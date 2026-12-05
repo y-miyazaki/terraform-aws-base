@@ -2,13 +2,16 @@
 # Local Variables
 #--------------------------------------------------------------
 locals {
+  # Global resources (CloudFront, Route53, WAF, ACM, billing metrics) can only be created in us-east-1 (AWS-fixed), so it is not configurable via tfvars.
+  region_global = "us-east-1"
+
   # Whether global region differs from primary (need separate global resources)
-  is_enabled_global = var.region.global != var.region.primary
+  is_enabled_global = local.region_global != var.region.primary
 
   # Target regions other than primary/global. Keyed by region name.
   extra_regions = {
     for r in var.region.targets : r => r
-    if r != var.region.primary && r != var.region.global
+    if r != var.region.primary && r != local.region_global
   }
 
   # Regions where monitor infrastructure (KMS, VPC, Lambda, DynamoDB, Delivery) is deployed.
@@ -16,7 +19,7 @@ locals {
   # Keep "primary"/"global" keys stable to avoid recreating existing resources.
   monitor_regions = merge(
     { primary = var.region.primary },
-    local.is_enabled_global ? { global = var.region.global } : {},
+    local.is_enabled_global ? { global = local.region_global } : {},
     local.extra_regions,
   )
 

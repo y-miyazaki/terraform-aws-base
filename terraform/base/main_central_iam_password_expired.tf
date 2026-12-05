@@ -16,7 +16,7 @@
 resource "aws_scheduler_schedule" "iam_password_expired" {
   count = var.iam_password_expired.is_enabled ? 1 : 0
 
-  region              = var.region.global
+  region              = local.region_global
   description         = var.iam_password_expired.aws_eventbridge_schedule.description
   name                = "${var.name_prefix}${var.iam_password_expired.aws_eventbridge_schedule.name}"
   schedule_expression = var.iam_password_expired.aws_eventbridge_schedule.schedule_expression
@@ -46,7 +46,7 @@ module "lambda_function_iam_password_expired" {
   version = "8.13.3"
 
   create = var.iam_password_expired.is_enabled
-  region = var.region.global
+  region = local.region_global
 
   allowed_triggers = {
     trigger = {
@@ -62,7 +62,7 @@ module "lambda_function_iam_password_expired" {
   }
   architectures                     = ["arm64"]
   attach_network_policy             = var.common_lambda.vpc.is_enabled
-  cloudwatch_logs_kms_key_id        = module.kms_key[var.region.global].key_arn
+  cloudwatch_logs_kms_key_id        = local.kms_key_arns[local.region_global]
   cloudwatch_logs_retention_in_days = coalesce(try(var.cloudwatch_log_group.override.iam_password_expired.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
   # create_async_event_config is set on every Lambda by policy; it only takes effect for asynchronous invocations.
   create_async_event_config                   = true

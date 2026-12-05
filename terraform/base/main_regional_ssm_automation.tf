@@ -13,7 +13,7 @@ module "aws_security_ssm_automation" {
   is_enabled = var.security_ssm_automation.is_enabled
   region     = each.value
 
-  cloudwatch_log_group_kms_key_id        = module.kms_key[each.value].key_arn
+  cloudwatch_log_group_kms_key_id        = local.kms_key_arns[each.value]
   cloudwatch_log_group_name              = var.security_ssm_automation.cloudwatch_log_group_name
   cloudwatch_log_group_retention_in_days = coalesce(try(var.cloudwatch_log_group.override.security_ssm_automation.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
 

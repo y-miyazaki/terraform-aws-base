@@ -6,7 +6,7 @@ module "log_delivery_application_us_east_1" {
   source = "../../modules/aws/cloudwatch/delivery"
 
   is_enabled = local.is_enabled_global && var.delivery_log_us_east_1.is_enabled
-  region     = "us-east-1"
+  region     = local.region_global
 
   account_id                        = data.aws_caller_identity.current.account_id
   auto_log_group_names_exclude_list = var.delivery_log_us_east_1.auto_log_group_names_exclude_list

@@ -44,7 +44,7 @@ resource "aws_accessanalyzer_analyzer" "this" {
 
   region        = local.region
   analyzer_name = var.analyzer_name
-  tags          = var.tags
+  tags          = merge(var.tags, { Name = var.analyzer_name })
   type          = var.type
 }
 

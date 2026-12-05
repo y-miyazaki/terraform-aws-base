@@ -93,7 +93,7 @@ resource "aws_cloudwatch_metric_alarm" "cache_hit_rate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-cloudfront-${each.value.name}-cache-hit-rate" })
   threshold                 = local.effective_thresholds[each.key].cache_hit_rate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -124,7 +124,7 @@ resource "aws_cloudwatch_metric_alarm" "error_401_rate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-cloudfront-${each.value.name}-error-401-rate" })
   threshold                 = local.effective_thresholds[each.key].error_401_rate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -155,7 +155,7 @@ resource "aws_cloudwatch_metric_alarm" "error_403_rate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-cloudfront-${each.value.name}-error-403-rate" })
   threshold                 = local.effective_thresholds[each.key].error_403_rate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -186,7 +186,7 @@ resource "aws_cloudwatch_metric_alarm" "error_404_rate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-cloudfront-${each.value.name}-error-404-rate" })
   threshold                 = local.effective_thresholds[each.key].error_404_rate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -217,7 +217,7 @@ resource "aws_cloudwatch_metric_alarm" "error_502_rate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-cloudfront-${each.value.name}-error-502-rate" })
   threshold                 = local.effective_thresholds[each.key].error_502_rate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -248,7 +248,7 @@ resource "aws_cloudwatch_metric_alarm" "error_503_rate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-cloudfront-${each.value.name}-error-503-rate" })
   threshold                 = local.effective_thresholds[each.key].error_503_rate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -279,7 +279,7 @@ resource "aws_cloudwatch_metric_alarm" "error_504_rate" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-cloudfront-${each.value.name}-error-504-rate" })
   threshold                 = local.effective_thresholds[each.key].error_504_rate.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -310,7 +310,7 @@ resource "aws_cloudwatch_metric_alarm" "origin_latency" {
   namespace                 = "AWS/CloudFront"
   ok_actions                = var.ok_actions
   period                    = var.period
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-cloudfront-${each.value.name}-origin-latency" })
   threshold                 = local.effective_thresholds[each.key].origin_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"

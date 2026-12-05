@@ -12,6 +12,7 @@ module "jit_access" {
   region = var.region.primary
 
   cleanup_schedule_expression = var.jit_access.cleanup_schedule_expression
+  dlq_alarm_actions           = var.security_cloudtrail.is_enabled ? [module.aws_security_cloudtrail_controltower.sns_topic_arn] : []
   kms_key_arn                 = module.kms_key["root"].key_arn
   lambda_log_retention_days   = coalesce(try(var.cloudwatch_log_group.override.jit_access.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
   lambda_zip_base_path        = "../../../lambda/outputs"

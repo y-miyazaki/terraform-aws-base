@@ -74,7 +74,7 @@ resource "aws_iam_role" "agent_space" {
   force_detach_policies = true
   name                  = var.aws_iam_role_agent_space.name
   path                  = var.aws_iam_role_agent_space.path
-  tags                  = var.tags
+  tags                  = merge(var.tags, { Name = var.aws_iam_role_agent_space.name })
 }
 
 resource "aws_iam_role_policy_attachment" "agent_space" {
@@ -100,7 +100,7 @@ resource "aws_iam_policy" "agent_space_service_linked_role" {
 
   name   = "AllowCreateServiceLinkedRoles-${var.aws_iam_role_agent_space.name}"
   policy = data.aws_iam_policy_document.agent_space_service_linked_role[0].json
-  tags   = var.tags
+  tags   = merge(var.tags, { Name = "AllowCreateServiceLinkedRoles-${var.aws_iam_role_agent_space.name}" })
 }
 
 resource "aws_iam_role_policy_attachment" "agent_space_service_linked_role" {
@@ -130,7 +130,7 @@ resource "aws_iam_policy" "agent_space_additional" {
 
   name   = "Additional-${var.aws_iam_role_agent_space.name}"
   policy = data.aws_iam_policy_document.agent_space_additional[0].json
-  tags   = var.tags
+  tags   = merge(var.tags, { Name = "Additional-${var.aws_iam_role_agent_space.name}" })
 }
 
 resource "aws_iam_role_policy_attachment" "agent_space_additional" {
@@ -166,7 +166,7 @@ resource "aws_iam_role" "operator_app" {
   force_detach_policies = true
   name                  = var.aws_iam_role_operator_app.name
   path                  = var.aws_iam_role_operator_app.path
-  tags                  = var.tags
+  tags                  = merge(var.tags, { Name = var.aws_iam_role_operator_app.name })
 }
 
 resource "aws_iam_role_policy_attachment" "operator_app" {
@@ -206,7 +206,7 @@ resource "aws_iam_policy" "operator_app_kms" {
 
   name   = "AllowAgentSpaceKmsKeyAccess-${var.aws_iam_role_operator_app.name}"
   policy = data.aws_iam_policy_document.operator_app_kms[0].json
-  tags   = var.tags
+  tags   = merge(var.tags, { Name = "AllowAgentSpaceKmsKeyAccess-${var.aws_iam_role_operator_app.name}" })
 }
 
 resource "aws_iam_role_policy_attachment" "operator_app_kms" {

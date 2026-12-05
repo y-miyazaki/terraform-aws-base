@@ -31,6 +31,11 @@ data "aws_iam_policy_document" "this" {
     resources = [
       "arn:aws:s3:::${var.bucket}"
     ]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [var.account_id]
+    }
   }
   statement {
     sid    = "AWSCloudTrailWrite"
@@ -49,6 +54,11 @@ data "aws_iam_policy_document" "this" {
       test     = "StringEquals"
       variable = "s3:x-amz-acl"
       values   = ["bucket-owner-full-control"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [var.account_id]
     }
   }
 }

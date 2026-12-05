@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/iam/switch_role/to
 # Purpose: Create a target IAM role for cross-account switch with optional managed and custom inline policies.
-# Notes: Enforces MFA via assume role policy; future improvement: add validation for mutually exclusive actions/not_actions.
+# Notes: Enforces MFA via assume role policy (Bool: sessions without aws:MultiFactorAuthPresent, such as role-chained or SSO sessions, are denied); future improvement: add validation for mutually exclusive actions/not_actions.
 #--------------------------------------------------------------
 #--------------------------------------------------------------
 # Locals
@@ -17,7 +17,7 @@ locals {
         }
         Action = "sts:AssumeRole"
         Condition = {
-          BoolIfExists = {
+          Bool = {
             "aws:MultiFactorAuthPresent" = "true"
           }
         }
@@ -39,7 +39,7 @@ resource "aws_iam_role" "this" {
   name                  = "${var.name_prefix}${var.aws_iam_role.name}"
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}${var.aws_iam_role.name}" })
 }
 
 #--------------------------------------------------------------
@@ -108,7 +108,7 @@ resource "aws_iam_policy" "custom" {
   path        = try(var.aws_iam_policy.path, "/")
   policy      = data.aws_iam_policy_document.custom[0].json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}${try(var.aws_iam_policy.name, null)}" })
 }
 
 #--------------------------------------------------------------

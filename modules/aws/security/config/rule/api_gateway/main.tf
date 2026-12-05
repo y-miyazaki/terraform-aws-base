@@ -35,13 +35,13 @@ locals {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "api-gw-xray-enabled" {
+resource "aws_config_config_rule" "api_gw_xray_enabled" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks if AWS X-Ray tracing is enabled on Amazon API Gateway REST APIs. The rule is COMPLIANT if X-Ray tracing is enabled and NON_COMPLIANT otherwise."
   name        = "${local.name_prefix}api-gw-xray-enabled"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}api-gw-xray-enabled" })
 
   source {
     owner             = "AWS"

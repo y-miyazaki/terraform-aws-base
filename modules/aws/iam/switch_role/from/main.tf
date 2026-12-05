@@ -59,7 +59,7 @@ resource "aws_iam_policy" "custom" {
   path        = try(var.aws_iam_policy.path, "/")
   policy      = data.aws_iam_policy_document.custom[0].json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}${var.aws_iam_policy.name}" })
 }
 
 #--------------------------------------------------------------

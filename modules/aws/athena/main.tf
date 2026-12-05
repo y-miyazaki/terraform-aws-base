@@ -30,6 +30,86 @@ locals {
     try(local.workgroup_encryption_configuration.encryption_option, null),
     "SSE_S3",
   )
+
+  athena_database_name = try(aws_athena_database.this[0].name, "")
+
+  # Rendered SQL (templatefile) for each query. Evaluated only when the related feature is enabled.
+  cloudfront_drop_table_query = var.is_enabled && var.enabled_cloudfront ? templatefile("${path.module}/sql/table_drop.sql.tpl", {
+    athena_database_name = local.athena_database_name
+    athena_table_name    = var.cloudfront_table_name
+    log_bucket           = var.cloudfront_log_bucket
+  }) : ""
+  cloudfront_create_table_query = var.is_enabled && var.enabled_cloudfront ? templatefile("${path.module}/sql/cloudfront_table.sql.tpl", {
+    athena_database_name = local.athena_database_name
+    athena_table_name    = var.cloudfront_table_name
+    log_bucket           = var.cloudfront_log_bucket
+  }) : ""
+  cloudfront_query_1week_error_query = var.is_enabled && var.enabled_cloudfront ? templatefile("${path.module}/sql/cloudfront_query_1week_error.sql.tpl", {
+    athena_database_name = local.athena_database_name
+    athena_table_name    = var.cloudfront_table_name
+    log_bucket           = var.cloudfront_log_bucket
+  }) : ""
+  ses_drop_table_query = var.is_enabled && var.enabled_ses ? templatefile("${path.module}/sql/table_drop.sql.tpl", {
+    athena_database_name = local.athena_database_name
+    athena_table_name    = var.ses_table_name
+    log_bucket           = var.ses_log_bucket
+  }) : ""
+  ses_create_table_query = var.is_enabled && var.enabled_ses ? templatefile("${path.module}/sql/ses_table.sql.tpl", {
+    athena_database_name = local.athena_database_name
+    athena_table_name    = var.ses_table_name
+    log_bucket           = var.ses_log_bucket
+  }) : ""
+  ses_create_view_query = var.is_enabled && var.enabled_ses ? templatefile("${path.module}/sql/ses_view.sql.tpl", {
+    athena_database_name = local.athena_database_name
+    athena_table_name    = var.ses_table_name
+  }) : ""
+  ses_query_bounce_all_1week_query = var.is_enabled && var.enabled_ses ? templatefile("${path.module}/sql/ses_query_bounce_all_1week.sql.tpl", {
+    athena_database_name = local.athena_database_name
+    athena_table_name    = var.ses_table_name
+    log_bucket           = var.ses_log_bucket
+  }) : ""
+  ses_query_bounce_hard_1week_query = var.is_enabled && var.enabled_ses ? templatefile("${path.module}/sql/ses_query_bounce_hard_1week.sql.tpl", {
+    athena_database_name = local.athena_database_name
+    athena_table_name    = var.ses_table_name
+    log_bucket           = var.ses_log_bucket
+  }) : ""
+  ses_query_bounce_soft_1week_query = var.is_enabled && var.enabled_ses ? templatefile("${path.module}/sql/ses_query_bounce_soft_1week.sql.tpl", {
+    athena_database_name = local.athena_database_name
+    athena_table_name    = var.ses_table_name
+    log_bucket           = var.ses_log_bucket
+  }) : ""
+
+  # Shell helper used by local-exec: runs each query given as an environment variable,
+  # then waits for it to reach a terminal state and fails on FAILED/CANCELLED.
+  # Values are passed only via the provisioner environment (never interpolated into the shell text).
+  athena_run_query_script = <<-EOT
+    set -euo pipefail
+    run_query() {
+      local qid state i
+      qid=$(aws athena start-query-execution \
+        --region "$ATHENA_REGION" \
+        --work-group "$ATHENA_WORKGROUP" \
+        --query-execution-context "Database=$ATHENA_DATABASE" \
+        --query-string "$1" \
+        --query QueryExecutionId --output text)
+      for i in $(seq 1 90); do
+        state=$(aws athena get-query-execution \
+          --region "$ATHENA_REGION" \
+          --query-execution-id "$qid" \
+          --query QueryExecution.Status.State --output text)
+        case "$state" in
+          SUCCEEDED) return 0 ;;
+          FAILED | CANCELLED)
+            echo "Athena query $qid finished with state $state" >&2
+            return 1
+            ;;
+          *) sleep 2 ;;
+        esac
+      done
+      echo "Athena query $qid did not complete in time" >&2
+      return 1
+    }
+  EOT
 }
 
 #--------------------------------------------------------------
@@ -45,7 +125,7 @@ resource "aws_athena_workgroup" "this" {
   force_destroy = false
   name          = format("%s%s", var.name_prefix, var.workgroup_name)
   state         = var.workgroup_state
-  tags          = var.tags
+  tags          = merge(var.tags, { Name = format("%s%s", var.name_prefix, var.workgroup_name) })
 
   configuration {
     bytes_scanned_cutoff_per_query  = try(local.workgroup_configuration.bytes_scanned_cutoff_per_query, null)
@@ -61,7 +141,7 @@ resource "aws_athena_workgroup" "this" {
     result_configuration {
       encryption_configuration {
         encryption_option = local.workgroup_encryption_option
-        kms_key_arn       = try(local.workgroup_encryption_configuration.kms_key_arn, null)
+        kms_key_arn       = try(local.workgroup_encryption_configuration.kms_key, null)
       }
       dynamic "acl_configuration" {
         for_each = length(keys(try(local.workgroup_result_configuration.acl_configuration, {}))) == 0 ? [] : [try(local.workgroup_result_configuration.acl_configuration, {})]
@@ -100,11 +180,11 @@ resource "aws_athena_database" "this" {
     }
   }
   dynamic "encryption_configuration" {
-    for_each = length(keys(var.database_encryption_configuration)) == 0 ? [] : [var.database_encryption_configuration]
+    for_each = var.database_encryption_configuration.encryption_option == null ? [] : [var.database_encryption_configuration]
 
     content {
       encryption_option = encryption_configuration.value.encryption_option
-      kms_key           = try(encryption_configuration.value.kms_key, null)
+      kms_key           = encryption_configuration.value.kms_key
     }
   }
 
@@ -112,80 +192,33 @@ resource "aws_athena_database" "this" {
     aws_athena_workgroup.this
   ]
 }
-
 #--------------------------------------------------------------
-# Provides an Athena Named Query resource.
+# Athena table/view creation (local-exec) and Named Queries.
 # For CloudFront
 #--------------------------------------------------------------
-data "template_file" "cloudfront_drop_table" {
+resource "terraform_data" "cloudfront_create_table" {
   count = var.is_enabled && var.enabled_cloudfront ? 1 : 0
 
-  template = file("${path.module}/sql/table_drop.sql.tpl")
-  vars = {
-    athena_database_name = aws_athena_database.this[0].name
-    athena_table_name    = var.cloudfront_table_name
-    log_bucket           = var.cloudfront_log_bucket
-  }
-}
-data "template_file" "cloudfront_create_table" {
-  count = var.is_enabled && var.enabled_cloudfront ? 1 : 0
-
-  template = file("${path.module}/sql/cloudfront_table.sql.tpl")
-  vars = {
-    athena_database_name = aws_athena_database.this[0].name
-    athena_table_name    = var.cloudfront_table_name
-    log_bucket           = var.cloudfront_log_bucket
-  }
-}
-
-#--------------------------------------------------------------
-# resource "aws_athena_named_query" "cloudfront_create_table" {
-#   count       = var.is_enabled && var.enabled_cloudfront ? 1 : 0
-#
-#   name        = "cloudfront_table"
-#   description = "Table of CloudFront."
-#   workgroup   = aws_athena_workgroup.this[0].id
-#   database    = aws_athena_database.this[0].name
-#   query       = data.template_file.cloudfront_create_table[0].rendered
-# }
-#--------------------------------------------------------------
-resource "null_resource" "cloudfront_create_table" {
-  count = var.is_enabled && var.enabled_cloudfront ? 1 : 0
-
-  triggers = {
+  triggers_replace = {
     workgroup    = aws_athena_workgroup.this[0].id
     database     = aws_athena_database.this[0].id
-    query_string = data.template_file.cloudfront_create_table[0].rendered
+    query_string = local.cloudfront_create_table_query
   }
 
   provisioner "local-exec" {
-    command = <<-EOF
-      aws athena start-query-execution \
-        --work-group "${aws_athena_workgroup.this[0].id}" \
-        --query-execution-context Database="${aws_athena_database.this[0].id}" \
-        --query-string "${replace(replace(replace(data.template_file.cloudfront_drop_table[0].rendered, "`", "\\`"), "\"", "\\\""), "$", "\\$")}"
-      sleep 3
-      aws athena start-query-execution \
-        --work-group "${aws_athena_workgroup.this[0].id}" \
-        --query-execution-context Database="${aws_athena_database.this[0].id}" \
-        --query-string "${replace(replace(replace(data.template_file.cloudfront_create_table[0].rendered, "`", "\\`"), "\"", "\\\""), "$", "\\$")}"
-      sleep 20
+    command     = <<-EOF
+      ${local.athena_run_query_script}
+      run_query "$QUERY_DROP_TABLE"
+      run_query "$QUERY_CREATE_TABLE"
     EOF
-  }
-}
-
-#--------------------------------------------------------------
-# Provides an Athena Named Query resource.
-# For CloudFront
-#--------------------------------------------------------------
-data "template_file" "cloudfront_query_1week_error" {
-  count = var.is_enabled && var.enabled_cloudfront ? 1 : 0
-
-  template = file("${path.module}/sql/cloudfront_query_1week_error.sql.tpl")
-  vars = {
-    athena_database_name = aws_athena_database.this[0].name
-    athena_table_name    = var.cloudfront_table_name
-    log_bucket           = var.cloudfront_log_bucket
+    interpreter = ["/bin/bash", "-c"]
+    environment = {
+      ATHENA_DATABASE    = aws_athena_database.this[0].id
+      ATHENA_REGION      = local.region
+      ATHENA_WORKGROUP   = aws_athena_workgroup.this[0].id
+      QUERY_CREATE_TABLE = local.cloudfront_create_table_query
+      QUERY_DROP_TABLE   = local.cloudfront_drop_table_query
+    }
   }
 }
 
@@ -196,124 +229,65 @@ resource "aws_athena_named_query" "cloudfront_query_1week_error" {
   database    = aws_athena_database.this[0].name
   description = "List errors encountered by CloudFront for a week, with no duplicate URIs.."
   name        = format("%s%s", var.name_prefix, "cloudfront-1week-error")
-  query       = data.template_file.cloudfront_query_1week_error[0].rendered
+  query       = local.cloudfront_query_1week_error_query
   workgroup   = aws_athena_workgroup.this[0].id
 }
 
 #--------------------------------------------------------------
-# Provides an Athena Named Query resource.
 # For SES
 #--------------------------------------------------------------
-data "template_file" "ses_drop_table" {
+resource "terraform_data" "ses_create_table" {
   count = var.is_enabled && var.enabled_ses ? 1 : 0
 
-  template = file("${path.module}/sql/table_drop.sql.tpl")
-  vars = {
-    athena_database_name = aws_athena_database.this[0].name
-    athena_table_name    = var.ses_table_name
-    log_bucket           = var.ses_log_bucket
-  }
-}
-data "template_file" "ses_create_table" {
-  count = var.is_enabled && var.enabled_ses ? 1 : 0
-
-  template = file("${path.module}/sql/ses_table.sql.tpl")
-  vars = {
-    athena_database_name = aws_athena_database.this[0].name
-    athena_table_name    = var.ses_table_name
-    log_bucket           = var.ses_log_bucket
-  }
-}
-
-resource "null_resource" "ses_create_table" {
-  count = var.is_enabled && var.enabled_ses ? 1 : 0
-
-  triggers = {
+  triggers_replace = {
     workgroup    = aws_athena_workgroup.this[0].id
     database     = aws_athena_database.this[0].id
-    query_string = data.template_file.ses_create_table[0].rendered
+    query_string = local.ses_create_table_query
   }
+
   provisioner "local-exec" {
-    command = <<-EOF
-      aws athena start-query-execution \
-        --work-group "${aws_athena_workgroup.this[0].id}" \
-        --query-execution-context Database="${aws_athena_database.this[0].id}" \
-        --query-string "${replace(replace(replace(data.template_file.ses_drop_table[0].rendered, "`", "\\`"), "\"", "\\\""), "$", "\\$")}"
-      sleep 3
-      aws athena start-query-execution \
-        --work-group "${aws_athena_workgroup.this[0].id}" \
-        --query-execution-context Database="${aws_athena_database.this[0].id}" \
-        --query-string "${replace(replace(replace(data.template_file.ses_create_table[0].rendered, "`", "\\`"), "\"", "\\\""), "$", "\\$")}"
-      sleep 20
+    command     = <<-EOF
+      ${local.athena_run_query_script}
+      run_query "$QUERY_DROP_TABLE"
+      run_query "$QUERY_CREATE_TABLE"
     EOF
+    interpreter = ["/bin/bash", "-c"]
+    environment = {
+      ATHENA_DATABASE    = aws_athena_database.this[0].id
+      ATHENA_REGION      = local.region
+      ATHENA_WORKGROUP   = aws_athena_workgroup.this[0].id
+      QUERY_CREATE_TABLE = local.ses_create_table_query
+      QUERY_DROP_TABLE   = local.ses_drop_table_query
+    }
   }
 }
-data "template_file" "ses_create_view" {
+
+resource "terraform_data" "ses_create_view" {
   count = var.is_enabled && var.enabled_ses ? 1 : 0
 
-  template = file("${path.module}/sql/ses_view.sql.tpl")
-  vars = {
-    athena_database_name = aws_athena_database.this[0].name
-    athena_table_name    = var.ses_table_name
-  }
-}
-
-resource "null_resource" "ses_create_view" {
-  count = var.is_enabled && var.enabled_ses ? 1 : 0
-
-  triggers = {
+  triggers_replace = {
     workgroup    = aws_athena_workgroup.this[0].id
     database     = aws_athena_database.this[0].id
-    query_string = data.template_file.ses_create_view[0].rendered
+    query_string = local.ses_create_view_query
   }
+
   provisioner "local-exec" {
-    command = <<-EOF
-      aws athena start-query-execution \
-        --work-group "${aws_athena_workgroup.this[0].id}" \
-        --query-execution-context Database="${aws_athena_database.this[0].id}" \
-        --query-string "${replace(replace(replace(data.template_file.ses_create_view[0].rendered, "`", "\\`"), "\"", "\\\""), "$", "\\$")}"
+    command     = <<-EOF
+      ${local.athena_run_query_script}
+      run_query "$QUERY_CREATE_VIEW"
     EOF
+    interpreter = ["/bin/bash", "-c"]
+    environment = {
+      ATHENA_DATABASE   = aws_athena_database.this[0].id
+      ATHENA_REGION     = local.region
+      ATHENA_WORKGROUP  = aws_athena_workgroup.this[0].id
+      QUERY_CREATE_VIEW = local.ses_create_view_query
+    }
   }
 
   depends_on = [
-    null_resource.ses_create_table
+    terraform_data.ses_create_table
   ]
-}
-
-#--------------------------------------------------------------
-# Provides an Athena Named Query resource.
-# For SES
-#--------------------------------------------------------------
-data "template_file" "ses_query_bounce_hard_1week" {
-  count = var.is_enabled && var.enabled_ses ? 1 : 0
-
-  template = file("${path.module}/sql/ses_query_bounce_hard_1week.sql.tpl")
-  vars = {
-    athena_database_name = aws_athena_database.this[0].name
-    athena_table_name    = var.ses_table_name
-    log_bucket           = var.ses_log_bucket
-  }
-}
-data "template_file" "ses_query_bounce_soft_1week" {
-  count = var.is_enabled && var.enabled_ses ? 1 : 0
-
-  template = file("${path.module}/sql/ses_query_bounce_soft_1week.sql.tpl")
-  vars = {
-    athena_database_name = aws_athena_database.this[0].name
-    athena_table_name    = var.ses_table_name
-    log_bucket           = var.ses_log_bucket
-  }
-}
-
-data "template_file" "ses_query_bounce_all_1week" {
-  count = var.is_enabled && var.enabled_ses ? 1 : 0
-
-  template = file("${path.module}/sql/ses_query_bounce_all_1week.sql.tpl")
-  vars = {
-    athena_database_name = aws_athena_database.this[0].name
-    athena_table_name    = var.ses_table_name
-    log_bucket           = var.ses_log_bucket
-  }
 }
 
 resource "aws_athena_named_query" "ses_query_bounce_hard_1week" {
@@ -323,7 +297,7 @@ resource "aws_athena_named_query" "ses_query_bounce_hard_1week" {
   database    = aws_athena_database.this[0].name
   description = "List hard bounces generated by SES for one week."
   name        = format("%s%s", var.name_prefix, "ses-bounce-hard-1week")
-  query       = data.template_file.ses_query_bounce_hard_1week[0].rendered
+  query       = local.ses_query_bounce_hard_1week_query
   workgroup   = aws_athena_workgroup.this[0].id
 }
 
@@ -334,7 +308,7 @@ resource "aws_athena_named_query" "ses_query_bounce_soft_1week" {
   database    = aws_athena_database.this[0].name
   description = "List soft bounces generated by SES for one week."
   name        = format("%s%s", var.name_prefix, "ses-bounce-soft-1week")
-  query       = data.template_file.ses_query_bounce_soft_1week[0].rendered
+  query       = local.ses_query_bounce_soft_1week_query
   workgroup   = aws_athena_workgroup.this[0].id
 }
 
@@ -345,6 +319,6 @@ resource "aws_athena_named_query" "ses_query_bounce_all_1week" {
   database    = aws_athena_database.this[0].name
   description = "List all bounces generated by SES for one week."
   name        = format("%s%s", var.name_prefix, "ses-bounce-all-1week")
-  query       = data.template_file.ses_query_bounce_all_1week[0].rendered
+  query       = local.ses_query_bounce_all_1week_query
   workgroup   = aws_athena_workgroup.this[0].id
 }

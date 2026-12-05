@@ -69,7 +69,7 @@ resource "aws_cloudwatch_metric_alarm" "approximate_age_of_oldest_message" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-approximate-age-of-oldest-message" })
   threshold                 = local.effective_thresholds[each.key].approximate_age_of_oldest_message.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
@@ -100,7 +100,7 @@ resource "aws_cloudwatch_metric_alarm" "approximate_age_of_oldest_message_in_qui
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-approximate-age-of-oldest-message-in-quiet-groups" })
   threshold                 = local.effective_thresholds[each.key].approximate_age_of_oldest_message_in_quiet_groups.value
   treat_missing_data        = "notBreaching"
   unit                      = "Seconds"
@@ -131,7 +131,7 @@ resource "aws_cloudwatch_metric_alarm" "approximate_number_of_groups_with_inflig
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-approximate-number-of-groups-with-inflight-messages" })
   threshold                 = local.effective_thresholds[each.key].approximate_number_of_groups_with_inflight_messages.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -162,7 +162,7 @@ resource "aws_cloudwatch_metric_alarm" "approximate_number_of_messages_delayed" 
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-approximate-number-of-messages-delayed" })
   threshold                 = local.effective_thresholds[each.key].approximate_number_of_messages_delayed.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -193,7 +193,7 @@ resource "aws_cloudwatch_metric_alarm" "approximate_number_of_messages_delayed_i
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-approximate-number-of-messages-delayed-in-quiet-groups" })
   threshold                 = local.effective_thresholds[each.key].approximate_number_of_messages_delayed_in_quiet_groups.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -224,7 +224,7 @@ resource "aws_cloudwatch_metric_alarm" "approximate_number_of_messages_not_visib
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-approximate-number-of-messages-not-visible" })
   threshold                 = local.effective_thresholds[each.key].approximate_number_of_messages_not_visible.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -255,7 +255,7 @@ resource "aws_cloudwatch_metric_alarm" "approximate_number_of_messages_not_visib
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-approximate-number-of-messages-not-visible-in-quiet-groups" })
   threshold                 = local.effective_thresholds[each.key].approximate_number_of_messages_not_visible_in_quiet_groups.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -286,7 +286,7 @@ resource "aws_cloudwatch_metric_alarm" "approximate_number_of_messages_visible" 
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-approximate-number-of-messages-visible" })
   threshold                 = local.effective_thresholds[each.key].approximate_number_of_messages_visible.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -317,7 +317,7 @@ resource "aws_cloudwatch_metric_alarm" "approximate_number_of_messages_visible_i
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-approximate-number-of-messages-visible-in-quiet-groups" })
   threshold                 = local.effective_thresholds[each.key].approximate_number_of_messages_visible_in_quiet_groups.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -348,7 +348,7 @@ resource "aws_cloudwatch_metric_alarm" "approximate_number_of_noisy_groups" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-approximate-number-of-noisy-groups" })
   threshold                 = local.effective_thresholds[each.key].approximate_number_of_noisy_groups.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -379,7 +379,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_deduplicated_sent_messages" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-number-of-deduplicated-sent-messages" })
   threshold                 = local.effective_thresholds[each.key].number_of_deduplicated_sent_messages.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -410,7 +410,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_empty_receives" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-number-of-empty-receives" })
   threshold                 = local.effective_thresholds[each.key].number_of_empty_receives.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -441,7 +441,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_messages_deleted" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-number-of-messages-deleted" })
   threshold                 = local.effective_thresholds[each.key].number_of_messages_deleted.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -472,7 +472,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_messages_received" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-number-of-messages-received" })
   threshold                 = local.effective_thresholds[each.key].number_of_messages_received.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -503,7 +503,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_messages_sent" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-number-of-messages-sent" })
   threshold                 = local.effective_thresholds[each.key].number_of_messages_sent.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -534,7 +534,7 @@ resource "aws_cloudwatch_metric_alarm" "sent_message_size" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sqs-${each.value.name}-sent-message-size" })
   threshold                 = local.effective_thresholds[each.key].sent_message_size.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"

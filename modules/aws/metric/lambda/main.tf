@@ -66,7 +66,7 @@ resource "aws_cloudwatch_metric_alarm" "async_event_age" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-async-event-age" })
   threshold                 = local.effective_thresholds[each.key].async_event_age.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
@@ -97,7 +97,7 @@ resource "aws_cloudwatch_metric_alarm" "async_events_dropped" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-async-events-dropped" })
   threshold                 = local.effective_thresholds[each.key].async_events_dropped.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -128,7 +128,7 @@ resource "aws_cloudwatch_metric_alarm" "async_events_received" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-async-events-received" })
   threshold                 = local.effective_thresholds[each.key].async_events_received.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -159,7 +159,7 @@ resource "aws_cloudwatch_metric_alarm" "claimed_account_concurrency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-claimed-account-concurrency" })
   threshold                 = local.effective_thresholds[each.key].claimed_account_concurrency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -190,7 +190,7 @@ resource "aws_cloudwatch_metric_alarm" "concurrent_executions" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-concurrent-executions" })
   threshold                 = local.effective_thresholds[each.key].concurrent_executions.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -221,7 +221,7 @@ resource "aws_cloudwatch_metric_alarm" "dead_letter_errors" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-dead-letter-errors" })
   threshold                 = local.effective_thresholds[each.key].dead_letter_errors.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -252,7 +252,7 @@ resource "aws_cloudwatch_metric_alarm" "destination_delivery_failures" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-destination-delivery-failures" })
   threshold                 = local.effective_thresholds[each.key].destination_delivery_failures.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -283,7 +283,7 @@ resource "aws_cloudwatch_metric_alarm" "duration" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-duration" })
   threshold                 = local.effective_thresholds[each.key].duration.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
@@ -314,7 +314,7 @@ resource "aws_cloudwatch_metric_alarm" "errors" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-errors" })
   threshold                 = local.effective_thresholds[each.key].errors.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -345,7 +345,7 @@ resource "aws_cloudwatch_metric_alarm" "invocations" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-invocations" })
   threshold                 = local.effective_thresholds[each.key].invocations.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -376,7 +376,7 @@ resource "aws_cloudwatch_metric_alarm" "iterator_age" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-iterator-age" })
   threshold                 = local.effective_thresholds[each.key].iterator_age.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
@@ -407,7 +407,7 @@ resource "aws_cloudwatch_metric_alarm" "offset_lag" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-offset-lag" })
   threshold                 = local.effective_thresholds[each.key].offset_lag.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
@@ -438,7 +438,7 @@ resource "aws_cloudwatch_metric_alarm" "post_runtime_extensions_duration" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-post-runtime-extensions-duration" })
   threshold                 = local.effective_thresholds[each.key].post_runtime_extensions_duration.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
@@ -469,7 +469,7 @@ resource "aws_cloudwatch_metric_alarm" "provisioned_concurrent_executions" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-provisioned-concurrent-executions" })
   threshold                 = local.effective_thresholds[each.key].provisioned_concurrent_executions.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -500,7 +500,7 @@ resource "aws_cloudwatch_metric_alarm" "provisioned_concurrency_invocations" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-provisioned-concurrency-invocations" })
   threshold                 = local.effective_thresholds[each.key].provisioned_concurrency_invocations.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -531,7 +531,7 @@ resource "aws_cloudwatch_metric_alarm" "provisioned_concurrency_spillover_invoca
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-provisioned-concurrency-spillover-invocations" })
   threshold                 = local.effective_thresholds[each.key].provisioned_concurrency_spillover_invocations.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -562,7 +562,7 @@ resource "aws_cloudwatch_metric_alarm" "provisioned_concurrency_utilization" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-provisioned-concurrency-utilization" })
   threshold                 = local.effective_thresholds[each.key].provisioned_concurrency_utilization.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -593,7 +593,7 @@ resource "aws_cloudwatch_metric_alarm" "recursive_invocations_dropped" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-recursive-invocations-dropped" })
   threshold                 = local.effective_thresholds[each.key].recursive_invocations_dropped.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -624,7 +624,7 @@ resource "aws_cloudwatch_metric_alarm" "throttles" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-throttles" })
   threshold                 = local.effective_thresholds[each.key].throttles.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -655,7 +655,7 @@ resource "aws_cloudwatch_metric_alarm" "unreserved_concurrent_executions" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-unreserved-concurrent-executions" })
   threshold                 = local.effective_thresholds[each.key].unreserved_concurrent_executions.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"

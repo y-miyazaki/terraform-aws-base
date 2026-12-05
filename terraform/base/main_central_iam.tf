@@ -12,6 +12,7 @@ module "aws_iam_user_group" {
 
   group       = var.iam.group
   name_prefix = var.name_prefix
+  pgp_key     = "keybase:exp_enechange"
   tags        = var.tags
   user        = var.iam.user
 }

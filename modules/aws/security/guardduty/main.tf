@@ -22,7 +22,7 @@ resource "aws_guardduty_detector" "this" {
   enable                       = var.aws_guardduty_detector.enable
   finding_publishing_frequency = var.aws_guardduty_detector.finding_publishing_frequency
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "guardduty-detector" })
 }
 
 #--------------------------------------------------------------

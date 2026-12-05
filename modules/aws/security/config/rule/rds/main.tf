@@ -19,13 +19,13 @@ locals {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "aurora-mysql-backtracking-enabled" {
+resource "aws_config_config_rule" "aurora_mysql_backtracking_enabled" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks if an Amazon Aurora MySQL cluster has backtracking enabled. This rule is NON_COMPLIANT if the Aurora cluster uses MySQL and it does not have backtracking enabled."
   name        = "${local.name_prefix}aurora-mysql-backtracking-enabled"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}aurora-mysql-backtracking-enabled" })
 
   source {
     owner             = "AWS"
@@ -36,13 +36,13 @@ resource "aws_config_config_rule" "aurora-mysql-backtracking-enabled" {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "db-instance-backup-enabled" {
+resource "aws_config_config_rule" "db_instance_backup_enabled" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks whether RDS DB instances have backups enabled."
   name        = "${local.name_prefix}db-instance-backup-enabled"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}db-instance-backup-enabled" })
 
   source {
     owner             = "AWS"
@@ -53,13 +53,13 @@ resource "aws_config_config_rule" "db-instance-backup-enabled" {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "rds-automatic-minor-version-upgrade-enabled" {
+resource "aws_config_config_rule" "rds_automatic_minor_version_upgrade_enabled" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks if Amazon Relational Database Service (RDS) database instances are configured for automatic minor version upgrades. The rule is NON_COMPLIANT if the value of 'autoMinorVersionUpgrade' is false."
   name        = "${local.name_prefix}rds-automatic-minor-version-upgrade-enabled"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}rds-automatic-minor-version-upgrade-enabled" })
 
   source {
     owner             = "AWS"
@@ -86,13 +86,13 @@ resource "aws_config_config_rule" "rds-automatic-minor-version-upgrade-enabled" 
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "rds-in-backup-plan" {
+resource "aws_config_config_rule" "rds_in_backup_plan" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks whether Amazon RDS database is present in back plans of AWS Backup. The rule is NON_COMPLIANT if Amazon RDS databases are not included in any AWS Backup plan."
   name        = "${local.name_prefix}rds-in-backup-plan"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}rds-in-backup-plan" })
 
   source {
     owner             = "AWS"

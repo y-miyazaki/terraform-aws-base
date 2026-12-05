@@ -36,7 +36,6 @@ variable "name_prefix" {
 variable "region" {
   description = "(Required) Region configuration for multi-region deployment."
   type = object({
-    global  = string
     primary = string
     targets = list(string)
   })
@@ -49,8 +48,8 @@ variable "region" {
     error_message = "region.primary must be included in region.targets"
   }
   validation {
-    condition     = contains(var.region.targets, var.region.global)
-    error_message = "region.global must be included in region.targets"
+    condition     = contains(var.region.targets, "us-east-1")
+    error_message = "region.targets must include us-east-1 (the global region, local.region_global)"
   }
 }
 

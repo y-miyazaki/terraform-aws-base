@@ -55,7 +55,7 @@ resource "aws_sns_topic" "this" {
   sqs_success_feedback_role_arn            = try(var.aws_sns_topic.sqs_success_feedback_role_arn, null)
   sqs_success_feedback_sample_rate         = try(var.aws_sns_topic.sqs_success_feedback_sample_rate, null)
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = try(coalesce(var.aws_sns_topic.name, var.aws_sns_topic.name_prefix), null) })
 }
 
 #--------------------------------------------------------------
@@ -89,7 +89,7 @@ resource "aws_cloudwatch_log_group" "this" {
   name              = var.aws_cloudwatch_log_group.name
   retention_in_days = var.aws_cloudwatch_log_group.retention_in_days
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_cloudwatch_log_group.name })
 }
 
 #--------------------------------------------------------------
@@ -133,7 +133,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_1" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-1-root" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -184,7 +184,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_2" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-2-unauthorized-operation-api" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -195,6 +195,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_2" {
 #--------------------------------------------------------------
 # NOTE: Intentionally disabled (count = 0). CloudWatch.3 (console sign-in without MFA) is not used
 # because MFA is no longer part of this baseline. Do not enable without revisiting that decision.
+# Intentional: do NOT delete this block. It records the decision to keep CloudWatch.3 disabled (INT-03: reviews must not report it as dead code).
 resource "aws_cloudwatch_log_metric_filter" "cloudwatch_3" {
   count = 0
 
@@ -218,6 +219,7 @@ PATTERN
 #--------------------------------------------------------------
 # NOTE: Intentionally disabled (count = 0). CloudWatch.3 (console sign-in without MFA) is not used
 # because MFA is no longer part of this baseline. Do not enable without revisiting that decision.
+# Intentional: do NOT delete this block. It records the decision to keep CloudWatch.3 disabled (INT-03: reviews must not report it as dead code).
 resource "aws_cloudwatch_metric_alarm" "cloudwatch_3" {
   count = 0
 
@@ -234,7 +236,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_3" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-3-mfa" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -285,7 +287,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_4" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-4-iam-policy" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -331,7 +333,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_5" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-5-cloudtrail" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -377,7 +379,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_6" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-6-failed-authentication" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -423,7 +425,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_7" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-7-cmk" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -469,7 +471,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_8" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-8-s3-bucket-policy" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -515,7 +517,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_9" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-9-config" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -561,7 +563,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_10" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-10-security-group" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -607,7 +609,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_11" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-11-nacl" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -653,7 +655,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_12" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-12-network-gateways" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -699,7 +701,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_13" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-13-route-table" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -745,7 +747,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_14" {
   ok_actions                = [aws_sns_topic.this[0].arn]
   period                    = 300
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.cloudwatch_name_prefix}cloudwatch-14-vpc" })
   threshold                 = 1
   treat_missing_data        = "notBreaching"
 }
@@ -774,7 +776,7 @@ resource "aws_iam_role" "this" {
   name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
@@ -813,7 +815,7 @@ resource "aws_iam_policy" "this" {
     ]
   })
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_policy.name })
 }
 
 #--------------------------------------------------------------
@@ -861,7 +863,7 @@ module "s3" {
   ignore_public_acls                        = true
   lifecycle_rule                            = var.s3_bucket.lifecycle_rule
   logging                                   = var.s3_bucket.logging
-  object_ownership                          = "ObjectWriter"
+  object_ownership                          = var.s3_object_ownership
   restrict_public_buckets                   = true
   server_side_encryption_configuration      = var.s3_bucket.server_side_encryption_configuration
   tags                                      = var.tags
@@ -888,7 +890,7 @@ resource "aws_cloudtrail" "this" {
   s3_bucket_name                = local.bucket_id
   s3_key_prefix                 = try(var.aws_cloudtrail.s3_key_prefix, null)
   sns_topic_name                = try(var.aws_cloudtrail.sns_topic_name, null)
-  tags                          = var.tags
+  tags                          = merge(var.tags, { Name = var.aws_cloudtrail.name })
 
   dynamic "event_selector" {
     for_each = try(var.aws_cloudtrail.event_selector, [])

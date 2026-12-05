@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/synthetics_canary
 # Purpose: Deploy a CloudWatch Synthetics Canary with optional IAM role, VPC config, schedule, run configuration, and environment variable management via local-exec.
-# Notes: Env variable updates handled by null_resource + AWS CLI; future enhancement: replace local-exec with native provider support when available and support multiple canaries.
+# Notes: Env variable updates handled by terraform_data + AWS CLI; future enhancement: replace local-exec with native provider support when available and support multiple canaries.
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 
@@ -9,8 +9,14 @@ data "aws_region" "current" {}
 # Locals
 #--------------------------------------------------------------
 locals {
-  region                        = coalesce(var.region, data.aws_region.current.region)
-  set_canary_run_config_command = "aws synthetics update-canary --name ${var.aws_synthetics_canary.name} --run-config '${jsonencode({ TimeoutInSeconds : var.aws_synthetics_canary.run_config[0].timeout_in_seconds, MemoryInMB : var.aws_synthetics_canary.run_config[0].memory_in_mb, ActiveTracing : var.aws_synthetics_canary.run_config[0].active_tracing, EnvironmentVariables : var.aws_synthetics_canary.env })}'"
+  # Passed to the AWS CLI through the provisioner environment (never interpolated into the shell string).
+  canary_run_config_json = jsonencode({
+    ActiveTracing        = var.aws_synthetics_canary.run_config[0].active_tracing
+    EnvironmentVariables = var.aws_synthetics_canary.env
+    MemoryInMB           = var.aws_synthetics_canary.run_config[0].memory_in_mb
+    TimeoutInSeconds     = var.aws_synthetics_canary.run_config[0].timeout_in_seconds
+  })
+  region = coalesce(var.region, data.aws_region.current.region)
 }
 
 #--------------------------------------------------------------
@@ -37,7 +43,7 @@ resource "aws_iam_role" "this" {
   name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
@@ -121,7 +127,7 @@ resource "aws_iam_policy" "this" {
   path        = try(var.aws_iam_policy.path, "/")
   policy      = data.aws_iam_policy_document.this[0].json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_policy.name })
 }
 
 #--------------------------------------------------------------
@@ -152,7 +158,7 @@ resource "aws_synthetics_canary" "this" {
   s3_version               = try(var.aws_synthetics_canary.s3_version, null)
   start_canary             = try(var.aws_synthetics_canary.start_canary, null)
   success_retention_period = try(var.aws_synthetics_canary.success_retention_period, null)
-  tags                     = var.tags
+  tags                     = merge(var.tags, { Name = var.aws_synthetics_canary.name })
   zip_file                 = try(var.aws_synthetics_canary.zip_file, null)
 
   dynamic "schedule" {
@@ -200,19 +206,25 @@ resource "aws_synthetics_canary" "this" {
   ]
 }
 
-resource "null_resource" "add_environment_variables_to_canary" {
+resource "terraform_data" "add_environment_variables_to_canary" {
   count = var.is_enabled ? 1 : 0
 
   # Run this command again whenever any of the run-config parameters change
-  triggers = {
-    timeout_in_seconds = var.aws_synthetics_canary.run_config[0].timeout_in_seconds
-    memory_in_mb       = var.aws_synthetics_canary.run_config[0].memory_in_mb
-    active_tracing     = var.aws_synthetics_canary.run_config[0].active_tracing
-    # Trigger values must be strings (or implicitly coerced into strings, like bools), so turn env vars into a string like FOO=bar,FIZZ=buzz
-    env = join(",", [for key, value in var.aws_synthetics_canary.env : "${key}=${value}"])
+  triggers_replace = {
+    timeout_in_seconds = tostring(var.aws_synthetics_canary.run_config[0].timeout_in_seconds)
+    memory_in_mb       = tostring(var.aws_synthetics_canary.run_config[0].memory_in_mb)
+    active_tracing     = tostring(var.aws_synthetics_canary.run_config[0].active_tracing)
+    # Trigger values must be strings; a hash avoids exposing the environment variable values in the trigger map.
+    env = sha256(jsonencode(var.aws_synthetics_canary.env))
   }
   provisioner "local-exec" {
-    command = local.set_canary_run_config_command
+    command     = "aws synthetics update-canary --region \"$CANARY_REGION\" --name \"$CANARY_NAME\" --run-config \"$CANARY_RUN_CONFIG\""
+    interpreter = ["/bin/bash", "-c"]
+    environment = {
+      CANARY_NAME       = var.aws_synthetics_canary.name
+      CANARY_REGION     = local.region
+      CANARY_RUN_CONFIG = local.canary_run_config_json
+    }
   }
 
   depends_on = [aws_synthetics_canary.this]

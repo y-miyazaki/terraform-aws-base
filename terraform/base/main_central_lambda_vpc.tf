@@ -19,7 +19,7 @@
 # https://registry.terraform.io/modules/terraform-aws-modules/vpc/aws/latest
 #--------------------------------------------------------------
 data "aws_availability_zones" "lambda_vpc" {
-  region = var.region.global
+  region = local.region_global
   state  = "available"
 }
 
@@ -28,7 +28,7 @@ module "lambda_vpc" {
   # terraform-aws-modules/vpc/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-vpc/releases
   version = "6.9.0"
 
-  region = var.region.global
+  region = local.region_global
 
   # Subnet configuration — AZs determined dynamically
   azs                                  = slice(data.aws_availability_zones.lambda_vpc.names, 0, min(3, length(data.aws_availability_zones.lambda_vpc.names)))

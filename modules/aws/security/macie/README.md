@@ -35,6 +35,7 @@ No modules.
 | <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | (Optional) A boolean flag to enable/disable Macie account configuration. Defaults true. | `bool` | `true` | no |
 | <a name="input_region"></a> [region](#input\_region) | (Optional) AWS region where Macie resources will be deployed. Defaults to provider region. | `string` | `null` | no |
 | <a name="input_status"></a> [status](#input\_status) | (Optional) Status for the Macie account. Valid values are ENABLED or PAUSED. | `string` | `"ENABLED"` | no |
+| <a name="input_tags"></a> [tags](#input\_tags) | (Optional) Tags to apply to classification jobs and findings filters | `map(string)` | `{}` | no |
 
 ## Outputs
 

@@ -43,7 +43,6 @@ name_prefix = "base-"
 # Default Region for Resources
 # Region Configuration
 # - account_allowlist: Optional per-region account ID allowlist (omit a region to allow all accounts)
-# - global:  Global resources (CloudFront, WAF, ACM) — must be us-east-1
 # - primary: Development and operations base region (fallback for provider)
 # - targets: All regions where organization security services are deployed
 #--------------------------------------------------------------
@@ -52,8 +51,6 @@ region = {
   # Regions without a key apply to all accounts. Use for regions that some OU SCPs deny.
   # Example: "ap-northeast-3" = ["123456789012"]
   account_allowlist = {}
-  # CUSTOMIZE: Global resources (CloudFront, Route53, WAF, ACM) — must be us-east-1
-  global = "us-east-1"
   # CUSTOMIZE: Development and operations base region (fallback for provider)
   primary = "ap-northeast-1"
   # CUSTOMIZE: All regions where organization security services are deployed
@@ -365,7 +362,7 @@ securityhub_organization = {
     # https://docs.aws.amazon.com/ja_jp/securityhub/latest/userguide/securityhub-controls-reference.html
     security_controls_configuration = {
       disabled_control_identifiers = [
-        # "RDS.13",
+        # "RDS.13", # for Automatic updates cause operational problems.
         # "IAM.28", # for IAM Access Analyzer external access analyzer should be enabled
       ]
     }

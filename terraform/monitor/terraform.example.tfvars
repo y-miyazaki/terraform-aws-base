@@ -43,7 +43,6 @@ name_prefix = "base-"
 #--------------------------------------------------------------
 # Default Region for Resources
 # Region Configuration
-# - global:  Global resources (CloudFront, Route53, WAF, ACM) — must be us-east-1
 # - primary: Development and operations base region (fallback for provider)
 # - targets: All regions where regional resources are deployed
 #
@@ -51,8 +50,6 @@ name_prefix = "base-"
 # https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html
 #--------------------------------------------------------------
 region = {
-  # CUSTOMIZE: Global resources (CloudFront, Route53, WAF, ACM) — must be us-east-1
-  global = "us-east-1"
   # CUSTOMIZE: Development and operations base region (fallback for provider)
   primary = "ap-northeast-1"
   # CUSTOMIZE: All regions where regional resources are deployed
@@ -269,7 +266,7 @@ common_lambda = {
     # If var.common_lambda.vpc.is_enabled = true and var.common_lambda.vpc.create_vpc = false,
     # the Lambda will be built in an existing VPC by referencing the parameters here.
     # Subnets and security groups are regional, so specify them per region.
-    # Set an entry for every region in var.region.primary, var.region.global and var.region.targets.
+    # Set an entry for every region in var.region.primary, us-east-1 (global) and var.region.targets.
     exists = {
       "ap-northeast-1" = {
         private_subnets = [
@@ -587,7 +584,6 @@ metric_log_application = {
     "/aws/ecs/example-",
     "/aws/events/ses",
     "/aws/lambda/aws-controltower-NotificationForwarder",
-    "/aws/lambda/base-",
     "/aws/kinesis",
     "/aws/rds",
     "/aws/redshift",
@@ -2940,6 +2936,22 @@ devops_agent = {
         #       name         = "linear-issue-pr-followup"
         #       description  = "Follow up on unanswered human comments on Linear Issues and their GitHub PRs labeled devops-agent: answer, update the text, re-check the incident, fix the Draft PR, and close when allowed. Use this in the scheduled follow-up run. Do not use it to start an investigation or to create Issues, PRs or labels."
         #       content_file = "devops_agent/skills/linear-issue-pr-followup/SKILL.md"
+        #     }
+        #   }
+        # GitHub skills (attach to the github_issue_* custom agents below).
+        #   ex)
+        #   skills = {
+        #     github_issue_draft_pr = {
+        #       agent_types  = ["INCIDENT_RCA", "INCIDENT_MITIGATION"]
+        #       name         = "github-issue-draft-pr"
+        #       description  = "Record an alarm investigation as a GitHub Issue labeled devops-agent and, for a small confirmed fix, a Draft PR (to the repository default branch). Use this when an investigation of a CloudWatch alarm or incident finds a root cause that needs follow-up in the repository, or when asked to file an Issue or PR. It also replies to the Slack alert thread."
+        #       content_file = "devops_agent/skills/github-issue-draft-pr/SKILL.md"
+        #     }
+        #     github_issue_pr_followup = {
+        #       agent_types  = ["GENERIC"]
+        #       name         = "github-issue-pr-followup"
+        #       description  = "Follow up on GitHub Issues and PRs labeled devops-agent: read unanswered human comments, answer them, update the Issue or PR text, fix the Draft PR, and close when allowed. Use this in the scheduled follow-up run, or when asked to check replies on devops-agent Issues or PRs. Not for starting a new alarm investigation."
+        #       content_file = "devops_agent/skills/github-issue-pr-followup/SKILL.md"
         #     }
         #   }
         skills = {}

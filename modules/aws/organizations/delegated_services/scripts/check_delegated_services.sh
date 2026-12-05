@@ -97,17 +97,22 @@ function main {
         exit 1
     fi
 
-    # Build AWS CLI command
-    local aws_cmd="aws organizations list-delegated-services-for-account --account-id \"$account_id\" --query 'DelegatedServices[].ServicePrincipal' --output json"
+    # Build AWS CLI command as an array (no eval; arguments are never re-parsed by the shell)
+    local -a aws_cmd=(
+        aws organizations list-delegated-services-for-account
+        --account-id "$account_id"
+        --query 'DelegatedServices[].ServicePrincipal'
+        --output json
+    )
 
     # Add region if provided
     if [[ -n $region ]]; then
-        aws_cmd="$aws_cmd --region \"$region\""
+        aws_cmd+=(--region "$region")
     fi
 
     # Get delegated service principals
     local principals
-    principals=$(eval "$aws_cmd")
+    principals=$("${aws_cmd[@]}")
 
     # External data source requires all values to be strings
     # Convert JSON array to a JSON-safe string value using jq

@@ -86,7 +86,7 @@ All monitoring resources are toggled via `is_enabled` flags in `terraform/monito
 Monitoring resources use AWS Provider v6's `region` attribute for explicit region placement:
 
 - Regional monitors: `for_each = toset(var.region.targets)` with `region = each.value`
-- Global monitors (e.g., CloudFront metrics): `region = var.region.global`
+- Global monitors (e.g., CloudFront metrics): `region = local.region_global`
 
 No provider aliases or dual-file patterns are used. See [ADR-0001: Multi-Region Terraform Architecture Using AWS Provider v6 Region Attribute](../adr/0001-multi-region-terraform-architecture.md) for the architecture decision.
 
@@ -99,7 +99,7 @@ Lambda functions handle Slack message formatting and delivery:
 
 Lambda configurations are placed based on the service they support:
 
-- Global service Lambda: `main_central_*.tf` with `region = var.region.global`
+- Global service Lambda: `main_central_*.tf` with `region = local.region_global`
 - Regional service Lambda: `main_regional_*.tf` with `region = each.value`
 - Alarm notification pipeline (SNS, Lambda, KMS, DynamoDB, Lambda VPC) in the monitor stack: `main_regional_*.tf` with `for_each = local.monitor_regions` (primary, global when it differs, and other `region.targets`)
 - Metric and log alarms in the monitor stack: `main_regional_metric_*.tf` with `for_each` over the regions in each variable's `regions` (default: primary only) and per-region `region_override`

@@ -66,5 +66,5 @@ resource "aws_iam_policy" "this" {
   path        = var.path
   policy      = var.template != null ? local.template_rendered : data.aws_iam_policy_document.this.json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.name })
 }

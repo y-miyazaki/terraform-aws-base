@@ -43,7 +43,7 @@ resource "aws_guardduty_detector" "this" {
   enable                       = true
   finding_publishing_frequency = "FIFTEEN_MINUTES"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "guardduty-detector" })
 }
 
 locals {

@@ -33,11 +33,11 @@ When `var.region.targets` includes many regions, plan and apply time increase pr
 
 #### Cause
 
-Regional services (`main_regional_*.tf`) deploy to every region in `var.region.targets`. Global services (`main_central_*.tf`) deploy once to `var.region.global`.
+Regional services (`main_regional_*.tf`) deploy to every region in `var.region.targets`. Global services (`main_central_*.tf`) deploy once to `local.region_global`.
 
 #### Mitigation
 
-Only include regions in `var.region.targets` that genuinely need the service. Account-wide services (Budgets, Trusted Advisor) are already limited to a single deployment via `region = var.region.global`.
+Only include regions in `var.region.targets` that genuinely need the service. Account-wide services (Budgets, Trusted Advisor) are already limited to a single deployment via `region = local.region_global`.
 
 ### JIT access revocation latency
 

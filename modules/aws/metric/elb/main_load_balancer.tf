@@ -28,7 +28,7 @@ resource "aws_cloudwatch_metric_alarm" "active_connection_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-active-connection-count" })
   threshold                 = local.effective_thresholds[each.key].active_connection_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -59,7 +59,7 @@ resource "aws_cloudwatch_metric_alarm" "client_tls_negotiation_error_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-client-tls-negotiation-error-count" })
   threshold                 = local.effective_thresholds[each.key].client_tls_negotiation_error_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -90,7 +90,7 @@ resource "aws_cloudwatch_metric_alarm" "desync_mitigation_mode_non_compliant_req
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-desync-mitigation-mode-non-compliant-request-count" })
   threshold                 = local.effective_thresholds[each.key].desync_mitigation_mode_non_compliant_request_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -122,7 +122,7 @@ resource "aws_cloudwatch_metric_alarm" "dropped_invalid_header_request_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-dropped-invalid-header-request-count" })
   threshold                 = local.effective_thresholds[each.key].dropped_invalid_header_request_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -154,7 +154,7 @@ resource "aws_cloudwatch_metric_alarm" "forwarded_invalid_header_request_count" 
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-forwarded-invalid-header-request-count" })
   threshold                 = local.effective_thresholds[each.key].forwarded_invalid_header_request_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -185,7 +185,7 @@ resource "aws_cloudwatch_metric_alarm" "grpc_request_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-grpc-request-count" })
   threshold                 = local.effective_thresholds[each.key].grpc_request_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -216,7 +216,7 @@ resource "aws_cloudwatch_metric_alarm" "http_fixed_response_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-http-fixed-response-count" })
   threshold                 = local.effective_thresholds[each.key].http_fixed_response_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -247,7 +247,7 @@ resource "aws_cloudwatch_metric_alarm" "http_redirect_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-http-redirect-count" })
   threshold                 = local.effective_thresholds[each.key].http_redirect_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -278,7 +278,7 @@ resource "aws_cloudwatch_metric_alarm" "http_redirect_url_limit_exceeded_count" 
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-http-redirect-url-limit-exceeded-count" })
   threshold                 = local.effective_thresholds[each.key].http_redirect_url_limit_exceeded_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -309,7 +309,7 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_elb_3xx_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-elb-3xx-count" })
   threshold                 = local.effective_thresholds[each.key].httpcode_elb_3xx_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -340,7 +340,7 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_elb_4xx_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-elb-4xx-count" })
   threshold                 = local.effective_thresholds[each.key].httpcode_elb_4xx_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -371,7 +371,7 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_elb_5xx_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-elb-5xx-count" })
   threshold                 = local.effective_thresholds[each.key].httpcode_elb_5xx_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -402,7 +402,7 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_elb_500_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-elb-500-count" })
   threshold                 = local.effective_thresholds[each.key].httpcode_elb_500_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -433,7 +433,7 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_elb_502_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-elb-502-count" })
   threshold                 = local.effective_thresholds[each.key].httpcode_elb_502_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -464,7 +464,7 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_elb_503_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-elb-503-count" })
   threshold                 = local.effective_thresholds[each.key].httpcode_elb_503_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -495,7 +495,7 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_elb_504_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-elb-504-count" })
   threshold                 = local.effective_thresholds[each.key].httpcode_elb_504_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -526,7 +526,7 @@ resource "aws_cloudwatch_metric_alarm" "ipv6_processed_bytes" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-ipv6-processed-bytes" })
   threshold                 = local.effective_thresholds[each.key].ipv6_processed_bytes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
@@ -557,7 +557,7 @@ resource "aws_cloudwatch_metric_alarm" "ipv6_request_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-ipv6-request-count" })
   threshold                 = local.effective_thresholds[each.key].ipv6_request_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -588,7 +588,7 @@ resource "aws_cloudwatch_metric_alarm" "new_connection_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-new-connection-count" })
   threshold                 = local.effective_thresholds[each.key].new_connection_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -619,7 +619,7 @@ resource "aws_cloudwatch_metric_alarm" "processed_bytes" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-processed-bytes" })
   threshold                 = local.effective_thresholds[each.key].processed_bytes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"
@@ -650,7 +650,7 @@ resource "aws_cloudwatch_metric_alarm" "rejected_connection_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-rejected-connection-count" })
   threshold                 = local.effective_thresholds[each.key].rejected_connection_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -681,7 +681,7 @@ resource "aws_cloudwatch_metric_alarm" "request_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-request-count" })
   threshold                 = local.effective_thresholds[each.key].request_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -713,7 +713,7 @@ resource "aws_cloudwatch_metric_alarm" "rule_evaluations" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-rule-evaluations" })
   threshold                 = local.effective_thresholds[each.key].rule_evaluations.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -744,7 +744,7 @@ resource "aws_cloudwatch_metric_alarm" "non_sticky_request_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-non-sticky-request-count" })
   threshold                 = local.effective_thresholds[each.key].non_sticky_request_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -775,7 +775,7 @@ resource "aws_cloudwatch_metric_alarm" "standard_processed_bytes" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-standard-processed-bytes" })
   threshold                 = local.effective_thresholds[each.key].standard_processed_bytes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"

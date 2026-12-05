@@ -147,3 +147,14 @@ variable "retry_policy" {
     maximum_retry_attempts       = 185
   }
 }
+
+variable "s3_object_ownership" {
+  type        = string
+  description = "(Optional) Object ownership of the module-created S3 bucket (only used when is_s3_enabled is true). Defaults to BucketOwnerEnforced because AWS Config delivery is authorized by the bucket policy and needs no ACLs; set ObjectWriter to keep ACL-based ownership."
+  default     = "BucketOwnerEnforced"
+
+  validation {
+    condition     = contains(["BucketOwnerEnforced", "BucketOwnerPreferred", "ObjectWriter"], var.s3_object_ownership)
+    error_message = "s3_object_ownership must be one of BucketOwnerEnforced, BucketOwnerPreferred, ObjectWriter."
+  }
+}

@@ -54,7 +54,7 @@ AWS Provider v6's resource-level `region` attribute enables multi-region deploym
 
 ```text
 main_regional_*   → for_each = toset(var.region.targets), region = each.value
-main_central_*    → region = var.region.global or var.region.primary (single location)
+main_central_*    → region = local.region_global or var.region.primary (single location)
 main_common_*     → shared data sources (no region)
 ```
 
@@ -62,7 +62,6 @@ Region configuration is managed as a single `region` object in tfvars:
 
 ```hcl
 region = {
-  global  = "us-east-1"          # AWS-constrained global resources
   primary = "ap-northeast-1"     # Development base, provider fallback
   targets = ["ap-northeast-1", "us-east-1"]  # All deployment regions
 }

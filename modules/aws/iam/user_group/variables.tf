@@ -19,6 +19,11 @@ variable "group" {
   default     = {}
 }
 
+variable "pgp_key" {
+  type        = string
+  description = "(Required) Either a base-64 encoded PGP public key, or a keybase username in the form keybase:username. Used to encrypt the initial console password of IAM user login profiles."
+}
+
 variable "name_prefix" {
   type        = string
   description = "(Optional) Prefix of policy name ."

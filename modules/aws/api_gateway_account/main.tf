@@ -28,7 +28,7 @@ resource "aws_iam_role" "this" {
   })
   name = "${var.name_prefix}api-gateway-cloudwatch"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}api-gateway-cloudwatch" })
 }
 
 resource "aws_iam_role_policy_attachment" "this" {

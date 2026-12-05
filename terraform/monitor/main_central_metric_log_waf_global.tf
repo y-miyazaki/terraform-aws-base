@@ -8,7 +8,7 @@ module "aws_cloudwatch_alarm_log_waf_us_east_1" {
   source = "../../modules/aws/cloudwatch/alarm/log"
 
   is_enabled = var.metric_log_waf_us_east_1.is_enabled
-  region     = "us-east-1"
+  region     = local.region_global
 
   alarm_actions                     = var.metric_log_waf_us_east_1.is_enabled ? [module.aws_sns_subscription_lambda_log[local.is_enabled_global ? "global" : "primary"].arn] : []
   auto_log_group_names_exclude_list = var.metric_log_waf_us_east_1.auto_log_group_names_exclude_list

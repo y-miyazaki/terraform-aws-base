@@ -19,7 +19,6 @@ These must be changed before `terraform apply` — the example values will cause
 | Variable (tfvars path)                                                 | Description                                              | Example                              |
 | ---------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------ |
 | `region.primary`                                                       | Primary AWS region for development and provider fallback | `"ap-northeast-1"`                   |
-| `region.global`                                                        | Region for global resources (CloudFront, WAF, ACM)       | `"us-east-1"`                        |
 | `region.targets`                                                       | All regions where regional resources are deployed        | `["ap-northeast-1", "us-east-1"]`    |
 | `security_iam.support_iam_role_principal_arns`                         | IAM principals for Support role (CIS 1.20)               | `["arn:aws:iam::123456789012:root"]` |
 | `budgets.aws_budgets_budget.notification[].subscriber_email_addresses` | Email for budget threshold notifications                 | `["you@example.com"]`                |
@@ -139,10 +138,10 @@ When `security_cloudtrail` is enabled, the module also creates the `security-ser
 
 #### Notes on specific features
 
-- **Notifications (GuardDuty, Health, Config):** when enabled, each region in `region.targets` gets an EventBridge rule and a Lambda function that posts to Slack. `guardduty` and `security_config` are skipped when the service is managed by Control Tower (`control_tower.managed_services`). AWS Health global events are published only to `region.global`, so it must be included in `region.targets`. Retention and Slack overrides use the `guardduty`, `health` and `security_config` keys. The Lambda VPC (`common_lambda.vpc`) exists only in `region.global`, so these Lambda functions attach to it only in that region and run outside a VPC in the other regions.
+- **Notifications (GuardDuty, Health, Config):** when enabled, each region in `region.targets` gets an EventBridge rule and a Lambda function that posts to Slack. `guardduty` and `security_config` are skipped when the service is managed by Control Tower (`control_tower.managed_services`). AWS Health global events are published only to us-east-1 (the fixed global region), so it must be included in `region.targets`. Retention and Slack overrides use the `guardduty`, `health` and `security_config` keys. The Lambda VPC (`common_lambda.vpc`) exists only in us-east-1 (the fixed global region), so these Lambda functions attach to it only in that region and run outside a VPC in the other regions.
 - **Security Hub:** `enable_default_standards`, `enabled_cis_aws_foundations_benchmark` / `cis_aws_foundations_benchmark_version` and `enabled_pci_dss` / `pci_dss_version` decide which standards are subscribed. `enable_default_standards` is applied only when Security Hub is enabled for the first time. Security Hub and Access Analyzer are skipped when managed by Control Tower.
 - **GuardDuty (Security):** `master_account_ids` maps a region to the administrator account whose invitation a member account accepts. Invitations are per region, so list only the invited regions. Leave it `{}` unless this account is invited with an `aws_guardduty_member` entry (`invite = true`).
-- **Regions:** `region.global` must be included in `region.targets` (validated).
+- **Regions:** us-east-1 (the fixed global region) must be included in `region.targets` (validated).
 - **OIDC GitHub:** `{account_id}` in `iam_role_inline_policies` is replaced with the current AWS account ID. A `DenyDeleteLogBuckets` statement (`s3:DeleteBucket`, `s3:DeleteObject`, `s3:DeleteObjectVersion` on `<name_prefix>aws-log-*` buckets) is always appended in code to protect logs from tampering, so do not add it to tfvars.
 
 ### Control Tower

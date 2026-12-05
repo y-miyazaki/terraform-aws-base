@@ -20,7 +20,7 @@ variable "workgroup_name" {
 
 variable "workgroup_configuration" {
   type        = any
-  description = "(Optional) Configuration block with various settings for the workgroup. Documented below."
+  description = "(Optional) Configuration block with various settings for the workgroup. result_configuration.encryption_configuration accepts encryption_option and kms_key (KMS key ARN, required for SSE_KMS and CSE_KMS)."
   default     = {}
 }
 
@@ -59,8 +59,11 @@ variable "database_comment" {
 }
 
 variable "database_encryption_configuration" {
-  type        = any
-  description = "(Optional) Encryption key block AWS Athena uses to decrypt the data in S3, such as an AWS Key Management Service (AWS KMS) key. See Encryption Configuration below."
+  type = object({
+    encryption_option = optional(string)
+    kms_key           = optional(string)
+  })
+  description = "(Optional) Encryption key block AWS Athena uses to decrypt the data in S3, such as an AWS Key Management Service (AWS KMS) key. encryption_option is SSE_S3, SSE_KMS or CSE_KMS; kms_key is the KMS key ARN (required for SSE_KMS and CSE_KMS). The block is omitted when encryption_option is null."
   default     = {}
 }
 

@@ -8,7 +8,9 @@
 #--------------------------------------------------------------
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
-data "aws_ssoadmin_instances" "this" {}
+data "aws_ssoadmin_instances" "this" {
+  region = local.region
+}
 
 data "aws_ssoadmin_permission_set" "profiles" {
   for_each = toset([for profile in var.profiles : profile.permission_set_name])
@@ -28,6 +30,8 @@ locals {
   identity_store_id   = tolist(data.aws_ssoadmin_instances.this.identity_store_ids)[0]
   # Permission Set name -> ARN, resolved from the names given in var.profiles.
   permission_set_arns = { for name, ps in data.aws_ssoadmin_permission_set.profiles : name => ps.arn }
+  # Names are used (not resource attributes) in IAM policies to avoid dependency cycles with the execution roles.
+  lambda_function_name = "${var.name_prefix}jit-access"
   # Built from the name (not the resource) to avoid a dependency cycle with the execution role.
   state_machine_arn = "arn:aws:states:${local.region}:${data.aws_caller_identity.current.account_id}:stateMachine:${var.name_prefix}jit-access-sfn"
 }
@@ -99,7 +103,7 @@ module "dynamodb_table_requests" {
 resource "aws_ssm_parameter" "approver_channel" {
   region = local.region
   name   = "${var.ssm_parameter_prefix}/config/approver-channel"
-  tags   = var.tags
+  tags   = merge(var.tags, { Name = "${var.ssm_parameter_prefix}/config/approver-channel" })
   type   = "String"
   value  = var.slack.approver_channel_id
 }
@@ -107,7 +111,7 @@ resource "aws_ssm_parameter" "approver_channel" {
 resource "aws_ssm_parameter" "state_machine_arn" {
   region = local.region
   name   = "${var.ssm_parameter_prefix}/config/state-machine-arn"
-  tags   = var.tags
+  tags   = merge(var.tags, { Name = "${var.ssm_parameter_prefix}/config/state-machine-arn" })
   type   = "String"
   value  = module.step_functions.state_machine_arn
 }
@@ -117,7 +121,7 @@ resource "aws_ssm_parameter" "profiles" {
 
   region = local.region
   name   = "${var.ssm_parameter_prefix}/config/profiles/${each.key}"
-  tags   = var.tags
+  tags   = merge(var.tags, { Name = "${var.ssm_parameter_prefix}/config/profiles/${each.key}" })
   type   = "String"
   value = jsonencode({
     account_id           = each.value.account_id
@@ -133,7 +137,7 @@ resource "aws_ssm_parameter" "user_mapping" {
 
   region = local.region
   name   = "${var.ssm_parameter_prefix}/user-mapping/${each.key}"
-  tags   = var.tags
+  tags   = merge(var.tags, { Name = "${var.ssm_parameter_prefix}/user-mapping/${each.key}" })
   type   = "String"
   value  = each.value
 }
@@ -154,7 +158,7 @@ resource "aws_iam_role" "lambda" {
   })
   name = "${var.name_prefix}jit-access-lambda"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}jit-access-lambda" })
 }
 
 data "aws_iam_policy_document" "lambda" {
@@ -166,7 +170,11 @@ data "aws_iam_policy_document" "lambda" {
       "logs:CreateLogStream",
       "logs:PutLogEvents",
     ]
-    resources = ["arn:aws:logs:*:*:*"]
+    # Scoped to the log group of this function (created by the Lambda module as /aws/lambda/<function_name>).
+    resources = [
+      "arn:aws:logs:${local.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${local.lambda_function_name}",
+      "arn:aws:logs:${local.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${local.lambda_function_name}:*",
+    ]
   }
 
   statement {
@@ -192,7 +200,7 @@ data "aws_iam_policy_document" "lambda" {
       "ssm:GetParameter",
       "ssm:GetParametersByPath",
     ]
-    resources = ["arn:aws:ssm:*:*:parameter${var.ssm_parameter_prefix}/*"]
+    resources = ["arn:aws:ssm:${local.region}:${data.aws_caller_identity.current.account_id}:parameter${var.ssm_parameter_prefix}/*"]
   }
 
   statement {
@@ -204,7 +212,7 @@ data "aws_iam_policy_document" "lambda" {
     ]
     # Account, Instance and PermissionSet are all required resource types for these actions.
     resources = concat(
-      ["arn:aws:sso:::instance/*"],
+      [local.identity_center_arn],
       distinct(values(local.permission_set_arns)),
       distinct([for profile in var.profiles : "arn:aws:sso:::account/${profile.account_id}"]),
     )
@@ -217,7 +225,7 @@ data "aws_iam_policy_document" "lambda" {
       "sso:DescribeAccountAssignmentCreationStatus",
       "sso:DescribeAccountAssignmentDeletionStatus",
     ]
-    resources = ["arn:aws:sso:::instance/*"]
+    resources = [local.identity_center_arn]
   }
 
   statement {
@@ -322,14 +330,19 @@ module "lambda_jit_access" {
     },
     var.slack.workflow_secret != null ? { WORKFLOW_SECRET = var.slack.workflow_secret } : {},
   )
-  function_name                = "${var.name_prefix}jit-access"
-  handler                      = "jit_access"
-  lambda_role                  = aws_iam_role.lambda.arn
-  local_existing_package       = "${var.lambda_zip_base_path}/go_jit_access.zip"
-  maximum_event_age_in_seconds = 21600
-  maximum_retry_attempts       = 2
-  memory_size                  = var.lambda_memory_size
-  publish                      = false
+  function_name          = local.lambda_function_name
+  handler                = "jit_access"
+  lambda_role            = aws_iam_role.lambda.arn
+  local_existing_package = "${var.lambda_zip_base_path}/go_jit_access.zip"
+  # For custom runtimes (provided.al2023) Lambda only sets AWS_LAMBDA_LOG_LEVEL / AWS_LAMBDA_LOG_FORMAT; the function must honor them.
+  # https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-log-level.html
+  logging_application_log_level = "WARN"
+  logging_log_format            = "JSON"
+  logging_system_log_level      = "WARN"
+  maximum_event_age_in_seconds  = 21600
+  maximum_retry_attempts        = 2
+  memory_size                   = var.lambda_memory_size
+  publish                       = false
   # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
   # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "provided.al2023"
@@ -355,7 +368,7 @@ resource "aws_api_gateway_rest_api" "slack" {
   # Keep TLS 1.2 enabled as long as Slack is the caller.
   # SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09: EOL not published; check supported policies before changing: https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html
   security_policy = "SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09"
-  tags            = var.tags
+  tags            = merge(var.tags, { Name = "${var.name_prefix}jit-access-slack" })
 
   endpoint_configuration {
     types = ["REGIONAL"]
@@ -474,10 +487,14 @@ resource "aws_api_gateway_deployment" "this" {
       aws_api_gateway_resource.slack.id,
       aws_api_gateway_resource.slack_commands.id,
       aws_api_gateway_resource.slack_interactions.id,
+      try(aws_api_gateway_resource.workflow[0].id, ""),
+      try(aws_api_gateway_resource.workflow_request[0].id, ""),
       aws_api_gateway_method.slack_commands.id,
       aws_api_gateway_method.slack_interactions.id,
+      try(aws_api_gateway_method.workflow_request[0].id, ""),
       aws_api_gateway_integration.slack_commands.id,
       aws_api_gateway_integration.slack_interactions.id,
+      try(aws_api_gateway_integration.workflow_request[0].id, ""),
     ]))
   }
 
@@ -491,7 +508,7 @@ resource "aws_api_gateway_stage" "this" {
   deployment_id = aws_api_gateway_deployment.this.id
   rest_api_id   = aws_api_gateway_rest_api.slack.id
   stage_name    = "v1"
-  tags          = var.tags
+  tags          = merge(var.tags, { Name = "${var.name_prefix}jit-access-slack" })
 
   access_log_settings {
     destination_arn = aws_cloudwatch_log_group.api_gateway.arn
@@ -526,7 +543,7 @@ resource "aws_cloudwatch_log_group" "api_gateway" {
   name              = "/aws/apigateway/${var.name_prefix}jit-access-slack"
   retention_in_days = var.lambda_log_retention_days
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "/aws/apigateway/${var.name_prefix}jit-access-slack" })
 }
 
 #--- Lambda permission ---
@@ -564,11 +581,20 @@ resource "aws_iam_role" "sfn" {
       Principal = {
         Service = "states.amazonaws.com"
       }
+      # Confused deputy prevention: https://docs.aws.amazon.com/step-functions/latest/dg/procedure-create-iam-role.html
+      Condition = {
+        ArnLike = {
+          "aws:SourceArn" = [local.state_machine_arn, "${local.state_machine_arn}:*"]
+        }
+        StringEquals = {
+          "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+        }
+      }
     }]
   })
   name = "${var.name_prefix}jit-access-sfn"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}jit-access-sfn" })
 }
 
 data "aws_iam_policy_document" "sfn" {
@@ -788,11 +814,18 @@ resource "aws_iam_role" "scheduler" {
       Principal = {
         Service = "scheduler.amazonaws.com"
       }
+      # Confused deputy prevention: https://docs.aws.amazon.com/scheduler/latest/UserGuide/cross-service-confused-deputy-prevention.html
+      Condition = {
+        StringEquals = {
+          "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          "aws:SourceArn"     = "arn:aws:scheduler:${local.region}:${data.aws_caller_identity.current.account_id}:schedule-group/default"
+        }
+      }
     }]
   })
   name = "${var.name_prefix}jit-access-sch"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}jit-access-sch" })
 }
 
 data "aws_iam_policy_document" "scheduler" {
@@ -814,8 +847,9 @@ resource "aws_iam_role_policy_attachment" "scheduler" {
   role       = aws_iam_role.scheduler.name
 }
 
-# NOTE: target dead_letter_config is intentionally omitted for now (no DLQ consumer or alarm exists yet).
-# Failed invocations are retried per retry_policy and then dropped. Add a DLQ with a depth alarm to enable.
+# NOTE: target dead_letter_config is intentionally omitted for now. The SQS DLQ and its alarm below are provisioned
+# but intentionally not attached to any source yet. Failed invocations are retried per retry_policy and then dropped.
+# To attach later, set dead_letter_config { arn = aws_sqs_queue.dlq.arn } on this target (and allow the scheduler role to sqs:SendMessage).
 resource "aws_scheduler_schedule" "cleanup" {
   region              = local.region
   group_name          = "default"
@@ -838,21 +872,29 @@ resource "aws_scheduler_schedule" "cleanup" {
 
 #--------------------------------------------------------------
 # SQS Dead Letter Queue: revoke failures
+# Provisioned but intentionally not attached to any source yet (no dead_letter_config / redrive policy references it).
+# It is intended for failed revoke/cleanup invocations (e.g. the cleanup schedule target) once attached.
 #--------------------------------------------------------------
 resource "aws_sqs_queue" "dlq" {
-  region                     = local.region
-  kms_master_key_id          = var.kms_key_arn
-  message_retention_seconds  = 1209600
-  name                       = "${var.name_prefix}jit-access-dlq"
-  tags                       = var.tags
+  region                    = local.region
+  kms_master_key_id         = var.kms_key_arn
+  message_retention_seconds = 1209600
+  name                      = "${var.name_prefix}jit-access-dlq"
+  # SQS-managed SSE is used when no customer managed key is given (kms_master_key_id and sqs_managed_sse_enabled are mutually exclusive).
+  sqs_managed_sse_enabled    = var.kms_key_arn == null ? true : null
+  tags                       = merge(var.tags, { Name = "${var.name_prefix}jit-access-dlq" })
   visibility_timeout_seconds = 300
 }
 
 #--------------------------------------------------------------
 # CloudWatch Alarm: DLQ messages (revoke failure alert)
+# Provisioned but intentionally not attached to any source yet: it stays in OK (missing data is notBreaching)
+# until a source sends messages to the DLQ.
 #--------------------------------------------------------------
 resource "aws_cloudwatch_metric_alarm" "dlq_messages" {
   region              = local.region
+  actions_enabled     = true
+  alarm_actions       = var.dlq_alarm_actions
   alarm_description   = "JIT Access: Messages in DLQ indicate revoke failures requiring manual intervention"
   alarm_name          = "${var.name_prefix}jit-access-dlq-messages"
   comparison_operator = "GreaterThanThreshold"
@@ -862,9 +904,10 @@ resource "aws_cloudwatch_metric_alarm" "dlq_messages" {
   evaluation_periods = 1
   metric_name        = "ApproximateNumberOfMessagesVisible"
   namespace          = "AWS/SQS"
+  ok_actions         = var.dlq_ok_actions
   period             = 300
   statistic          = "Sum"
-  tags               = var.tags
+  tags               = merge(var.tags, { Name = "${var.name_prefix}jit-access-dlq-messages" })
   threshold          = 0
   treat_missing_data = "notBreaching"
 }

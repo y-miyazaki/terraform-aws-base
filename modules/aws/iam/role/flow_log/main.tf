@@ -1,8 +1,10 @@
 #--------------------------------------------------------------
 # Module: aws/iam/role/flow_log
 # Purpose: Create IAM role and policy for VPC Flow Logs delivery to CloudWatch Logs.
-# Notes: Unified tagging applied; future improvement: restrict log resource ARNs instead of wildcard.
+# Notes: Unified tagging applied; log resources scoped by log_group_arns (default wildcard for backward compatibility); trust restricted by aws:SourceAccount.
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
+
 #--------------------------------------------------------------
 # Provides an IAM role.
 #--------------------------------------------------------------
@@ -16,6 +18,11 @@ resource "aws_iam_role" "this" {
           Service = "vpc-flow-logs.amazonaws.com"
         }
         Action = "sts:AssumeRole"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
       }
     ]
   })
@@ -25,7 +32,7 @@ resource "aws_iam_role" "this" {
   name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
@@ -48,14 +55,12 @@ resource "aws_iam_policy" "this" {
           "logs:DescribeLogStreams",
           "logs:PutLogEvents",
         ]
-        Resource = [
-          "*",
-        ]
+        Resource = var.log_group_arns
       }
     ]
   })
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_policy.name })
 }
 
 #--------------------------------------------------------------

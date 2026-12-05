@@ -21,6 +21,11 @@ data "aws_iam_policy_document" "this" {
     }
     condition {
       test     = "StringEquals"
+      variable = "${replace(var.cluster_identity_oidc_issuer_url, "https://", "")}:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
       variable = "${replace(var.cluster_identity_oidc_issuer_url, "https://", "")}:sub"
       values = [
         "system:serviceaccount:kube-system:alb-ingress-controller"
@@ -40,7 +45,7 @@ resource "aws_iam_role" "this" {
   name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
@@ -204,7 +209,7 @@ resource "aws_iam_policy" "this" {
     ]
   })
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_policy.name })
 }
 
 #--------------------------------------------------------------
@@ -236,7 +241,7 @@ resource "aws_iam_policy" "elb_service_linked_role" {
   path        = try(var.aws_iam_policy.path, "/")
   policy      = data.aws_iam_policy_document.elb_service_linked_role.json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.aws_iam_policy.name}-elb-slr" })
 }
 
 #--------------------------------------------------------------

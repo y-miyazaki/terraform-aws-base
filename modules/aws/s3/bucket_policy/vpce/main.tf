@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/s3/bucket_policy/vpce
 # Purpose: Attach S3 bucket policy restricting access to a specific VPC Endpoint.
-# Notes: Uses Deny with StringNotEquals on aws:SourceVpce; future improvement: support multiple VPCE IDs list.
+# Notes: Uses Deny with StringNotEquals on aws:SourceVpce; accepts multiple VPCE IDs.
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 
@@ -34,7 +34,7 @@ data "aws_iam_policy_document" "this" {
     condition {
       test     = "StringNotEquals"
       variable = "aws:SourceVpce"
-      values   = [var.vpc_id]
+      values   = var.vpce_ids
     }
   }
 }
@@ -43,7 +43,7 @@ data "aws_iam_policy_document" "this" {
 # Attaches a policy to an S3 bucket resource.
 #--------------------------------------------------------------
 resource "aws_s3_bucket_policy" "this" {
-  count = var.attach_bucket_policy && var.bucket != null ? 1 : 0
+  count = var.attach_bucket_policy ? 1 : 0
 
   region = local.region
   bucket = var.bucket

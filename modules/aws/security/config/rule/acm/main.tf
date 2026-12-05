@@ -19,13 +19,13 @@ locals {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "acm-certificate-expiration-check" {
+resource "aws_config_config_rule" "acm_certificate_expiration_check" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks whether ACM Certificates in your account are marked for expiration within the specified number of days. Certificates provided by ACM are automatically renewed. ACM does not automatically renew certificates that you import."
   name        = "${local.name_prefix}acm-certificate-expiration-check"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}acm-certificate-expiration-check" })
 
   source {
     owner             = "AWS"

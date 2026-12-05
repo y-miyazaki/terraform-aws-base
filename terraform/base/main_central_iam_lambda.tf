@@ -8,25 +8,23 @@ locals {
   )
   aws_iam_policy_lambda = merge(var.common_lambda.aws_iam_policy, {
     name = "${var.name_prefix}${var.common_lambda.aws_iam_policy.name}"
-    # Note: remove logs:CreateLogGroup from Action.
+    # Note: logs:CreateLogGroup is intentionally not granted; log groups are created by Terraform.
     # https://advancedweb.hu/how-to-manage-lambda-log-groups-with-terraform/
     # AllowBudgets for cost notification .
     # AllowSupports for Trusted Advisor notification.
     policy = jsonencode({
       Version = "2012-10-17"
-      Statement = [
+      Statement = concat([
         {
           Sid    = "AllowCloudWatchLogs"
           Effect = "Allow"
           Action = [
-            "logs:CreateLogGroup",
             "logs:CreateLogStream",
             "logs:DescribeLogGroups",
             "logs:DescribeLogStreams",
             "logs:DescribeMetricFilters",
             "logs:FilterLogEvents",
             "logs:PutLogEvents",
-            "logs:PutRetentionPolicy",
           ]
           Resource = [
             "arn:aws:logs:*:${data.aws_caller_identity.current.account_id}:log-group:*",
@@ -72,18 +70,7 @@ locals {
             "firehose:PutRecordBatch",
           ]
           Resource = [
-            "arn:aws:firehose:${var.region.global}:${data.aws_caller_identity.current.account_id}:deliverystream/*",
-          ]
-        },
-        {
-          Sid    = "AllowKMSForFirehoseSSE"
-          Effect = "Allow"
-          Action = [
-            "kms:Decrypt",
-            "kms:GenerateDataKey*",
-          ]
-          Resource = [
-            "arn:aws:kms:${var.region.global}:${data.aws_caller_identity.current.account_id}:key/*",
+            "arn:aws:firehose:${local.region_global}:${data.aws_caller_identity.current.account_id}:deliverystream/*",
           ]
         },
         # Note: Organizations API access required for account-level metadata in multi-account setups
@@ -118,7 +105,19 @@ locals {
             "*",
           ]
         }
-      ]
+        ],
+        # Added only when the base KMS keys are created: with kms.base.is_enabled = false there is no key ARN and IAM rejects an empty Resource.
+        length(module.kms_key) > 0 ? [
+          {
+            Sid    = "AllowKMSCloudWatchLogs"
+            Effect = "Allow"
+            Action = [
+              "kms:Decrypt",
+              "kms:GenerateDataKey*",
+            ]
+            Resource = [for kms_key in values(module.kms_key) : kms_key.key_arn]
+          },
+      ] : [])
     })
   })
 }

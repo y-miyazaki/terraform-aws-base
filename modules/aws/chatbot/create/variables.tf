@@ -22,6 +22,12 @@ variable "logging_level" {
   default     = "ERROR"
 }
 
+variable "guardrail_policy_arns" {
+  type        = list(string)
+  description = "(Optional) IAM policy ARNs applied as channel guardrails (maximum permissions available to chat members). Defaults to ReadOnlyAccess. When the argument is unset the service applies AdministratorAccess, so callers that need the previous behavior must pass it explicitly."
+  default     = ["arn:aws:iam::aws:policy/ReadOnlyAccess"]
+}
+
 variable "sns_topic_arns" {
   type        = list(string)
   description = "(Required) Specify the SNS topic ARNs to notify Chatbot."

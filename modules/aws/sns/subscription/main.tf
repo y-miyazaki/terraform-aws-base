@@ -36,7 +36,7 @@ resource "aws_sns_topic" "this" {
   sqs_success_feedback_role_arn            = try(var.aws_sns_topic.sqs_success_feedback_role_arn, null)
   sqs_success_feedback_sample_rate         = try(var.aws_sns_topic.sqs_success_feedback_sample_rate, null)
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = try(coalesce(var.aws_sns_topic.name, var.aws_sns_topic.name_prefix), null) })
 }
 
 #--------------------------------------------------------------

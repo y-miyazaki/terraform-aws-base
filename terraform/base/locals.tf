@@ -24,17 +24,24 @@ locals {
   is_control_tower_enabled = var.control_tower != null ? var.control_tower.is_enabled : false
   # Notification pipelines (EventBridge -> Lambda -> Slack) are not created when
   # Control Tower / the organization manages the service.
-  is_enabled_check_guardduty = var.guardduty.is_enabled && !local.control_tower_managed_services.guardduty
-  is_enabled_security_config = var.security_config.is_enabled && !local.control_tower_managed_services.config
-  # The Lambda VPC is created only in var.region.global, so regional Lambda functions
+  is_enabled_check_guardduty     = var.guardduty.is_enabled && !local.control_tower_managed_services.guardduty
+  is_enabled_security_cloudtrail = var.security_cloudtrail.is_enabled && !local.control_tower_managed_services.cloudtrail
+  is_enabled_security_config     = var.security_config.is_enabled && !local.control_tower_managed_services.config
+  # The Lambda VPC is created only in local.region_global, so regional Lambda functions
   # attach to it only in that region and run outside a VPC in the other regions.
   is_lambda_vpc_region = {
-    for region in var.region.targets : region => var.common_lambda.vpc.is_enabled && region == var.region.global
+    for region in var.region.targets : region => var.common_lambda.vpc.is_enabled && region == local.region_global
   }
+  # Base KMS key (ARN / ID) of each target region. null when the key is not created (kms.base.is_enabled = false),
+  # which leaves the log groups, the trail and the topic on service-managed encryption. Always read the key through these maps.
+  kms_key_arns = { for region in var.region.targets : region => try(module.kms_key[region].key_arn, null) }
+  kms_key_ids  = { for region in var.region.targets : region => try(module.kms_key[region].key_id, null) }
   lambda_vpc_security_group_ids = {
     for region, is_vpc in local.is_lambda_vpc_region : region => is_vpc ? var.common_lambda.vpc.create_vpc ? [module.lambda_vpc.default_security_group_id] : [var.common_lambda.vpc.exists.security_group_id] : []
   }
   lambda_vpc_subnet_ids = {
     for region, is_vpc in local.is_lambda_vpc_region : region => is_vpc ? var.common_lambda.vpc.create_vpc ? module.lambda_vpc.private_subnets : var.common_lambda.vpc.exists.private_subnets : []
   }
+  # Global resources (CloudFront, Route53, WAF, ACM) can only be created in us-east-1 (AWS-fixed), so it is not configurable via tfvars.
+  region_global = "us-east-1"
 }

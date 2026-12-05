@@ -36,7 +36,7 @@ resource "aws_cloudwatch_metric_alarm" "this" {
   ok_actions                            = try(each.value.ok_actions, null)
   period                                = try(each.value.period, null)
   statistic                             = try(each.value.statistic, null)
-  tags                                  = var.tags
+  tags                                  = merge(var.tags, { Name = try(each.value.alarm_name) })
   threshold                             = try(each.value.threshold, null)
   threshold_metric_id                   = try(each.value.threshold_metric_id, null)
   treat_missing_data                    = try(each.value.treat_missing_data, null)
@@ -51,7 +51,7 @@ resource "aws_cloudwatch_metric_alarm" "this" {
       label       = try(metric_query.value.label, null)
       return_data = try(metric_query.value.return_data, null)
       dynamic "metric" {
-        for_each = try(metric_query.value.metric, null)
+        for_each = coalesce(try(metric_query.value.metric, null), [])
 
         content {
           dimensions  = try(metric.value.dimensions, null)

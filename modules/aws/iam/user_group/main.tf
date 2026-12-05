@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/iam/user_group
 # Purpose: Manage IAM users, groups, MFA enforcement, group memberships, and optional custom/managed policies.
-# Notes: MFA base policy applied conditionally; future improvement: externalize PGP key and add variable validation for policy blocks.
+# Notes: MFA base policy applied conditionally; PGP key is a required input; future improvement: add variable validation for policy blocks.
 #--------------------------------------------------------------
 #--------------------------------------------------------------
 # Locals
@@ -45,7 +45,7 @@ resource "aws_iam_user_login_profile" "this" {
   for_each = var.is_enabled ? { for k, v in var.user : k => v if v.is_console_access } : {}
 
   password_reset_required = true
-  pgp_key                 = "keybase:exp_enechange"
+  pgp_key                 = var.pgp_key
   user                    = each.key
 
   lifecycle {
@@ -153,6 +153,13 @@ resource "aws_iam_policy" "this" {
           "arn:aws:iam::*:user/$${aws:username}"
         ]
       },
+      # NOTE: The virtual MFA device resource is `mfa/*` on purpose; do not narrow it to `mfa/$${aws:username}`.
+      # - Per the Service Authorization Reference, only iam:DeleteVirtualMFADevice is authorized on the `mfa` resource;
+      #   iam:EnableMFADevice, iam:ResyncMFADevice and iam:DeactivateMFADevice are authorized on the `user` resource
+      #   (`user/$${aws:username}` below), so narrowing `mfa/*` would not restrict those three actions.
+      # - Users can give a virtual MFA device any name (e.g. in the console), so `mfa/$${aws:username}` would stop a user
+      #   from deleting a device whose name differs from the user name (for example one left unassigned).
+      # - Kept in line with the AWS-documented self-service MFA policy.
       {
         Sid    = "AllowIndividualUserToManageTheirOwnMFA"
         Effect = "Allow"
@@ -215,7 +222,7 @@ resource "aws_iam_policy" "this" {
     ]
   })
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}iam-group-base-policy" })
 }
 
 #--------------------------------------------------------------
@@ -316,7 +323,7 @@ resource "aws_iam_policy" "custom" {
   path   = try(each.value.policy_document.path, "/")
   policy = data.aws_iam_policy_document.custom[each.key].json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}${try(each.value.policy_document.name, null)}" })
 
   depends_on = [
     aws_iam_group.this,

@@ -1,11 +1,26 @@
 #--------------------------------------------------------------
 # Module: aws/security/config/ssm_automation
 # Purpose: IAM role and policy for SSM Automation remediation runbooks used by Config remediation configurations (e.g., S3 public access block, SG SSH restriction, CloudFront HTTPS enforcement).
-# Notes: Grants broad permissions (*) for remediation actions; future improvement: restrict resources and scope per action; tags standardized via locals.
+# Notes: Statements split per service with resources scoped to the account where the API supports it; tags standardized via locals.
 #--------------------------------------------------------------
 #--------------------------------------------------------------
 # Provides an IAM role.
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
+
+locals {
+  remediation_runbooks = [
+    "AWS-ConfigureS3BucketVersioning",
+    "AWS-DisablePublicAccessForSecurityGroup",
+    "AWS-DisableS3BucketPublicReadWrite",
+    "AWS-EnableS3BucketEncryption",
+    "AWSConfigRemediation-ConfigureS3BucketPublicAccessBlock",
+    "AWSConfigRemediation-ConfigureS3PublicAccessBlock",
+    "AWSConfigRemediation-EnableCloudFrontViewerPolicyHTTPS",
+    "AWSConfigRemediation-RestrictBucketSSLRequestsOnly",
+  ]
+}
+
 resource "aws_iam_role" "this" {
   count = var.is_enabled ? 1 : 0
 
@@ -18,6 +33,11 @@ resource "aws_iam_role" "this" {
           Service = "ssm.amazonaws.com"
         }
         Action = "sts:AssumeRole"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
       }
     ]
   })
@@ -27,7 +47,7 @@ resource "aws_iam_role" "this" {
   name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
@@ -37,33 +57,74 @@ data "aws_iam_policy_document" "this" {
   count = var.is_enabled ? 1 : 0
 
   statement {
+    # https://docs.aws.amazon.com/service-authorization/latest/reference/list_ssm.html
+    # Execution IDs are generated at runtime, so the execution ARN uses a wildcard ID within this account.
+    sid    = "AllowSsmAutomationExecution"
+    effect = "Allow"
+    actions = [
+      "ssm:GetAutomationExecution",
+      "ssm:StartAutomationExecution",
+    ]
+    resources = ["arn:aws:ssm:*:${data.aws_caller_identity.current.account_id}:automation-execution/*"]
+  }
+  statement {
+    # Runbooks referenced by the remediation configurations in ../rule/* (target_id). AWS-owned documents have no account ID in the ARN.
+    sid    = "AllowSsmAutomationDocument"
     effect = "Allow"
     actions = [
       "ssm:StartAutomationExecution",
-      "ssm:GetAutomationExecution",
-      # for AWS-DisablePublicAccessForSecurityGroup
+    ]
+    resources = concat(
+      ["arn:aws:ssm:*:${data.aws_caller_identity.current.account_id}:automation-definition/*:*"],
+      [for name in local.remediation_runbooks : "arn:aws:ssm:*::document/${name}"],
+    )
+  }
+  statement {
+    # for AWS-DisablePublicAccessForSecurityGroup
+    sid    = "AllowEc2SecurityGroupRemediation"
+    effect = "Allow"
+    actions = [
       "ec2:RevokeSecurityGroupIngress",
-      # for AWSConfigRemediation-EnableCloudFrontViewerPolicyHTTPS
+    ]
+    resources = ["arn:aws:ec2:*:${data.aws_caller_identity.current.account_id}:security-group/*"]
+  }
+  statement {
+    # for AWSConfigRemediation-EnableCloudFrontViewerPolicyHTTPS
+    sid    = "AllowCloudFrontRemediation"
+    effect = "Allow"
+    actions = [
       "cloudfront:GetDistribution",
       "cloudfront:GetDistributionConfig",
       "cloudfront:UpdateDistribution",
-      # for AWS-ConfigureS3BucketVersioning
-      "s3:PutBucketVersioning",
-      # for AWSConfigRemediation-ConfigureS3BucketPublicAccessBlock
-      # for AWSConfigRemediation-ConfigureS3PublicAccessBlock
-      "s3:GetAccountPublicAccessBlock",
-      "s3:PutAccountPublicAccessBlock",
-      "s3:GetBucketPublicAccessBlock",
-      "s3:PutBucketPublicAccessBlock",
-      # for AWS-EnableS3BucketEncryption
-      # "s3:PutEncryptionConfiguration",
-      # for AWSConfigRemediation-RestrictBucketSSLRequestsOnly
+    ]
+    resources = ["arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}:distribution/*"]
+  }
+  statement {
+    # for AWS-ConfigureS3BucketVersioning, AWSConfigRemediation-ConfigureS3BucketPublicAccessBlock,
+    # AWSConfigRemediation-RestrictBucketSSLRequestsOnly and AWS-EnableS3BucketEncryption
+    sid    = "AllowS3BucketRemediation"
+    effect = "Allow"
+    actions = [
       "s3:DeleteBucketPolicy",
       "s3:GetBucketPolicy",
-      "s3:PutEncryptionConfiguration",
+      "s3:GetBucketPublicAccessBlock",
       "s3:PutBucketPolicy",
+      "s3:PutBucketPublicAccessBlock",
+      "s3:PutBucketVersioning",
+      "s3:PutEncryptionConfiguration",
     ]
-    #tfsec:ignore:AWS099
+    # S3 bucket names are not known in advance (remediation targets any non-compliant bucket).
+    resources = ["arn:aws:s3:::*"]
+  }
+  statement {
+    # for AWSConfigRemediation-ConfigureS3PublicAccessBlock (account-level settings)
+    sid    = "AllowS3AccountPublicAccessBlockRemediation"
+    effect = "Allow"
+    actions = [
+      "s3:GetAccountPublicAccessBlock",
+      "s3:PutAccountPublicAccessBlock",
+    ]
+    # Account-level S3 actions do not support resource-level permissions.
     resources = ["*"]
   }
 }
@@ -79,7 +140,7 @@ resource "aws_iam_policy" "this" {
   path        = try(var.aws_iam_policy.path, "/")
   policy      = data.aws_iam_policy_document.this[0].json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_policy.name })
 }
 
 #--------------------------------------------------------------

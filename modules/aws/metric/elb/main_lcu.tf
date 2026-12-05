@@ -29,7 +29,7 @@ resource "aws_cloudwatch_metric_alarm" "consumed_lcus" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-consumed-lcus" })
   threshold                 = local.effective_thresholds[each.key].consumed_lcus.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -61,7 +61,7 @@ resource "aws_cloudwatch_metric_alarm" "peak_lcus" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-peak-lcus" })
   threshold                 = local.effective_thresholds[each.key].peak_lcus.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -93,7 +93,7 @@ resource "aws_cloudwatch_metric_alarm" "reserved_lcus" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-reserved-lcus" })
   threshold                 = local.effective_thresholds[each.key].reserved_lcus.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"

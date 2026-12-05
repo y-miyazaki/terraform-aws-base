@@ -39,6 +39,8 @@ resource "aws_inspector2_member_association" "this" {
 
   region     = local.region
   account_id = each.value
+
+  depends_on = [aws_inspector2_delegated_admin_account.this]
 }
 
 #--------------------------------------------------------------
@@ -53,7 +55,10 @@ resource "aws_inspector2_enabler" "this" {
   account_ids    = each.value.account_ids
   resource_types = each.value.resource_types
 
-  depends_on = [aws_inspector2_member_association.this]
+  depends_on = [
+    aws_inspector2_delegated_admin_account.this,
+    aws_inspector2_member_association.this,
+  ]
 }
 #--------------------------------------------------------------
 # Organization-level configuration for Inspector2 auto-enabling new accounts
@@ -71,4 +76,6 @@ resource "aws_inspector2_organization_configuration" "this" {
     lambda_code     = var.configuration.auto_enable_lambda_code
     code_repository = var.configuration.auto_enable_code_repository
   }
+
+  depends_on = [aws_inspector2_delegated_admin_account.this]
 }

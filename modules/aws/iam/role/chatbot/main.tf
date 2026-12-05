@@ -24,8 +24,10 @@ resource "aws_iam_role" "this" {
   force_detach_policies = true
   name                  = "${var.name}-chatbot-role"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name}-chatbot-role" })
 }
+data "aws_caller_identity" "current" {}
+
 data "aws_iam_policy_document" "securityhub" {
   statement {
     sid    = "AllowSecurityHubBatchUpdateFindings"
@@ -33,7 +35,8 @@ data "aws_iam_policy_document" "securityhub" {
     actions = [
       "securityhub:BatchUpdateFindings",
     ]
-    resources = ["*"]
+    # BatchUpdateFindings requires the hub resource type; only the default hub exists. The Region stays "*" because the role is global (IAM).
+    resources = ["arn:aws:securityhub:*:${data.aws_caller_identity.current.account_id}:hub/default"]
   }
 }
 

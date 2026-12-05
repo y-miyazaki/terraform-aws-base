@@ -11,14 +11,14 @@ data "aws_region" "current" {}
 locals {
   region               = coalesce(var.region, data.aws_region.current.region)
   temp_resource_config = []
-  resource_config = flatten([
+  resource_config = distinct(flatten([
     for v in var.config_role_names : concat(local.temp_resource_config, [
       "arn:aws:sts::${var.account_id}:assumed-role/${v}/AWSConfig-BucketConfigCheck",
       "arn:aws:iam::${var.account_id}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig",
       ]
     )
     ]
-  )
+  ))
 }
 
 #--------------------------------------------------------------
@@ -42,6 +42,11 @@ data "aws_iam_policy_document" "this" {
     resources = [
       "arn:aws:s3:::${var.bucket}"
     ]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [var.account_id]
+    }
   }
   statement {
     sid    = "AWSConfigBucketExistenceCheck"
@@ -56,6 +61,11 @@ data "aws_iam_policy_document" "this" {
     resources = [
       "arn:aws:s3:::${var.bucket}"
     ]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [var.account_id]
+    }
   }
   statement {
     sid    = "AWSConfigBucketDelivery"
@@ -70,6 +80,11 @@ data "aws_iam_policy_document" "this" {
     resources = [
       "arn:aws:s3:::${var.bucket}/AWSLogs/${var.account_id}/Config/*"
     ]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [var.account_id]
+    }
   }
   statement {
     sid    = "AWSConfigBucketDelivery2"

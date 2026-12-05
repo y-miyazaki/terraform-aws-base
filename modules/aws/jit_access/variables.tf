@@ -124,3 +124,15 @@ variable "region" {
   description = "(Optional) AWS region. Defaults to provider region."
   default     = null
 }
+
+variable "dlq_alarm_actions" {
+  type        = list(string)
+  description = "(Optional) ARNs (for example SNS topics) notified when the DLQ alarm enters ALARM state. When the topic is encrypted with a customer managed key, the key policy must allow cloudwatch.amazonaws.com to kms:Decrypt and kms:GenerateDataKey*."
+  default     = []
+}
+
+variable "dlq_ok_actions" {
+  type        = list(string)
+  description = "(Optional) ARNs (for example SNS topics) notified when the DLQ alarm returns to OK state."
+  default     = []
+}

@@ -8,7 +8,7 @@ terraform {
     aws = {
       # hashicorp/aws provider constraint: EOL not published; check before upgrading: https://registry.terraform.io/providers/hashicorp/aws/latest
       source  = "hashicorp/aws"
-      version = ">= 3.70.0, < 7.0.0"
+      version = ">= 6.0.0, < 7.0.0"
     }
   }
 }

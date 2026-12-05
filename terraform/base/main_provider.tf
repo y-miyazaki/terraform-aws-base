@@ -23,7 +23,7 @@ terraform {
 }
 
 # Default provider — fallback to primary region.
-# All resources should explicitly set region via var.region.global or var.region.targets.
+# All resources should explicitly set region via local.region_global or var.region.targets.
 provider "aws" {
   region = var.region.primary
   default_tags {

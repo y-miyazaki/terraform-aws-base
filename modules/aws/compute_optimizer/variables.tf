@@ -9,6 +9,6 @@ variable "is_enabled" {
 
 variable "region" {
   type        = string
-  description = "(Optional) AWS region. Accepted for a uniform module interface; this module manages only global resources (account-level Compute Optimizer enrollment via the AWS CLI), so the value is not used."
+  description = "(Optional) AWS region passed to the AWS CLI (--region) when enabling Compute Optimizer enrollment. Defaults to the provider region. The destroy-time call uses the AWS CLI default region."
   default     = null
 }

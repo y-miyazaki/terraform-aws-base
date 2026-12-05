@@ -100,9 +100,17 @@ function main {
     fi
 
     # Check if an ORGANIZATION-type analyzer exists (excluding Terraform-managed one)
-    local count
-    count=$(aws accessanalyzer list-analyzers --type ORGANIZATION "${region_flag[@]}" \
-        --query "length(analyzers[?name!='${analyzer_name}'])" --output text)
+    # The analyzer name is never interpolated into the JMESPath query; filtering is done in the shell.
+    local names
+    names=$(aws accessanalyzer list-analyzers --type ORGANIZATION "${region_flag[@]}" \
+        --query "analyzers[].name" --output text)
+    local count=0
+    local name
+    for name in $names; do
+        if [[ $name != "$analyzer_name" && $name != "None" ]]; then
+            count=$((count + 1))
+        fi
+    done
 
     if [[ $count -gt 0 ]]; then
         echo '{"exists": "true"}'

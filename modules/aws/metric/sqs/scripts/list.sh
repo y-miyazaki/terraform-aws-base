@@ -91,16 +91,16 @@ function main {
     fi
 
     # Build AWS CLI command
-    local aws_cmd="aws sqs list-queues --query 'QueueUrls[]' --output json"
+    local -a aws_cmd=(aws sqs list-queues --query 'QueueUrls[]' --output json)
 
     # Add region if provided
     if [[ -n $region ]]; then
-        aws_cmd="$aws_cmd --region \"$region\""
+        aws_cmd+=(--region "$region")
     fi
 
     # Get SQS queue URLs
     local list
-    list=$(eval "$aws_cmd")
+    list=$("${aws_cmd[@]}")
 
     # Extract queue names from URLs and convert to comma-separated string
     local joined

@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/chatbot/security/securityhub
 # Purpose: Ingest Security Hub findings (non-PASSED, NEW, CRITICAL/HIGH) via EventBridge, notify Slack (SNS + Chatbot) and update findings workflow using Step Functions.
-# Notes: Multiple IAM roles/policies for events and step functions; unified tagging applied; future improvement: externalize Step Functions definition and severity thresholds.
+# Notes: Multiple IAM roles/policies for events and step functions; unified tagging applied; when kms_master_key_id is set the caller must grant events.amazonaws.com kms:Decrypt/kms:GenerateDataKey* in the key policy (see variable description); future improvement: externalize Step Functions definition and severity thresholds.
 #--------------------------------------------------------------
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
@@ -124,7 +124,7 @@ data "aws_iam_policy_document" "step_functions" {
       "securityhub:BatchUpdateFindings",
     ]
     resources = [
-      "*",
+      "arn:aws:securityhub:${local.region}:${data.aws_caller_identity.current.account_id}:hub/default",
     ]
   }
 
@@ -231,7 +231,7 @@ resource "aws_cloudwatch_event_rule" "securityhub" {
   name  = "${var.name_prefix}security-securityhub-rule"
   state = "ENABLED"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}security-securityhub-rule" })
 }
 
 data "aws_iam_policy_document" "sns_topic" {
@@ -263,7 +263,7 @@ resource "aws_sns_topic" "this" {
   kms_master_key_id = var.kms_master_key_id
   name              = "${var.name_prefix}security-securityhub-chatbot-slack-topic"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}security-securityhub-chatbot-slack-topic" })
 }
 
 resource "aws_sns_topic_policy" "this" {

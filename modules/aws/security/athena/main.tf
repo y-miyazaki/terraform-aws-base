@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/security/athena
 # Purpose: Update Athena primary workgroup to enforce SSE_S3 result encryption via local-exec.
-# Notes: Uses null_resource with AWS CLI; future improvement: replace with native Terraform resource once available.
+# Notes: Uses terraform_data with AWS CLI; future improvement: replace with native Terraform resource once available.
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 
@@ -12,10 +12,10 @@ locals {
   region = coalesce(var.region, data.aws_region.current.region)
 }
 
-resource "null_resource" "athena_primary_workgroup_encryptionoption" {
+resource "terraform_data" "athena_primary_workgroup_encryptionoption" {
   count = var.is_enabled ? 1 : 0
 
-  triggers = {
+  triggers_replace = {
     workgroup       = var.workgroup
     output_location = var.output_location
     region          = local.region

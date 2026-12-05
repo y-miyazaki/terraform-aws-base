@@ -42,6 +42,8 @@ variable "aws_sns_topic" {
       lambda_success_feedback_sample_rate = string
       # IAM role for failure feedback
       lambda_failure_feedback_role_arn = string
+      # The fully-formed AWS policy as JSON. If omitted, the AWS default topic policy is used.
+      policy = optional(string)
       # The IAM role permitted to receive success feedback for this topic
       sqs_success_feedback_role_arn = string
       # Percentage of success to sample
@@ -84,6 +86,8 @@ variable "aws_cloudwatch_log_group" {
       name = string
       # Specifies the number of days you want to retain log events in the specified log group. Possible values are: 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1827, 3653, and 0. If you select 0, the events in the log group are always retained and never expire.
       retention_in_days = number
+      # The ARN of the KMS Key to use when encrypting log data.
+      kms_key_id = optional(string)
     }
   )
   description = "(Required) The resource of aws_cloudwatch_log_group."
@@ -180,6 +184,10 @@ variable "aws_cloudtrail" {
       event_selector = list(any)
       # Configuration block for identifying unusual operational activity. See details below.
       insight_selector = list(any)
+      # S3 key prefix that follows the name of the bucket you have designated for log file delivery.
+      s3_key_prefix = optional(string)
+      # Name of the Amazon SNS topic defined for notification of log file delivery.
+      sns_topic_name = optional(string)
     }
   )
   description = "(Optional) The resource of aws_cloudtrail."
@@ -285,7 +293,7 @@ variable "region" {
 
 variable "cloudtrail_kms_master_key_id" {
   type        = string
-  description = "(Optional) The KMS master key for CloudTrail."
+  description = "(Optional) The KMS key ARN for CloudTrail log file encryption (the aws_cloudtrail kms_key_id argument takes an ARN). Strongly recommended: when null the log files are only encrypted with SSE-S3. The key policy must allow cloudtrail.amazonaws.com (kms:GenerateDataKey*, kms:DescribeKey)."
   default     = null
 }
 
@@ -299,4 +307,15 @@ variable "tags" {
   type        = map(any)
   description = "(Optional) Key-value map of resource tags."
   default     = null
+}
+
+variable "s3_object_ownership" {
+  type        = string
+  description = "(Optional) Object ownership of the S3 bucket created by this module (only when is_s3_enabled is true). Defaults to BucketOwnerEnforced (ACLs disabled); use ObjectWriter only to keep an existing bucket's ACL-based ownership unchanged."
+  default     = "BucketOwnerEnforced"
+
+  validation {
+    condition     = contains(["BucketOwnerEnforced", "BucketOwnerPreferred", "ObjectWriter"], var.s3_object_ownership)
+    error_message = "s3_object_ownership must be one of BucketOwnerEnforced, BucketOwnerPreferred, ObjectWriter."
+  }
 }

@@ -50,3 +50,9 @@ variable "region" {
   description = "(Optional) AWS region. Accepted for a uniform module interface; this module manages only global resources (IAM), so the value is not used."
   default     = null
 }
+
+variable "log_group_arns" {
+  type        = list(string)
+  description = "(Optional) ARNs of CloudWatch Logs log groups (and streams, e.g. arn:...:log-group:name:*) the flow log role may write to. The default wildcard keeps the previous behavior; set specific ARNs to apply least privilege."
+  default     = ["*"]
+}

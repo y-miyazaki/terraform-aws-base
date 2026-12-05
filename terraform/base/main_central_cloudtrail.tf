@@ -21,16 +21,6 @@ locals {
     name = "${var.name_prefix}${var.security_cloudtrail.aws_iam_policy.name}"
     }
   )
-  #   aws_s3_bucket_cloudtrail = merge(var.security_cloudtrail.aws_s3_bucket, {
-  #     bucket = "${var.name_prefix}${var.security_cloudtrail.aws_s3_bucket.bucket}-${data.aws_caller_identity.current.account_id}"
-  #     logging = [
-  #       {
-  #         target_bucket = module.aws_s3_bucket_log_cloudtrail.id
-  #         target_prefix = "CloudTrail/"
-  #       }
-  #     ]
-  #     }
-  #   )
   aws_cloudtrail_cloudtrail = merge(var.security_cloudtrail.aws_cloudtrail, {
     name = "${var.name_prefix}${var.security_cloudtrail.aws_cloudtrail.name}"
     }
@@ -43,14 +33,14 @@ locals {
 module "aws_security_cloudtrail" {
   source = "../../modules/aws/security/cloudtrail/cloudtrail"
 
-  is_enabled = var.security_cloudtrail.is_enabled && !local.control_tower_managed_services.cloudtrail
-  region     = var.region.global
+  is_enabled = local.is_enabled_security_cloudtrail
+  region     = local.region_global
 
   account_id     = data.aws_caller_identity.current.account_id
   aws_cloudtrail = local.aws_cloudtrail_cloudtrail
   aws_cloudwatch_log_group = {
     name              = "${var.name_prefix}aws-cloudtrail-logs"
-    kms_key_id        = module.kms_key[var.region.global].key_arn
+    kms_key_id        = local.kms_key_arns[local.region_global]
     retention_in_days = coalesce(try(var.cloudwatch_log_group.override.security_cloudtrail.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
   }
   aws_iam_policy = local.aws_iam_policy_cloudtrail
@@ -63,12 +53,12 @@ module "aws_security_cloudtrail" {
   }
   aws_sns_topic                 = local.aws_sns_topic_cloudtrail
   aws_sns_topic_subscription    = local.aws_sns_topic_subscription_cloudtrail
-  cloudtrail_kms_master_key_id  = module.kms_key[var.region.global].key_id
+  cloudtrail_kms_master_key_id  = local.kms_key_arns[local.region_global]
   cloudwatch_2_event_exclusions = var.security_cloudtrail.cloudwatch_2_event_exclusions
   cloudwatch_4_event_exclusions = var.security_cloudtrail.cloudwatch_4_event_exclusions
   cloudwatch_name_prefix        = var.name_prefix
   is_s3_enabled                 = var.security_cloudtrail.is_s3_enabled
-  sns_kms_master_key_id         = module.kms_key[var.region.global].key_id
+  sns_kms_master_key_id         = local.kms_key_ids[local.region_global]
 
   tags = var.tags
   depends_on = [
@@ -82,18 +72,18 @@ module "aws_security_cloudtrail" {
 module "aws_cloudwatch_alarm_cloudtrail" {
   source = "../../modules/aws/cloudwatch/alarm/log"
 
-  is_enabled = var.security_cloudtrail.is_enabled && !local.control_tower_managed_services.cloudtrail
-  region     = var.region.global
+  is_enabled = local.is_enabled_security_cloudtrail
+  region     = local.region_global
 
-  alarm_actions                     = var.security_cloudtrail.is_enabled && !local.control_tower_managed_services.cloudtrail ? [module.aws_security_cloudtrail.sns_topic_arn] : []
+  alarm_actions                     = local.is_enabled_security_cloudtrail ? [module.aws_security_cloudtrail.sns_topic_arn] : []
   auto_log_group_names_exclude_list = []
   auto_log_group_names_include_list = []
   aws_cloudwatch_log_metric_filter  = var.security_cloudtrail.aws_cloudwatch_log_metric_filter
   aws_cloudwatch_metric_alarm       = var.security_cloudtrail.aws_cloudwatch_metric_alarm
   create_auto_log_group_names       = false
-  log_group_names                   = var.security_cloudtrail.is_enabled && !local.control_tower_managed_services.cloudtrail ? [module.aws_security_cloudtrail.log_group_name] : []
+  log_group_names                   = local.is_enabled_security_cloudtrail ? [module.aws_security_cloudtrail.log_group_name] : []
   name_prefix                       = var.name_prefix
-  ok_actions                        = var.security_cloudtrail.is_enabled && !local.control_tower_managed_services.cloudtrail ? [module.aws_security_cloudtrail.sns_topic_arn] : []
+  ok_actions                        = local.is_enabled_security_cloudtrail ? [module.aws_security_cloudtrail.sns_topic_arn] : []
 
   tags = var.tags
 }
@@ -108,8 +98,8 @@ module "lambda_function_cloudtrail" {
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
   version = "8.13.3"
 
-  create = var.security_cloudtrail.is_enabled && !local.control_tower_managed_services.cloudtrail
-  region = var.region.global
+  create = local.is_enabled_security_cloudtrail
+  region = local.region_global
 
   allowed_triggers = {
     trigger = {
@@ -125,7 +115,7 @@ module "lambda_function_cloudtrail" {
   }
   architectures                     = ["arm64"]
   attach_network_policy             = var.common_lambda.vpc.is_enabled
-  cloudwatch_logs_kms_key_id        = module.kms_key[var.region.global].key_arn
+  cloudwatch_logs_kms_key_id        = local.kms_key_arns[local.region_global]
   cloudwatch_logs_retention_in_days = coalesce(try(var.cloudwatch_log_group.override.security_cloudtrail.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
   # create_async_event_config is set on every Lambda by policy; it only takes effect for asynchronous invocations.
   create_async_event_config                   = true

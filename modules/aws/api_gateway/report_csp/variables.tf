@@ -78,3 +78,19 @@ variable "region" {
   description = "(Optional) AWS region. Defaults to provider region."
   default     = null
 }
+
+variable "method_settings" {
+  type = object({
+    metrics_enabled        = optional(bool, true)
+    throttling_burst_limit = optional(number, 50)
+    throttling_rate_limit  = optional(number, 100)
+  })
+  description = "(Optional) Stage-wide method settings. Defaults enable CloudWatch metrics and throttle to 100 requests/second (burst 50); use -1 for unlimited throttling limits (the API Gateway default)."
+  default     = {}
+}
+
+variable "waf_web_acl_arn" {
+  type        = string
+  description = "(Optional) ARN of a REGIONAL WAFv2 Web ACL to associate with the stage. When null, no association is created."
+  default     = null
+}

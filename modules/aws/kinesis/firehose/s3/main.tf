@@ -24,13 +24,13 @@ resource "aws_kinesis_firehose_delivery_stream" "this" {
   region      = local.region
   destination = "extended_s3"
   name        = each.value.name
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = each.value.name })
 
   dynamic "server_side_encryption" {
     for_each = try(each.value.server_side_encryption, [])
 
     content {
-      enabled  = try(server_side_encryption.value.enabled, false)
+      enabled  = try(server_side_encryption.value.enabled, true)
       key_type = try(server_side_encryption.value.key_type, null)
       key_arn  = try(server_side_encryption.value.key_arn, null)
     }
@@ -133,7 +133,7 @@ resource "aws_iam_role" "this" {
   name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
@@ -231,7 +231,7 @@ resource "aws_iam_policy" "this" {
   path        = try(var.aws_iam_policy.path, "/")
   policy      = data.aws_iam_policy_document.this[0].json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_policy.name })
 }
 
 #--------------------------------------------------------------

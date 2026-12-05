@@ -86,6 +86,12 @@ variable "ok_actions" {
   default     = null
 }
 
+variable "insufficient_data_actions" {
+  type        = list(string)
+  description = "(Optional) The list of actions to execute when this alarm transitions into an INSUFFICIENT_DATA state from any other state. Each action is specified as an Amazon Resource Name (ARN)."
+  default     = []
+}
+
 variable "tags" {
   type        = map(any)
   description = "(Optional) Key-value map of resource tags."

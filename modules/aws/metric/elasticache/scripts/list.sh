@@ -92,16 +92,16 @@ function main {
     fi
 
     # Build AWS CLI command
-    local aws_cmd="aws elasticache describe-cache-clusters --query 'CacheClusters[].CacheClusterId' --output json"
+    local -a aws_cmd=(aws elasticache describe-cache-clusters --query 'CacheClusters[].CacheClusterId' --output json)
 
     # Add region if provided
     if [[ -n $region ]]; then
-        aws_cmd="$aws_cmd --region \"$region\""
+        aws_cmd+=(--region "$region")
     fi
 
     # Get ElastiCache cluster IDs
     local list
-    list=$(eval "$aws_cmd")
+    list=$("${aws_cmd[@]}")
 
     # Convert JSON array to comma-separated string
     local joined

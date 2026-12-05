@@ -92,16 +92,16 @@ function main {
 
     # Build AWS CLI command to get distribution IDs and custom domains (CNAME)
     # Note: We extract the first CNAME if available, otherwise use the distribution ID
-    local aws_cmd="aws cloudfront list-distributions --query 'DistributionList.Items[].[Id,DomainName,Aliases.Items[0]]' --output json"
+    local -a aws_cmd=(aws cloudfront list-distributions --query 'DistributionList.Items[].[Id,DomainName,Aliases.Items[0]]' --output json)
 
     # Add region if provided (CloudFront is global, but we keep the parameter for consistency)
     if [[ -n $region ]]; then
-        aws_cmd="$aws_cmd --region \"$region\""
+        aws_cmd+=(--region "$region")
     fi
 
     # Get CloudFront distribution IDs, domains, and CNAMEs
     local distributions
-    distributions=$(eval "$aws_cmd")
+    distributions=$("${aws_cmd[@]}")
 
     # Handle null/empty result (no distributions)
     if [[ -z $distributions ]] || [[ $distributions == "null" ]]; then

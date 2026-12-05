@@ -6,6 +6,8 @@
 #--------------------------------------------------------------
 # Provides an IAM role.
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
+
 resource "aws_iam_role" "ecs" {
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -25,7 +27,7 @@ resource "aws_iam_role" "ecs" {
   name                  = var.aws_iam_role.ecs.name
   path                  = try(var.aws_iam_role.ecs.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.ecs.name })
 }
 
 #--------------------------------------------------------------
@@ -50,6 +52,11 @@ resource "aws_iam_role" "ecs_tasks" {
           Service = "ecs-tasks.amazonaws.com"
         }
         Action = "sts:AssumeRole"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
       }
     ]
   })
@@ -59,7 +66,7 @@ resource "aws_iam_role" "ecs_tasks" {
   name                  = var.aws_iam_role.ecs_tasks.name
   path                  = try(var.aws_iam_role.ecs_tasks.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.ecs_tasks.name })
 }
 
 #--------------------------------------------------------------
@@ -93,7 +100,7 @@ resource "aws_iam_role" "events" {
   name                  = try(var.aws_iam_role.events.name)
   path                  = try(var.aws_iam_role.events.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = try(var.aws_iam_role.events.name) })
 }
 
 #--------------------------------------------------------------
@@ -116,6 +123,11 @@ data "aws_iam_policy_document" "this" {
     resources = [
       aws_iam_role.ecs_tasks.arn,
     ]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values   = ["ecs-tasks.amazonaws.com"]
+    }
   }
 }
 
@@ -129,7 +141,7 @@ resource "aws_iam_policy" "events" {
   path        = try(var.aws_iam_policy.events.path, "/")
   policy      = data.aws_iam_policy_document.this.json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = try(var.aws_iam_policy.events.name) })
 }
 
 #--------------------------------------------------------------

@@ -79,13 +79,13 @@ locals {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "ebs-optimized-instance" {
+resource "aws_config_config_rule" "ebs_optimized_instance" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks whether EBS optimization is enabled for your EC2 instances that can be EBS-optimized."
   name        = "${local.name_prefix}ebs-optimized-instance"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}ebs-optimized-instance" })
 
   source {
     owner             = "AWS"
@@ -144,13 +144,13 @@ resource "aws_config_config_rule" "ebs-optimized-instance" {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "ec2-instance-detailed-monitoring-enabled" {
+resource "aws_config_config_rule" "ec2_instance_detailed_monitoring_enabled" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks whether detailed monitoring is enabled for EC2 instances."
   name        = "${local.name_prefix}ec2-instance-detailed-monitoring-enabled"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}ec2-instance-detailed-monitoring-enabled" })
 
   source {
     owner             = "AWS"
@@ -193,13 +193,13 @@ resource "aws_config_config_rule" "ec2-instance-detailed-monitoring-enabled" {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "ec2-instance-profile-attached" {
+resource "aws_config_config_rule" "ec2_instance_profile_attached" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks if an Amazon Elastic Compute Cloud (Amazon EC2) instance has an Identity and Access Management (IAM) profile attached to it. This rule is NON_COMPLIANT if no IAM profile is attached to the Amazon EC2 instance."
   name        = "${local.name_prefix}ec2-instance-profile-attached"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}ec2-instance-profile-attached" })
 
   source {
     owner             = "AWS"
@@ -210,13 +210,13 @@ resource "aws_config_config_rule" "ec2-instance-profile-attached" {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "ec2-instances-in-vpc" {
+resource "aws_config_config_rule" "ec2_instances_in_vpc" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks whether your EC2 instances belong to a virtual private cloud (VPC)."
   name        = "${local.name_prefix}ec2-instances-in-vpc"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}ec2-instances-in-vpc" })
 
   source {
     owner             = "AWS"
@@ -353,13 +353,13 @@ resource "aws_config_config_rule" "ec2-instances-in-vpc" {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "ec2-volume-inuse-check" {
+resource "aws_config_config_rule" "ec2_volume_inuse_check" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks whether EBS volumes are attached to EC2 instances."
   name        = "${local.name_prefix}ec2-volume-inuse-check"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}ec2-volume-inuse-check" })
 
   source {
     owner             = "AWS"
@@ -402,14 +402,14 @@ resource "aws_config_config_rule" "ec2-volume-inuse-check" {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "restricted-common-ports" {
+resource "aws_config_config_rule" "restricted_common_ports" {
   count = var.is_enabled ? 1 : 0
 
   region           = local.region
   description      = "Checks whether security groups that are in use disallow unrestricted incoming TCP traffic to the specified ports."
   input_parameters = jsonencode(var.restricted_common_ports.input_parameters)
   name             = "${local.name_prefix}restricted-common-ports"
-  tags             = var.tags
+  tags             = merge(var.tags, { Name = "${local.name_prefix}restricted-common-ports" })
 
   source {
     owner             = "AWS"
@@ -420,13 +420,13 @@ resource "aws_config_config_rule" "restricted-common-ports" {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "restricted-ssh" {
+resource "aws_config_config_rule" "restricted_ssh" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks whether security groups that are in use disallow unrestricted incoming SSH traffic."
   name        = "${local.name_prefix}restricted-ssh"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}restricted-ssh" })
 
   source {
     owner             = "AWS"
@@ -437,12 +437,12 @@ resource "aws_config_config_rule" "restricted-ssh" {
 #--------------------------------------------------------------
 # Provides an AWS Config Remediation Configuration.
 #--------------------------------------------------------------
-resource "aws_config_remediation_configuration" "restricted-ssh" {
+resource "aws_config_remediation_configuration" "restricted_ssh" {
   count = var.is_enabled && var.is_disable_public_access_for_security_group ? 1 : 0
 
   region                     = local.region
   automatic                  = true
-  config_rule_name           = aws_config_config_rule.restricted-ssh[0].name
+  config_rule_name           = aws_config_config_rule.restricted_ssh[0].name
   maximum_automatic_attempts = 5
   retry_attempt_seconds      = 60
   # https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-aws-disablepublicaccessforsecuritygroup.html

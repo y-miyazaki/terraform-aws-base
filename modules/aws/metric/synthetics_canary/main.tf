@@ -64,7 +64,7 @@ resource "aws_cloudwatch_metric_alarm" "http_2xx" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-2xx" })
   threshold                 = local.effective_thresholds[each.key].http_2xx.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -95,7 +95,7 @@ resource "aws_cloudwatch_metric_alarm" "http_4xx" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-4xx" })
   threshold                 = local.effective_thresholds[each.key].http_4xx.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -126,7 +126,7 @@ resource "aws_cloudwatch_metric_alarm" "http_5xx" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-5xx" })
   threshold                 = local.effective_thresholds[each.key].http_5xx.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -157,7 +157,7 @@ resource "aws_cloudwatch_metric_alarm" "duration" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-duration" })
   threshold                 = local.effective_thresholds[each.key].duration.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
@@ -188,7 +188,7 @@ resource "aws_cloudwatch_metric_alarm" "duration_dry_run" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-duration-dry-run" })
   threshold                 = local.effective_thresholds[each.key].duration_dry_run.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
@@ -219,7 +219,7 @@ resource "aws_cloudwatch_metric_alarm" "failed" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-failed" })
   threshold                 = local.effective_thresholds[each.key].failed.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -250,7 +250,7 @@ resource "aws_cloudwatch_metric_alarm" "failed_requests" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-failed-requests" })
   threshold                 = local.effective_thresholds[each.key].failed_requests.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -281,7 +281,7 @@ resource "aws_cloudwatch_metric_alarm" "success_percent" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-success-percent" })
   threshold                 = local.effective_thresholds[each.key].success_percent.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -312,7 +312,7 @@ resource "aws_cloudwatch_metric_alarm" "success_percent_dry_run" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-success-percent-dry-run" })
   threshold                 = local.effective_thresholds[each.key].success_percent_dry_run.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -343,7 +343,7 @@ resource "aws_cloudwatch_metric_alarm" "success_percent_with_retries" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-success-percent-with-retries" })
   threshold                 = local.effective_thresholds[each.key].success_percent_with_retries.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"
@@ -374,7 +374,7 @@ resource "aws_cloudwatch_metric_alarm" "visual_monitoring_success_percent" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-synthetics-canary-${each.value.name}-visual-monitoring-success-percent" })
   threshold                 = local.effective_thresholds[each.key].visual_monitoring_success_percent.value
   treat_missing_data        = "notBreaching"
   unit                      = "Percent"

@@ -93,19 +93,16 @@ name_prefix = "base-"
 
 #--------------------------------------------------------------
 # Region Configuration
-# - global:  Global resources (CloudFront, Route53, WAF, ACM) — must be us-east-1
 # - primary: Development and operations base region (fallback for provider)
-# - targets: All regions where regional resources are deployed (must include both global and primary)
+# - targets: All regions where regional resources are deployed (must include us-east-1 and primary)
 #
 # Common regions:
 # https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html
 #--------------------------------------------------------------
 region = {
-  # CUSTOMIZE: Global resources (CloudFront, Route53, WAF, ACM) — must be us-east-1
-  global = "us-east-1"
   # CUSTOMIZE: Development and operations base region (fallback for provider)
   primary = "ap-northeast-1"
-  # CUSTOMIZE: All regions where regional resources are deployed (must include both global and primary)
+  # CUSTOMIZE: All regions where regional resources are deployed (must include us-east-1 and primary)
   targets = ["ap-northeast-1", "us-east-1"]
 }
 
@@ -368,7 +365,7 @@ guardduty = {
 # Health
 # AWS Health provides personalized information about events that can affect your AWS infrastructure.
 # This monitors AWS Health events and sends notifications to Slack when issues occur.
-# Deployed to every region in region.targets. Global health events are only published to region.global (us-east-1).
+# Deployed to every region in region.targets. Global health events are only published to us-east-1 (the global region).
 #--------------------------------------------------------------
 health = {
   # CUSTOMIZE: need to set is_enabled for settings of AWS Health.
@@ -1663,14 +1660,12 @@ common_log = {
         abort_incomplete_multipart_upload_days = 7
         enabled                                = true
         prefix                                 = null
-        expiration = [
-          {
-            # CUSTOMIZE: need to change days. default 3years.
-            # Adjust retention period based on your compliance requirements
-            days                         = 1095
-            expired_object_delete_marker = null
-          }
-        ]
+        expiration = {
+          # CUSTOMIZE: need to change days. default 3years.
+          # Adjust retention period based on your compliance requirements
+          days                         = 1095
+          expired_object_delete_marker = null
+        }
         transition = [
           {
             days          = 30

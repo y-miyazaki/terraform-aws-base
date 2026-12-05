@@ -67,7 +67,7 @@ locals {
       name = substr("${var.name_prefix}${replace(replace(r, "/", "-"), "/^-/", "")}", 0, 63)
       server_side_encryption = [
         {
-          enabled  = try(var.aws_kinesis_firehose_delivery_stream.server_side_encryption.enabled, false)
+          enabled  = try(var.aws_kinesis_firehose_delivery_stream.server_side_encryption.enabled, true)
           key_type = try(var.aws_kinesis_firehose_delivery_stream.server_side_encryption.key_type, null)
           key_arn  = try(var.aws_kinesis_firehose_delivery_stream.server_side_encryption.key_arn, null)
         }

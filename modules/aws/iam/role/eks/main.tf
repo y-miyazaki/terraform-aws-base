@@ -25,7 +25,7 @@ resource "aws_iam_role" "eks" {
   name                  = var.aws_iam_role.eks.name
   path                  = try(var.aws_iam_role.eks.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.eks.name })
 }
 
 #--------------------------------------------------------------
@@ -68,7 +68,7 @@ resource "aws_iam_role" "eks_worker_node" {
   name                  = var.aws_iam_role.eks_worker_node.name
   path                  = try(var.aws_iam_role.eks_worker_node.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.eks_worker_node.name })
 }
 
 #--------------------------------------------------------------
@@ -153,7 +153,7 @@ resource "aws_iam_policy" "eks_worker_node" {
   path        = try(var.aws_iam_policy.eks_worker_node.path, "/")
   policy      = data.aws_iam_policy_document.eks_worker_node.json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_policy.eks_worker_node.name })
 }
 
 #--------------------------------------------------------------

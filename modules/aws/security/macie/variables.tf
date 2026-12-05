@@ -36,3 +36,9 @@ variable "findings_filters" {
   description = "(Optional) List of findings filter configurations. Each item requires name, action, and finding_criteria."
   default     = []
 }
+
+variable "tags" {
+  description = "(Optional) Tags to apply to classification jobs and findings filters"
+  type        = map(string)
+  default     = {}
+}

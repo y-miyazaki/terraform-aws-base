@@ -1,8 +1,9 @@
 #--------------------------------------------------------------
 # Module: aws/s3/bucket_policy/access_log
 # Purpose: Attach S3 bucket policy permitting S3 server access logging delivery.
-# Notes: Grants PutObject to logging.s3.amazonaws.com; future improvement: restrict principal with source account conditions.
+# Notes: Grants PutObject to logging.s3.amazonaws.com restricted by aws:SourceAccount (current account).
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 #--------------------------------------------------------------
@@ -30,6 +31,11 @@ data "aws_iam_policy_document" "this" {
     resources = [
       "arn:aws:s3:::${var.bucket}/*",
     ]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
   }
 }
 

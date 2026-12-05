@@ -43,7 +43,7 @@ resource "aws_iam_role" "this" {
   force_detach_policies = true
   name                  = var.aws_iam_role.name
   path                  = var.aws_iam_role.path
-  tags                  = var.tags
+  tags                  = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 resource "aws_iam_role_policy_attachment" "access" {
@@ -60,7 +60,7 @@ resource "aws_iam_policy" "service_linked_role" {
   name        = "${var.aws_iam_role.name}-service-linked-role"
   path        = var.aws_iam_role.path
   policy      = data.aws_iam_policy_document.service_linked_role.json
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${var.aws_iam_role.name}-service-linked-role" })
 }
 
 resource "aws_iam_role_policy_attachment" "service_linked_role" {
@@ -91,7 +91,7 @@ resource "aws_iam_policy" "additional" {
   name   = "Additional-${var.aws_iam_role.name}"
   path   = var.aws_iam_role.path
   policy = data.aws_iam_policy_document.additional[0].json
-  tags   = var.tags
+  tags   = merge(var.tags, { Name = "Additional-${var.aws_iam_role.name}" })
 }
 
 resource "aws_iam_role_policy_attachment" "additional" {

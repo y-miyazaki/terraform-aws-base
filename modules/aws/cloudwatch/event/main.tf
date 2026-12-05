@@ -18,13 +18,14 @@ locals {
 resource "aws_cloudwatch_event_rule" "this" {
   region              = local.region
   description         = try(var.aws_cloudwatch_event_rule.description, null)
+  event_bus_name      = try(var.aws_cloudwatch_event_target.event_bus_name, null)
   event_pattern       = try(var.aws_cloudwatch_event_rule.event_pattern, null)
   name                = try(var.aws_cloudwatch_event_rule.name, null)
   role_arn            = try(var.aws_cloudwatch_event_rule.role_arn, null)
   schedule_expression = try(var.aws_cloudwatch_event_rule.schedule_expression, null)
   state               = try(var.aws_cloudwatch_event_rule.state, "ENABLED")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = try(var.aws_cloudwatch_event_rule.name, null) })
 }
 
 #--------------------------------------------------------------
@@ -33,12 +34,13 @@ resource "aws_cloudwatch_event_rule" "this" {
 # NOTE: dead_letter_config is intentionally omitted for now (no DLQ consumer or alarm exists yet).
 # Delivery failures are retried per retry_policy and then dropped. Add a DLQ with a depth alarm to enable.
 resource "aws_cloudwatch_event_target" "this" {
-  region     = local.region
-  arn        = try(var.aws_cloudwatch_event_target.arn, null)
-  input      = try(var.aws_cloudwatch_event_target.input, null)
-  input_path = try(var.aws_cloudwatch_event_target.input_path, null)
+  region         = local.region
+  arn            = try(var.aws_cloudwatch_event_target.arn, null)
+  event_bus_name = try(var.aws_cloudwatch_event_target.event_bus_name, null)
+  input          = try(var.aws_cloudwatch_event_target.input, null)
+  input_path     = try(var.aws_cloudwatch_event_target.input_path, null)
   # role_arn is used for ecs_target
-  role_arn  = try(var.aws_cloudwatch_event_target.target_role_arn, null)
+  role_arn  = try(var.aws_cloudwatch_event_target.role_arn, null)
   rule      = aws_cloudwatch_event_rule.this.name
   target_id = try(var.aws_cloudwatch_event_target.target_id, null)
 
@@ -48,7 +50,7 @@ resource "aws_cloudwatch_event_target" "this" {
   }
 
   dynamic "run_command_targets" {
-    for_each = try(var.aws_cloudwatch_event_target.run_command_targets, [])
+    for_each = coalesce(try(var.aws_cloudwatch_event_target.run_command_targets, null), [])
 
     content {
       key    = try(run_command_targets.value.key, null)
@@ -56,13 +58,13 @@ resource "aws_cloudwatch_event_target" "this" {
     }
   }
   dynamic "ecs_target" {
-    for_each = try(var.aws_cloudwatch_event_target.ecs_target, [])
+    for_each = coalesce(try(var.aws_cloudwatch_event_target.ecs_target, null), [])
 
     content {
       group       = try(ecs_target.value.group, null)
       launch_type = try(ecs_target.value.launch_type, null)
       dynamic "network_configuration" {
-        for_each = try(ecs_target.value.network_configuration, [])
+        for_each = coalesce(try(ecs_target.value.network_configuration, null), [])
 
         content {
           subnets          = try(network_configuration.value.subnets, null)
@@ -76,7 +78,7 @@ resource "aws_cloudwatch_event_target" "this" {
     }
   }
   dynamic "batch_target" {
-    for_each = try(var.aws_cloudwatch_event_target.batch_target, [])
+    for_each = coalesce(try(var.aws_cloudwatch_event_target.batch_target, null), [])
 
     content {
       job_definition = try(batch_target.value.job_definition, null)
@@ -86,21 +88,21 @@ resource "aws_cloudwatch_event_target" "this" {
     }
   }
   dynamic "kinesis_target" {
-    for_each = try(var.aws_cloudwatch_event_target.kinesis_target, [])
+    for_each = coalesce(try(var.aws_cloudwatch_event_target.kinesis_target, null), [])
 
     content {
       partition_key_path = try(kinesis_target.value.partition_key_path, null)
     }
   }
   dynamic "sqs_target" {
-    for_each = try(var.aws_cloudwatch_event_target.sqs_target, null)
+    for_each = coalesce(try(var.aws_cloudwatch_event_target.sqs_target, null), [])
 
     content {
       message_group_id = try(sqs_target.value.message_group_id, null)
     }
   }
   dynamic "input_transformer" {
-    for_each = try(var.aws_cloudwatch_event_target.input_transformer, [])
+    for_each = coalesce(try(var.aws_cloudwatch_event_target.input_transformer, null), [])
 
     content {
       input_paths    = try(input_transformer.value.input_paths, null)

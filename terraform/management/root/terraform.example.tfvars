@@ -41,13 +41,10 @@ name_prefix = "base-"
 
 #--------------------------------------------------------------
 # Region Configuration
-# - global:  Global resources (CloudFront, WAF, ACM) — must be us-east-1
 # - primary: Development and operations base region (fallback for provider)
 # - targets: All regions where resources are deployed
 #--------------------------------------------------------------
 region = {
-  # CUSTOMIZE: Global resources (CloudFront, Route53, WAF, ACM) — must be us-east-1
-  global = "us-east-1"
   # CUSTOMIZE: Development and operations base region (fallback for provider)
   primary = "ap-northeast-1"
   # CUSTOMIZE: All regions where resources are deployed

@@ -49,18 +49,19 @@ resource "aws_cloudwatch_metric_alarm" "cpu_utilization" {
     if var.is_enabled && local.effective_thresholds[k].cpu_utilization.enabled
   }
 
-  region              = local.region
-  actions_enabled     = true
-  alarm_actions       = var.alarm_actions
-  alarm_description   = "This is an alarm to check for <${local.url}|ECS ContainerInsights Cpu Utilization>(>= ${local.effective_thresholds[each.key].cpu_utilization.value})."
-  alarm_name          = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}cpu-utilization"
-  comparison_operator = "GreaterThanOrEqualToThreshold"
-  datapoints_to_alarm = local.effective_thresholds[each.key].cpu_utilization.datapoints_to_alarm
-  evaluation_periods  = local.effective_thresholds[each.key].cpu_utilization.evaluation_periods
-  ok_actions          = var.ok_actions
-  tags                = var.tags
-  threshold           = local.effective_thresholds[each.key].cpu_utilization.value
-  treat_missing_data  = "notBreaching"
+  region                    = local.region
+  actions_enabled           = true
+  alarm_actions             = var.alarm_actions
+  alarm_description         = "This is an alarm to check for <${local.url}|ECS ContainerInsights Cpu Utilization>(>= ${local.effective_thresholds[each.key].cpu_utilization.value})."
+  alarm_name                = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}cpu-utilization"
+  comparison_operator       = "GreaterThanOrEqualToThreshold"
+  datapoints_to_alarm       = local.effective_thresholds[each.key].cpu_utilization.datapoints_to_alarm
+  evaluation_periods        = local.effective_thresholds[each.key].cpu_utilization.evaluation_periods
+  insufficient_data_actions = var.insufficient_data_actions
+  ok_actions                = var.ok_actions
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}cpu-utilization" })
+  threshold                 = local.effective_thresholds[each.key].cpu_utilization.value
+  treat_missing_data        = "notBreaching"
 
   metric_query {
     id          = "e1"
@@ -100,18 +101,19 @@ resource "aws_cloudwatch_metric_alarm" "memory_utilization" {
     if var.is_enabled && local.effective_thresholds[k].memory_utilization.enabled
   }
 
-  region              = local.region
-  actions_enabled     = true
-  alarm_actions       = var.alarm_actions
-  alarm_description   = "This is an alarm to check for <${local.url}|ECS ContainerInsights Memory Utilization>(>= ${local.effective_thresholds[each.key].memory_utilization.value})."
-  alarm_name          = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}memory-utilization"
-  comparison_operator = "GreaterThanOrEqualToThreshold"
-  datapoints_to_alarm = local.effective_thresholds[each.key].memory_utilization.datapoints_to_alarm
-  evaluation_periods  = local.effective_thresholds[each.key].memory_utilization.evaluation_periods
-  ok_actions          = var.ok_actions
-  tags                = var.tags
-  threshold           = local.effective_thresholds[each.key].memory_utilization.value
-  treat_missing_data  = "notBreaching"
+  region                    = local.region
+  actions_enabled           = true
+  alarm_actions             = var.alarm_actions
+  alarm_description         = "This is an alarm to check for <${local.url}|ECS ContainerInsights Memory Utilization>(>= ${local.effective_thresholds[each.key].memory_utilization.value})."
+  alarm_name                = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}memory-utilization"
+  comparison_operator       = "GreaterThanOrEqualToThreshold"
+  datapoints_to_alarm       = local.effective_thresholds[each.key].memory_utilization.datapoints_to_alarm
+  evaluation_periods        = local.effective_thresholds[each.key].memory_utilization.evaluation_periods
+  insufficient_data_actions = var.insufficient_data_actions
+  ok_actions                = var.ok_actions
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}memory-utilization" })
+  threshold                 = local.effective_thresholds[each.key].memory_utilization.value
+  treat_missing_data        = "notBreaching"
 
   metric_query {
     id          = "e1"
@@ -151,24 +153,25 @@ resource "aws_cloudwatch_metric_alarm" "network_rx_bytes" {
     if var.is_enabled && local.effective_thresholds[k].network_rx_bytes.enabled
   }
 
-  region              = local.region
-  actions_enabled     = true
-  alarm_actions       = var.alarm_actions
-  alarm_description   = "This is an alarm to check for <${local.url}|ECS ContainerInsights Network Rx Bytes>(>= ${local.effective_thresholds[each.key].network_rx_bytes.value} Bytes/Second)."
-  alarm_name          = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}network-rx-bytes"
-  comparison_operator = "GreaterThanOrEqualToThreshold"
-  datapoints_to_alarm = local.effective_thresholds[each.key].network_rx_bytes.datapoints_to_alarm
-  dimensions          = local.is_dimensions ? each.value.dimensions : null
-  evaluation_periods  = local.effective_thresholds[each.key].network_rx_bytes.evaluation_periods
-  metric_name         = "NetworkRxBytes"
-  namespace           = "ECS/ContainerInsights"
-  ok_actions          = var.ok_actions
-  period              = var.period
-  statistic           = "Sum"
-  tags                = var.tags
-  threshold           = local.effective_thresholds[each.key].network_rx_bytes.value
-  treat_missing_data  = "notBreaching"
-  unit                = "Bytes/Second"
+  region                    = local.region
+  actions_enabled           = true
+  alarm_actions             = var.alarm_actions
+  alarm_description         = "This is an alarm to check for <${local.url}|ECS ContainerInsights Network Rx Bytes>(>= ${local.effective_thresholds[each.key].network_rx_bytes.value} Bytes/Second)."
+  alarm_name                = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}network-rx-bytes"
+  comparison_operator       = "GreaterThanOrEqualToThreshold"
+  datapoints_to_alarm       = local.effective_thresholds[each.key].network_rx_bytes.datapoints_to_alarm
+  dimensions                = local.is_dimensions ? each.value.dimensions : null
+  evaluation_periods        = local.effective_thresholds[each.key].network_rx_bytes.evaluation_periods
+  insufficient_data_actions = var.insufficient_data_actions
+  metric_name               = "NetworkRxBytes"
+  namespace                 = "ECS/ContainerInsights"
+  ok_actions                = var.ok_actions
+  period                    = var.period
+  statistic                 = "Sum"
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}network-rx-bytes" })
+  threshold                 = local.effective_thresholds[each.key].network_rx_bytes.value
+  treat_missing_data        = "notBreaching"
+  unit                      = "Bytes/Second"
 }
 
 #--------------------------------------------------------------
@@ -181,24 +184,25 @@ resource "aws_cloudwatch_metric_alarm" "network_tx_bytes" {
     if var.is_enabled && local.effective_thresholds[k].network_tx_bytes.enabled
   }
 
-  region              = local.region
-  actions_enabled     = true
-  alarm_actions       = var.alarm_actions
-  alarm_description   = "This is an alarm to check for <${local.url}|ECS ContainerInsights Network Tx Bytes>(>= ${local.effective_thresholds[each.key].network_tx_bytes.value} Bytes/Second)."
-  alarm_name          = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}network-tx-bytes"
-  comparison_operator = "GreaterThanOrEqualToThreshold"
-  datapoints_to_alarm = local.effective_thresholds[each.key].network_tx_bytes.datapoints_to_alarm
-  dimensions          = local.is_dimensions ? each.value.dimensions : null
-  evaluation_periods  = local.effective_thresholds[each.key].network_tx_bytes.evaluation_periods
-  metric_name         = "NetworkTxBytes"
-  namespace           = "ECS/ContainerInsights"
-  ok_actions          = var.ok_actions
-  period              = var.period
-  statistic           = "Sum"
-  tags                = var.tags
-  threshold           = local.effective_thresholds[each.key].network_tx_bytes.value
-  treat_missing_data  = "notBreaching"
-  unit                = "Bytes/Second"
+  region                    = local.region
+  actions_enabled           = true
+  alarm_actions             = var.alarm_actions
+  alarm_description         = "This is an alarm to check for <${local.url}|ECS ContainerInsights Network Tx Bytes>(>= ${local.effective_thresholds[each.key].network_tx_bytes.value} Bytes/Second)."
+  alarm_name                = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}network-tx-bytes"
+  comparison_operator       = "GreaterThanOrEqualToThreshold"
+  datapoints_to_alarm       = local.effective_thresholds[each.key].network_tx_bytes.datapoints_to_alarm
+  dimensions                = local.is_dimensions ? each.value.dimensions : null
+  evaluation_periods        = local.effective_thresholds[each.key].network_tx_bytes.evaluation_periods
+  insufficient_data_actions = var.insufficient_data_actions
+  metric_name               = "NetworkTxBytes"
+  namespace                 = "ECS/ContainerInsights"
+  ok_actions                = var.ok_actions
+  period                    = var.period
+  statistic                 = "Sum"
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}network-tx-bytes" })
+  threshold                 = local.effective_thresholds[each.key].network_tx_bytes.value
+  treat_missing_data        = "notBreaching"
+  unit                      = "Bytes/Second"
 }
 
 #--------------------------------------------------------------
@@ -211,24 +215,25 @@ resource "aws_cloudwatch_metric_alarm" "storage_read_bytes" {
     if var.is_enabled && local.effective_thresholds[k].storage_read_bytes.enabled
   }
 
-  region              = local.region
-  actions_enabled     = true
-  alarm_actions       = var.alarm_actions
-  alarm_description   = "This is an alarm to check for <${local.url}|ECS ContainerInsights Storage Read Bytes>(>= ${local.effective_thresholds[each.key].storage_read_bytes.value} Bytes)."
-  alarm_name          = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}storage-read-bytes"
-  comparison_operator = "GreaterThanOrEqualToThreshold"
-  datapoints_to_alarm = local.effective_thresholds[each.key].storage_read_bytes.datapoints_to_alarm
-  dimensions          = local.is_dimensions ? each.value.dimensions : null
-  evaluation_periods  = local.effective_thresholds[each.key].storage_read_bytes.evaluation_periods
-  metric_name         = "StorageReadBytes"
-  namespace           = "ECS/ContainerInsights"
-  ok_actions          = var.ok_actions
-  period              = var.period
-  statistic           = "Sum"
-  tags                = var.tags
-  threshold           = local.effective_thresholds[each.key].storage_read_bytes.value
-  treat_missing_data  = "notBreaching"
-  unit                = "Bytes"
+  region                    = local.region
+  actions_enabled           = true
+  alarm_actions             = var.alarm_actions
+  alarm_description         = "This is an alarm to check for <${local.url}|ECS ContainerInsights Storage Read Bytes>(>= ${local.effective_thresholds[each.key].storage_read_bytes.value} Bytes)."
+  alarm_name                = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}storage-read-bytes"
+  comparison_operator       = "GreaterThanOrEqualToThreshold"
+  datapoints_to_alarm       = local.effective_thresholds[each.key].storage_read_bytes.datapoints_to_alarm
+  dimensions                = local.is_dimensions ? each.value.dimensions : null
+  evaluation_periods        = local.effective_thresholds[each.key].storage_read_bytes.evaluation_periods
+  insufficient_data_actions = var.insufficient_data_actions
+  metric_name               = "StorageReadBytes"
+  namespace                 = "ECS/ContainerInsights"
+  ok_actions                = var.ok_actions
+  period                    = var.period
+  statistic                 = "Sum"
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}storage-read-bytes" })
+  threshold                 = local.effective_thresholds[each.key].storage_read_bytes.value
+  treat_missing_data        = "notBreaching"
+  unit                      = "Bytes"
 }
 
 #--------------------------------------------------------------
@@ -241,22 +246,23 @@ resource "aws_cloudwatch_metric_alarm" "storage_write_bytes" {
     if var.is_enabled && local.effective_thresholds[k].storage_write_bytes.enabled
   }
 
-  region              = local.region
-  actions_enabled     = true
-  alarm_actions       = var.alarm_actions
-  alarm_description   = "This is an alarm to check for <${local.url}|ECS ContainerInsights Storage Write Bytes>(>= ${local.effective_thresholds[each.key].storage_write_bytes.value} Bytes)."
-  alarm_name          = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}storage-write-bytes"
-  comparison_operator = "GreaterThanOrEqualToThreshold"
-  datapoints_to_alarm = local.effective_thresholds[each.key].storage_write_bytes.datapoints_to_alarm
-  dimensions          = local.is_dimensions ? each.value.dimensions : null
-  evaluation_periods  = local.effective_thresholds[each.key].storage_write_bytes.evaluation_periods
-  metric_name         = "StorageWriteBytes"
-  namespace           = "ECS/ContainerInsights"
-  ok_actions          = var.ok_actions
-  period              = var.period
-  statistic           = "Sum"
-  tags                = var.tags
-  threshold           = local.effective_thresholds[each.key].storage_write_bytes.value
-  treat_missing_data  = "notBreaching"
-  unit                = "Bytes"
+  region                    = local.region
+  actions_enabled           = true
+  alarm_actions             = var.alarm_actions
+  alarm_description         = "This is an alarm to check for <${local.url}|ECS ContainerInsights Storage Write Bytes>(>= ${local.effective_thresholds[each.key].storage_write_bytes.value} Bytes)."
+  alarm_name                = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}storage-write-bytes"
+  comparison_operator       = "GreaterThanOrEqualToThreshold"
+  datapoints_to_alarm       = local.effective_thresholds[each.key].storage_write_bytes.datapoints_to_alarm
+  dimensions                = local.is_dimensions ? each.value.dimensions : null
+  evaluation_periods        = local.effective_thresholds[each.key].storage_write_bytes.evaluation_periods
+  insufficient_data_actions = var.insufficient_data_actions
+  metric_name               = "StorageWriteBytes"
+  namespace                 = "ECS/ContainerInsights"
+  ok_actions                = var.ok_actions
+  period                    = var.period
+  statistic                 = "Sum"
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-ecs-container-insights-${local.alarm_name_infix[each.key]}storage-write-bytes" })
+  threshold                 = local.effective_thresholds[each.key].storage_write_bytes.value
+  treat_missing_data        = "notBreaching"
+  unit                      = "Bytes"
 }

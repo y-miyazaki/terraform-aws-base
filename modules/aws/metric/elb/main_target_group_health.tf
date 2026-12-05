@@ -29,7 +29,7 @@ resource "aws_cloudwatch_metric_alarm" "healthy_state_dns" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-healthy-state-dns" })
   threshold                 = local.effective_thresholds[each.key].healthy_state_dns.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -61,7 +61,7 @@ resource "aws_cloudwatch_metric_alarm" "healthy_state_routing" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Maximum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-healthy-state-routing" })
   threshold                 = local.effective_thresholds[each.key].healthy_state_routing.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -93,7 +93,7 @@ resource "aws_cloudwatch_metric_alarm" "unhealthy_state_dns" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Minimum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-unhealthy-state-dns" })
   threshold                 = local.effective_thresholds[each.key].unhealthy_state_dns.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -125,7 +125,7 @@ resource "aws_cloudwatch_metric_alarm" "unhealthy_state_routing" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Minimum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-unhealthy-state-routing" })
   threshold                 = local.effective_thresholds[each.key].unhealthy_state_routing.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -157,7 +157,7 @@ resource "aws_cloudwatch_metric_alarm" "unhealthy_routing_request_count" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-unhealthy-routing-request-count" })
   threshold                 = local.effective_thresholds[each.key].unhealthy_routing_request_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"

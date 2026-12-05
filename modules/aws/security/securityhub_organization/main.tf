@@ -33,7 +33,8 @@ resource "aws_securityhub_organization_configuration" "this" {
   }
 
   depends_on = [
-    aws_securityhub_finding_aggregator.this
+    aws_securityhub_finding_aggregator.this,
+    aws_securityhub_organization_admin_account.this,
   ]
 }
 

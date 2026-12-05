@@ -11,10 +11,5 @@ terraform {
       source  = "hashicorp/aws"
       version = ">= 6.0.0, < 7.0.0"
     }
-    null = {
-      # hashicorp/null provider constraint: EOL not published; check before upgrading: https://registry.terraform.io/providers/hashicorp/null/latest
-      source  = "hashicorp/null"
-      version = ">= 3.3.0, < 3.4.0"
-    }
   }
 }

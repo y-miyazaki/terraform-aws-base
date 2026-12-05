@@ -9,7 +9,7 @@ module "aws_budgets_create" {
   source = "../../modules/aws/budgets/create"
 
   is_enabled = var.budgets.is_enabled
-  region     = var.region.global
+  region     = local.region_global
 
   aws_budgets_budget = {
     name         = "${var.name_prefix}${try(var.budgets.aws_budgets_budget.name, "budgets-monthly")}"
@@ -38,7 +38,7 @@ module "aws_budgets_create" {
 resource "aws_scheduler_schedule" "budgets" {
   count = var.budgets.is_enabled ? 1 : 0
 
-  region              = var.region.global
+  region              = local.region_global
   description         = var.budgets.aws_eventbridge_schedule.description
   name                = "${var.name_prefix}${var.budgets.aws_eventbridge_schedule.name}"
   schedule_expression = var.budgets.aws_eventbridge_schedule.schedule_expression
@@ -69,7 +69,7 @@ module "lambda_function_budgets" {
   version = "8.13.3"
 
   create = var.budgets.is_enabled
-  region = var.region.global
+  region = local.region_global
 
   allowed_triggers = {
     trigger = {
@@ -85,7 +85,7 @@ module "lambda_function_budgets" {
   }
   architectures                     = ["arm64"]
   attach_network_policy             = var.common_lambda.vpc.is_enabled
-  cloudwatch_logs_kms_key_id        = module.kms_key[var.region.global].key_arn
+  cloudwatch_logs_kms_key_id        = local.kms_key_arns[local.region_global]
   cloudwatch_logs_retention_in_days = coalesce(try(var.cloudwatch_log_group.override.budgets.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
   # create_async_event_config is set on every Lambda by policy; it only takes effect for asynchronous invocations.
   create_async_event_config                   = true

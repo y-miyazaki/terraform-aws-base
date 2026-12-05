@@ -4,7 +4,7 @@
 # EventBridge rule -> Lambda -> Slack, deployed to each region in var.region.targets
 # to monitor Health events across regions.
 # AWS Health is not a Control Tower managed service, so it is created whenever
-# health.is_enabled is true. Global events are only published to var.region.global,
+# health.is_enabled is true. Global events are only published to local.region_global,
 # which must be included in var.region.targets.
 
 module "aws_cloudwatch_events_health" {
@@ -56,7 +56,7 @@ module "lambda_function_health" {
   }
   architectures                     = ["arm64"]
   attach_network_policy             = local.is_lambda_vpc_region[each.value]
-  cloudwatch_logs_kms_key_id        = module.kms_key[each.value].key_arn
+  cloudwatch_logs_kms_key_id        = local.kms_key_arns[each.value]
   cloudwatch_logs_retention_in_days = coalesce(try(var.cloudwatch_log_group.override.health.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
   # create_async_event_config is set on every Lambda by policy; it only takes effect for asynchronous invocations.
   create_async_event_config               = true

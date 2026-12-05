@@ -50,3 +50,25 @@ variable "region" {
   description = "(Optional) AWS region. Accepted for a uniform module interface; this module manages only global resources (IAM), so the value is not used."
   default     = null
 }
+
+variable "destination_bucket_arns" {
+  type        = list(string)
+  description = "(Required) ARNs of the destination buckets that receive replicated objects."
+}
+
+variable "destination_kms_key_arns" {
+  type        = list(string)
+  description = "(Optional) ARNs of KMS keys that encrypt replicated objects in the destination buckets."
+  default     = []
+}
+
+variable "source_bucket_arns" {
+  type        = list(string)
+  description = "(Required) ARNs of the source buckets that are replicated."
+}
+
+variable "source_kms_key_arns" {
+  type        = list(string)
+  description = "(Optional) ARNs of KMS keys that encrypt objects in the source buckets."
+  default     = []
+}

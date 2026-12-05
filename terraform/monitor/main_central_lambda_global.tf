@@ -10,20 +10,8 @@ module "aws_lambda_create_lambda_kinesis_data_firehose_cloudwatch_logs_processor
   version = "8.13.3"
 
   create = local.is_enabled_global
-  region = "us-east-1"
+  region = local.region_global
 
-  allowed_triggers = {
-    trigger = {
-      action              = "lambda:InvokeFunction"
-      event_source_token  = null
-      principal           = "lambda.amazonaws.com"
-      qualifier           = null
-      source_account      = null
-      source_arn          = null
-      statement_id        = "KinesisDataFirehoseCloudwatchLogsProcessorDetection"
-      statement_id_prefix = null
-    }
-  }
   architectures                     = ["arm64"]
   attach_network_policy             = var.common_lambda.vpc.is_enabled
   cloudwatch_logs_kms_key_id        = module.kms_key[local.is_enabled_global ? "global" : "primary"].key_arn
@@ -81,20 +69,8 @@ module "aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena_us
   version = "8.13.3"
 
   create = local.is_enabled_global
-  region = "us-east-1"
+  region = local.region_global
 
-  allowed_triggers = {
-    trigger = {
-      action              = "lambda:InvokeFunction"
-      event_source_token  = null
-      principal           = "lambda.amazonaws.com"
-      qualifier           = null
-      source_account      = null
-      source_arn          = null
-      statement_id        = "S3NotificationS3ObjectCreatedForAthenaProcessorDetection"
-      statement_id_prefix = null
-    }
-  }
   architectures                     = ["arm64"]
   attach_network_policy             = var.common_lambda.vpc.is_enabled
   cloudwatch_logs_kms_key_id        = module.kms_key[local.is_enabled_global ? "global" : "primary"].key_arn

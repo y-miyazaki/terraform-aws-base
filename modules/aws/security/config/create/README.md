@@ -17,6 +17,7 @@
 | Name | Source | Version |
 | ---- | ------ | ------- |
 | <a name="module_s3"></a> [s3](#module\_s3) | terraform-aws-modules/s3-bucket/aws | 5.18.0 |
+| <a name="module_s3_policy_config"></a> [s3\_policy\_config](#module\_s3\_policy\_config) | ../../../s3/bucket_policy/config | n/a |
 
 ## Resources
 
@@ -29,6 +30,7 @@
 | [aws_config_delivery_channel.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/config_delivery_channel) | resource |
 | [aws_iam_role.config](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
 | [aws_iam_role_policy_attachment.config](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
+| [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
 | [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/region) | data source |
 
 ## Inputs
@@ -47,6 +49,7 @@
 | <a name="input_region"></a> [region](#input\_region) | (Optional) AWS region where Config resources will be deployed. Defaults to provider region. | `string` | `null` | no |
 | <a name="input_retry_policy"></a> [retry\_policy](#input\_retry\_policy) | (Optional) Retry policy of the EventBridge target. Defaults to the EventBridge defaults (24 hours, 185 attempts). Events are dropped after the retries are exhausted because no dead-letter queue is configured. | <pre>object({<br/>    # The maximum amount of time, in seconds, to continue to make retry attempts.<br/>    maximum_event_age_in_seconds = number<br/>    # The maximum number of retry attempts to make before the request fails.<br/>    maximum_retry_attempts = number<br/>  })</pre> | <pre>{<br/>  "maximum_event_age_in_seconds": 86400,<br/>  "maximum_retry_attempts": 185<br/>}</pre> | no |
 | <a name="input_s3_bucket"></a> [s3\_bucket](#input\_s3\_bucket) | (Optional) If you have a new S3 to create, please specify this one. Yes to the variable:aws\_s3\_bucket\_existing. | <pre>object(<br/>    {<br/>      # (Optional, Forces new resource) The name of the bucket. If omitted, Terraform will assign a random, unique name. Must be lowercase and less than or equal to 63 characters in length. A full list of bucket naming rules may be found here.<br/>      bucket                               = string<br/>      lifecycle_rule                       = list(any)<br/>      logging                              = any<br/>      server_side_encryption_configuration = any<br/>      versioning                           = any<br/>    }<br/>  )</pre> | <pre>{<br/>  "bucket": "s3-log",<br/>  "lifecycle_rule": [],<br/>  "logging": null,<br/>  "server_side_encryption_configuration": {},<br/>  "versioning": {}<br/>}</pre> | no |
+| <a name="input_s3_object_ownership"></a> [s3\_object\_ownership](#input\_s3\_object\_ownership) | (Optional) Object ownership of the module-created S3 bucket (only used when is\_s3\_enabled is true). Defaults to BucketOwnerEnforced because AWS Config delivery is authorized by the bucket policy and needs no ACLs; set ObjectWriter to keep ACL-based ownership. | `string` | `"BucketOwnerEnforced"` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | (Optional) Key-value map of resource tags. | `map(any)` | `null` | no |
 
 ## Outputs

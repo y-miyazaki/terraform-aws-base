@@ -30,18 +30,6 @@ module "aws_lambda_create_lambda_kinesis_data_firehose_cloudwatch_logs_processor
 
   region = var.region.primary
 
-  allowed_triggers = {
-    trigger = {
-      action              = "lambda:InvokeFunction"
-      event_source_token  = null
-      principal           = "lambda.amazonaws.com"
-      qualifier           = null
-      source_account      = null
-      source_arn          = null
-      statement_id        = "KinesisDataFirehoseCloudwatchLogsProcessorDetection"
-      statement_id_prefix = null
-    }
-  }
   architectures                     = ["arm64"]
   attach_network_policy             = var.common_lambda.vpc.is_enabled
   cloudwatch_logs_kms_key_id        = module.kms_key["primary"].key_arn
@@ -93,18 +81,6 @@ module "aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena" {
 
   region = var.region.primary
 
-  allowed_triggers = {
-    trigger = {
-      action              = "lambda:InvokeFunction"
-      event_source_token  = null
-      principal           = "lambda.amazonaws.com"
-      qualifier           = null
-      source_account      = null
-      source_arn          = null
-      statement_id        = "S3NotificationS3ObjectCreatedForAthenaProcessorDetection"
-      statement_id_prefix = null
-    }
-  }
   architectures                     = ["arm64"]
   attach_network_policy             = var.common_lambda.vpc.is_enabled
   cloudwatch_logs_kms_key_id        = module.kms_key["primary"].key_arn
@@ -123,7 +99,7 @@ module "aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena" {
   handler                       = "index.handler"
   lambda_role                   = module.aws_iam_role_lambda.arn
   layers                        = []
-  logging_application_log_level = "INFO"
+  logging_application_log_level = "WARN"
   logging_log_format            = "JSON"
   logging_system_log_level      = "WARN"
   # NOTE: destination_on_failure / dead_letter_target_arn are intentionally omitted for now (no consumer or alarm exists yet).

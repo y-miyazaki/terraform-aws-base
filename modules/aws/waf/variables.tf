@@ -57,7 +57,7 @@ variable "resource_arns" {
 
 variable "logging" {
   type = object({
-    enabled             = optional(bool, false)
+    enabled             = optional(bool, true)
     log_group_name      = optional(string)
     retention_in_days   = optional(number, 14)
     kms_key_id          = optional(string)
@@ -65,8 +65,13 @@ variable "logging" {
     logging_filter      = optional(any, {})
     log_destination_arn = optional(string)
   })
-  description = "(Optional) Logging configuration. Set enabled=true to create CloudWatch Log Group and logging configuration."
+  description = "(Optional) Logging configuration. Enabled by default: creates a CloudWatch Log Group (name must start with aws-waf-logs-) and the logging configuration, or uses log_destination_arn. Set enabled=false to disable logging explicitly."
   default     = {}
+
+  validation {
+    condition     = !var.logging.enabled || var.logging.log_destination_arn != null || var.logging.log_group_name == null || startswith(var.logging.log_group_name, "aws-waf-logs-")
+    error_message = "logging.log_group_name must start with aws-waf-logs- (WAFv2 requirement) when logging is enabled without log_destination_arn."
+  }
 }
 
 variable "custom_response_bodies" {

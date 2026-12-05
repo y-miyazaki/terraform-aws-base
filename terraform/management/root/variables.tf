@@ -11,7 +11,6 @@ variable "name_prefix" {
 variable "region" {
   description = "(Required) Region configuration for multi-region deployment"
   type = object({
-    global  = string
     primary = string
     targets = list(string)
   })

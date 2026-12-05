@@ -14,7 +14,7 @@ terraform/<layer>/
 ├── main_common_data.tf           # Shared data sources (caller identity)
 ├── main_central_log.tf           # Log buckets (region = var.region.primary)
 ├── main_regional_*.tf            # Multi-region services (for_each = var.region.targets)
-├── main_central_*.tf             # Single-location services (region = var.region.global or primary)
+├── main_central_*.tf             # Single-location services (region = local.region_global or primary)
 ├── locals.tf                     # Derived values and flag computation
 ├── variables.tf                  # All input variable declarations
 ├── terraform.<env>.tfvars        # Environment-specific variable values
@@ -72,12 +72,11 @@ If `managed_services.<service>` is omitted in the tfvars, it falls back to the t
 AWS Provider v6 supports `region` at the resource level. All resources in `terraform/base` explicitly declare their region — no provider aliases are used.
 
 - Regional resources: `main_regional_*.tf` using `for_each = toset(var.region.targets)`
-- Central resources: `main_central_*.tf` using `region = var.region.global` or `var.region.primary`
+- Central resources: `main_central_*.tf` using `region = local.region_global` or `var.region.primary`
 - Common data sources: `main_common_*.tf` (no region — data lookups only)
 
 ```hcl
 region = {
-  global  = "us-east-1"          # CloudFront, WAF, ACM — AWS constraint
   primary = "ap-northeast-1"     # Development base, log aggregation
   targets = ["ap-northeast-1", "us-east-1"]
 }

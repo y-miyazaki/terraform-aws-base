@@ -5,14 +5,13 @@
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.7 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.0.0, < 7.0.0 |
-| <a name="requirement_null"></a> [null](#requirement\_null) | >= 3.3.0, < 3.4.0 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
 | <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.0.0, < 7.0.0 |
-| <a name="provider_null"></a> [null](#provider\_null) | >= 3.3.0, < 3.4.0 |
+| <a name="provider_terraform"></a> [terraform](#provider\_terraform) | n/a |
 
 ## Modules
 
@@ -22,7 +21,7 @@ No modules.
 
 | Name | Type |
 | ---- | ---- |
-| [null_resource.athena_primary_workgroup_encryptionoption](https://registry.terraform.io/providers/hashicorp/null/latest/docs/resources/resource) | resource |
+| [terraform_data.athena_primary_workgroup_encryptionoption](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/region) | data source |
 
 ## Inputs

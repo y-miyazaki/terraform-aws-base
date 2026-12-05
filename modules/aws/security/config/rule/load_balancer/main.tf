@@ -51,13 +51,13 @@ locals {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "alb-waf-enabled" {
+resource "aws_config_config_rule" "alb_waf_enabled" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks if Web Application Firewall (WAF) is enabled on Application Load Balancers (ALBs). This rule is NON_COMPLIANT if key: waf.enabled is set to false."
   name        = "${local.name_prefix}alb-waf-enabled"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}alb-waf-enabled" })
 
   source {
     owner             = "AWS"
@@ -84,13 +84,13 @@ resource "aws_config_config_rule" "alb-waf-enabled" {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "elb-acm-certificate-required" {
+resource "aws_config_config_rule" "elb_acm_certificate_required" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "This rule checks whether the Elastic Load Balancer(s) uses SSL certificates provided by AWS Certificate Manager. You must use an SSL or HTTPS listener with your Elastic Load Balancer to use this rule."
   name        = "${local.name_prefix}elb-acm-certificate-required"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}elb-acm-certificate-required" })
 
   source {
     owner             = "AWS"
@@ -101,13 +101,13 @@ resource "aws_config_config_rule" "elb-acm-certificate-required" {
 #--------------------------------------------------------------
 # Provides an AWS Config Rule.
 #--------------------------------------------------------------
-resource "aws_config_config_rule" "elb-cross-zone-load-balancing-enabled" {
+resource "aws_config_config_rule" "elb_cross_zone_load_balancing_enabled" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
   description = "Checks if cross-zone load balancing is enabled for the Classic Load Balancers (CLBs). This rule is NON_COMPLIANT if cross-zone load balancing is not enabled for a CLB."
   name        = "${local.name_prefix}elb-cross-zone-load-balancing-enabled"
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = "${local.name_prefix}elb-cross-zone-load-balancing-enabled" })
 
   source {
     owner             = "AWS"

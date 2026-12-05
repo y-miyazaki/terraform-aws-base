@@ -55,7 +55,7 @@ module "lambda_function_guardduty" {
   }
   architectures                     = ["arm64"]
   attach_network_policy             = local.is_lambda_vpc_region[each.value]
-  cloudwatch_logs_kms_key_id        = module.kms_key[each.value].key_arn
+  cloudwatch_logs_kms_key_id        = local.kms_key_arns[each.value]
   cloudwatch_logs_retention_in_days = coalesce(try(var.cloudwatch_log_group.override.guardduty.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
   # create_async_event_config is set on every Lambda by policy; it only takes effect for asynchronous invocations.
   create_async_event_config                   = true

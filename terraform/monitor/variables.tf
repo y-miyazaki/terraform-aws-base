@@ -11,7 +11,6 @@ variable "name_prefix" {
 variable "region" {
   description = "(Required) Region configuration for multi-region deployment"
   type = object({
-    global  = string
     primary = string
     targets = list(string)
   })
@@ -144,7 +143,7 @@ variable "delivery_log" {
 }
 
 variable "delivery_log_us_east_1" {
-  description = "(Required) CloudWatch Logs delivery to S3 in the global region (region.global); effective only when region.global differs from region.primary"
+  description = "(Required) CloudWatch Logs delivery to S3 in the global region (us-east-1, local.region_global); effective only when the global region differs from region.primary"
   type        = any
 }
 

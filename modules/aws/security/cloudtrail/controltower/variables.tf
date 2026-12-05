@@ -36,6 +36,8 @@ variable "aws_sns_topic" {
       lambda_success_feedback_sample_rate = string
       # IAM role for failure feedback
       lambda_failure_feedback_role_arn = string
+      # The fully-formed AWS policy as JSON. If omitted, the AWS default topic policy is used.
+      policy = optional(string)
       # The IAM role permitted to receive success feedback for this topic
       sqs_success_feedback_role_arn = string
       # Percentage of success to sample

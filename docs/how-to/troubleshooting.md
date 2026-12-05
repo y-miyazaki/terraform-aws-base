@@ -109,9 +109,9 @@ terraform apply -var-file=terraform.<env>.tfvars
 
 **Cause**: Central services (`main_central_*.tf`) should deploy once. If they accidentally use `for_each` over targets, resources get duplicated.
 
-**Resolution**: Ensure `var.region.global` is not included in `var.region.targets` for services that should only exist once (e.g., Budgets Scheduler, Trusted Advisor Lambda). Regional services (`main_regional_*.tf`) use `for_each = toset(var.region.targets)` and deploy to all target regions — this is expected behavior, not duplication.
+**Resolution**: For services that should only exist once, use `region = local.region_global` (us-east-1) instead of iterating over `var.region.targets` (e.g., Budgets Scheduler, Trusted Advisor Lambda). Regional services (`main_regional_*.tf`) use `for_each = toset(var.region.targets)` and deploy to all target regions — this is expected behavior, not duplication.
 
-If a global service (Scheduler/Lambda) is accidentally deployed to multiple regions, verify the file uses `region = var.region.global` instead of iterating over targets.
+If a global service (Scheduler/Lambda) is accidentally deployed to multiple regions, verify the file uses `region = local.region_global` instead of iterating over targets.
 
 ## Slack Notifications Not Arriving
 

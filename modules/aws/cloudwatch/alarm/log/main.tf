@@ -108,7 +108,7 @@ resource "aws_cloudwatch_metric_alarm" "this" {
   ok_actions                            = var.ok_actions
   period                                = each.value.period
   statistic                             = try(var.aws_cloudwatch_metric_alarm.statistic, null)
-  tags                                  = var.tags
+  tags                                  = merge(var.tags, { Name = each.value.metric_alarm_name })
   threshold                             = each.value.threshold
   threshold_metric_id                   = var.aws_cloudwatch_metric_alarm.threshold_metric_id
   treat_missing_data                    = var.aws_cloudwatch_metric_alarm.treat_missing_data

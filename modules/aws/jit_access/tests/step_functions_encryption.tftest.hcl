@@ -79,3 +79,43 @@ run "execution_role_is_scoped_to_state_machine_when_key_is_set" {
     error_message = "Execution role must be allowed to generate data keys for CloudWatch Logs delivery"
   }
 }
+
+run "dlq_uses_sqs_managed_sse_without_key" {
+  command = plan
+
+  assert {
+    condition     = aws_sqs_queue.dlq.sqs_managed_sse_enabled == true
+    error_message = "DLQ must use SQS-managed SSE when no customer managed key is given"
+  }
+
+  assert {
+    condition     = length(aws_cloudwatch_metric_alarm.dlq_messages.alarm_actions) == 0 && length(aws_cloudwatch_metric_alarm.dlq_messages.ok_actions) == 0
+    error_message = "DLQ alarm has no actions by default"
+  }
+}
+
+run "dlq_alarm_actions_are_passed_through" {
+  command = plan
+
+  variables {
+    dlq_alarm_actions = ["arn:aws:sns:ap-northeast-1:111111111111:alerts"]
+    dlq_ok_actions    = ["arn:aws:sns:ap-northeast-1:111111111111:alerts"]
+  }
+
+  assert {
+    condition     = contains(aws_cloudwatch_metric_alarm.dlq_messages.alarm_actions, "arn:aws:sns:ap-northeast-1:111111111111:alerts") && contains(aws_cloudwatch_metric_alarm.dlq_messages.ok_actions, "arn:aws:sns:ap-northeast-1:111111111111:alerts")
+    error_message = "DLQ alarm must notify the given alarm and ok actions"
+  }
+}
+
+run "lambda_logs_scoped_to_function_log_group" {
+  command = plan
+
+  assert {
+    condition = length([
+      for s in data.aws_iam_policy_document.lambda.statement : s
+      if s.sid == "CloudWatchLogs" && !contains(s.resources, "arn:aws:logs:*:*:*")
+    ]) == 1
+    error_message = "Lambda role must not use a wildcard log resource"
+  }
+}

@@ -15,7 +15,7 @@ module "aws_security_default_vpc" {
   aws_cloudwatch_log_group = try(
     {
       name              = "${var.name_prefix}aws-vpc-flow-logs-${each.value}"
-      kms_key_id        = try(module.kms_key[each.value].key_arn, null)
+      kms_key_id        = local.kms_key_arns[each.value]
       retention_in_days = try(var.security_default_vpc.retention_in_days, 7)
     },
     {}

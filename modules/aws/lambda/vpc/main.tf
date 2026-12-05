@@ -24,7 +24,7 @@ resource "aws_subnet" "this" {
   cidr_block              = each.key
   map_public_ip_on_launch = try(each.value.map_public_ip_on_launch, false)
   outpost_arn             = try(each.value.outpost_arn, null)
-  tags                    = var.tags
+  tags                    = merge(var.tags, { Name = "lambda-vpc-subnet-${each.key}" })
   vpc_id                  = try(each.value.vpc_id, null)
 }
 
@@ -42,21 +42,15 @@ resource "aws_route_table_association" "this" {
 #--------------------------------------------------------------
 # Security Group
 #--------------------------------------------------------------
+# No ingress rules: Lambda functions in a VPC do not accept inbound connections. Egress stays open because the functions call AWS APIs and external endpoints (restricting it needs caller-specific destinations).
 # tfsec:ignore:aws-ec2-no-public-egress-sgr
 resource "aws_security_group" "this" {
   region      = local.region
   description = "Allow inbound/outbound traffic"
   name        = try(var.aws_security_group.name)
-  tags        = var.tags
+  tags        = merge(var.tags, { Name = try(var.aws_security_group.name) })
   vpc_id      = try(var.aws_subnet[0].vpc_id)
 
-  ingress {
-    description = "from VPC"
-    from_port   = 0
-    to_port     = 65535
-    protocol    = "tcp"
-    cidr_blocks = [for s in aws_subnet.this : s.cidr_block]
-  }
   egress {
     description = "Allow outbound all"
     from_port   = 0
@@ -82,7 +76,7 @@ resource "aws_iam_role" "this" {
   name                  = try(var.aws_iam_role.name)
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = try(var.aws_iam_role.name) })
 }
 
 #--------------------------------------------------------------
@@ -94,7 +88,7 @@ resource "aws_iam_policy" "this" {
   path        = try(var.aws_iam_policy.path, "/")
   policy      = try(var.aws_iam_policy.policy)
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = try(var.aws_iam_policy.name) })
 }
 
 #--------------------------------------------------------------

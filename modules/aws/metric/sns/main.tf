@@ -68,7 +68,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_messages_published" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-messages-published" })
   threshold                 = local.effective_thresholds[each.key].number_of_messages_published.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -99,7 +99,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_delivered" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-notifications-delivered" })
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_delivered.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -130,7 +130,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_failed" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-notifications-failed" })
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_failed.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -161,7 +161,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_failed_to_redriv
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-notifications-failed-to-redrive-to-dlq" })
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_failed_to_redrive_to_dlq.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -192,7 +192,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-notifications-filtered-out" })
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -223,7 +223,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out_inv
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-notifications-filtered-out-invalid-attributes" })
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out_invalid_attributes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -254,7 +254,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out_inv
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-notifications-filtered-out-invalid-message-body" })
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out_invalid_message_body.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -285,7 +285,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out_mes
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-notifications-filtered-out-message-attributes" })
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out_message_attributes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -316,7 +316,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out_mes
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-notifications-filtered-out-message-body" })
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out_message_body.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -347,7 +347,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_filtered_out_no_
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-notifications-filtered-out-no-message-attributes" })
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_filtered_out_no_message_attributes.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -378,7 +378,7 @@ resource "aws_cloudwatch_metric_alarm" "number_of_notifications_redriven_to_dlq"
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-number-of-notifications-redriven-to-dlq" })
   threshold                 = local.effective_thresholds[each.key].number_of_notifications_redriven_to_dlq.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -409,7 +409,7 @@ resource "aws_cloudwatch_metric_alarm" "publish_size" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-sns-${each.value.name}-publish-size" })
   threshold                 = local.effective_thresholds[each.key].publish_size.value
   treat_missing_data        = "notBreaching"
   unit                      = "Bytes"

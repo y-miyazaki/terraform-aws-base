@@ -12,13 +12,18 @@ variable "bucket" {
   description = "(Required) The S3 bucket name."
 }
 
-variable "vpc_id" {
-  type        = string
-  description = "(Required) The VPC ID."
+variable "vpce_ids" {
+  type        = list(string)
+  description = "(Required) List of VPC endpoint IDs (vpce-...) allowed to access the bucket. Requests whose aws:SourceVpce is not in this list are denied."
+
+  validation {
+    condition     = length(var.vpce_ids) > 0 && alltrue([for id in var.vpce_ids : can(regex("^vpce-", id))])
+    error_message = "vpce_ids must be a non-empty list and each value must start with \"vpce-\"."
+  }
 }
 
 variable "region" {
   type        = string
-  description = "(Optional) AWS region for the analyzer check script. If not set, uses the provider's default region."
+  description = "(Optional) AWS region for the S3 bucket policy. If not set, uses the provider's default region."
   default     = null
 }

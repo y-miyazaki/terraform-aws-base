@@ -7,23 +7,21 @@
 locals {
   aws_iam_policy_lambda = merge(var.common_lambda.aws_iam_policy, {
     name = "${var.name_prefix}${var.common_lambda.aws_iam_policy.name}"
-    # Note: remove logs:CreateLogGroup from Action.
+    # Note: logs:CreateLogGroup is intentionally not granted; log groups are created by Terraform.
     # https://advancedweb.hu/how-to-manage-lambda-log-groups-with-terraform/
     policy = jsonencode({
       Version = "2012-10-17"
-      Statement = [
+      Statement = concat([
         {
           Sid    = "AllowCloudWatchLogs"
           Effect = "Allow"
           Action = [
-            "logs:CreateLogGroup",
             "logs:CreateLogStream",
             "logs:DescribeLogGroups",
             "logs:DescribeLogStreams",
             "logs:DescribeMetricFilters",
             "logs:FilterLogEvents",
             "logs:PutLogEvents",
-            "logs:PutRetentionPolicy",
           ]
           Resource = [
             "arn:aws:logs:*:${data.aws_caller_identity.current.account_id}:log-group:*",
@@ -48,18 +46,6 @@ locals {
           ]
           Resource = [
             "arn:aws:bedrock:*::foundation-model/*",
-          ]
-        },
-        # Note: KMS key access required for writing to CloudWatch Logs encrypted with the root key
-        {
-          Sid    = "AllowKMSCloudWatchLogs"
-          Effect = "Allow"
-          Action = [
-            "kms:Decrypt",
-            "kms:GenerateDataKey*",
-          ]
-          Resource = [
-            module.kms_key["root"].key_arn,
           ]
         },
         {
@@ -104,7 +90,22 @@ locals {
             "*",
           ]
         }
-      ]
+        ],
+        # Note: KMS key access required for writing to CloudWatch Logs encrypted with the root key.
+        # Added only when the root KMS key is created: with kms.root.is_enabled = false the key ARN is null and IAM rejects the policy.
+        var.kms["root"].is_enabled ? [
+          {
+            Sid    = "AllowKMSCloudWatchLogs"
+            Effect = "Allow"
+            Action = [
+              "kms:Decrypt",
+              "kms:GenerateDataKey*",
+            ]
+            Resource = [
+              module.kms_key["root"].key_arn,
+            ]
+          },
+      ] : [])
     })
   })
 }

@@ -28,7 +28,7 @@ resource "aws_cloudwatch_metric_alarm" "elb_auth_error" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-elb-auth-error" })
   threshold                 = local.effective_thresholds[each.key].elb_auth_error.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -59,7 +59,7 @@ resource "aws_cloudwatch_metric_alarm" "elb_auth_failure" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-elb-auth-failure" })
   threshold                 = local.effective_thresholds[each.key].elb_auth_failure.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -90,7 +90,7 @@ resource "aws_cloudwatch_metric_alarm" "elb_auth_latency" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Average"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-elb-auth-latency" })
   threshold                 = local.effective_thresholds[each.key].elb_auth_latency.value
   treat_missing_data        = "notBreaching"
   unit                      = "Milliseconds"
@@ -121,7 +121,7 @@ resource "aws_cloudwatch_metric_alarm" "elb_auth_refresh_token_success" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-elb-auth-refresh-token-success" })
   threshold                 = local.effective_thresholds[each.key].elb_auth_refresh_token_success.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -152,7 +152,7 @@ resource "aws_cloudwatch_metric_alarm" "elb_auth_success" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-elb-auth-success" })
   threshold                 = local.effective_thresholds[each.key].elb_auth_success.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
@@ -183,7 +183,7 @@ resource "aws_cloudwatch_metric_alarm" "elb_auth_user_claims_size_exceeded" {
   ok_actions                = var.ok_actions
   period                    = var.period
   statistic                 = "Sum"
-  tags                      = var.tags
+  tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-elb-auth-user-claims-size-exceeded" })
   threshold                 = local.effective_thresholds[each.key].elb_auth_user_claims_size_exceeded.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"

@@ -8,7 +8,7 @@ resource "aws_cloudwatch_log_group" "this" {
   kms_key_id        = try(var.aws_cloudwatch_log_group.kms_key_id, null)
   name              = var.aws_cloudwatch_log_group.name
   retention_in_days = var.aws_cloudwatch_log_group.retention_in_days
-  tags              = var.tags
+  tags              = merge(var.tags, { Name = var.aws_cloudwatch_log_group.name })
 
   lifecycle {
     create_before_destroy = true
@@ -30,6 +30,14 @@ resource "aws_iam_role" "this" {
           Service = "vpc-flow-logs.amazonaws.com"
         }
         Action = "sts:AssumeRole"
+        Condition = {
+          ArnLike = {
+            "aws:SourceArn" = "arn:aws:ec2:${local.region}:${data.aws_caller_identity.current.account_id}:vpc-flow-log/*"
+          }
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
       }
     ]
   })
@@ -39,7 +47,7 @@ resource "aws_iam_role" "this" {
   name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
@@ -77,6 +85,25 @@ data "aws_iam_policy_document" "this" {
       "*",
     ]
   }
+
+  # With a customer managed key on the log group the flow logs role itself calls AWS KMS (kms:GenerateDataKey is denied in CloudTrail otherwise).
+  # The key policy only delegates to IAM, so the role needs the grant in its identity policy.
+  dynamic "statement" {
+    for_each = try(var.aws_cloudwatch_log_group.kms_key_id, null) != null ? [var.aws_cloudwatch_log_group.kms_key_id] : []
+
+    content {
+      effect = "Allow"
+
+      actions = [
+        "kms:Decrypt",
+        "kms:GenerateDataKey",
+      ]
+
+      resources = [
+        statement.value,
+      ]
+    }
+  }
 }
 
 #--------------------------------------------------------------
@@ -91,7 +118,7 @@ resource "aws_iam_policy" "this" {
   path        = try(var.aws_iam_policy.path, "/")
   policy      = data.aws_iam_policy_document.this[0].json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_policy.name })
 }
 
 #--------------------------------------------------------------
@@ -113,7 +140,7 @@ resource "aws_flow_log" "this" {
   region          = local.region
   iam_role_arn    = aws_iam_role.this[0].arn
   log_destination = aws_cloudwatch_log_group.this[0].arn
-  tags            = var.tags
+  tags            = merge(var.tags, { Name = "default-vpc-flow-log" })
   traffic_type    = "ALL"
   vpc_id          = aws_default_vpc.this[0].id
 

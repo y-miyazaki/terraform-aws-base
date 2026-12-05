@@ -38,7 +38,7 @@ resource "aws_cloudwatch_event_rule" "this" {
   name  = "${var.name_prefix}security-access-analyzer-rule"
   state = "ENABLED"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}security-access-analyzer-rule" })
 }
 
 #--------------------------------------------------------------
@@ -51,7 +51,7 @@ resource "aws_sns_topic" "this" {
   kms_master_key_id = var.kms_master_key_id
   name              = "${var.name_prefix}security-access-analyzer-chatbot-slack-topic"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name_prefix}security-access-analyzer-chatbot-slack-topic" })
 }
 
 data "aws_iam_policy_document" "sns_topic" {

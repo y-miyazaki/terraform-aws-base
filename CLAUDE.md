@@ -16,7 +16,7 @@ Four Terraform stacks:
 | ---------------- | ----------------------------- | ---------------------------------------- |
 | base             | `terraform/base/`             | Core security, IAM, cost controls        |
 | management/audit | `terraform/management/audit/` | Organization-level security monitoring   |
-| management/root  | `terraform/management/root/`  | Root account governance, SCPs, OIDC      |
+| management/root  | `terraform/management/root/`  | Root account governance, OIDC            |
 | monitor          | `terraform/monitor/`          | CloudWatch metrics, logs, events, Athena |
 
 Reusable modules live in `modules/aws/`. Lambda/Node.js functions in `lambda/` and `nodejs/`.
@@ -50,7 +50,7 @@ Terraform checks — do NOT run manually:
 ### Terraform Conventions
 
 - **Naming**: All snake_case (resources, variables, outputs, files)
-- **Tags**: `merge(local.tags, { Name = "..." })` pattern
+- **Tags**: `merge(var.tags, { Name = "..." })` pattern (modules and stacks take `var.tags`; no `local.tags` layer unless extra shared tags are added)
 - **IAM policies**: `jsonencode()` or `aws_iam_policy_document` — no inline heredoc JSON
 - **Key ordering**: Alphabetical within blocks
 - **for_each over count**: Always prefer `for_each`; count only for enable/disable flags
@@ -58,6 +58,7 @@ Terraform checks — do NOT run manually:
 - **Secrets**: Never in code — use SSM Parameter Store or Secrets Manager
 - **File naming**: `main_<scope>_<feature>.tf` (e.g., `main_regional_guardduty.tf`)
 - **Notifications**: Follow SNS → Lambda → Slack pattern when adding alerts
+- **No `moved` blocks**: Never add `moved` blocks when renaming resources/modules or refactoring (also for `null_resource` → `terraform_data`). Resources in this project are idempotent and can be re-created by re-applying, so replace or delete → create on apply is accepted. Do not report a missing `moved` block as a finding (MIG-01 / MIG-03).
 - **Version pins (runtime, engine, platform, TLS/security policy, module, provider, base image)**: Scope: Terraform files (`*.tf`, `*.tfvars`) and Dockerfile; other files (workflows, `go.mod`, `package.json`, `mise.toml`) are managed by Renovate and excluded. No exceptions within scope. Directly above every version setting (for provider blocks, above `source`), comment the official documentation link and the EOL/deprecation date of the currently pinned version; when no date is published, write `EOL not published`. Update the comment (date, URL) whenever the version changes.
   - **Comment format** (one line, identical in every repository; only the subject, date and URL change): `# <subject>: EOL <YYYY-MM-DD|not published>[ (<note>)]; check before upgrading: <official URL>`. `<subject>` names the pinned item. Renovate updates module versions but not comments, so a module subject has no version (it would drift): `terraform-aws-modules/s3-bucket/aws` (module, placed directly above `version`; note `(semver releases)`). Items that Renovate does not manage keep their version in the subject because the date belongs to that version, e.g. `hashicorp/aws provider constraint` (above `source`), `Terraform CLI constraint` (above `required_version`), `Aurora PostgreSQL 17.7`, `ALB listener TLS policy <name>`, `Lambda runtime nodejs26.x`, `Go 1.27` (Dockerfile `FROM`). For database engines use the end-of-standard-support date of the major version; for a manually pinned semver module, provider or CLI with no published date use `EOL not published`. In `*.tfvars`, repeat the comment above each literal version setting (not above `engine = "..."`, which is a name, not a version).
 
@@ -66,13 +67,14 @@ Terraform checks — do NOT run manually:
 - `terraform.example.tfvars` is the master. Every variable and comment written there MUST also be set in every environment's `terraform.<env>.tfvars`.
 - Comments are identical in `terraform.example.tfvars` and every environment's tfvars, based on `terraform.example.tfvars`; only values may differ per environment. A `diff` between two tfvars files must show value differences only.
 - Exception: comments attached to environment-specific values (e.g. a `threshold_override` entry keyed by an environment-specific cluster name) only need to exist in that environment's file.
+- `terraform.example.tfvars` is a generic configuration example; its upstream is `y-miyazaki/terraform-aws-base`. When a comment or commented-out example added to an environment's tfvars contains no project-specific information (account IDs, Slack channel IDs, cluster/resource names, internal URLs, Issue numbers, observed metrics), add it to `terraform.example.tfvars` and every other environment's tfvars in the same change. Keep it only in the environment file when it contains project-specific information.
 - When adding or changing a variable or comment, update `terraform.example.tfvars` and every environment's tfvars in the same change. Never limit it to a single environment; set an explicit empty value (`[]`, `{}`) when an environment has nothing to set.
 - `terraform.example.tfvars` holds environment-independent defaults. When a CloudWatch Logs metric filter or alarm fix is environment-independent (e.g. excluding benign PostgreSQL log noise from `metric_log_postgresql`), apply it to example and all environments with identical patterns and comments, even if the ticket targets only one environment. Keep environment-specific values (thresholds, log group names) per environment.
 
 ### File Structure Patterns
 
 - `terraform/<stack>/variables.tf` — all input variables
-- `terraform/<stack>/locals.tf` — local values and tag definitions
+- `terraform/<stack>/locals.tf` — local values
 - `terraform/<stack>/main_provider.tf` — provider configuration
 - `terraform/<stack>/main_common_data.tf` — shared data sources
 - `terraform/<stack>/terraform.example.tfvars` — reference configuration

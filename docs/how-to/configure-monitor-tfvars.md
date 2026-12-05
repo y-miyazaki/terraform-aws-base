@@ -115,7 +115,7 @@ Alarms for regional services (`metric_resource_*` and `metric_log_*`, except Clo
 
 Each alarm notifies the metric or log SNS topic and Lambda function of the same region. The SNS topics, Lambda functions, KMS keys, and DynamoDB tables exist in every region in `region.targets`.
 
-If you run the Lambda functions in an existing VPC (`common_lambda.vpc.is_enabled = true` and `create_vpc = false`), set `common_lambda.vpc.exists` per region (key: region name, value: `private_subnets` and `security_group_id`). Specify an entry for `region.primary`, `region.global`, and every other region in `region.targets`, because subnets and security groups are regional.
+If you run the Lambda functions in an existing VPC (`common_lambda.vpc.is_enabled = true` and `create_vpc = false`), set `common_lambda.vpc.exists` per region (key: region name, value: `private_subnets` and `security_group_id`). Specify an entry for `region.primary`, us-east-1 (the fixed global region), and every other region in `region.targets`, because subnets and security groups are regional.
 
 #### Log Filters
 

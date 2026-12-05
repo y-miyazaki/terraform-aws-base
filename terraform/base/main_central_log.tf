@@ -143,7 +143,7 @@ module "s3_cloudtrail" {
     target_bucket = module.s3_log.s3_bucket_id
     target_prefix = "AccessLogs/${data.aws_caller_identity.current.account_id}/S3/${local.s3_cloudtrail_bucket}/"
   }
-  object_ownership                     = "ObjectWriter"
+  object_ownership                     = "BucketOwnerEnforced"
   restrict_public_buckets              = var.common_log.s3_cloudtrail.restrict_public_buckets
   server_side_encryption_configuration = var.common_log.s3_cloudtrail.server_side_encryption_configuration
   tags                                 = var.tags

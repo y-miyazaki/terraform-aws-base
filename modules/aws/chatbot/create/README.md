@@ -33,6 +33,7 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_guardrail_policy_arns"></a> [guardrail\_policy\_arns](#input\_guardrail\_policy\_arns) | (Optional) IAM policy ARNs applied as channel guardrails (maximum permissions available to chat members). Defaults to ReadOnlyAccess. When the argument is unset the service applies AdministratorAccess, so callers that need the previous behavior must pass it explicitly. | `list(string)` | <pre>[<br/>  "arn:aws:iam::aws:policy/ReadOnlyAccess"<br/>]</pre> | no |
 | <a name="input_logging_level"></a> [logging\_level](#input\_logging\_level) | (Optional) Specifies the logging level for this configuration: ERROR, INFO or NONE. | `string` | `"ERROR"` | no |
 | <a name="input_name"></a> [name](#input\_name) | (Required) Base name prefix for all Chatbot related resources. | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | (Optional) AWS region. Defaults to provider region. | `string` | `null` | no |

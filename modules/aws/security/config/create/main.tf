@@ -3,6 +3,7 @@
 # Purpose: Provision AWS Config recorder, delivery channel (optional S3 bucket), status management, and EventBridge rule/target for non-compliance alerts.
 # Notes: Assumes optional creation of dedicated S3 bucket; future improvement: granular toggles for EventBridge rule and recorder components.
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 #--------------------------------------------------------------
@@ -11,7 +12,7 @@ data "aws_region" "current" {}
 locals {
   region        = coalesce(var.region, data.aws_region.current.region)
   is_s3_enabled = var.is_enabled && var.is_s3_enabled
-  bucket_id     = local.is_s3_enabled ? module.s3[0].s3_bucket_id : try(var.aws_s3_bucket_existing.bucket_id, null)
+  bucket_id     = local.is_s3_enabled ? module.s3.s3_bucket_id : try(var.aws_s3_bucket_existing.bucket_id, null)
   #   bucket_arn    = local.is_s3_enabled ? module.s3[0].s3_bucket_arn : try(var.aws_s3_bucket_existing.bucket_arn, null)
 }
 
@@ -30,6 +31,11 @@ resource "aws_iam_role" "config" {
           Service = "config.amazonaws.com"
         }
         Action = "sts:AssumeRole"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
       }
     ]
   })
@@ -39,7 +45,7 @@ resource "aws_iam_role" "config" {
   name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
@@ -78,6 +84,20 @@ resource "aws_config_configuration_recorder" "this" {
 }
 
 #--------------------------------------------------------------
+# S3 bucket policy for AWS Config delivery to the module-created bucket.
+#--------------------------------------------------------------
+module "s3_policy_config" {
+  source = "../../../s3/bucket_policy/config"
+
+  region = local.region
+
+  account_id           = data.aws_caller_identity.current.account_id
+  attach_bucket_policy = false
+  bucket               = var.s3_bucket.bucket
+  config_role_names    = var.is_enabled ? [aws_iam_role.config[0].name] : []
+}
+
+#--------------------------------------------------------------
 # S3
 # https://registry.terraform.io/modules/terraform-aws-modules/s3-bucket/aws/latest
 #--------------------------------------------------------------
@@ -99,7 +119,7 @@ module "s3" {
   attach_elb_log_delivery_policy            = false
   attach_inventory_destination_policy       = false
   attach_lb_log_delivery_policy             = false
-  attach_policy                             = false
+  attach_policy                             = local.is_s3_enabled
   attach_public_policy                      = true
   attach_require_latest_tls_policy          = true
   attach_waf_log_delivery_policy            = false
@@ -112,7 +132,8 @@ module "s3" {
   ignore_public_acls                        = true
   lifecycle_rule                            = var.s3_bucket.lifecycle_rule
   logging                                   = var.s3_bucket.logging
-  object_ownership                          = "ObjectWriter"
+  object_ownership                          = var.s3_object_ownership
+  policy                                    = local.is_s3_enabled ? module.s3_policy_config.policy_json : null
   restrict_public_buckets                   = true
   server_side_encryption_configuration      = var.s3_bucket.server_side_encryption_configuration
   tags                                      = var.tags
@@ -189,7 +210,7 @@ resource "aws_cloudwatch_event_rule" "this" {
   name  = var.aws_cloudwatch_event_rule.name
   state = "ENABLED"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_cloudwatch_event_rule.name })
 }
 
 #--------------------------------------------------------------

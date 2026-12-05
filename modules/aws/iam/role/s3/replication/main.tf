@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/iam/role/s3/replication
 # Purpose: Create an IAM role and policy for S3 cross-region replication operations.
-# Notes: Wildcards used for broad replication access; future improvement: scope resources to specific buckets via variables.
+# Notes: Resources scoped to caller-supplied bucket ARNs; optional KMS statements for SSE-KMS source/destination objects.
 #--------------------------------------------------------------
 #--------------------------------------------------------------
 # Provides an IAM role.
@@ -25,40 +25,74 @@ resource "aws_iam_role" "this" {
   name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
 # Generates an IAM policy document in JSON format for use with resources that expect policy documents such as aws_iam_policy.
 #--------------------------------------------------------------
-#tfsec:ignore:AWS097
-#tfsec:ignore:aws-iam-no-policy-wildcards
 data "aws_iam_policy_document" "this" {
   statement {
+    sid    = "ReadReplicationConfiguration"
     effect = "Allow"
     actions = [
       "s3:GetReplicationConfiguration",
       "s3:ListBucket",
     ]
-    resources = ["arn:aws:s3:::*"]
+    resources = var.source_bucket_arns
   }
   statement {
+    sid    = "ReadSourceObjects"
     effect = "Allow"
     actions = [
-      "s3:GetObjectVersionForReplication",
       "s3:GetObjectVersionAcl",
+      "s3:GetObjectVersionForReplication",
       "s3:GetObjectVersionTagging",
     ]
-    resources = ["arn:aws:s3:::*"]
+    resources = [for arn in var.source_bucket_arns : "${arn}/*"]
   }
   statement {
+    sid    = "WriteDestinationObjects"
     effect = "Allow"
     actions = [
-      "s3:ReplicateObject",
       "s3:ReplicateDelete",
+      "s3:ReplicateObject",
       "s3:ReplicateTags",
     ]
-    resources = ["arn:aws:s3:::*"]
+    resources = [for arn in var.destination_bucket_arns : "${arn}/*"]
+  }
+  dynamic "statement" {
+    for_each = length(var.source_kms_key_arns) > 0 ? [1] : []
+    content {
+      sid    = "DecryptSourceObjects"
+      effect = "Allow"
+      actions = [
+        "kms:Decrypt",
+      ]
+      resources = var.source_kms_key_arns
+      condition {
+        test     = "StringLike"
+        variable = "kms:ViaService"
+        values   = ["s3.*.amazonaws.com"]
+      }
+    }
+  }
+  dynamic "statement" {
+    for_each = length(var.destination_kms_key_arns) > 0 ? [1] : []
+    content {
+      sid    = "EncryptDestinationObjects"
+      effect = "Allow"
+      actions = [
+        "kms:Encrypt",
+        "kms:GenerateDataKey",
+      ]
+      resources = var.destination_kms_key_arns
+      condition {
+        test     = "StringLike"
+        variable = "kms:ViaService"
+        values   = ["s3.*.amazonaws.com"]
+      }
+    }
   }
 }
 
@@ -72,7 +106,7 @@ resource "aws_iam_policy" "this" {
   path        = try(var.aws_iam_policy.path, "/")
   policy      = data.aws_iam_policy_document.this.json
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = var.aws_iam_policy.name })
 }
 
 #--------------------------------------------------------------

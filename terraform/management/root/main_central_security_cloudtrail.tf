@@ -49,12 +49,12 @@ module "aws_cloudwatch_alarm_cloudtrail" {
   auto_log_group_names_include_list = []
   aws_cloudwatch_log_metric_filter  = each.value.aws_cloudwatch_log_metric_filter
   aws_cloudwatch_metric_alarm       = each.value.aws_cloudwatch_metric_alarm
-  #   ok_actions                        = var.security_cloudtrail.is_enabled ? [module.aws_security_cloudtrail_controltower.sns_topic_arn] : []
-  create_auto_log_group_names = false
+  create_auto_log_group_names       = false
   log_group_names = [
     "aws-controltower/CloudTrailLogs"
   ]
   name_prefix = var.name_prefix
+  ok_actions  = var.security_cloudtrail.is_enabled ? [module.aws_security_cloudtrail_controltower.sns_topic_arn] : []
 
   tags = var.tags
 }

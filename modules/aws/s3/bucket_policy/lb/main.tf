@@ -3,6 +3,7 @@
 # Purpose: Attach S3 bucket policy to enable ELB and log delivery service to write access logs.
 # Notes: Includes ACL enforcement for log delivery; future improvement: regionalize ELB account ID mapping via data source.
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 #--------------------------------------------------------------
@@ -49,6 +50,11 @@ data "aws_iam_policy_document" "this" {
       variable = "s3:x-amz-acl"
       values   = ["bucket-owner-full-control"]
     }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
   }
 
   statement {
@@ -64,6 +70,11 @@ data "aws_iam_policy_document" "this" {
     resources = [
       "arn:aws:s3:::${var.bucket}",
     ]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
   }
 }
 

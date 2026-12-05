@@ -14,13 +14,14 @@ locals {
 }
 
 resource "aws_chatbot_slack_channel_configuration" "this" {
-  region             = local.region
-  configuration_name = "${var.name}-chatbot-config"
-  iam_role_arn       = aws_iam_role.this.arn
-  logging_level      = var.logging_level
-  slack_channel_id   = var.slack_channel_id
-  slack_team_id      = var.slack_team_id
-  sns_topic_arns     = var.sns_topic_arns
+  region                = local.region
+  configuration_name    = "${var.name}-chatbot-config"
+  guardrail_policy_arns = var.guardrail_policy_arns
+  iam_role_arn          = aws_iam_role.this.arn
+  logging_level         = var.logging_level
+  slack_channel_id      = var.slack_channel_id
+  slack_team_id         = var.slack_team_id
+  sns_topic_arns        = var.sns_topic_arns
 }
 
 #--------------------------------------------------------------
@@ -44,7 +45,7 @@ resource "aws_iam_role" "this" {
   force_detach_policies = true
   name                  = "${var.name}-chatbot-role"
 
-  tags = var.tags
+  tags = merge(var.tags, { Name = "${var.name}-chatbot-role" })
 }
 data "aws_iam_policy_document" "securityhub" {
   statement {
