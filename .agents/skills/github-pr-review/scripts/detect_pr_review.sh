@@ -5,14 +5,18 @@
 # Usage: ./detect_pr_review.sh
 #
 # Output:
-# - JSON object with status, skip, message, result, verifier_context
+# - JSON object with status, skip (always false: skip decisions belong to the admission gate), message, result, verifier_context
 #
 # Design Rules:
 # - Emit mechanical facts only (no semantic findings)
 # - result.entity.kind is always pr (the loop entity platform requires it when skip=false)
 # - Hydrate unset PR_* from GITHUB_EVENT_PATH (pull_request / pull_request_target / workflow_dispatch)
-# - Skip bot-authored, draft, fork, and excluded-label PRs
-# - Skip when a review carrying the github-pr-review marker already exists, unless force is set
+# - Never skip on policy: report facts in result.gate and let the caller's admission step decide
+#   (draft, label, bot author, fork head, an existing marker review)
+# - result.gate.pr_scope carries the PR facts in gh shape (isCrossRepository, isDraft, title, labels[].name, author.login,
+#   author.is_bot); isCrossRepository is null when unknown (the gate fails closed on it)
+# - result.gate.dedupe.reviewed is reported only when the reviews were gathered (not with PR_FORCE=true)
+# - A review carrying the github-pr-review marker is reported as a fact, unless force is set
 # - workflow_dispatch fills missing PR facts via gh pr view
 # - Output structured JSON via shared lib/json.sh
 # - Exit 0 on success; fatal errors emit status=error JSON and exit 1
@@ -31,13 +35,14 @@
 #   PR_FORCE              true|false; true ignores the existing-review marker (default: false)
 #   PR_AUTHOR_TYPE        PR author type (User, Bot, ...)
 #   PR_DRAFT              true|false
-#   PR_IS_FORK            true|false (head repository differs from base repository)
+#   PR_IS_FORK            true|false (head repository differs from base repository); unset and unknown is reported as null
+#   PR_TITLE              PR title (hydrated from the event or gh)
 #   PR_LABELS_JSON        JSON array of label names
 #   PR_BASE_SHA           Base commit SHA
 #   PR_HEAD_SHA           Head commit SHA
 #   PR_CHANGED_FILES_JSON JSON array of changed file paths (test seam; fetched via gh pr view when unset)
 #   PR_REVIEWS_JSON       JSON array of reviews with body and user.type (test seam; fetched via gh api when unset)
-#   PR_EXCLUDE_LABELS     Comma-separated label names that skip the review
+#   PR_AUTHOR_LOGIN       PR author login (hydrated from the event or gh)
 #   GITHUB_EVENT_PATH     Path to GitHub event JSON (hydrates unset PR_*)
 #   GITHUB_EVENT_NAME     GitHub event name
 #   GITHUB_REPOSITORY     Repository slug for gh calls
@@ -181,6 +186,12 @@ function hydrate_pr_env_from_event {
         if [[ -z ${PR_AUTHOR_TYPE:-} ]]; then
             PR_AUTHOR_TYPE="$(jq -r '.pull_request.user.type // ""' <<< "${event_json}")"
         fi
+        if [[ -z ${PR_AUTHOR_LOGIN:-} ]]; then
+            PR_AUTHOR_LOGIN="$(jq -r '.pull_request.user.login // ""' <<< "${event_json}")"
+        fi
+        if [[ -z ${PR_TITLE:-} ]]; then
+            PR_TITLE="$(jq -r '.pull_request.title // ""' <<< "${event_json}")"
+        fi
         if [[ -z ${PR_DRAFT:-} ]]; then
             PR_DRAFT="$(jq -r '.pull_request.draft // false | tostring' <<< "${event_json}")"
         fi
@@ -264,7 +275,7 @@ function hydrate_pr_from_api_if_needed {
     if [[ ${PR_EVENT_NAME:-} != "workflow_dispatch" ]]; then
         return 0
     fi
-    if [[ -n ${PR_AUTHOR_TYPE:-} && -n ${PR_DRAFT:-} && -n ${PR_IS_FORK:-} && -n ${PR_LABELS_JSON:-} && -n ${PR_BASE_SHA:-} && -n ${PR_HEAD_SHA:-} ]]; then
+    if [[ -n ${PR_AUTHOR_TYPE:-} && -n ${PR_DRAFT:-} && -n ${PR_IS_FORK:-} && -n ${PR_TITLE:-} && -n ${PR_LABELS_JSON:-} && -n ${PR_BASE_SHA:-} && -n ${PR_HEAD_SHA:-} ]]; then
         return 0
     fi
     if ! gh_available; then
@@ -272,12 +283,18 @@ function hydrate_pr_from_api_if_needed {
     fi
 
     pr_json="$(GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}" gh pr view "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" \
-        --json author,isDraft,isCrossRepository,labels,baseRefOid,headRefOid,state)" || {
+        --json author,isDraft,isCrossRepository,labels,baseRefOid,headRefOid,state,title)" || {
         output_error "failed to fetch PR #${PR_NUMBER} from GitHub API"
     }
 
     if [[ -z ${PR_AUTHOR_TYPE:-} ]]; then
         PR_AUTHOR_TYPE="$(jq -r 'if .author.is_bot then "Bot" else "User" end' <<< "${pr_json}")"
+    fi
+    if [[ -z ${PR_AUTHOR_LOGIN:-} ]]; then
+        PR_AUTHOR_LOGIN="$(jq -r '.author.login // ""' <<< "${pr_json}")"
+    fi
+    if [[ -z ${PR_TITLE:-} ]]; then
+        PR_TITLE="$(jq -r '.title // ""' <<< "${pr_json}")"
     fi
     if [[ -z ${PR_DRAFT:-} ]]; then
         PR_DRAFT="$(jq -r '.isDraft // false | tostring' <<< "${pr_json}")"
@@ -286,7 +303,7 @@ function hydrate_pr_from_api_if_needed {
         PR_STATE="$(jq -r '(.state // "") | ascii_downcase' <<< "${pr_json}")"
     fi
     if [[ -z ${PR_IS_FORK:-} ]]; then
-        PR_IS_FORK="$(jq -r '.isCrossRepository // false | tostring' <<< "${pr_json}")"
+        PR_IS_FORK="$(jq -r '.isCrossRepository | if type == "boolean" then tostring else "" end' <<< "${pr_json}")"
     fi
     if [[ -z ${PR_LABELS_JSON:-} ]]; then
         PR_LABELS_JSON="$(jq -c '[.labels[]?.name]' <<< "${pr_json}")"
@@ -372,86 +389,6 @@ function has_marker_review {
 }
 
 #######################################
-# has_excluded_label: Return whether a PR label is in PR_EXCLUDE_LABELS
-#
-# Globals:
-#   PR_LABELS_JSON
-#   PR_EXCLUDE_LABELS
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 when an excluded label is present, 1 otherwise
-#
-# Usage:
-#   if has_excluded_label; then ...
-#
-#######################################
-function has_excluded_label {
-    local -a excluded=()
-    local name
-
-    IFS=',' read -r -a excluded <<< "${PR_EXCLUDE_LABELS:-}"
-    for name in "${excluded[@]}"; do
-        name="${name#"${name%%[![:space:]]*}"}"
-        name="${name%"${name##*[![:space:]]}"}"
-        if [[ -z ${name} ]]; then
-            continue
-        fi
-        if jq -e --arg name "${name}" 'index($name) != null' <<< "${PR_LABELS_JSON}" > /dev/null 2>&1; then
-            return 0
-        fi
-    done
-    return 1
-}
-
-#######################################
-# evaluate_skip: Set SKIP_FLAG and SKIP_MESSAGE from the skip policy
-#
-# Globals:
-#   PR_AUTHOR_TYPE
-#   PR_DRAFT
-#   PR_IS_FORK
-#   PR_FORCE
-#   SKIP_FLAG (set)
-#   SKIP_MESSAGE (set)
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   evaluate_skip
-#
-#######################################
-function evaluate_skip {
-    SKIP_FLAG="true"
-    if [[ ${PR_AUTHOR_TYPE} == "Bot" ]]; then
-        SKIP_MESSAGE="PR author is a bot"
-    elif [[ ${PR_DRAFT} == "true" ]]; then
-        SKIP_MESSAGE="PR is a draft"
-    elif [[ ${PR_IS_FORK} == "true" ]]; then
-        SKIP_MESSAGE="PR is from a fork"
-    elif has_excluded_label; then
-        SKIP_MESSAGE="PR has an excluded label"
-    elif [[ ${PR_FORCE} != "true" ]] && has_marker_review; then
-        SKIP_MESSAGE="already reviewed (marker review exists)"
-    else
-        SKIP_FLAG="false"
-        SKIP_MESSAGE=""
-    fi
-}
-
-#######################################
 # build_result_json: Build the result object JSON
 #
 # Globals:
@@ -462,6 +399,14 @@ function evaluate_skip {
 #   PR_EVENT_NAME
 #   PR_EVENT_ACTION
 #   PR_FORCE
+#   PR_IS_FORK
+#   PR_STATE
+#   PR_DRAFT
+#   PR_AUTHOR_TYPE
+#   PR_AUTHOR_LOGIN
+#   PR_TITLE
+#   PR_LABELS_JSON
+#   PR_REVIEWED
 #
 # Arguments:
 #   None
@@ -490,16 +435,23 @@ function build_result_json {
         event_name "${PR_EVENT_NAME}" \
         event_action "${PR_EVENT_ACTION}" \
         force "${PR_FORCE}")"
-    # The entity state is a fact for the admission gate; it is reported only when it is known
-    if [[ -n ${PR_STATE:-} ]]; then
-        result_json="$(jq -c --argjson n "${PR_NUMBER}" --arg state "${PR_STATE}" \
-            '. + {gate: {entity: {kind: "pr", number: $n, state: $state}}}' <<< "${result_json}")"
-    fi
+    # Facts for the caller's admission step (it decides; this script does not): the entity state only when it is
+    # known, the PR scope facts in gh shape (the head origin always, null when unknown so the gate fails closed),
+    # and whether a marker review exists only when the reviews were gathered.
+    result_json="$(jq -c --argjson n "${PR_NUMBER}" --arg fork "${PR_IS_FORK}" --arg state "${PR_STATE:-}" \
+        --arg draft "${PR_DRAFT}" --arg type "${PR_AUTHOR_TYPE}" --arg login "${PR_AUTHOR_LOGIN:-}" \
+        --arg title "${PR_TITLE:-}" --arg labels "${PR_LABELS_JSON}" --arg reviewed "${PR_REVIEWED:-}" \
+        '. + {gate: ({entity: ({kind: "pr", number: $n} + (if $state == "" then {} else {state: $state} end)),
+          pr_scope: {isCrossRepository: (if $fork == "true" then true elif $fork == "false" then false else null end),
+            isDraft: ($draft == "true"), title: $title,
+            labels: [($labels | try fromjson catch [])[]? | strings | {name: .}],
+            author: {login: $login, is_bot: ($type == "Bot")}}}
+          + (if $reviewed == "" then {} else {dedupe: {reviewed: ($reviewed == "true")}} end))}' <<< "${result_json}")"
     printf '%s' "${result_json}"
 }
 
 #######################################
-# main: Validate inputs, evaluate skip policy, emit detect JSON
+# main: Validate inputs, gather the PR facts, emit detect JSON
 #
 # Globals:
 #   PR_*
@@ -541,17 +493,21 @@ function main {
     fi
     PR_AUTHOR_TYPE="${PR_AUTHOR_TYPE:-User}"
     PR_DRAFT="${PR_DRAFT:-false}"
-    PR_IS_FORK="${PR_IS_FORK:-false}"
+    PR_IS_FORK="${PR_IS_FORK:-}"
     PR_LABELS_JSON="${PR_LABELS_JSON:-[]}"
     PR_BASE_SHA="${PR_BASE_SHA:-}"
     PR_HEAD_SHA="${PR_HEAD_SHA:-}"
 
-    evaluate_skip
-    if [[ ${SKIP_FLAG} == "true" ]]; then
-        PR_CHANGED_FILES_JSON="${PR_CHANGED_FILES_JSON:-[]}"
-    else
-        resolve_changed_files
+    # The reviews are gathered unless the run is forced; whether a marker review blocks the run is the gate's call.
+    PR_REVIEWED=""
+    if [[ ${PR_FORCE} != "true" ]]; then
+        if has_marker_review; then
+            PR_REVIEWED="true"
+        else
+            PR_REVIEWED="false"
+        fi
     fi
+    resolve_changed_files
 
     file_count="$(jq -r 'length' <<< "${PR_CHANGED_FILES_JSON}")"
     result_json="$(build_result_json)"
@@ -559,8 +515,8 @@ function main {
 
     json_object \
         status "ok" \
-        skip "${SKIP_FLAG}" \
-        message "${SKIP_MESSAGE}" \
+        skip "false" \
+        message "" \
         result "${result_json}" \
         verifier_context "${verifier_context}"
 }

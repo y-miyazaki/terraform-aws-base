@@ -130,7 +130,7 @@ Rollout order (the secondary trust policy needs the Agent Space ARN, and the ass
 1. Apply the primary account with `primary.agent_spaces.<name>.webhook.is_enabled = true`. Read the Agent Space ARN with `terraform output -json devops_agent_agent_space_arns`, the webhook URL with `devops_agent_webhook_urls`, and the HMAC secret from the secret (see [Generic Webhook](#generic-webhook)).
 2. In each secondary account, set `secondary.is_enabled = true`, `secondary.primary_account_id` and `secondary.primary_agent_space_arn`, then apply.
 3. In the primary account, add the accounts to `primary.secondary_accounts`, then apply.
-4. In every account (primary and secondary), set `DEVOPS_AGENT_WEBHOOK_URL` in `metric.aws_lambda_function.environment` and `log.aws_lambda_function.environment`, and the HMAC secret as `devops_agent.webhook_hmac_secret` in `terraform/monitor/sops/<env>.enc.yaml` (`sops edit`), then apply.
+4. In every account (primary and secondary), write the webhook URL and the HMAC secret as `devops_agent.webhook_url` and `devops_agent.webhook_hmac_secret` in `terraform/monitor/sops/<env>.enc.yaml` (`sops edit`), increment `devops_agent.version_unencrypted` in `terraform/monitor/sops/<env>.enc.yaml`, then apply.
 
 Re-creating the Agent Space (for example renaming its key or changing `kms.monitor_devops_agent.is_enabled`) changes the ARN: update `secondary.primary_agent_space_arn` in every secondary account and apply again.
 
@@ -271,7 +271,7 @@ The native Slack integration cannot reply to a specific existing message, and th
 | Item       | Location                                                                                                                                                                                                 |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Terraform  | `terraform/monitor/main_central_lambda_devops_agent_mcp_slack_reply.tf` (Lambda function URL with IAM authentication) and `main_central_iam_lambda_devops_agent_mcp_slack_reply.tf` (dedicated IAM role) |
-| Lambda zip | `lambda/outputs/go_mcp_slack_reply.zip` (request and specification: [Slack Reply MCP Lambda Request](mcp-slack-reply-lambda-request.md))                                                                 |
+| Lambda zip | `lambda/outputs/go_mcp_slack_reply.zip`                                                                 |
 | Setting    | `devops_agent.primary.mcp_slack_reply` (`is_enabled`, `memory_size`, `timeout`); `terraform.dev.tfvars` enables it                                                                                       |
 | Tool       | `slack_reply_to_thread` (`channel_id`, `thread_ts`, `text`); it cannot post a new message to a channel                                                                                                   |
 
@@ -347,7 +347,7 @@ aws secretsmanager get-secret-value \
   --query SecretString --output text
 ```
 
-The alert Lambda functions (`metric` and `log`) in every account send to the webhook of the primary account. Set `DEVOPS_AGENT_WEBHOOK_URL` (`devops_agent_webhook_urls` output) in `metric.aws_lambda_function.environment` and `log.aws_lambda_function.environment`. Set the HMAC secret (`webhook_secret` in the secret) as `devops_agent.webhook_hmac_secret` in `terraform/monitor/sops/<env>.enc.yaml`; Terraform injects it as `DEVOPS_AGENT_WEBHOOK_HMAC_SECRET` into the Lambda environment, so it is not stored in the tfvars. When the webhook is re-created, update the URL and the secret in every account.
+The alert Lambda functions (`metric` and `log`) in every account send to the webhook of the primary account. The webhook URL (`devops_agent_webhook_urls` output) and the HMAC secret (`webhook_secret` in the secret) are kept in `terraform/monitor/sops/<env>.enc.yaml` (`devops_agent.webhook_url`, `devops_agent.webhook_hmac_secret`). Terraform always reads the file with an ephemeral resource and writes it with a write-only argument to the Secrets Manager secret `<prefix>/devops-agent/alert-webhook` (JSON `{"url": "...", "hmac_secret": "..."}`) of every monitor region, so the values never enter the Terraform state. The Lambda environment gets only the secret ARN as `DEVOPS_AGENT_WEBHOOK_SECRET_ARN`, and the Lambda role can read the secret (`secretsmanager:GetSecretValue`, plus `kms:Decrypt` on the monitor key); the Lambda code reads the secret at run time. When the webhook is re-created, update the file in every account, increment `devops_agent.version_unencrypted` in `<env>.enc.yaml` and apply (a write-only value change is not detected).
 
 In the primary account, `DEVOPS_AGENT_LOCALE` (for example `ja-JP`) is injected automatically into the `metric` and `log` Lambda environments from `agent_spaces.<name>.locale` of the Agent Space that has `webhook.is_enabled = true` (the first by name when several; nothing is injected when `locale` is null). The Lambda code can use it to request the answer language in the webhook payload. Values set in `aws_lambda_function.environment` take priority. Secondary accounts have no Agent Space, so set `DEVOPS_AGENT_LOCALE` there in `aws_lambda_function.environment` when needed.
 

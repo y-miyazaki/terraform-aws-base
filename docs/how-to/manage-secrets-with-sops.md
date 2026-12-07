@@ -2,7 +2,7 @@
 
 ## Overview
 
-Secret values (Slack tokens, signing secrets, and similar) are not written in `terraform.<env>.tfvars`. Each stack keeps them encrypted with [SOPS](https://github.com/getsops/sops) in a file under `terraform/<stack>/sops/`. Terraform decrypts the file at plan time with the `carlpett/sops` provider (`data "sops_file"` in `main_common_data.tf`, exposed as `local.sops_secrets`), and the encryption key is an AWS KMS key.
+Secret values (Slack tokens, signing secrets, and similar) are not written in `terraform.<env>.tfvars`. Each stack keeps them encrypted with [SOPS](https://github.com/getsops/sops) in a file under `terraform/<stack>/sops/`. Terraform decrypts the file at plan time with the `carlpett/sops` provider (an ephemeral resource in `main_regional_secretsmanager.tf` or `main_central_secretsmanager.tf`), and the encryption key is an AWS KMS key.
 
 The encrypted files are committed to Git. Plaintext secret files are not: `.gitignore` excludes every `.yaml` and `.yml` under `sops/` except `*.enc.yaml`, `.sops.yaml` and `example.yaml`.
 
@@ -10,9 +10,9 @@ The encrypted files are committed to Git. Plaintext secret files are not: `.giti
 
 | Stack              | Encrypted file                                   | Keys                                                                            | Read by Terraform |
 | ------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------- | ----------------- |
-| `base`             | `terraform/base/sops/<env>.enc.yaml`             | `slack.oauth_access_token`                                                      | Yes               |
-| `monitor`          | `terraform/monitor/sops/<env>.enc.yaml`          | `slack.oauth_access_token`, `devops_agent.webhook_hmac_secret` (optional)       | Yes               |
-| `management/root`  | `terraform/management/root/sops/root.enc.yaml`   | `slack.oauth_access_token`, `jit_access.bot_token`, `jit_access.signing_secret` | Yes               |
+| `base`             | `terraform/base/sops/<env>.enc.yaml`             | `slack.oauth_access_token`, `slack.version_unencrypted`                         | Yes               |
+| `monitor`          | `terraform/monitor/sops/<env>.enc.yaml`          | `slack.oauth_access_token`, `devops_agent.webhook_url`, `devops_agent.webhook_hmac_secret`, `slack.version_unencrypted`, `devops_agent.version_unencrypted` | Yes               |
+| `management/root`  | `terraform/management/root/sops/root.enc.yaml`   | `slack.oauth_access_token`, `jit_access.bot_token`, `jit_access.signing_secret`, `slack.version_unencrypted`, `jit_access.version_unencrypted` | Yes               |
 | `management/audit` | `terraform/management/audit/sops/audit.enc.yaml` | none (empty scaffold)                                                           | No                |
 
 `<env>` is `tags.env` in `terraform.<env>.tfvars` (one file per environment). Each `sops/` directory also holds:
@@ -21,7 +21,7 @@ The encrypted files are committed to Git. Plaintext secret files are not: `.giti
 - `example.yaml` — plaintext template with dummy values and a comment for every key. It is the only plaintext file kept in Git.
 - `README.md` — the commands for that stack.
 
-Secrets that are still set in tfvars: `jit_access.slack.workflow_secret` (`null` by default) and the per-function `slack.override.<function_name>.oauth_access_token` values. Move them to SOPS before you use them.
+Secrets that are still set in tfvars: `jit_access.slack.workflow_secret` (`null` by default). Move them to SOPS before you use them.
 
 ## Prerequisites
 
@@ -81,9 +81,9 @@ Who may encrypt and decrypt is granted by IAM policies on the KMS key: `kms:Encr
 
 ## Important Behavior
 
-- **State:** The decrypted values are stored in the Terraform state (marked sensitive, not hidden). Keep the state backend encrypted and access-controlled.
-- **Plan output:** Values that come from SOPS show as `(sensitive value)`. The first plan after the migration shows `SLACK_OAUTH_ACCESS_TOKEN` as changed with the note "value unchanged"; the value itself does not change.
-- **Webhook HMAC secret:** `devops_agent.webhook_hmac_secret` is the same in every account. When the webhook is re-created, the secret changes: update it in every environment file. See [Monitor Features Detail](../reference/features-monitor.md).
+- **State:** The `base`, `monitor` and `management/root` stacks read their file with an ephemeral resource and write the values to Secrets Manager (`<prefix>/slack/base`, `<prefix>/slack/monitor` and `<prefix>/devops-agent/alert-webhook`, `<prefix>/slack/root` and `<prefix>/jit-access/slack`) with a write-only argument, so the values never enter the state; their Lambda functions read the secrets at run time (`SLACK_SECRET_ARN`, `DEVOPS_AGENT_WEBHOOK_SECRET_ARN`). A value set in tfvars (`jit_access.slack.workflow_secret`) still enters the state and the Lambda environment. Keep the state backend encrypted and access-controlled.
+- **Plan output:** On the first plan after the migration, each Lambda function shows `SLACK_OAUTH_ACCESS_TOKEN` removed and `SLACK_SECRET_ARN` added (the JIT access function shows `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET` removed and `SLACK_SECRET_ARN` added).
+- **Write-only values:** Terraform cannot detect a change of a write-only value. After `sops edit` on the file, increment the matching `*.version_unencrypted` key (`slack`, `devops_agent` for `monitor`, `jit_access` for `management/root`) in the same file and apply. The webhook credentials are the same in every account; when the webhook is re-created, update every environment file. See [Monitor Features Detail](../reference/features-monitor.md).
 - **CI:** The CI workflows for `base`, `monitor` and `management/root` also run when `sops/**` changes. `management/audit` is not included because Terraform does not read its file yet.
 - **Example tfvars:** `terraform.example.tfvars` sets `tags.env = "example"`, so a plan with it needs an `example.enc.yaml` that you create from `example.yaml` with your own key.
 

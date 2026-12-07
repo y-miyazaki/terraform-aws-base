@@ -43,7 +43,7 @@ terraform/
 
 Each directory is an independent Terraform root module with its own state:
 
-- `base/` — Runs per-account with account-specific tfvars (dev/qa/stg/prd)
+- `base/` — Runs per-account with account-specific tfvars (dev/stg/prd)
 - `management/audit/` — Runs in audit account only (profile: `audit`)
 - `management/root/` — Runs in root account only (profile: `activecore`)
 - `monitor/` — Runs per-account for monitoring setup

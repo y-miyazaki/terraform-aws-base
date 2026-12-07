@@ -7,12 +7,14 @@ Secrets of the `terraform/management/root` stack, one SOPS file (`root.enc.yaml`
 ```yaml
 slack:
   oauth_access_token: "xoxb-..." # common Slack bot token of the alert Lambda functions
+  version_unencrypted: 1 # version of the write-only value (plain text, see State)
 jit_access:
   bot_token: "xoxb-..." # Slack bot token of the JIT access app
   signing_secret: "..." # Slack app signing secret of the JIT access app
+  version_unencrypted: 1 # version of the write-only value (plain text, see State)
 ```
 
-Write every value as a quoted string. `example.yaml` explains each key. The stack reads the file with `data "sops_file"` in `main_common_data.tf` (`local.sops_secrets`).
+Write the versions as numbers and every other value as a quoted string. `example.yaml` explains each key. The stack reads the file with `ephemeral "sops_file"` in `main_central_secretsmanager.tf` and writes the values to Secrets Manager (see [State](#state)).
 
 ## Files
 
@@ -76,4 +78,11 @@ Who may encrypt and decrypt is granted by IAM policies on the key (`kms:Encrypt`
 
 ## State
 
-The values are stored in the Terraform state (marked sensitive, not hidden). Keep the state backend encrypted and access-controlled.
+The file is read with an ephemeral resource and written to Secrets Manager with a write-only argument (`secret_string_wo`), so the values never enter the Terraform state, and the Lambda functions read them from Secrets Manager at run time:
+
+| SOPS key                                          | Secret                           | JSON keys                       | Lambda environment |
+| ------------------------------------------------- | -------------------------------- | ------------------------------- | ------------------ |
+| `slack.oauth_access_token`                        | `<prefix>/slack/root`             | `oauth_access_token`            | `SLACK_SECRET_ARN` |
+| `jit_access.bot_token`, `jit_access.signing_secret` | `<prefix>/jit-access/slack` | `bot_token`, `signing_secret`   | `SLACK_SECRET_ARN` |
+
+Terraform cannot detect a change of a write-only value. After you change a value, increment `slack.version_unencrypted` or `jit_access.version_unencrypted` in the same file (`sops edit`) and apply. `secret_string_wo_version` cannot take an ephemeral value, so Terraform reads the plain-text version keys with `file()` without decrypting; no secret reaches the state. SOPS leaves keys that end in `_unencrypted` in plain text (the default suffix of every file), so use the exact key name.

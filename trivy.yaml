@@ -45,7 +45,6 @@ misconfiguration:
     exclude-downloaded-modules: true
     # vars:
     #   - terraform.dev.tfvars
-    #   - terraform.qa.tfvars
     #   - terraform.stg.tfvars
     #   - terraform.prd.tfvars
     #   - terraform.root.tfvars

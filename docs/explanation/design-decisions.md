@@ -68,9 +68,9 @@ Receive buckets follow: `{env}-recieve-{account_id}` (note: "recieve" is a known
 
 ## Secrets in Git — SOPS
 
-- Secret values (Slack tokens, signing secrets) are kept encrypted with SOPS in `terraform/<stack>/sops/` and read with `data "sops_file"`; tfvars hold no secret
+- Secret values (Slack tokens, signing secrets) are kept encrypted with SOPS in `terraform/<stack>/sops/` and read with `ephemeral "sops_file"`; tfvars hold no secret
 - One KMS key per account (`alias/base-sops-key`) is created outside Terraform by `scripts/terraform/aws/init_sops_kms.sh`, because the stack decrypts the files at plan time and cannot own a key that must exist before the first plan
-- Decrypted values are stored in the state (sensitive, not hidden), so the state backend must stay encrypted and access-controlled. Keeping them out of the state needs `ephemeral "sops_file"` with write-only arguments, which the Lambda environment variables do not support
+- The stacks read the SOPS files with `ephemeral "sops_file"` and write the values to Secrets Manager with write-only arguments, so the decrypted values never enter the state; the Lambda functions read the secrets at run time. The state backend must still stay encrypted and access-controlled
 - `management/audit` has an empty scaffold only, because it has no secrets yet
 
 See [Manage Secrets with SOPS](../how-to/manage-secrets-with-sops.md).

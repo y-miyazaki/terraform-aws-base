@@ -89,9 +89,8 @@ module "lambda_function_budgets" {
     LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
     # Override SLACK_* with priority: override > defaults
-    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.budgets.oauth_access_token, null), local.slack_oauth_access_token)
-    SLACK_CHANNEL_ID         = coalesce(try(var.slack.override.budgets.channel_id, null), var.slack.channel_id)
-  }, var.budgets.aws_lambda_function.environment)
+    SLACK_CHANNEL_ID = coalesce(try(var.slack.override.budgets.channel_id, null), var.slack.channel_id)
+  }, local.slack_secret_environment, var.budgets.aws_lambda_function.environment)
   function_name                 = "${var.name_prefix}cloudwatch-schedule-budgets-all-to-slack"
   handler                       = "cloudwatch_schedule_budgets_all_to_slack"
   lambda_role                   = module.aws_iam_role_lambda.arn

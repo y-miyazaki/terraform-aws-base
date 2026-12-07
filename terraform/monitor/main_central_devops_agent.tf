@@ -22,9 +22,6 @@ locals {
     if local.devops_agent_is_primary && var.devops_agent.primary.agent_spaces[k].is_enabled && var.devops_agent.primary.agent_spaces[k].webhook.is_enabled && var.devops_agent.primary.agent_spaces[k].locale != null
   ][0], null)
   devops_agent_webhook_locale_environment = local.devops_agent_webhook_locale == null ? {} : { DEVOPS_AGENT_LOCALE = local.devops_agent_webhook_locale }
-  # DEVOPS_AGENT_WEBHOOK_HMAC_SECRET of the generic webhook, read from SOPS (devops_agent.webhook_hmac_secret in sops/<env>.enc.yaml).
-  # Optional: nothing is injected while the key is absent. aws_lambda_function.environment in tfvars can still override it.
-  devops_agent_webhook_hmac_secret_environment = try(local.sops_secrets.devops_agent.webhook_hmac_secret, null) == null ? {} : { DEVOPS_AGENT_WEBHOOK_HMAC_SECRET = local.sops_secrets.devops_agent.webhook_hmac_secret }
 
   # Slack reply MCP server (main_central_lambda_devops_agent_mcp_slack_reply.tf), attached to every Agent Space
   devops_agent_mcp_slack_reply_mcp_servers = local.devops_agent_mcp_slack_reply_enabled ? {

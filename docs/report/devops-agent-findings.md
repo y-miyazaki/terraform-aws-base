@@ -173,4 +173,3 @@ slack_reply_target: channel_id=<channel id> thread_ts=<timestamp>
 
 - [Monitor Features Detail](../reference/features-monitor.md)（Skill の構成、ラベル、Slack 返信の形式、定期フォローアップ）
 - [Monitor Terraform Configuration Guide](../how-to/configure-monitor-tfvars.md)
-- [Slack Reply MCP Lambda Request](../reference/mcp-slack-reply-lambda-request.md)

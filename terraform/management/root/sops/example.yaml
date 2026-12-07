@@ -5,16 +5,19 @@
 #   2. Put the ARN of your own KMS key in .sops.yaml.
 #   3. Encrypt the copy to root.enc.yaml and delete the plaintext copy (see README.md, "Set up a new file from example.yaml").
 #
-# Keys: Terraform reads each key below through local.sops_secrets (main_common_data.tf).
+# Keys: Terraform reads the keys below with an ephemeral resource (main_central_secretsmanager.tf) and writes them to Secrets Manager (write-only), so they never enter the state.
 #   A secret is kept here instead of terraform.<env>.tfvars so that no plaintext secret is stored in Git.
 #   Write every value as a quoted string.
 
 # slack.oauth_access_token
-#   Common Slack bot token (xoxb-...) of the alert Lambda functions; used as SLACK_OAUTH_ACCESS_TOKEN.
-#   A function that sets slack.override.<function_name>.oauth_access_token in tfvars uses that token instead.
+#   Common Slack bot token (xoxb-...) of the alert Lambda functions; stored in the Secrets Manager secret <prefix>/slack/root (the Lambda environment gets SLACK_SECRET_ARN).
 #   Get it from api.slack.com -> Your App -> OAuth & Permissions -> Bot User OAuth Token.
 slack:
   oauth_access_token: "xoxb-xxxxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx" # pragma: allowlist secret
+  # version_unencrypted: version of the write-only value of the secret <prefix>/slack/root (secret_string_wo_version). Terraform cannot detect a change
+  # of a write-only value, so increment it after you change slack.oauth_access_token and apply. A key ending in _unencrypted stays in plain text
+  # (SOPS default suffix), because an ephemeral value cannot be used for a version. Write it as a number.
+  version_unencrypted: 1
 
 # jit_access.bot_token
 #   Bot token (xoxb-...) of the Slack app of the JIT (Just-In-Time) access system, which approves temporary
@@ -26,3 +29,7 @@ slack:
 jit_access:
   bot_token: "xoxb-xxxxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx" # pragma: allowlist secret
   signing_secret: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" # pragma: allowlist secret
+  # version_unencrypted: version of the write-only value of the secret <prefix>/jit-access/slack ({"bot_token": "...", "signing_secret": "..."}),
+  # read by the JIT access Lambda function at run time (SLACK_SECRET_ARN). Increment it after you change jit_access.bot_token or jit_access.signing_secret
+  # and apply (same rules as slack.version_unencrypted).
+  version_unencrypted: 1

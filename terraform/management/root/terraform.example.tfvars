@@ -103,7 +103,6 @@ cloudwatch_log_group = {
 #--------------------------------------------------------------
 slack = {
   # oauth_access_token is not set here: it is read from SOPS (see SECRETS in the header of this section).
-  # Per-function tokens, if needed, are set in override.<function_name>.oauth_access_token.
   # CUSTOMIZE: need to change SLACK_CHANNEL_ID
   # Right-click on your Slack channel and select "Copy link" to find the channel ID
   channel_id = "C0XXXXXXXXX"

@@ -94,28 +94,22 @@ variable "slack" {
     channel_id = string
     override = optional(object({
       apigateway_report_csp = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       cloudwatch_event_ec2 = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       common_lambda_log = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       common_lambda_metric = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       metric_log_application = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       metric_log_postgresql_slowquery = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
     }))
   })

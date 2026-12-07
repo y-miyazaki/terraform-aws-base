@@ -67,14 +67,13 @@ module "lambda_function_health" {
   # so creating both races and fails with ResourceConflictException (409). Keep only current_version.
   create_unqualified_alias_async_event_config = false
   description                                 = "This program sends the result of Health to Slack."
-  environment_variables = {
+  environment_variables = merge({
     LOGGER_FORMATTER = "json"
     LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
     # Override SLACK_* with priority: override > defaults
-    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.health.oauth_access_token, null), local.slack_oauth_access_token)
-    SLACK_CHANNEL_ID         = coalesce(try(var.slack.override.health.channel_id, null), var.slack.channel_id)
-  }
+    SLACK_CHANNEL_ID = coalesce(try(var.slack.override.health.channel_id, null), var.slack.channel_id)
+  }, local.slack_secret_environment[each.value])
   function_name                 = "${var.name_prefix}cloudwatch-event-health-to-slack"
   handler                       = "cloudwatch_event_health_to_slack"
   lambda_role                   = module.aws_iam_role_lambda.arn

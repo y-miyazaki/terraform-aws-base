@@ -6,10 +6,11 @@ Secrets of the `terraform/base` stack, one SOPS file per environment (`<env>.enc
 
 ```yaml
 slack:
-  oauth_access_token: "xoxb-..." # common Slack bot token of the alert Lambda functions
+  oauth_access_token: "xoxb-..." # common Slack bot token of the notification Lambda functions
+  version_unencrypted: 1 # version of the write-only value (plain text, see State)
 ```
 
-Write every value as a quoted string. `example.yaml` explains each key. The stack reads the file with `data "sops_file"` in `main_common_data.tf` (`local.sops_secrets`).
+Write the version as a number and every other value as a quoted string. `example.yaml` explains each key. The stack reads the file with `ephemeral "sops_file"` in `main_regional_secretsmanager.tf` and writes the token to Secrets Manager (see [State](#state)).
 
 ## Files
 
@@ -74,4 +75,10 @@ Who may encrypt and decrypt is granted by IAM policies on the key (`kms:Encrypt`
 
 ## State
 
-The values are stored in the Terraform state (marked sensitive, not hidden). Keep the state backend encrypted and access-controlled.
+The file is read with an ephemeral resource and written to Secrets Manager with a write-only argument (`secret_string_wo`), so the values never enter the Terraform state, and the Lambda functions read them from Secrets Manager at run time:
+
+| SOPS key                   | Secret (every target region) | JSON keys            | Lambda environment |
+| -------------------------- | ---------------------------- | -------------------- | ------------------ |
+| `slack.oauth_access_token` | `<prefix>/slack/base`         | `oauth_access_token` | `SLACK_SECRET_ARN` |
+
+Terraform cannot detect a change of a write-only value. After you change `slack.oauth_access_token`, increment `slack.version_unencrypted` in the same file (`sops edit`) and apply. `secret_string_wo_version` cannot take an ephemeral value, so Terraform reads the plain-text version key with `file()` without decrypting; no secret reaches the state. SOPS leaves keys that end in `_unencrypted` in plain text (the default suffix of every file), so use the exact key name.

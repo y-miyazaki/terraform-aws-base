@@ -9,9 +9,14 @@
 #
 # Design Rules:
 # - Consume issue event fields from environment variables
-# - Skip bot actors and bot issue comments
+# - Report the actor and the trigger source as result.gate facts; the admission gate refuses a bot actor (the one bot definition), so this script does not
 # - result.entity.kind is always issue (the loop entity platform requires it when skip=false)
 # - result.gate.entity carries the Issue state fact when it is known (event payload or API); the admission gate decides on it
+# - result.gate.actor is {login, type, association, repository_owner} (type is Bot when the sender or the comment author is a bot);
+#   result.gate.trigger.source is schedule, dispatch or webhook
+# - actor.association is the sender's association where the payload carries it (the comment author, the Issue author
+#   on opened/reopened or when the sender is that author) and empty otherwise; actor.repository_owner is whether the sender
+#   is the repository owner. Both are facts: the admission gate decides whether the actor is trusted
 # - Output structured JSON via shared lib/json.sh
 # - Exit 0 on success; fatal errors emit status=error JSON and exit 1
 # - Source shared helpers from scripts/lib/all.sh (synced by the repository's skill-lib sync script)
@@ -31,6 +36,8 @@
 #   ISSUE_ACTOR               Event actor login
 #   ISSUE_ACTOR_TYPE          Event actor type (User, Bot, ...)
 #   ISSUE_COMMENT_USER_TYPE   Comment author type for issue_comment events (optional)
+#   ISSUE_ACTOR_ASSOCIATION   Sender's author association where the event carries it (hydrated from the event; empty when unknown)
+#   ISSUE_ACTOR_IS_OWNER      true when the sender is the repository owner (hydrated from the event)
 #   GITHUB_EVENT_PATH         Path to GitHub webhook event JSON (hydrates ISSUE_* when ISSUE_NUMBER unset)
 #   GITHUB_EVENT_NAME         GitHub event name for hydration (issues, issue_comment, workflow_dispatch, schedule)
 #   GITHUB_REPOSITORY         Repository slug for gh api fetch when ISSUE_NUMBER is set
@@ -136,6 +143,8 @@ function ensure_dependencies {
 #   ISSUE_ACTOR (set)
 #   ISSUE_ACTOR_TYPE (set)
 #   ISSUE_COMMENT_USER_TYPE (set)
+#   ISSUE_ACTOR_ASSOCIATION (set when unset)
+#   ISSUE_ACTOR_IS_OWNER (set when unset)
 #
 # Arguments:
 #   None
@@ -176,6 +185,19 @@ function hydrate_issue_env_from_event {
     ISSUE_ACTOR_TYPE="$(jq -r '.sender.type // ""' <<< "${event_json}")"
     ISSUE_STATE="$(jq -r '.issue.state // ""' <<< "${event_json}")"
     ISSUE_COMMENT_USER_TYPE="$(jq -r '.comment.user.type // ""' <<< "${event_json}")"
+    if [[ -z ${ISSUE_ACTOR_ASSOCIATION:-} ]]; then
+        # An issues payload carries no association for the sender, only for the comment author and the Issue author.
+        # They are the sender on a comment and on opened/reopened; otherwise only when the sender wrote the Issue.
+        ISSUE_ACTOR_ASSOCIATION="$(jq -r '
+            (.action // "") as $a | (.sender.login // "") as $s |
+            if .comment then (.comment.author_association // "")
+            elif $a == "opened" or $a == "reopened" then (.issue.author_association // "")
+            elif $s != "" and $s == (.issue.user.login // "") then (.issue.author_association // "")
+            else "" end' <<< "${event_json}")"
+    fi
+    if [[ -z ${ISSUE_ACTOR_IS_OWNER:-} ]]; then
+        ISSUE_ACTOR_IS_OWNER="$(jq -r '(.sender.login // "") as $s | ($s != "" and $s == (.repository.owner.login // "")) | tostring' <<< "${event_json}")"
+    fi
 }
 
 #######################################
@@ -272,12 +294,11 @@ function validate_issue_number {
 }
 
 #######################################
-# should_skip_issue: Return whether detect should skip agent execute (E6/E7)
+# should_skip_issue: Return whether detect should skip agent execute (E6/E7); label and event state only,
+# a bot actor is the admission gate's call (output_json reports the actor)
 #
 # Globals:
-#   ISSUE_ACTOR_TYPE
 #   ISSUE_EVENT_NAME
-#   ISSUE_COMMENT_USER_TYPE
 #   ISSUE_LABELS_JSON
 #
 # Arguments:
@@ -294,14 +315,6 @@ function validate_issue_number {
 #
 #######################################
 function should_skip_issue {
-    if [[ ${ISSUE_ACTOR_TYPE} == "Bot" ]]; then
-        return 0
-    fi
-
-    if [[ ${ISSUE_EVENT_NAME} == "issue_comment" && ${ISSUE_COMMENT_USER_TYPE:-} == "Bot" ]]; then
-        return 0
-    fi
-
     if jq -e --arg name "triage:failed" 'contains([$name])' <<< "${ISSUE_LABELS_JSON}" > /dev/null 2>&1; then
         return 0
     fi
@@ -438,6 +451,13 @@ function build_result_json {
 # Globals:
 #   ISSUE_NUMBER
 #   ISSUE_TITLE
+#   ISSUE_ACTOR
+#   ISSUE_ACTOR_TYPE
+#   ISSUE_ACTOR_ASSOCIATION
+#   ISSUE_ACTOR_IS_OWNER
+#   ISSUE_COMMENT_USER_TYPE
+#   ISSUE_EVENT_NAME
+#   ISSUE_STATE
 #
 # Arguments:
 #   $1 - skip flag (true|false)
@@ -454,14 +474,26 @@ function build_result_json {
 #######################################
 function output_json {
     local skip="$1"
-    local result_json verifier_context
+    local result_json verifier_context source actor_type
 
     result_json="$(build_result_json)"
-    # The entity state is a fact for the admission gate; it is reported only when it is known
-    if [[ -n ${ISSUE_STATE:-} ]]; then
-        result_json="$(jq -c --argjson n "${ISSUE_NUMBER}" --arg state "${ISSUE_STATE}" \
-            '. + {gate: {entity: {kind: "issue", number: $n, state: $state}}}' <<< "${result_json}")"
+    # Facts for the admission gate (it decides; this script does not): the actor, the trigger source, and the
+    # entity state only when it is known. A comment author that is a bot makes the actor a bot.
+    case "${ISSUE_EVENT_NAME}" in
+        schedule) source="schedule" ;;
+        workflow_dispatch) source="dispatch" ;;
+        *) source="webhook" ;;
+    esac
+    actor_type="${ISSUE_ACTOR_TYPE:-}"
+    if [[ ${ISSUE_EVENT_NAME} == "issue_comment" && ${ISSUE_COMMENT_USER_TYPE:-} == "Bot" ]]; then
+        actor_type="Bot"
     fi
+    result_json="$(jq -c --argjson n "${ISSUE_NUMBER}" --arg state "${ISSUE_STATE:-}" \
+        --arg login "${ISSUE_ACTOR:-}" --arg type "${actor_type}" --arg source "${source}" \
+        --arg association "${ISSUE_ACTOR_ASSOCIATION:-}" --arg owner "${ISSUE_ACTOR_IS_OWNER:-}" \
+        '. + {gate: {entity: ({kind: "issue", number: $n} + (if $state == "" then {} else {state: $state} end)),
+            actor: {login: $login, type: $type, association: $association, repository_owner: ($owner == "true")},
+            trigger: {source: $source}}}' <<< "${result_json}")"
     verifier_context="$(build_verifier_context)"
 
     json_object \

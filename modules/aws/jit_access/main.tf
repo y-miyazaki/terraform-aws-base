@@ -260,6 +260,13 @@ data "aws_iam_policy_document" "lambda" {
     resources = [module.lambda_jit_access.lambda_function_arn]
   }
 
+  statement {
+    sid       = "SecretsManagerSlack"
+    effect    = "Allow"
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [var.slack.secret_arn]
+  }
+
   dynamic "statement" {
     for_each = var.kms_key_arn != null ? [var.kms_key_arn] : []
 
@@ -323,8 +330,7 @@ module "lambda_jit_access" {
       LOGGER_FORMATTER     = "json"
       LOGGER_LEVEL         = "info"
       LOGGER_OUT           = "stdout"
-      SLACK_BOT_TOKEN      = var.slack.bot_token
-      SLACK_SIGNING_SECRET = var.slack.signing_secret
+      SLACK_SECRET_ARN     = var.slack.secret_arn
       SSM_PARAMETER_PREFIX = var.ssm_parameter_prefix
       TZ                   = var.timezone
     },

@@ -5,12 +5,10 @@
 #--------------------------------------------------------------
 locals {
   # Channels the alert Lambda functions post to.
-  # This function only holds the common token, so channels whose override uses a different token are excluded.
   devops_agent_mcp_slack_reply_channel_ids = distinct(compact(concat(
     [var.slack.channel_id],
     [
       for k, v in try(var.slack.override, {}) : try(v.channel_id, null)
-      if try(v.oauth_access_token, null) == null || try(v.oauth_access_token, null) == nonsensitive(local.slack_oauth_access_token)
     ]
   )))
   devops_agent_mcp_slack_reply_enabled = local.devops_agent_is_primary && var.devops_agent.primary.mcp_slack_reply.is_enabled
@@ -26,7 +24,7 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
   region = var.region.primary
 
   architectures                     = ["arm64"]
-  attach_policy_statements          = var.kms["monitor"].is_enabled
+  attach_policy_statements          = true
   authorization_type                = "AWS_IAM"
   cloudwatch_logs_kms_key_id        = module.kms_key["primary"].key_arn
   cloudwatch_logs_retention_in_days = var.cloudwatch_log_group.retention_in_days
@@ -43,7 +41,7 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
     LOGGER_LEVEL              = "info"
     LOGGER_OUT                = "stdout"
     SLACK_ALLOWED_CHANNEL_IDS = join(",", local.devops_agent_mcp_slack_reply_channel_ids)
-    SLACK_OAUTH_ACCESS_TOKEN  = local.slack_oauth_access_token
+    SLACK_SECRET_ARN          = module.secretsmanager_slack["primary"].secret_arn
   }
   function_name                 = local.devops_agent_mcp_slack_reply_name
   handler                       = "bootstrap"
@@ -54,9 +52,15 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
   maximum_event_age_in_seconds  = 21600
   maximum_retry_attempts        = 2
   memory_size                   = var.devops_agent.primary.mcp_slack_reply.memory_size
-  # The execution role writes to the KMS-encrypted log group, so it needs access to that key only.
-  # Without the monitor KMS keys (kms.monitor.is_enabled = false) the key ARN is null and there is nothing to grant, so no statement is attached.
-  policy_statements = var.kms["monitor"].is_enabled ? {
+  # The execution role reads the Slack secret, and writes to the KMS-encrypted log group, so it needs access to that key too.
+  # Without the monitor KMS keys (kms.monitor.is_enabled = false) the key ARN is null and there is nothing to grant for the key, so only the secret statement is attached.
+  policy_statements = merge({
+    slack_secret = {
+      actions   = ["secretsmanager:GetSecretValue"]
+      effect    = "Allow"
+      resources = [module.secretsmanager_slack["primary"].secret_arn]
+    }
+    }, var.kms["monitor"].is_enabled ? {
     logs_kms = {
       actions = [
         "kms:Decrypt",
@@ -65,7 +69,7 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
       effect    = "Allow"
       resources = [module.kms_key["primary"].key_arn]
     }
-  } : {}
+  } : {})
   publish = false
   # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
   # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported

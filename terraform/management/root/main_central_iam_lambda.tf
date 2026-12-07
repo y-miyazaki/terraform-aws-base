@@ -91,6 +91,15 @@ locals {
           ]
         }
         ],
+        # Note: Read the Slack bot token from Secrets Manager.
+        [
+          {
+            Sid      = "AllowSecretsManagerGetSecretValue"
+            Action   = ["secretsmanager:GetSecretValue"]
+            Effect   = "Allow"
+            Resource = [module.secretsmanager_slack.secret_arn]
+          },
+        ],
         # Note: KMS key access required for writing to CloudWatch Logs encrypted with the root key.
         # Added only when the root KMS key is created: with kms.root.is_enabled = false the key ARN is null and IAM rejects the policy.
         var.kms["root"].is_enabled ? [

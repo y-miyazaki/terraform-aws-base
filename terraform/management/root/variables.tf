@@ -89,12 +89,10 @@ variable "slack" {
     channel_id = string
     override = optional(object({
       budgets = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       security_cloudtrail = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
     }))
   })

@@ -28,14 +28,13 @@ module "aws_api_gateway_report_csp" {
     kms_key_id        = module.kms_key["primary"].key_arn
     retention_in_days = var.cloudwatch_log_group.retention_in_days
   }
-  lambda_function_environment = {
+  lambda_function_environment = merge({
     LOGGER_FORMATTER = "json"
     LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
     # Override SLACK_* with priority: override > defaults
-    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.apigateway_report_csp.oauth_access_token, null), local.slack_oauth_access_token)
-    SLACK_CHANNEL_ID         = coalesce(try(var.slack.override.apigateway_report_csp.channel_id, null), var.slack.channel_id)
-  }
+    SLACK_CHANNEL_ID = coalesce(try(var.slack.override.apigateway_report_csp.channel_id, null), var.slack.channel_id)
+  }, local.slack_secret_environment["primary"])
   # Current effective stage settings (API Gateway defaults); passed explicitly because the module defaults are now safer.
   method_settings = {
     metrics_enabled        = false

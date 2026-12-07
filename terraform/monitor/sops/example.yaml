@@ -5,23 +5,32 @@
 #   2. Put the ARN of your KMS key in a rule for the new file in .sops.yaml (see README.md).
 #   3. Encrypt the copy to <env>.enc.yaml and delete the plaintext copy (see README.md, "Set up a new environment from example.yaml").
 #
-# Keys: Terraform reads each key below through local.sops_secrets (main_common_data.tf).
+# Keys: Terraform reads the keys below with an ephemeral resource (main_regional_secretsmanager.tf) and writes them to Secrets Manager (write-only), so they never enter the state.
 #   A secret is kept here instead of terraform.<env>.tfvars so that no plaintext secret is stored in Git.
 #   Write every value as a quoted string.
 
 # slack.oauth_access_token
-#   Common Slack bot token (xoxb-...) of the alert Lambda functions; used as SLACK_OAUTH_ACCESS_TOKEN.
-#   A function that sets slack.override.<function_name>.oauth_access_token in tfvars uses that token instead.
+#   Common Slack bot token (xoxb-...) of the alert Lambda functions; stored in the Secrets Manager secret <prefix>/slack/monitor (the Lambda environment gets SLACK_SECRET_ARN).
 #   Get it from api.slack.com -> Your App -> OAuth & Permissions -> Bot User OAuth Token.
 slack:
   oauth_access_token: "xoxb-xxxxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx" # pragma: allowlist secret
+  # version_unencrypted: version of the write-only value of the secret <prefix>/slack/monitor (secret_string_wo_version). Terraform cannot detect a change
+  # of a write-only value, so increment it after you change slack.oauth_access_token and apply. A key ending in _unencrypted stays in plain text
+  # (SOPS default suffix), because an ephemeral value cannot be used for a version. Write it as a number.
+  version_unencrypted: 1
 
-# devops_agent.webhook_hmac_secret (optional)
-#   HMAC signing secret of the AWS DevOps Agent generic webhook (primary account). Terraform injects it as
-#   DEVOPS_AGENT_WEBHOOK_HMAC_SECRET into the alert Lambda functions (metric and log), which sign their requests with it.
-#   Omit the key while the webhook is not used. Set the same value in every account.
-#   Get it from the primary account:
+# devops_agent.webhook_url, devops_agent.webhook_hmac_secret
+#   Credentials of the AWS DevOps Agent generic webhook (primary account). Terraform writes them to the Secrets Manager secret
+#   <prefix>/devops-agent/alert-webhook ({"url": "...", "hmac_secret": "..."}) and the alert Lambda functions (metric and log) read it at run time
+#   to send and sign their requests. Set the same values in every account. The secret is always created, so both keys are required;
+#   the Lambda function reports an error when the values are empty or unusable.
+#   webhook_url: terraform output -json devops_agent_webhook_urls | jq -r '."<agent space name>"'
+#   webhook_hmac_secret (from the primary account):
 #     aws secretsmanager get-secret-value --secret-id "$(terraform output -json devops_agent_webhook_secret_arns | jq -r '."<agent space name>"')" --query SecretString --output text | jq -r .webhook_secret
-#   Re-creating the webhook changes the secret: update every environment file.
-# devops_agent:
-#   webhook_hmac_secret: "xxxxxxxx" # pragma: allowlist secret
+#   Re-creating the webhook changes both: update every environment file and increment devops_agent.version_unencrypted.
+devops_agent:
+  webhook_url: "https://example.invalid/webhook" # dummy value
+  webhook_hmac_secret: "xxxxxxxx" # pragma: allowlist secret
+  # version_unencrypted: version of the write-only value of the secret <prefix>/devops-agent/alert-webhook. Increment it after you change webhook_url
+  # or webhook_hmac_secret and apply (same rules as slack.version_unencrypted).
+  version_unencrypted: 1

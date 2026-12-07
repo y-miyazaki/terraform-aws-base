@@ -13,12 +13,11 @@ variable "lambda_zip_base_path" {
 
 variable "slack" {
   type = object({
-    # (Required) Slack signing secret for request verification.
-    signing_secret = string
-    # (Required) Slack bot OAuth token.
-    bot_token = string
     # (Required) Slack channel ID for approval notifications.
     approver_channel_id = string
+    # (Required) ARN of the Secrets Manager secret (same Region as the Lambda function) that holds the Slack bot OAuth token (JSON key bot_token) and the
+    # signing secret for request verification (JSON key signing_secret). The Lambda function reads it at run time; the execution role gets secretsmanager:GetSecretValue on it.
+    secret_arn = string
     # (Optional) Shared secret for authenticating Slack Workflow Builder webhook requests via x-workflow-secret header. When null, the /workflow/request endpoint is not created.
     workflow_secret = optional(string)
     # (Optional) Slack User ID → Identity Center User ID mapping. Required only for users whose Slack email does not match Identity Center UserName.

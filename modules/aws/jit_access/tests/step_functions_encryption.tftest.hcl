@@ -24,8 +24,7 @@ variables {
   region               = "ap-northeast-1"
   slack = {
     approver_channel_id = "C0000000000"
-    bot_token           = "dummy-token"
-    signing_secret      = "test" # pragma: allowlist secret
+    secret_arn          = "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:dummy-AbCdEf"
     user_mappings       = {}
   }
 }

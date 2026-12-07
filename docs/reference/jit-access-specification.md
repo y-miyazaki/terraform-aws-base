@@ -203,8 +203,7 @@ In Terraform, a profile specifies `permission_set_name` (the Identity Center per
 | `DYNAMODB_TABLE_NAME`  | DynamoDB module            | Requests table name             |
 | `IDENTITY_CENTER_ARN`  | Data source                | Identity Center instance ARN    |
 | `IDENTITY_STORE_ID`    | Data source                | Identity Store ID               |
-| `SLACK_BOT_TOKEN`      | `var.slack`                | Bot OAuth token                 |
-| `SLACK_SIGNING_SECRET` | `var.slack`                | Request signature verification  |
+| `SLACK_SECRET_ARN`     | `var.slack.secret_arn`     | Secret with `bot_token` and `signing_secret` |
 | `SSM_PARAMETER_PREFIX` | `var.ssm_parameter_prefix` | Default: `/jit-access`          |
 | `WORKFLOW_SECRET`      | `var.slack`                | Optional; Workflow Builder auth |
 

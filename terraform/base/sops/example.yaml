@@ -5,13 +5,16 @@
 #   2. Put the ARN of your KMS key in a rule for the new file in .sops.yaml (see README.md).
 #   3. Encrypt the copy to <env>.enc.yaml and delete the plaintext copy (see README.md, "Set up a new environment from example.yaml").
 #
-# Keys: Terraform reads each key below through local.sops_secrets (main_common_data.tf).
+# Keys: Terraform reads the keys below with an ephemeral resource (main_regional_secretsmanager.tf) and writes them to Secrets Manager (write-only), so they never enter the state.
 #   A secret is kept here instead of terraform.<env>.tfvars so that no plaintext secret is stored in Git.
 #   Write every value as a quoted string.
 
 # slack.oauth_access_token
-#   Common Slack bot token (xoxb-...) of the alert Lambda functions; used as SLACK_OAUTH_ACCESS_TOKEN.
-#   A function that sets slack.override.<function_name>.oauth_access_token in tfvars uses that token instead.
+#   Common Slack bot token (xoxb-...) of the alert Lambda functions; stored in the Secrets Manager secret <prefix>/slack/base (the Lambda environment gets SLACK_SECRET_ARN).
 #   Get it from api.slack.com -> Your App -> OAuth & Permissions -> Bot User OAuth Token.
 slack:
   oauth_access_token: "xoxb-xxxxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx" # pragma: allowlist secret
+  # version_unencrypted: version of the write-only value of the secret <prefix>/slack/base (secret_string_wo_version). Terraform cannot detect a change
+  # of a write-only value, so increment it after you change slack.oauth_access_token and apply. A key ending in _unencrypted stays in plain text
+  # (SOPS default suffix), because an ephemeral value cannot be used for a version. Write it as a number.
+  version_unencrypted: 1

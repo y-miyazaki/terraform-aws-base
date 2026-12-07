@@ -110,6 +110,18 @@ locals {
           ]
         }
         ],
+        # Note: Read the Slack bot token and the DevOps Agent webhook credentials from Secrets Manager (the secrets of every monitor region).
+        [
+          {
+            Sid    = "AllowSecretsManagerGetSecretValue"
+            Action = ["secretsmanager:GetSecretValue"]
+            Effect = "Allow"
+            Resource = concat(
+              [for secret in values(module.secretsmanager_slack) : secret.secret_arn],
+              [for secret in values(module.secretsmanager_devops_agent_webhook) : secret.secret_arn],
+            )
+          },
+        ],
         # Note: KMS key access required for decrypting CloudWatch Logs, DynamoDB and Kinesis streams encrypted with the monitor keys.
         # Added only when the monitor KMS keys are created: with kms.monitor.is_enabled = false the key ARNs are null and IAM rejects the policy.
         var.kms["monitor"].is_enabled ? [

@@ -8,7 +8,7 @@
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "mcp-proxy==0.15.0",
+        "mcp-proxy==0.15.1",
         "--transport",
         "streamablehttp",
         "https://knowledge-mcp.global.api.aws"
@@ -33,14 +33,14 @@
       "command": "npx",
       "args": [
         "-y",
-        "@upstash/context7-mcp@4.8.0"
+        "@upstash/context7-mcp@4.9.1"
       ]
     },
     "fetch": {
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "mcp-server-fetch==2026.11.18"
+        "mcp-server-fetch==2026.11.27"
       ]
     },
     "codebase-memory-mcp": {

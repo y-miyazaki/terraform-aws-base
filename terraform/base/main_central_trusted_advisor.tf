@@ -75,14 +75,13 @@ module "lambda_function_trusted_advisor" {
   create_role                                 = false
   create_unqualified_alias_async_event_config = false
   description                                 = "This program sends the result of Trusted Advisor to Slack."
-  environment_variables = {
+  environment_variables = merge({
     LOGGER_FORMATTER = "json"
     LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
     # Override SLACK_* with priority: override > defaults
-    SLACK_OAUTH_ACCESS_TOKEN = coalesce(try(var.slack.override.trusted_advisor.oauth_access_token, null), local.slack_oauth_access_token)
-    SLACK_CHANNEL_ID         = coalesce(try(var.slack.override.trusted_advisor.channel_id, null), var.slack.channel_id)
-  }
+    SLACK_CHANNEL_ID = coalesce(try(var.slack.override.trusted_advisor.channel_id, null), var.slack.channel_id)
+  }, local.slack_secret_environment[local.region_global])
   function_name                 = "${var.name_prefix}cloudwatch-schedule-trusted-advisor-to-slack"
   handler                       = "cloudwatch_schedule_trusted_advisor_to_slack"
   lambda_role                   = module.aws_iam_role_lambda.arn

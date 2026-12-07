@@ -127,7 +127,6 @@ variable "slack" {
             channel_id = "C-budgets-specific-channel"  # Override only channel_id for budgets
           }
           guardduty = {
-            oauth_access_token = "xoxb-guardduty-token"  # Override token for guardduty
             channel_id         = "C-guardduty-channel"   # Override channel for guardduty
           }
         }
@@ -137,32 +136,25 @@ variable "slack" {
     channel_id = string
     override = optional(object({
       budgets = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       guardduty = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       health = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       trusted_advisor = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       iam_password_expired = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       security_cloudtrail = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
       security_config = optional(object({
-        oauth_access_token = optional(string)
-        channel_id         = optional(string)
+        channel_id = optional(string)
       }))
     }))
   })

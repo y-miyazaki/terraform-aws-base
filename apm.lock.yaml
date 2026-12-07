@@ -7,13 +7,13 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-aws
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/aws
   is_virtual: true
   package_type: apm_package
-  content_hash: sha256:29c0d960ef2a32df33f79200b3e3e973b552e035249654cbe1c993a5c283ad55
+  content_hash: sha256:b430afd341e75733ae9148086910f24c023ef0eb4a21b2c6e10297ebddf9150b
   declared_license: Apache-2.0
   carried_licenses:
   - path: LICENSE
@@ -22,8 +22,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-common
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/common
   is_virtual: true
@@ -386,7 +386,7 @@ dependencies:
     .cursor/rules/cursor-settings.mdc: sha256:ed678ed4f5237213a594083999b3108a5b3423ad7624dbe4a895e7589c189023
     .cursor/rules/instructions.mdc: sha256:1e1080bb01e9172c6bba3c14e65599b7d77eff6bdf562d59585f5e470a0e4866
     .cursor/rules/markdown.mdc: sha256:3205b9575dcbb829dc84864b87632624b12c44d07e688e237bee3f72d0dee3db
-  content_hash: sha256:4e9eb6a4098b74791ce5f6d6dbe281cc6e810e7f29ce50b1eee71970c4b2353e
+  content_hash: sha256:fda10ba35c9badc67706d0baf6fcf8a46eae1a5e329f1953e247c43d8a4019c8
   declared_license: Apache-2.0
   carried_licenses:
   - path: .apm/skills/agent-skills-review/LICENSE
@@ -407,8 +407,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: common-hooks-claude
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 2.0.0
   virtual_path: .apm/packages/common-hooks-claude
   is_virtual: true
@@ -444,8 +444,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: common-hooks-cursor
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 2.0.0
   virtual_path: .apm/packages/common-hooks-cursor
   is_virtual: true
@@ -481,8 +481,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-github
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/github
   is_virtual: true
@@ -808,15 +808,15 @@ dependencies:
     .agents/skills/github-issue-triage/evals/tasks/github-issue-triage-basic.yaml: sha256:e54a772a5a9e1f28ef59891b8208a2328fc439a76cacc366818c45b081375903
     .agents/skills/github-issue-triage/evals/tasks/github-issue-triage-classification.yaml: sha256:df2a7999f0c78c5188063c91f16ef5b248a573d2a9dff4e4e54e497aefc65f68
     .agents/skills/github-issue-triage/evals/tasks/github-issue-triage-comment-history.yaml: sha256:4fe100239317580a4967081d7f9d557d7e7c33e2ca1e78c2e4342648de5f0db9
-    .agents/skills/github-issue-triage/evals/tasks/github-issue-triage-noaction.yaml: sha256:36ff0e7c4a952789c50478344c3485f6f7609581fac31b5459a9134a67e0be6e
+    .agents/skills/github-issue-triage/evals/tasks/github-issue-triage-noaction.yaml: sha256:07e8944c120591a2410139e346d0c0135c311159938b0e90f01bc93afa96ffa6
     .agents/skills/github-issue-triage/evals/tasks/github-issue-triage-trigger-negative.yaml: sha256:43c0179f2b2cd6f6fe7399db53f7f9cd2c98fa148ea948db39a5b9972aeb5a6b
     .agents/skills/github-issue-triage/references/category-fsm.md: sha256:26550955377df61bb627b3ed4b956c7fc3e3bf52342704dda9c490a349eedb1c
-    .agents/skills/github-issue-triage/references/category-input-schema.md: sha256:abc1afaf4759619a99ea4ba9821eb3224efe8ee10deee3872fb3b600f1fc4990
+    .agents/skills/github-issue-triage/references/category-input-schema.md: sha256:f4219ad9129830be592da1104147bef2b9f3b33fe0f0872fe73c5de4ee972a5a
     .agents/skills/github-issue-triage/references/category-pr-body-links.md: sha256:e352114b6c98e7304a6193dafd3939d5a8e8e45cf52baba8583b2b38f36a37d3
     .agents/skills/github-issue-triage/references/category-prompt-rules.md: sha256:3808b8793864813735162980e3da5fd2c43a9f4cd2e4cfd0af3a36e663b02135
     .agents/skills/github-issue-triage/references/common-checklist.md: sha256:e411659d7eecee48f560247d51f003c91f659825403cf2f4b0c79e4c758e3e02
     .agents/skills/github-issue-triage/references/common-output-format.md: sha256:8ca86cdda9b30881dacd89e0bef2212011a917327448f4bd42583166494e8d5b
-    .agents/skills/github-issue-triage/scripts/detect_issue.sh: sha256:617e67bcb644aa23ada2c2de6fe98d4adfc2ffdeb4b9a7757bf1c44ae3190a04
+    .agents/skills/github-issue-triage/scripts/detect_issue.sh: sha256:2881fe97362949a11da4df7fef9ae59ef88057391db6700414f9b77ec6d20ffb
     .agents/skills/github-issue-triage/scripts/issue_comment.sh: sha256:0ca7eabb394bab233c1778a1b352d0a93c20e58203bc012a04e26c4dcf4771fc
     .agents/skills/github-issue-triage/scripts/label_fsm.sh: sha256:67ac130847ed00fd26baface445b429d6728058ee79a5a02376580afdb54a42b
     .agents/skills/github-issue-triage/scripts/labels.json: sha256:df7a567b6b08ca04392680d2cea769847401123dc3d3591a1dc28de5e53d4910
@@ -870,12 +870,12 @@ dependencies:
     .agents/skills/github-pr-review/evals/tasks/github-pr-review-skip-detect.yaml: sha256:bab5ad41d2b35bf0811bab243edfbae9d6da9645fb9ed6722187b5630884a772
     .agents/skills/github-pr-review/evals/tasks/github-pr-review-trigger-negative.yaml: sha256:8d6bba8eb9940150b24ba7484d0a4faa173d735963825b14bd8d6e40b5e468be
     .agents/skills/github-pr-review/references/category-automation-envelope.md: sha256:bb6dc1d84bd66e0fe95ac6b1043f998c8e306f5982d342b2d7449b62272d2f9e
-    .agents/skills/github-pr-review/references/category-input-schema.md: sha256:6db4b885c8afc8370b1daf7e83360c681cc657b8518a2ddc4577e83c9fb9b168
+    .agents/skills/github-pr-review/references/category-input-schema.md: sha256:d210dbf20baa68d06bc30172a494bd763750567eb0ed32125b103be99ee30692
     .agents/skills/github-pr-review/references/category-pr-body-links.md: sha256:83df5894c08c9af568ece37b3aa7db84c5315bb95f48f6dead516b1ad9fa46e8
     .agents/skills/github-pr-review/references/category-review-rules.md: sha256:6f957805c1b10ad533e56caad093ab940b90800da51d702f536ba6af9f9fe3a0
     .agents/skills/github-pr-review/references/common-checklist.md: sha256:0a86e21f8995d0b06d93619a203a474a5be04d8fbdd837e01f10335e24ed5a64
     .agents/skills/github-pr-review/references/common-output-format.md: sha256:9c918514020f4042c6434467d78fdae5b60fb11237493d872565c5a24accd4d6
-    .agents/skills/github-pr-review/scripts/detect_pr_review.sh: sha256:ea74d4313bf6cfda1a1d3af3f15cebe146c90ebde6c85a6ee8c9596a09072dd5
+    .agents/skills/github-pr-review/scripts/detect_pr_review.sh: sha256:4d1814e7b7e0c9c8823ce92717c011234790a4d75dfdea25ea3abb240c73a266
     .agents/skills/github-pr-review/scripts/lib/all.sh: sha256:dc9b27d00ff0b37be6f5c986a59a8107f59a83bede4de5818e453a38ae51f216
     .agents/skills/github-pr-review/scripts/lib/aws.sh: sha256:255ff94ce1ec3e2c6fab08530e4e2a8fdba4b0365a2bfb8f03ae758b23789b23
     .agents/skills/github-pr-review/scripts/lib/common.sh: sha256:0ac46c94e935f7a62cdebd56b68a450f741bc55aae32e8cfde95049b8c8c21c5
@@ -946,15 +946,15 @@ dependencies:
     .claude/skills/github-issue-triage/evals/tasks/github-issue-triage-basic.yaml: sha256:e54a772a5a9e1f28ef59891b8208a2328fc439a76cacc366818c45b081375903
     .claude/skills/github-issue-triage/evals/tasks/github-issue-triage-classification.yaml: sha256:df2a7999f0c78c5188063c91f16ef5b248a573d2a9dff4e4e54e497aefc65f68
     .claude/skills/github-issue-triage/evals/tasks/github-issue-triage-comment-history.yaml: sha256:4fe100239317580a4967081d7f9d557d7e7c33e2ca1e78c2e4342648de5f0db9
-    .claude/skills/github-issue-triage/evals/tasks/github-issue-triage-noaction.yaml: sha256:36ff0e7c4a952789c50478344c3485f6f7609581fac31b5459a9134a67e0be6e
+    .claude/skills/github-issue-triage/evals/tasks/github-issue-triage-noaction.yaml: sha256:07e8944c120591a2410139e346d0c0135c311159938b0e90f01bc93afa96ffa6
     .claude/skills/github-issue-triage/evals/tasks/github-issue-triage-trigger-negative.yaml: sha256:43c0179f2b2cd6f6fe7399db53f7f9cd2c98fa148ea948db39a5b9972aeb5a6b
     .claude/skills/github-issue-triage/references/category-fsm.md: sha256:26550955377df61bb627b3ed4b956c7fc3e3bf52342704dda9c490a349eedb1c
-    .claude/skills/github-issue-triage/references/category-input-schema.md: sha256:abc1afaf4759619a99ea4ba9821eb3224efe8ee10deee3872fb3b600f1fc4990
+    .claude/skills/github-issue-triage/references/category-input-schema.md: sha256:f4219ad9129830be592da1104147bef2b9f3b33fe0f0872fe73c5de4ee972a5a
     .claude/skills/github-issue-triage/references/category-pr-body-links.md: sha256:e352114b6c98e7304a6193dafd3939d5a8e8e45cf52baba8583b2b38f36a37d3
     .claude/skills/github-issue-triage/references/category-prompt-rules.md: sha256:3808b8793864813735162980e3da5fd2c43a9f4cd2e4cfd0af3a36e663b02135
     .claude/skills/github-issue-triage/references/common-checklist.md: sha256:e411659d7eecee48f560247d51f003c91f659825403cf2f4b0c79e4c758e3e02
     .claude/skills/github-issue-triage/references/common-output-format.md: sha256:8ca86cdda9b30881dacd89e0bef2212011a917327448f4bd42583166494e8d5b
-    .claude/skills/github-issue-triage/scripts/detect_issue.sh: sha256:617e67bcb644aa23ada2c2de6fe98d4adfc2ffdeb4b9a7757bf1c44ae3190a04
+    .claude/skills/github-issue-triage/scripts/detect_issue.sh: sha256:2881fe97362949a11da4df7fef9ae59ef88057391db6700414f9b77ec6d20ffb
     .claude/skills/github-issue-triage/scripts/issue_comment.sh: sha256:0ca7eabb394bab233c1778a1b352d0a93c20e58203bc012a04e26c4dcf4771fc
     .claude/skills/github-issue-triage/scripts/label_fsm.sh: sha256:67ac130847ed00fd26baface445b429d6728058ee79a5a02376580afdb54a42b
     .claude/skills/github-issue-triage/scripts/labels.json: sha256:df7a567b6b08ca04392680d2cea769847401123dc3d3591a1dc28de5e53d4910
@@ -1008,12 +1008,12 @@ dependencies:
     .claude/skills/github-pr-review/evals/tasks/github-pr-review-skip-detect.yaml: sha256:bab5ad41d2b35bf0811bab243edfbae9d6da9645fb9ed6722187b5630884a772
     .claude/skills/github-pr-review/evals/tasks/github-pr-review-trigger-negative.yaml: sha256:8d6bba8eb9940150b24ba7484d0a4faa173d735963825b14bd8d6e40b5e468be
     .claude/skills/github-pr-review/references/category-automation-envelope.md: sha256:bb6dc1d84bd66e0fe95ac6b1043f998c8e306f5982d342b2d7449b62272d2f9e
-    .claude/skills/github-pr-review/references/category-input-schema.md: sha256:6db4b885c8afc8370b1daf7e83360c681cc657b8518a2ddc4577e83c9fb9b168
+    .claude/skills/github-pr-review/references/category-input-schema.md: sha256:d210dbf20baa68d06bc30172a494bd763750567eb0ed32125b103be99ee30692
     .claude/skills/github-pr-review/references/category-pr-body-links.md: sha256:83df5894c08c9af568ece37b3aa7db84c5315bb95f48f6dead516b1ad9fa46e8
     .claude/skills/github-pr-review/references/category-review-rules.md: sha256:6f957805c1b10ad533e56caad093ab940b90800da51d702f536ba6af9f9fe3a0
     .claude/skills/github-pr-review/references/common-checklist.md: sha256:0a86e21f8995d0b06d93619a203a474a5be04d8fbdd837e01f10335e24ed5a64
     .claude/skills/github-pr-review/references/common-output-format.md: sha256:9c918514020f4042c6434467d78fdae5b60fb11237493d872565c5a24accd4d6
-    .claude/skills/github-pr-review/scripts/detect_pr_review.sh: sha256:ea74d4313bf6cfda1a1d3af3f15cebe146c90ebde6c85a6ee8c9596a09072dd5
+    .claude/skills/github-pr-review/scripts/detect_pr_review.sh: sha256:4d1814e7b7e0c9c8823ce92717c011234790a4d75dfdea25ea3abb240c73a266
     .claude/skills/github-pr-review/scripts/lib/all.sh: sha256:dc9b27d00ff0b37be6f5c986a59a8107f59a83bede4de5818e453a38ae51f216
     .claude/skills/github-pr-review/scripts/lib/aws.sh: sha256:255ff94ce1ec3e2c6fab08530e4e2a8fdba4b0365a2bfb8f03ae758b23789b23
     .claude/skills/github-pr-review/scripts/lib/common.sh: sha256:0ac46c94e935f7a62cdebd56b68a450f741bc55aae32e8cfde95049b8c8c21c5
@@ -1051,7 +1051,7 @@ dependencies:
     .claude/skills/github-pr-revise/scripts/lib/terraform.sh: sha256:3fa8d41966ff9d2cb20a28ac9a141f6c326cc6770b680ead496dfeac9bf1bef4
     .claude/skills/github-pr-revise/scripts/lib/validation.sh: sha256:90d4a03121954f13303571b84e4590976040d42d47015fbc0b591d0315d8a502
     .claude/skills/github-pr-revise/scripts/lib/yaml_map_order.py: sha256:eb542fe34e2e1c11c08d0f78c4717cb3521fbe5ae2f6e05712317fa5478ccf80
-  content_hash: sha256:f0363b2dd1fa7a1924d13e08ca5f4ce17c5bd4fe92f600caf8c562971e87e5dc
+  content_hash: sha256:36dd3f967a834d2495293d178c6f067bcc99e1a8db2573d2e5517f6b66858894
   declared_license: Apache-2.0
   carried_licenses:
   - path: .apm/skills/github-issue-autofix/LICENSE
@@ -1075,8 +1075,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-github-actions
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/github-actions
   is_virtual: true
@@ -1274,8 +1274,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-repo-maintenance
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/repo-maintenance
   is_virtual: true
@@ -2281,8 +2281,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-shell-script
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/shell-script
   is_virtual: true
@@ -2512,8 +2512,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: shell-script-hooks-claude
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/shell-script-hooks-claude
   is_virtual: true
@@ -2535,8 +2535,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: shell-script-hooks-cursor
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/shell-script-hooks-cursor
   is_virtual: true
@@ -2558,8 +2558,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-terraform
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/terraform
   is_virtual: true
@@ -2725,7 +2725,7 @@ dependencies:
     .agents/skills/terraform-review/references/category-tfvars.md: sha256:11adc0439df45617d0a3cecfd335606e28d67561f63d4234b66bbc83fe240091
     .agents/skills/terraform-review/references/category-variables.md: sha256:999709f0aa5595db3f35f1645d153faaa582a238aa2a5c67aa0f0ee62cf0d114
     .agents/skills/terraform-review/references/category-versioning.md: sha256:ff5268b55e4ff8409778018dc0de78c92d200a4221791756c4826abeb09c040b
-    .agents/skills/terraform-review/references/common-checklist.md: sha256:3675a04540f38cb997782dce5b19affc7c865b25e64cd01c86e740b33a9a0237
+    .agents/skills/terraform-review/references/common-checklist.md: sha256:8b284beea712c6ec6c36928dd719b2777cd2a792b877dc0e1543d806250b309f
     .agents/skills/terraform-review/references/common-output-format.md: sha256:1f3f58c44fc1ad73377c2271efdaf651373b4454ca9df7af7da549540f40a789
     .agents/skills/terraform-review/references/common-troubleshooting.md: sha256:bfe9a5e84bebba0e7142c93f3d892dd8fade1865f1fe97db828b5d42312c3be8
     .agents/skills/terraform-validation/LICENSE: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
@@ -2752,7 +2752,7 @@ dependencies:
     .agents/skills/terraform-validation/scripts/lib/validation.sh: sha256:90d4a03121954f13303571b84e4590976040d42d47015fbc0b591d0315d8a502
     .agents/skills/terraform-validation/scripts/lib/yaml_map_order.py: sha256:eb542fe34e2e1c11c08d0f78c4717cb3521fbe5ae2f6e05712317fa5478ccf80
     .agents/skills/terraform-validation/scripts/validate.sh: sha256:e291fc23e1fce5731f60439adcdf4140c70375b13280a77264e1ae8e64d3bbd5
-    .claude/rules/terraform.md: sha256:399b71c8820f7ee36efd4c4b5787ec948106e380f81337a07bc6a0c2d823fc5f
+    .claude/rules/terraform.md: sha256:b106415bd552760fed7e3c63d0fed8e52a15c3360848fafbaca5f5df6d690b6e
     .claude/skills/terraform-review/LICENSE: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
     .claude/skills/terraform-review/SKILL.md: sha256:aa63cf3b6a109347c47e95fc2c226f701b66cb144440537136e5977b44d96b63
     .claude/skills/terraform-review/eval.yaml: sha256:a75fc46212d549116961c510b90a48d2151741ac8b1bfa9889b825fa14058025
@@ -2786,7 +2786,7 @@ dependencies:
     .claude/skills/terraform-review/references/category-tfvars.md: sha256:11adc0439df45617d0a3cecfd335606e28d67561f63d4234b66bbc83fe240091
     .claude/skills/terraform-review/references/category-variables.md: sha256:999709f0aa5595db3f35f1645d153faaa582a238aa2a5c67aa0f0ee62cf0d114
     .claude/skills/terraform-review/references/category-versioning.md: sha256:ff5268b55e4ff8409778018dc0de78c92d200a4221791756c4826abeb09c040b
-    .claude/skills/terraform-review/references/common-checklist.md: sha256:3675a04540f38cb997782dce5b19affc7c865b25e64cd01c86e740b33a9a0237
+    .claude/skills/terraform-review/references/common-checklist.md: sha256:8b284beea712c6ec6c36928dd719b2777cd2a792b877dc0e1543d806250b309f
     .claude/skills/terraform-review/references/common-output-format.md: sha256:1f3f58c44fc1ad73377c2271efdaf651373b4454ca9df7af7da549540f40a789
     .claude/skills/terraform-review/references/common-troubleshooting.md: sha256:bfe9a5e84bebba0e7142c93f3d892dd8fade1865f1fe97db828b5d42312c3be8
     .claude/skills/terraform-validation/LICENSE: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
@@ -2813,8 +2813,8 @@ dependencies:
     .claude/skills/terraform-validation/scripts/lib/validation.sh: sha256:90d4a03121954f13303571b84e4590976040d42d47015fbc0b591d0315d8a502
     .claude/skills/terraform-validation/scripts/lib/yaml_map_order.py: sha256:eb542fe34e2e1c11c08d0f78c4717cb3521fbe5ae2f6e05712317fa5478ccf80
     .claude/skills/terraform-validation/scripts/validate.sh: sha256:e291fc23e1fce5731f60439adcdf4140c70375b13280a77264e1ae8e64d3bbd5
-    .cursor/rules/terraform.mdc: sha256:f4732985142be7e5d2c04ddf7251ae1438aa35fc0f6b03521c5446bfb76f9c48
-  content_hash: sha256:ce4def34dee63bfa6dc6db541b6d06998cc3af3327737b873a3af4c5bbcab80a
+    .cursor/rules/terraform.mdc: sha256:01b85c104b5cb3d33530e9059a52c71723b62b160b3758dd6d7bae89ddc90135
+  content_hash: sha256:87cd37387c3c052b9217bef7ccf5508905c430ff39ba5492db2bcdeb35dfa922
   declared_license: Apache-2.0
   carried_licenses:
   - path: .apm/skills/terraform-review/LICENSE
@@ -2829,8 +2829,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-terraform-aws
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/terraform-aws
   is_virtual: true
@@ -2850,8 +2850,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: terraform-hooks-claude
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/terraform-hooks-claude
   is_virtual: true
@@ -2873,8 +2873,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: terraform-hooks-cursor
   host: github.com
-  resolved_commit: cba7236fc535b7a3279700a585aa6f5889a72b84
-  resolved_ref: v1.11.6
+  resolved_commit: 7f21d7c28627fac6498db150dcba237e2f573db3
+  resolved_ref: v1.11.7
   version: 1.0.0
   virtual_path: .apm/packages/terraform-hooks-cursor
   is_virtual: true
@@ -3109,7 +3109,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/terraform
   active_owner: y-miyazaki/config/.apm/packages/terraform
-  content_hash: sha256:399b71c8820f7ee36efd4c4b5787ec948106e380f81337a07bc6a0c2d823fc5f
+  content_hash: sha256:b106415bd552760fed7e3c63d0fed8e52a15c3360848fafbaca5f5df6d690b6e
 - kind: project-relative
   target: claude
   value: .claude/skills/agent-skills-review
@@ -5368,7 +5368,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:36ff0e7c4a952789c50478344c3485f6f7609581fac31b5459a9134a67e0be6e
+  content_hash: sha256:07e8944c120591a2410139e346d0c0135c311159938b0e90f01bc93afa96ffa6
 - kind: project-relative
   target: claude
   value: .claude/skills/github-issue-triage/evals/tasks/github-issue-triage-trigger-negative.yaml
@@ -5395,7 +5395,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:abc1afaf4759619a99ea4ba9821eb3224efe8ee10deee3872fb3b600f1fc4990
+  content_hash: sha256:f4219ad9129830be592da1104147bef2b9f3b33fe0f0872fe73c5de4ee972a5a
 - kind: project-relative
   target: claude
   value: .claude/skills/github-issue-triage/references/category-pr-body-links.md
@@ -5440,7 +5440,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:617e67bcb644aa23ada2c2de6fe98d4adfc2ffdeb4b9a7757bf1c44ae3190a04
+  content_hash: sha256:2881fe97362949a11da4df7fef9ae59ef88057391db6700414f9b77ec6d20ffb
 - kind: project-relative
   target: claude
   value: .claude/skills/github-issue-triage/scripts/issue_comment.sh
@@ -5944,7 +5944,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:6db4b885c8afc8370b1daf7e83360c681cc657b8518a2ddc4577e83c9fb9b168
+  content_hash: sha256:d210dbf20baa68d06bc30172a494bd763750567eb0ed32125b103be99ee30692
 - kind: project-relative
   target: claude
   value: .claude/skills/github-pr-review/references/category-pr-body-links.md
@@ -5989,7 +5989,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:ea74d4313bf6cfda1a1d3af3f15cebe146c90ebde6c85a6ee8c9596a09072dd5
+  content_hash: sha256:4d1814e7b7e0c9c8823ce92717c011234790a4d75dfdea25ea3abb240c73a266
 - kind: project-relative
   target: claude
   value: .claude/skills/github-pr-review/scripts/lib/all.sh
@@ -8293,7 +8293,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/terraform
   active_owner: y-miyazaki/config/.apm/packages/terraform
-  content_hash: sha256:3675a04540f38cb997782dce5b19affc7c865b25e64cd01c86e740b33a9a0237
+  content_hash: sha256:8b284beea712c6ec6c36928dd719b2777cd2a792b877dc0e1543d806250b309f
 - kind: project-relative
   target: claude
   value: .claude/skills/terraform-review/references/common-output-format.md
@@ -11047,7 +11047,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:36ff0e7c4a952789c50478344c3485f6f7609581fac31b5459a9134a67e0be6e
+  content_hash: sha256:07e8944c120591a2410139e346d0c0135c311159938b0e90f01bc93afa96ffa6
 - kind: project-relative
   target: cursor
   value: .agents/skills/github-issue-triage/evals/tasks/github-issue-triage-trigger-negative.yaml
@@ -11074,7 +11074,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:abc1afaf4759619a99ea4ba9821eb3224efe8ee10deee3872fb3b600f1fc4990
+  content_hash: sha256:f4219ad9129830be592da1104147bef2b9f3b33fe0f0872fe73c5de4ee972a5a
 - kind: project-relative
   target: cursor
   value: .agents/skills/github-issue-triage/references/category-pr-body-links.md
@@ -11119,7 +11119,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:617e67bcb644aa23ada2c2de6fe98d4adfc2ffdeb4b9a7757bf1c44ae3190a04
+  content_hash: sha256:2881fe97362949a11da4df7fef9ae59ef88057391db6700414f9b77ec6d20ffb
 - kind: project-relative
   target: cursor
   value: .agents/skills/github-issue-triage/scripts/issue_comment.sh
@@ -11623,7 +11623,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:6db4b885c8afc8370b1daf7e83360c681cc657b8518a2ddc4577e83c9fb9b168
+  content_hash: sha256:d210dbf20baa68d06bc30172a494bd763750567eb0ed32125b103be99ee30692
 - kind: project-relative
   target: cursor
   value: .agents/skills/github-pr-review/references/category-pr-body-links.md
@@ -11668,7 +11668,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:ea74d4313bf6cfda1a1d3af3f15cebe146c90ebde6c85a6ee8c9596a09072dd5
+  content_hash: sha256:4d1814e7b7e0c9c8823ce92717c011234790a4d75dfdea25ea3abb240c73a266
 - kind: project-relative
   target: cursor
   value: .agents/skills/github-pr-review/scripts/lib/all.sh
@@ -13972,7 +13972,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/terraform
   active_owner: y-miyazaki/config/.apm/packages/terraform
-  content_hash: sha256:3675a04540f38cb997782dce5b19affc7c865b25e64cd01c86e740b33a9a0237
+  content_hash: sha256:8b284beea712c6ec6c36928dd719b2777cd2a792b877dc0e1543d806250b309f
 - kind: project-relative
   target: cursor
   value: .agents/skills/terraform-review/references/common-output-format.md
@@ -14683,7 +14683,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/terraform
   active_owner: y-miyazaki/config/.apm/packages/terraform
-  content_hash: sha256:f4732985142be7e5d2c04ddf7251ae1438aa35fc0f6b03521c5446bfb76f9c48
+  content_hash: sha256:01b85c104b5cb3d33530e9059a52c71723b62b160b3758dd6d7bae89ddc90135
 - kind: uri
   target: mcp
   value: aws-documentation-mcp-server
@@ -14701,7 +14701,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:329871f098a4ac9a841390ad2902c1433b90eb1836a83732e54ac3aac7a74e30
+  content_hash: sha256:7a830b33c37eb1826a3d880622e99f9cf70d02f9e71f5d635546bddb88bd5a19
 - kind: uri
   target: mcp
   value: aws-mcp
@@ -14746,7 +14746,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:05578861e7553bc61dc32ba3865681dee51bf13461dd4b6053778acbd5d4d5c2
+  content_hash: sha256:8c7e9d1bb8c0d919279abf80c287afcd5006f12ad52ac25d7e4392cb2d7068de
 - kind: uri
   target: mcp
   value: fetch
@@ -14755,7 +14755,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:b966d272cf4cebcac17388c4c67310f7bee807c59eb5675af927447b9209e4c0
+  content_hash: sha256:4187d9b6fe70e3b1b90d8b5e97f1db0bc05c842f885dfea6e06e914f3e8fa01d
 - kind: uri
   target: mcp
   value: github
@@ -14791,7 +14791,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:329871f098a4ac9a841390ad2902c1433b90eb1836a83732e54ac3aac7a74e30
+  content_hash: sha256:7a830b33c37eb1826a3d880622e99f9cf70d02f9e71f5d635546bddb88bd5a19
 - kind: uri
   target: mcp
   value: aws-mcp
@@ -14836,7 +14836,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:05578861e7553bc61dc32ba3865681dee51bf13461dd4b6053778acbd5d4d5c2
+  content_hash: sha256:8c7e9d1bb8c0d919279abf80c287afcd5006f12ad52ac25d7e4392cb2d7068de
 - kind: uri
   target: mcp
   value: fetch
@@ -14845,7 +14845,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:b966d272cf4cebcac17388c4c67310f7bee807c59eb5675af927447b9209e4c0
+  content_hash: sha256:4187d9b6fe70e3b1b90d8b5e97f1db0bc05c842f885dfea6e06e914f3e8fa01d
 - kind: uri
   target: mcp
   value: github
@@ -14887,7 +14887,7 @@ mcp_configs:
     name: aws-knowledge-mcp-server
     transport: stdio
     args:
-    - mcp-proxy==0.15.0
+    - mcp-proxy==0.15.1
     - --transport
     - streamablehttp
     - https://knowledge-mcp.global.api.aws
@@ -14929,14 +14929,14 @@ mcp_configs:
     transport: stdio
     args:
     - -y
-    - '@upstash/context7-mcp@4.8.0'
+    - '@upstash/context7-mcp@4.9.1'
     registry: false
     command: npx
   fetch:
     name: fetch
     transport: stdio
     args:
-    - mcp-server-fetch==2026.11.18
+    - mcp-server-fetch==2026.11.27
     registry: false
     command: uvx
   github:

@@ -106,6 +106,15 @@ locals {
           ]
         }
         ],
+        # Note: Read the Slack bot token from Secrets Manager (the secret of every target region).
+        [
+          {
+            Sid      = "AllowSecretsManagerGetSecretValue"
+            Action   = ["secretsmanager:GetSecretValue"]
+            Effect   = "Allow"
+            Resource = [for secret in values(module.secretsmanager_slack) : secret.secret_arn]
+          },
+        ],
         # Added only when the base KMS keys are created: with kms.base.is_enabled = false there is no key ARN and IAM rejects an empty Resource.
         length(module.kms_key) > 0 ? [
           {
