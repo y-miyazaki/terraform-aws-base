@@ -12,7 +12,7 @@ ARG USER=vscode
 ARG WORKDIR=/workspace
 
 # version(base)
-ARG MISE_VERSION=v2026.11.15 # https://github.com/jdx/mise/releases
+ARG MISE_VERSION=v2026.11.16 # https://github.com/jdx/mise/releases
 
 #--------------------------------------------------------------
 # ENV

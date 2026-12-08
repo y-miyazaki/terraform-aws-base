@@ -408,57 +408,57 @@ url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788885003"
 provenance = "github-attestations"
 
 [[tools."aqua:aws/aws-cli"]]
-version = "2.42.6"
+version = "2.42.7"
 backend = "aqua:aws/aws-cli"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64"]
-checksum = "sha256:26909598677a3a96cea7b350eb0aef6f6bd71e22bb726cc2ec186f83f3e1d742"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.42.6.zip"
+checksum = "sha256:6258377c4517a9c8faee3df3402f3b7573288576be32676cebf84faa6720dc73"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.42.7.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64-musl"]
-checksum = "sha256:26909598677a3a96cea7b350eb0aef6f6bd71e22bb726cc2ec186f83f3e1d742"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.42.6.zip"
+checksum = "sha256:6258377c4517a9c8faee3df3402f3b7573288576be32676cebf84faa6720dc73"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.42.7.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64"]
-checksum = "sha256:00e2d9e4e721b5f936051f4fa2fc5ae061c744282cabf76a1762d82806cc1af3"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.6.zip"
+checksum = "sha256:cee18910517b04198a454cc23c52c17181974f90f22a04b02b7d01d7935227ec"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.7.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64-musl"]
-checksum = "sha256:00e2d9e4e721b5f936051f4fa2fc5ae061c744282cabf76a1762d82806cc1af3"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.6.zip"
+checksum = "sha256:cee18910517b04198a454cc23c52c17181974f90f22a04b02b7d01d7935227ec"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.7.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-arm64"]
-checksum = "sha256:68a7e13398224aebd7b597d7b80eb8b8bfb9fd4a16b2a0bc1e4ac2d3904b55a2"
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.42.6.pkg"
+checksum = "sha256:eecb835fd54fccbfd1d89318b9674f41b2d4c1d9657562d749666732af1bbbe7"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.42.7.pkg"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-x64"]
-checksum = "sha256:68a7e13398224aebd7b597d7b80eb8b8bfb9fd4a16b2a0bc1e4ac2d3904b55a2"
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.42.6.pkg"
+checksum = "sha256:eecb835fd54fccbfd1d89318b9674f41b2d4c1d9657562d749666732af1bbbe7"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.42.7.pkg"
 
 [[tools."aqua:aws/aws-cli"]]
-version = "2.42.6"
+version = "2.42.7"
 backend = "aqua:aws/aws-cli"
 
 [tools."aqua:aws/aws-cli".options]
 "vars.lazy" = "true"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.42.6.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.42.7.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64-musl"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.42.6.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.42.7.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.6.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.7.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64-musl"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.6.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.7.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-arm64"]
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.42.6.pkg"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.42.7.pkg"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-x64"]
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.42.6.pkg"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.42.7.pkg"
 
 [[tools."aqua:aws/aws-sam-cli"]]
 version = "1.174.1"
@@ -2989,68 +2989,68 @@ url = "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86
 provenance = "github-attestations"
 
 [[tools.claude]]
-version = "2.1.332"
+version = "2.1.333"
 backend = "aqua:anthropics/claude-code"
 
 [tools.claude."platforms.linux-arm64"]
-checksum = "sha256:e9378099be748c8dd473884ec47cf8eea5dfcc3ae70cfaeba2695d06846d28f2"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036289"
+checksum = "sha256:63573011c69345e4416632deafc3c691f4ee8f1522e68e0ce3c01f0da9907578"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.333/claude-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/814023389"
 
 [tools.claude."platforms.linux-arm64-musl"]
-checksum = "sha256:4c06188bf07f158fa3abcbb42332ee295b2bec5ae910fd9990c1b6a8301435ee"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-linux-arm64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036290"
+checksum = "sha256:c91d105c6a19046c3acd773513533b1c910465864ae01677c633588a65faf5af"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.333/claude-linux-arm64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/814023387"
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:cab5bc60de00f7238b7974d281db4c177385490744ee44b329f6509e1606ca3c"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036647"
+checksum = "sha256:e1451a77c54da2a4e6d20a166b2b578188f96befd1c705eb9b4953db87ac66d0"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.333/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/814023959"
 
 [tools.claude."platforms.linux-x64-musl"]
-checksum = "sha256:d1051affbf07ea5073390ca58ca2b8851fa6bbe17824673bef344280e7d28c24"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036294"
+checksum = "sha256:6fc6d147c79e7f936f38dcbc4adc2ad2d13d301c4d608f4b0a56f479fe39c68e"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.333/claude-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/814023388"
 
 [tools.claude."platforms.macos-arm64"]
-checksum = "sha256:96d9c674ec1da19b96d1f143129f1a032f65b5991421aeac8d2f1bd4c3881c69"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036291"
+checksum = "sha256:bcfae72f43b8b115b61a58087e2253bc959f9b0af30f839cdce43558958e5664"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.333/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/814023385"
 
 [tools.claude."platforms.macos-x64"]
-checksum = "sha256:be892b18103dbfb5bac905fdfa910d19dde90696b4b5ac7854f343b5bce5a2de"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036288"
+checksum = "sha256:089b008adb359ee51d32a1dd53117f7a7ee69cefe46c57cc48cfd083b538c73d"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.333/claude-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/814023386"
 
 [tools.claude."platforms.windows-x64"]
-checksum = "sha256:eafee4d453b21d5b4bd15fd185bf02a47e0144df9b58dabb8f21b56a86a7bee1"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/claude-win32-x64.zip"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036669"
+checksum = "sha256:9c61950cca2bc7bec4094dee7a2396b2ce364a8bba17e8b4729c401b141012c4"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.333/claude-win32-x64.zip"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/814024030"
 
 [[tools.claude]]
-version = "2.1.332"
+version = "2.1.333"
 backend = "aqua:anthropics/claude-code"
 
 [tools.claude.options]
 "vars.lazy" = "true"
 
 [tools.claude."platforms.linux-arm64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.332/linux-arm64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.333/linux-arm64/claude"
 
 [tools.claude."platforms.linux-arm64-musl"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.332/linux-arm64-musl/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.333/linux-arm64-musl/claude"
 
 [tools.claude."platforms.linux-x64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.332/linux-x64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.333/linux-x64/claude"
 
 [tools.claude."platforms.linux-x64-musl"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.332/linux-x64-musl/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.333/linux-x64-musl/claude"
 
 [tools.claude."platforms.macos-arm64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.332/darwin-arm64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.333/darwin-arm64/claude"
 
 [tools.claude."platforms.macos-x64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.332/darwin-x64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.333/darwin-x64/claude"
 
 [[tools."github:DeusData/codebase-memory-mcp"]]
 version = "0.12.1"
@@ -3099,43 +3099,43 @@ url_api = "https://api.github.com/repos/DeusData/codebase-memory-mcp/releases/as
 provenance = "github-attestations"
 
 [[tools."github:microsoft/apm"]]
-version = "0.39.1"
+version = "0.39.2"
 backend = "github:microsoft/apm"
 
 [tools."github:microsoft/apm"."platforms.linux-arm64"]
-checksum = "sha256:06e142d76368aa4d8b1e933979b8260b16eaa41abbccbb6173d34be51754f429"
-url = "https://github.com/microsoft/apm/releases/download/v0.39.1/apm-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/796796104"
+checksum = "sha256:98ad08992e958653480fec2eccb813b56b6282b218b424a63ec9a4b355f9c3f2"
+url = "https://github.com/microsoft/apm/releases/download/v0.39.2/apm-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/812009996"
 
 [tools."github:microsoft/apm"."platforms.linux-arm64-musl"]
-checksum = "sha256:06e142d76368aa4d8b1e933979b8260b16eaa41abbccbb6173d34be51754f429"
-url = "https://github.com/microsoft/apm/releases/download/v0.39.1/apm-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/796796104"
+checksum = "sha256:98ad08992e958653480fec2eccb813b56b6282b218b424a63ec9a4b355f9c3f2"
+url = "https://github.com/microsoft/apm/releases/download/v0.39.2/apm-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/812009996"
 
 [tools."github:microsoft/apm"."platforms.linux-x64"]
-checksum = "sha256:e6ee846e6625d2ed6e29a73273550e65b8482e6598d2ab3c24a9a68dc6678c17"
-url = "https://github.com/microsoft/apm/releases/download/v0.39.1/apm-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/796796111"
+checksum = "sha256:52987cfb93bfccaedb41079572899eb56937c3526e61b8cc4e6c475e5c1114a0"
+url = "https://github.com/microsoft/apm/releases/download/v0.39.2/apm-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/812009993"
 
 [tools."github:microsoft/apm"."platforms.linux-x64-musl"]
-checksum = "sha256:e6ee846e6625d2ed6e29a73273550e65b8482e6598d2ab3c24a9a68dc6678c17"
-url = "https://github.com/microsoft/apm/releases/download/v0.39.1/apm-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/796796111"
+checksum = "sha256:52987cfb93bfccaedb41079572899eb56937c3526e61b8cc4e6c475e5c1114a0"
+url = "https://github.com/microsoft/apm/releases/download/v0.39.2/apm-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/812009993"
 
 [tools."github:microsoft/apm"."platforms.macos-arm64"]
-checksum = "sha256:d220db9fc7331cd7ac7fdcc2fced12a8f2482640b3863e343e332d7fbb4bd7c2"
-url = "https://github.com/microsoft/apm/releases/download/v0.39.1/apm-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/796796106"
+checksum = "sha256:a74d30d9c7c008fce1cf6cedd5ad486146e95b669a717e96a693f3d67a884f1d"
+url = "https://github.com/microsoft/apm/releases/download/v0.39.2/apm-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/812010004"
 
 [tools."github:microsoft/apm"."platforms.macos-x64"]
-checksum = "sha256:f69163c25c848504e661b1656b6e50218b45a9922932a376d6eaeb2ffc0615ee"
-url = "https://github.com/microsoft/apm/releases/download/v0.39.1/apm-darwin-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/796796108"
+checksum = "sha256:062060ee1241b5fc220f97ddf0d181f907573a4aaf366ecd2d4b30ef29068fe0"
+url = "https://github.com/microsoft/apm/releases/download/v0.39.2/apm-darwin-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/812009999"
 
 [tools."github:microsoft/apm"."platforms.windows-x64"]
-checksum = "sha256:b1376a71f1e31499feaf2ce850fb0b511d7fcea20842204588d742b9020c460f"
-url = "https://github.com/microsoft/apm/releases/download/v0.39.1/apm-windows-x86_64.zip"
-url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/796796103"
+checksum = "sha256:9cc6fc15bf8c3b0418bb088071f6c637b407282a8f7935c222282f709271e897"
+url = "https://github.com/microsoft/apm/releases/download/v0.39.2/apm-windows-x86_64.zip"
+url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/812009998"
 
 [[tools."github:microsoft/waza"]]
 version = "0.42.1"

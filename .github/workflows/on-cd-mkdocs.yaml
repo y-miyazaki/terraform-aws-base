@@ -19,7 +19,7 @@ jobs:
   build:
     permissions:
       contents: read
-    uses: y-miyazaki/config/.github/workflows/cd-mkdocs.yaml@7f21d7c28627fac6498db150dcba237e2f573db3 # v1.11.7
+    uses: y-miyazaki/config/.github/workflows/cd-mkdocs.yaml@705e4c1cffd57a2a7450ca61f99dc5f78fee1183 # v1.12.0
     with:
       artifact_name: mkdocs-site
       config_file: mkdocs.yml
@@ -31,6 +31,6 @@ jobs:
       contents: read
       id-token: write
       pages: write
-    uses: y-miyazaki/config/.github/workflows/cd-github-pages.yaml@7f21d7c28627fac6498db150dcba237e2f573db3 # v1.11.7
+    uses: y-miyazaki/config/.github/workflows/cd-github-pages.yaml@705e4c1cffd57a2a7450ca61f99dc5f78fee1183 # v1.12.0
     with:
       artifact_name: mkdocs-site
