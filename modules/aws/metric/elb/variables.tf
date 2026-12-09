@@ -21,10 +21,10 @@ variable "threshold" {
     client_tls_negotiation_error_count = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # ConsumedLCUs threshold (unit=Count)
     consumed_lcus = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
-    # HTTPCode_4XX_Count threshold (unit=Count)
-    httpcode_4xx_count = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
-    # HTTPCode_5XX_Count threshold (unit=Count)
-    httpcode_5xx_count = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
+    # HTTPCode_Target_4XX_Count threshold (unit=Count)
+    httpcode_target_4xx_count = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
+    # HTTPCode_Target_5XX_Count threshold (unit=Count)
+    httpcode_target_5xx_count = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # HTTPCode_ELB_4XX_Count threshold (unit=Count)
     httpcode_elb_4xx_count = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # HTTPCode_ELB_5XX_Count threshold (unit=Count)
@@ -161,8 +161,8 @@ variable "threshold" {
     active_connection_count            = { enabled = true, value = 10000 }
     client_tls_negotiation_error_count = { enabled = true, value = 10 }
     consumed_lcus                      = { enabled = true, value = 5 }
-    httpcode_4xx_count                 = { enabled = true, value = 1 }
-    httpcode_5xx_count                 = { enabled = true, value = 1 }
+    httpcode_target_4xx_count          = { enabled = true, value = 1 }
+    httpcode_target_5xx_count          = { enabled = true, value = 1 }
     httpcode_elb_4xx_count             = { enabled = true, value = 1 }
     httpcode_elb_5xx_count             = { enabled = true, value = 1 }
     target_response_time               = { enabled = true, value = 10 }
@@ -179,10 +179,10 @@ variable "threshold_override" {
     client_tls_negotiation_error_count = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # ConsumedLCUs threshold (unit=Count)
     consumed_lcus = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
-    # HTTPCode_4XX_Count threshold (unit=Count)
-    httpcode_4xx_count = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
-    # HTTPCode_5XX_Count threshold (unit=Count)
-    httpcode_5xx_count = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
+    # HTTPCode_Target_4XX_Count threshold (unit=Count)
+    httpcode_target_4xx_count = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
+    # HTTPCode_Target_5XX_Count threshold (unit=Count)
+    httpcode_target_5xx_count = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # HTTPCode_ELB_4XX_Count threshold (unit=Count)
     httpcode_elb_4xx_count = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # HTTPCode_ELB_5XX_Count threshold (unit=Count)
@@ -320,7 +320,7 @@ variable "threshold_override" {
 
 variable "create_auto_dimensions" {
   type        = bool
-  description = "(Optional) Builds a list of ELBs (ALB/NLB) to automatically set dimensions. If this is true, the dimensions setting will be ignored."
+  description = "(Optional) Builds a list of ALBs to automatically set dimensions. If this is true, the dimensions setting will be ignored."
   default     = false
 }
 

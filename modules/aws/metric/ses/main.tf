@@ -3,9 +3,6 @@
 # Purpose: Provide CloudWatch metric alarms for SES sending quality metrics.
 # Notes: Unified tagging; supports optional dimension filtering for multiple identities.
 #--------------------------------------------------------------
-#--------------------------------------------------------------
-# Locals
-#--------------------------------------------------------------
 data "aws_region" "current" {}
 
 #--------------------------------------------------------------
@@ -14,11 +11,14 @@ data "aws_region" "current" {}
 locals {
   region = coalesce(var.region, data.aws_region.current.region)
 }
+
+#--------------------------------------------------------------
+# Auto-discovery metric filter module
+#--------------------------------------------------------------
 module "helper" {
   source = "../../_internal/metric_helper"
 
   is_enabled = var.is_enabled
-  region     = local.region
 
   base_threshold     = var.threshold
   dimension_key      = "ConfigurationSetName"

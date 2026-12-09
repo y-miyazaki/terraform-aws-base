@@ -26,10 +26,15 @@ slack:
 # jit_access.signing_secret
 #   Signing secret of the same Slack app; used to verify that requests come from Slack.
 #   Get it from api.slack.com -> Your App -> Basic Information -> App Credentials -> Signing Secret.
+# jit_access.workflow_secret
+#   Optional. Shared secret that authenticates Slack Workflow Builder webhook requests (x-workflow-secret header) to /workflow/request.
+#   Generate it with `openssl rand -base64 32` and set the same value in the Workflow Builder webhook step. Omit the key when
+#   jit_access.slack.workflow_enabled is false. The Lambda function reads it at run time from the secret JSON key workflow_secret.
 jit_access:
   bot_token: "xoxb-xxxxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx" # pragma: allowlist secret
   signing_secret: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" # pragma: allowlist secret
-  # version_unencrypted: version of the write-only value of the secret <prefix>/jit-access/slack ({"bot_token": "...", "signing_secret": "..."}),
-  # read by the JIT access Lambda function at run time (SLACK_SECRET_ARN). Increment it after you change jit_access.bot_token or jit_access.signing_secret
-  # and apply (same rules as slack.version_unencrypted).
+  workflow_secret: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=" # pragma: allowlist secret
+  # version_unencrypted: version of the write-only value of the secret <prefix>/jit-access/slack ({"bot_token": "...", "signing_secret": "...", "workflow_secret": "..."}),
+  # read by the JIT access Lambda function at run time (SLACK_SECRET_ARN). Increment it after you change jit_access.bot_token, jit_access.signing_secret
+  # or jit_access.workflow_secret (also when you add or remove the key) and apply (same rules as slack.version_unencrypted).
   version_unencrypted: 1

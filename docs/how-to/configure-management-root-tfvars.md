@@ -191,25 +191,27 @@ jit_access = {
   # bot_token is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
   # signing_secret is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
   user_mappings       = {}
-  workflow_secret     = null  # Set to enable Workflow Builder integration
+  workflow_enabled    = false # true creates /workflow/request; the secret is jit_access.workflow_secret in the SOPS file
 }
 ```
 
 <details markdown>
 <summary>How to get required values</summary>
 
-| Value                        | How to Get                                                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `account_id`                 | AWS Console → Organizations → Accounts                                                                          |
-| `permission_set_name`        | IAM Identity Center → Permission sets → Name (ARN is resolved automatically)                                    |
-| `approvers` (Slack User IDs) | Slack profile → "..." → "Copy member ID"                                                                        |
-| `approver_channel_id`        | Channel details → "Channel ID" at bottom                                                                        |
-| `bot_token`                  | api.slack.com → Your App → OAuth & Permissions                                                                  |
-| `signing_secret`             | api.slack.com → Your App → Basic Information → App Credentials                                                  |
-| Identity Center User ID      | `aws identitystore list-users --identity-store-id <id> --filters AttributePath=UserName,AttributeValue=<email>` |
-| `workflow_secret`            | `openssl rand -base64 32`                                                                                       |
+| Value                                     | How to Get                                                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `account_id`                              | AWS Console → Organizations → Accounts                                                                          |
+| `permission_set_name`                     | IAM Identity Center → Permission sets → Name (ARN is resolved automatically)                                    |
+| `approvers` (Slack User IDs)              | Slack profile → "..." → "Copy member ID"                                                                        |
+| `approver_channel_id`                     | Channel details → "Channel ID" at bottom                                                                        |
+| `bot_token`                               | api.slack.com → Your App → OAuth & Permissions                                                                  |
+| `signing_secret`                          | api.slack.com → Your App → Basic Information → App Credentials                                                  |
+| Identity Center User ID                   | `aws identitystore list-users --identity-store-id <id> --filters AttributePath=UserName,AttributeValue=<email>` |
+| `workflow_secret` (SOPS file, not tfvars) | `openssl rand -base64 32`; set it as `jit_access.workflow_secret` in `sops/root.enc.yaml`                       |
 
 </details>
+
+**Lambda-side change required for `workflow_enabled = true`:** the JIT access Lambda code (another repository) must read `workflow_secret` at run time from the Slack secret JSON (`SLACK_SECRET_ARN`); the former `WORKFLOW_SECRET` environment variable no longer exists. Keep `workflow_enabled = false` until the deployed Lambda build does this.
 
 ### IAM Identity Center
 

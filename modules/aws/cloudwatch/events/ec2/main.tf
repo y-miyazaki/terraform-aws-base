@@ -5,8 +5,8 @@
 #--------------------------------------------------------------
 #--------------------------------------------------------------
 # Provides an EventBridge Rule resource.
-# https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/spot-interruptions.html
-# https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/rebalance-recommendations.html
+# https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html
+# https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/rebalance-recommendations.html
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 

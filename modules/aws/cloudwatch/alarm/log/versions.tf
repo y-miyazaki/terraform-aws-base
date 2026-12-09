@@ -10,10 +10,5 @@ terraform {
       source  = "hashicorp/aws"
       version = ">= 6.0.0, < 7.0.0"
     }
-    external = {
-      # hashicorp/external provider constraint: EOL not published; check before upgrading: https://registry.terraform.io/providers/hashicorp/external/latest
-      source  = "hashicorp/external"
-      version = ">= 2.4.0, < 2.5.0"
-    }
   }
 }

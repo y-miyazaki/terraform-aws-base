@@ -19,7 +19,32 @@ variable "workgroup_name" {
 }
 
 variable "workgroup_configuration" {
-  type        = any
+  type = object({
+    # (Optional) Integer for the upper data usage limit (cutoff) for the amount of bytes a single query in a workgroup is allowed to scan.
+    bytes_scanned_cutoff_per_query = optional(number)
+    # (Optional) Boolean whether the settings for the workgroup override client-side settings.
+    enforce_workgroup_configuration = optional(bool, true)
+    # (Optional) Athena engine version blocks. Maximum 1 entry.
+    engine_version = optional(list(object({
+      selected_engine_version = optional(string)
+    })), [])
+    # (Optional) Boolean whether Amazon CloudWatch metrics are enabled for the workgroup.
+    publish_cloudwatch_metrics_enabled = optional(bool, true)
+    # (Optional) Boolean whether Amazon S3 Requester Pays is enabled for the workgroup.
+    requester_pays_enabled = optional(bool)
+    # (Optional) Query result settings.
+    result_configuration = optional(object({
+      acl_configuration = optional(object({
+        s3_acl_option = string
+      }))
+      encryption_configuration = optional(object({
+        encryption_option = optional(string)
+        kms_key           = optional(string)
+      }), {})
+      expected_bucket_owner = optional(string)
+      output_location       = optional(string)
+    }), {})
+  })
   description = "(Optional) Configuration block with various settings for the workgroup. result_configuration.encryption_configuration accepts encryption_option and kms_key (KMS key ARN, required for SSE_KMS and CSE_KMS)."
   default     = {}
 }

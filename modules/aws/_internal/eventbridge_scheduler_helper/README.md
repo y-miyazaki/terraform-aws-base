@@ -96,9 +96,7 @@ locals {
 
 ## Providers
 
-| Name | Version |
-| ---- | ------- |
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.0.0, < 7.0.0 |
+No providers.
 
 ## Modules
 
@@ -106,9 +104,7 @@ No modules.
 
 ## Resources
 
-| Name | Type |
-| ---- | ---- |
-| [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/region) | data source |
+No resources.
 
 ## Inputs
 
@@ -120,7 +116,6 @@ No modules.
 | <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | (Optional) Master switch to enable/disable the entire module | `bool` | `true` | no |
 | <a name="input_manual_schedules"></a> [manual\_schedules](#input\_manual\_schedules) | (Optional) Manual schedules map (when create\_auto\_schedules = false) | `map(any)` | `{}` | no |
 | <a name="input_primary_key"></a> [primary\_key](#input\_primary\_key) | (Required) The primary key name to use for filtering (e.g., 'instance\_id' for EC2, 'db\_cluster\_identifier' for RDS, 'ecs\_service' for ECS) | `string` | n/a | yes |
-| <a name="input_region"></a> [region](#input\_region) | (Optional) AWS region. Defaults to provider region. | `string` | `null` | no |
 | <a name="input_schedule_expression_start"></a> [schedule\_expression\_start](#input\_schedule\_expression\_start) | (Optional) Default start schedule expression to apply when a schedule omits it | `string` | `null` | no |
 | <a name="input_schedule_expression_stop"></a> [schedule\_expression\_stop](#input\_schedule\_expression\_stop) | (Optional) Default stop schedule expression to apply when a schedule omits it | `string` | `null` | no |
 | <a name="input_source_schedules"></a> [source\_schedules](#input\_source\_schedules) | (Optional) Source schedules map to filter (from caller's data processing logic) | `map(any)` | `{}` | no |
@@ -129,9 +124,6 @@ No modules.
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_debug_manual_schedules_with_defaults"></a> [debug\_manual\_schedules\_with\_defaults](#output\_debug\_manual\_schedules\_with\_defaults) | Debug: manual\_schedules\_with\_defaults |
-| <a name="output_debug_schedule_expression_start"></a> [debug\_schedule\_expression\_start](#output\_debug\_schedule\_expression\_start) | Debug: var.schedule\_expression\_start value |
-| <a name="output_debug_schedule_expression_stop"></a> [debug\_schedule\_expression\_stop](#output\_debug\_schedule\_expression\_stop) | Debug: var.schedule\_expression\_stop value |
 | <a name="output_schedule_count"></a> [schedule\_count](#output\_schedule\_count) | Number of schedules after filtering |
 | <a name="output_schedules"></a> [schedules](#output\_schedules) | Map of schedules for for\_each usage. Key is unique identifier, value contains schedule configuration. |
 | <a name="output_should_use_auto"></a> [should\_use\_auto](#output\_should\_use\_auto) | Whether to use auto-discovered schedules (true) or manual (false) |

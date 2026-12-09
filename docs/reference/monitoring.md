@@ -27,7 +27,7 @@ All monitoring resources are toggled via `is_enabled` flags in `terraform/monito
 | ---------------------- | -------------------------------------- | ------------ |
 | EC2                    | CPU, status checks, disk               | SNS → Slack  |
 | RDS                    | CPU, connections, free storage         | SNS → Slack  |
-| ELB (ALB/NLB)          | 5xx errors, latency, unhealthy targets | SNS → Slack  |
+| ELB (ALB)              | 5xx errors, latency, unhealthy targets | SNS → Slack  |
 | Lambda                 | Errors, duration, throttles            | SNS → Slack  |
 | NAT Gateway            | Bandwidth, packets, errors             | SNS → Slack  |
 | ElastiCache            | CPU, memory, connections               | SNS → Slack  |

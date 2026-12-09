@@ -1,10 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/security/config/ssm_automation
 # Purpose: IAM role and policy for SSM Automation remediation runbooks used by Config remediation configurations (e.g., S3 public access block, SG SSH restriction, CloudFront HTTPS enforcement).
-# Notes: Statements split per service with resources scoped to the account where the API supports it; tags standardized via locals.
-#--------------------------------------------------------------
-#--------------------------------------------------------------
-# Provides an IAM role.
+# Notes: Statements split per service with resources scoped to the account where the API supports it.
 #--------------------------------------------------------------
 data "aws_caller_identity" "current" {}
 
@@ -21,6 +18,9 @@ locals {
   ]
 }
 
+#--------------------------------------------------------------
+# Provides an IAM role.
+#--------------------------------------------------------------
 resource "aws_iam_role" "this" {
   count = var.is_enabled ? 1 : 0
 

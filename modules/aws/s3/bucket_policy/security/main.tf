@@ -14,7 +14,7 @@ locals {
 
 #--------------------------------------------------------------
 # Generates an IAM policy document in JSON format for use with resources that expect policy documents such as aws_iam_policy.
-# Policy for CloudTrail and Config.
+# Policy enforcing HTTPS-only access (denies insecure transport) and TLS 1.2+.
 #--------------------------------------------------------------
 data "aws_iam_policy_document" "this" {
   version = "2012-10-17"

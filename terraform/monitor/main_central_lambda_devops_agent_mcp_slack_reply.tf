@@ -71,8 +71,7 @@ module "aws_lambda_devops_agent_mcp_slack_reply" {
     }
   } : {})
   publish = false
-  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
-  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  # Lambda runtime provided.al2023: EOL 2029-06-30 (block create 2029-07-31 / block update 2029-08-31); check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime      = "provided.al2023"
   tags         = var.tags
   timeout      = var.devops_agent.primary.mcp_slack_reply.timeout

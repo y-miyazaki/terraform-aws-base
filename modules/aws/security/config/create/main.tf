@@ -13,7 +13,6 @@ locals {
   region        = coalesce(var.region, data.aws_region.current.region)
   is_s3_enabled = var.is_enabled && var.is_s3_enabled
   bucket_id     = local.is_s3_enabled ? module.s3.s3_bucket_id : try(var.aws_s3_bucket_existing.bucket_id, null)
-  #   bucket_arn    = local.is_s3_enabled ? module.s3[0].s3_bucket_arn : try(var.aws_s3_bucket_existing.bucket_arn, null)
 }
 
 #--------------------------------------------------------------
@@ -54,7 +53,7 @@ resource "aws_iam_role" "config" {
 resource "aws_iam_role_policy_attachment" "config" {
   count = var.is_enabled ? 1 : 0
 
-  # https://docs.aws.amazon.com/ja_jp/config/latest/developerguide/security-iam-awsmanpol.html
+  # https://docs.aws.amazon.com/config/latest/developerguide/security-iam-awsmanpol.html
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWS_ConfigRole"
   role       = aws_iam_role.config[0].name
 }
@@ -78,9 +77,7 @@ resource "aws_config_configuration_recorder" "this" {
     }
   }
 
-  depends_on = [
-    aws_iam_role.config
-  ]
+  depends_on = [aws_iam_role_policy_attachment.config]
 }
 
 #--------------------------------------------------------------
@@ -170,14 +167,11 @@ resource "aws_config_delivery_channel" "this" {
 resource "aws_config_configuration_recorder_status" "this" {
   count = var.is_enabled ? 1 : 0
 
-  is_enabled = var.aws_config_configuration_recorder_status.is_enabled
   region     = local.region
+  is_enabled = var.aws_config_configuration_recorder_status.is_enabled
   name       = aws_config_configuration_recorder.this[0].name
 
-  depends_on = [
-    aws_config_delivery_channel.this,
-    aws_config_configuration_recorder.this
-  ]
+  depends_on = [aws_config_delivery_channel.this]
 }
 
 #--------------------------------------------------------------
@@ -229,8 +223,4 @@ resource "aws_cloudwatch_event_target" "this" {
     maximum_event_age_in_seconds = var.retry_policy.maximum_event_age_in_seconds
     maximum_retry_attempts       = var.retry_policy.maximum_retry_attempts
   }
-
-  depends_on = [
-    aws_cloudwatch_event_rule.this
-  ]
 }

@@ -26,7 +26,7 @@ module "helper" {
   exclude_list       = var.auto_dimensions_exclude_list
   include_list       = var.auto_dimensions_include_list
   manual_dimensions  = var.dimensions
-  source_list        = data.aws_instances.this.ids
+  source_list        = try(data.aws_instances.this[0].ids, [])
   threshold_override = var.threshold_override
 }
 

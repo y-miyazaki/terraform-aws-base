@@ -22,7 +22,7 @@ data "aws_iam_policy_document" "this" {
     effect = "Allow"
     principals {
       type = "AWS"
-      # https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/classic/enable-access-logs.html
+      # https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/enable-access-logs.html
       identifiers = ["arn:aws:iam::${var.elb_account_id}:root"]
     }
     actions = [

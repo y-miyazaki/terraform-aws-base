@@ -37,7 +37,7 @@ variable "threshold" {
     invocations = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # IteratorAge threshold (unit=Milliseconds)
     iterator_age = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
-    # OffsetLag threshold (unit=Milliseconds)
+    # OffsetLag threshold (unit=Count)
     offset_lag = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # PostRuntimeExtensionsDuration threshold (unit=Milliseconds)
     post_runtime_extensions_duration = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
@@ -47,7 +47,7 @@ variable "threshold" {
     provisioned_concurrency_invocations = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # ProvisionedConcurrencySpilloverInvocations threshold (unit=Count)
     provisioned_concurrency_spillover_invocations = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
-    # ProvisionedConcurrencyUtilization threshold (unit=Percent)
+    # ProvisionedConcurrencyUtilization threshold (unit=ratio 0-1, e.g. 0.8 = 80%)
     provisioned_concurrency_utilization = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # RecursiveInvocationsDropped threshold (unit=Count)
     recursive_invocations_dropped = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
@@ -74,7 +74,7 @@ variable "threshold" {
     provisioned_concurrent_executions             = { enabled = false, value = 500 }
     provisioned_concurrency_invocations           = { enabled = false, value = 10000 }
     provisioned_concurrency_spillover_invocations = { enabled = false, value = 100 }
-    provisioned_concurrency_utilization           = { enabled = false, value = 80 }
+    provisioned_concurrency_utilization           = { enabled = false, value = 0.8 }
     recursive_invocations_dropped                 = { enabled = true, value = 1 }
     throttles                                     = { enabled = true, value = 10 }
     unreserved_concurrent_executions              = { enabled = false, value = 800 }
@@ -105,7 +105,7 @@ variable "threshold_override" {
     invocations = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # IteratorAge threshold (unit=Milliseconds)
     iterator_age = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
-    # OffsetLag threshold (unit=Milliseconds)
+    # OffsetLag threshold (unit=Count)
     offset_lag = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # PostRuntimeExtensionsDuration threshold (unit=Milliseconds)
     post_runtime_extensions_duration = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
@@ -115,7 +115,7 @@ variable "threshold_override" {
     provisioned_concurrency_invocations = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # ProvisionedConcurrencySpilloverInvocations threshold (unit=Count)
     provisioned_concurrency_spillover_invocations = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
-    # ProvisionedConcurrencyUtilization threshold (unit=Percent)
+    # ProvisionedConcurrencyUtilization threshold (unit=ratio 0-1, e.g. 0.8 = 80%)
     provisioned_concurrency_utilization = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # RecursiveInvocationsDropped threshold (unit=Count)
     recursive_invocations_dropped = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))

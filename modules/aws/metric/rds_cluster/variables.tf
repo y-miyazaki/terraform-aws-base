@@ -50,7 +50,7 @@ variable "threshold" {
     database_connections = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # Deadlocks threshold (unit=Count/Seconds)
     deadlocks = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
-    # DeleteLatency threshold (unit=Count)
+    # DeleteLatency threshold (unit=Milliseconds)
     delete_latency = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # DiskQueueDepth threshold (unit=Count)
     disk_queue_depth = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
@@ -86,7 +86,7 @@ variable "threshold" {
     cpu_utilization             = { enabled = true, value = 80 }
     database_connections        = { enabled = true, value = 100 }
     deadlocks                   = { enabled = true, value = 1 }
-    delete_latency              = { enabled = true, value = 10 }
+    delete_latency              = { enabled = true, value = 10000 }
     disk_queue_depth            = { enabled = true, value = 64 }
     engine_uptime               = { enabled = true, value = 86400 }
     free_local_storage          = { enabled = true, value = 1073741824 } # 1GB
@@ -118,7 +118,7 @@ variable "threshold_override" {
     database_connections = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # Deadlocks threshold (unit=Count/Seconds)
     deadlocks = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
-    # DeleteLatency threshold (unit=Count)
+    # DeleteLatency threshold (unit=Milliseconds)
     delete_latency = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # DiskQueueDepth threshold (unit=Count)
     disk_queue_depth = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))

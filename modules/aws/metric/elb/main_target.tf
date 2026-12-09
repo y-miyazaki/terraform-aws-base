@@ -10,18 +10,18 @@
 resource "aws_cloudwatch_metric_alarm" "httpcode_target_4xx_count" {
   for_each = {
     for k, v in local.list : k => v
-    if var.is_enabled && local.effective_thresholds[k].httpcode_4xx_count.enabled
+    if var.is_enabled && local.effective_thresholds[k].httpcode_target_4xx_count.enabled
   }
 
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = var.alarm_actions
-  alarm_description         = "This is an alarm to check for <${local.url}|ALB httpcode target 4xx count>(>= ${local.effective_thresholds[each.key].httpcode_4xx_count.value})."
+  alarm_description         = "This is an alarm to check for <${local.url}|ALB httpcode target 4xx count>(>= ${local.effective_thresholds[each.key].httpcode_target_4xx_count.value})."
   alarm_name                = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-target-4xx-count"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
-  datapoints_to_alarm       = local.effective_thresholds[each.key].httpcode_4xx_count.datapoints_to_alarm
+  datapoints_to_alarm       = local.effective_thresholds[each.key].httpcode_target_4xx_count.datapoints_to_alarm
   dimensions                = each.value.dimensions
-  evaluation_periods        = local.effective_thresholds[each.key].httpcode_4xx_count.evaluation_periods
+  evaluation_periods        = local.effective_thresholds[each.key].httpcode_target_4xx_count.evaluation_periods
   insufficient_data_actions = var.insufficient_data_actions
   metric_name               = "HTTPCode_Target_4XX_Count"
   namespace                 = "AWS/ApplicationELB"
@@ -29,7 +29,7 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_target_4xx_count" {
   period                    = var.period
   statistic                 = "Sum"
   tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-target-4xx-count" })
-  threshold                 = local.effective_thresholds[each.key].httpcode_4xx_count.value
+  threshold                 = local.effective_thresholds[each.key].httpcode_target_4xx_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
 }
@@ -41,18 +41,18 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_target_4xx_count" {
 resource "aws_cloudwatch_metric_alarm" "httpcode_target_5xx_count" {
   for_each = {
     for k, v in local.list : k => v
-    if var.is_enabled && local.effective_thresholds[k].httpcode_5xx_count.enabled
+    if var.is_enabled && local.effective_thresholds[k].httpcode_target_5xx_count.enabled
   }
 
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = var.alarm_actions
-  alarm_description         = "This is an alarm to check for <${local.url}|ALB httpcode target 5xx count>(>= ${local.effective_thresholds[each.key].httpcode_5xx_count.value})."
+  alarm_description         = "This is an alarm to check for <${local.url}|ALB httpcode target 5xx count>(>= ${local.effective_thresholds[each.key].httpcode_target_5xx_count.value})."
   alarm_name                = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-target-5xx-count"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
-  datapoints_to_alarm       = local.effective_thresholds[each.key].httpcode_5xx_count.datapoints_to_alarm
+  datapoints_to_alarm       = local.effective_thresholds[each.key].httpcode_target_5xx_count.datapoints_to_alarm
   dimensions                = each.value.dimensions
-  evaluation_periods        = local.effective_thresholds[each.key].httpcode_5xx_count.evaluation_periods
+  evaluation_periods        = local.effective_thresholds[each.key].httpcode_target_5xx_count.evaluation_periods
   insufficient_data_actions = var.insufficient_data_actions
   metric_name               = "HTTPCode_Target_5XX_Count"
   namespace                 = "AWS/ApplicationELB"
@@ -60,7 +60,7 @@ resource "aws_cloudwatch_metric_alarm" "httpcode_target_5xx_count" {
   period                    = var.period
   statistic                 = "Sum"
   tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-alb-${each.value.name}-httpcode-target-5xx-count" })
-  threshold                 = local.effective_thresholds[each.key].httpcode_5xx_count.value
+  threshold                 = local.effective_thresholds[each.key].httpcode_target_5xx_count.value
   treat_missing_data        = "notBreaching"
   unit                      = "Count"
 }

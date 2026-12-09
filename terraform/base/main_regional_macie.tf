@@ -20,4 +20,5 @@ module "aws_security_macie" {
   finding_publishing_frequency = var.security_macie.finding_publishing_frequency
   findings_filters             = var.security_macie.findings_filters
   status                       = var.security_macie.status
+  tags                         = var.tags
 }

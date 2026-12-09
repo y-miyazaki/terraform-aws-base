@@ -36,6 +36,7 @@ resource "aws_iam_user" "this" {
   force_destroy = false
   name          = each.key
   path          = "/"
+  tags          = merge(var.tags, { Name = each.key })
 }
 
 #--------------------------------------------------------------
@@ -235,7 +236,7 @@ resource "aws_iam_group_policy_attachment" "mfa" {
   }
 
   group      = each.value.group
-  policy_arn = var.is_enabled ? aws_iam_policy.this[0].arn : null
+  policy_arn = aws_iam_policy.this[0].arn
 
   depends_on = [
     aws_iam_group.this,

@@ -3,9 +3,6 @@
 # Purpose: Provide CloudWatch metric alarms for ECS cluster/container utilization (CPU, Memory, Network, Storage) via Container Insights.
 # Notes: Supports optional dimension-based filtering (cluster/service/task family); unified tagging applied. Network metrics require awsvpc or bridge network mode.
 #--------------------------------------------------------------
-#--------------------------------------------------------------
-# Locals
-#--------------------------------------------------------------
 data "aws_region" "current" {}
 
 #--------------------------------------------------------------
@@ -14,11 +11,14 @@ data "aws_region" "current" {}
 locals {
   region = coalesce(var.region, data.aws_region.current.region)
 }
+
+#--------------------------------------------------------------
+# Auto-discovery metric filter module
+#--------------------------------------------------------------
 module "helper" {
   source = "../../_internal/metric_helper"
 
   is_enabled = var.is_enabled
-  region     = local.region
 
   base_threshold     = var.threshold
   dimension_key      = "TaskDefinitionFamily"
@@ -27,7 +27,7 @@ module "helper" {
 }
 
 locals {
-  url = "https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/monitoring/Container-Insights-metrics-ECS.html"
+  url = "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Container-Insights-metrics-ECS.html"
 
   is_dimensions = length(var.dimensions) > 0
   # Without dimensions, a single alarm set is created under the reserved "default" key (do not use "default" as a real dimension value).
@@ -67,7 +67,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_utilization" {
     id          = "e1"
     expression  = "m2 / m1 * 100"
     label       = "CPU Utilization (%)"
-    return_data = "true"
+    return_data = true
   }
   metric_query {
     id = "m1"
@@ -119,7 +119,7 @@ resource "aws_cloudwatch_metric_alarm" "memory_utilization" {
     id          = "e1"
     expression  = "m2 / m1 * 100"
     label       = "Memory Utilization (%)"
-    return_data = "true"
+    return_data = true
   }
   metric_query {
     id = "m1"

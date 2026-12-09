@@ -22,7 +22,7 @@ module "jit_access" {
     approver_channel_id = var.jit_access.slack.approver_channel_id
     secret_arn          = module.secretsmanager_jit_access_slack[0].secret_arn
     user_mappings       = var.jit_access.slack.user_mappings
-    workflow_secret     = var.jit_access.slack.workflow_secret
+    workflow_enabled    = var.jit_access.slack.workflow_enabled
   }
   tags            = var.tags
   timezone        = var.jit_access.timezone

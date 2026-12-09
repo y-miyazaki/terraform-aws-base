@@ -133,7 +133,7 @@ For detailed descriptions, see [Features: Monitor](https://y-miyazaki.github.io/
 | EC2                    | CPU, status checks, disk                     | [Docs](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html)                         |
 | ECS Container Insights | CPU, memory, running tasks                   | [Docs](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html)                            |
 | ElastiCache            | CPU, memory, connections                     | [Docs](https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/CacheMetrics.html)                                    |
-| ELB (ALB/NLB)          | 5xx errors, latency, unhealthy targets       | [Docs](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html)        |
+| ELB (ALB)              | 5xx errors, latency, unhealthy targets       | [Docs](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html)        |
 | EventBridge Scheduler  | Invocations, failures, throttles             | [Docs](https://docs.aws.amazon.com/scheduler/latest/UserGuide/monitoring-overview.html)                                  |
 | Lambda                 | Errors, duration, throttles                  | [Docs](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html)                                             |
 | NAT Gateway            | Bandwidth, packets, errors                   | [Docs](https://docs.aws.amazon.com/vpc/latest/userguide/metrics-dimensions-nat-gateway.html)                             |

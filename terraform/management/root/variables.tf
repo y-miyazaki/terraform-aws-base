@@ -272,11 +272,11 @@ variable "jit_access" {
     slack = object({
       # Slack channel ID for approval notifications.
       approver_channel_id = string
-      # The Slack bot token and the signing secret are not variables; they are read from sops/root.enc.yaml (jit_access.bot_token, jit_access.signing_secret).
+      # The Slack bot token, the signing secret and the Workflow Builder shared secret are not variables; they are read from sops/root.enc.yaml (jit_access.bot_token, jit_access.signing_secret, jit_access.workflow_secret).
       # Slack User ID → Identity Center User ID mapping for users whose Slack email doesn't match Identity Center UserName.
       user_mappings = optional(map(string), {})
-      # Shared secret for Slack Workflow Builder webhook authentication. Set null to disable.
-      workflow_secret = optional(string)
+      # Whether to create the /workflow/request endpoint for Slack Workflow Builder webhooks. Requires jit_access.workflow_secret in sops/root.enc.yaml and a Lambda build that reads it from the secret.
+      workflow_enabled = optional(bool, false)
     })
     # Map of JIT access profiles.
     profiles = map(object({

@@ -63,8 +63,8 @@ module "lambda_function_cloudwatch_event_ec2" {
   description                                 = "This program sends the result of EC2 to Slack."
   environment_variables = merge({
     LOGGER_FORMATTER = "json"
-    LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
+    LOGGER_OUT       = "stdout"
     # Override SLACK_* with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.cloudwatch_event_ec2.channel_id, null), var.slack.channel_id)
   }, local.slack_secret_environment["primary"], var.cloudwatch_event_ec2.aws_lambda_function.environment)
@@ -82,8 +82,7 @@ module "lambda_function_cloudwatch_event_ec2" {
   maximum_retry_attempts       = 2
   memory_size                  = 128
   publish                      = false
-  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
-  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  # Lambda runtime provided.al2023: EOL 2029-06-30 (block create 2029-07-31 / block update 2029-08-31); check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "provided.al2023"
   tags                   = var.tags
   timeout                = 300

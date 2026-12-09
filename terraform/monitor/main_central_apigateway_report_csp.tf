@@ -30,8 +30,8 @@ module "aws_api_gateway_report_csp" {
   }
   lambda_function_environment = merge({
     LOGGER_FORMATTER = "json"
-    LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
+    LOGGER_OUT       = "stdout"
     # Override SLACK_* with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.apigateway_report_csp.channel_id, null), var.slack.channel_id)
   }, local.slack_secret_environment["primary"])

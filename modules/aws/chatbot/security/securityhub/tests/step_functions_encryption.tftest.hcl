@@ -86,3 +86,16 @@ run "no_kms_statement_without_key" {
     error_message = "No KMS statement expected when no CMK is set"
   }
 }
+
+run "no_resources_when_disabled" {
+  command = plan
+
+  variables {
+    is_enabled = false
+  }
+
+  assert {
+    condition     = length(aws_sns_topic.this) == 0 && length(aws_iam_role.eventbridge) == 0 && length(data.aws_iam_policy_document.sns_topic) == 0 && length(data.aws_iam_policy_document.eventbridge) == 0
+    error_message = "No resource or data source referencing disabled resources may be evaluated when is_enabled is false"
+  }
+}

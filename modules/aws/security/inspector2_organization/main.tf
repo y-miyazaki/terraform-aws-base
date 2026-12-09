@@ -60,6 +60,7 @@ resource "aws_inspector2_enabler" "this" {
     aws_inspector2_member_association.this,
   ]
 }
+
 #--------------------------------------------------------------
 # Organization-level configuration for Inspector2 auto-enabling new accounts
 # - Configure which resource scanning types will automatically be turned on

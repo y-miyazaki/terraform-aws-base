@@ -58,6 +58,8 @@ cd /workspace/nodejs/s3_notification_s3_object_created_for_athena
 npm test
 ```
 
+`npm test` runs the `node:test` suite (`test/move-objects.test.mjs`, mock S3 client) and then `test-local.js` (sample event). A failed copy or delete makes the handler throw so the asynchronous invocation is retried; `NoSuchKey` on copy (object already moved by an earlier attempt) is not an error.
+
 ## Packaging
 
 Terraform builds the deployment zips in `terraform/monitor`; you do not commit them.

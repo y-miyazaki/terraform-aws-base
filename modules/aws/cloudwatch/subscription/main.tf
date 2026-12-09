@@ -28,6 +28,11 @@ resource "aws_iam_role" "this" {
           Service = "logs.${local.region}.amazonaws.com"
         }
         Action = "sts:AssumeRole"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = var.account_id
+          }
+        }
       }
     ]
   })

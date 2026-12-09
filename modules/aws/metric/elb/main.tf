@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/metric/elb
-# Purpose: Provide CloudWatch metric alarms for Elastic Load Balancers (ALB/NLB) with optional auto-discovery.
-# Notes: Unified tagging; thresholds configurable; auto discovery filters via include/exclude lists; supports both ALB and NLB.
+# Purpose: Provide CloudWatch metric alarms for Application Load Balancers (ALB) with optional auto-discovery.
+# Notes: Unified tagging; thresholds configurable; auto discovery filters via include/exclude lists; ALB only (AWS/ApplicationELB namespace).
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 
@@ -26,7 +26,7 @@ module "helper" {
   exclude_list       = var.auto_dimensions_exclude_list
   include_list       = var.auto_dimensions_include_list
   manual_dimensions  = var.dimensions
-  source_list        = data.aws_lbs.this.arns
+  source_list        = local.alb_dimension_values
   threshold_override = var.threshold_override
 }
 
@@ -34,7 +34,13 @@ module "helper" {
 # Locals
 #--------------------------------------------------------------
 locals {
-  url = "https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html"
+  url = "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html"
+
+  # CloudWatch LoadBalancer dimension value ("app/<name>/<id>") derived from the ALB ARN. NLB/GWLB use other namespaces and are excluded.
+  alb_dimension_values = [
+    for arn in try(data.aws_lbs.this[0].arns, []) : split(":loadbalancer/", arn)[1]
+    if strcontains(arn, ":loadbalancer/app/")
+  ]
 
   # Use filtered results from helper module
   list                 = module.helper.list

@@ -24,7 +24,7 @@ variables {
   region               = "ap-northeast-1"
   slack = {
     approver_channel_id = "C0000000000"
-    secret_arn          = "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:dummy-AbCdEf"
+    secret_arn          = "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:dummy-AbCdEf" # pragma: allowlist secret (dummy ARN)
     user_mappings       = {}
   }
 }
@@ -116,5 +116,31 @@ run "lambda_logs_scoped_to_function_log_group" {
       if s.sid == "CloudWatchLogs" && !contains(s.resources, "arn:aws:logs:*:*:*")
     ]) == 1
     error_message = "Lambda role must not use a wildcard log resource"
+  }
+}
+
+run "workflow_endpoint_is_disabled_by_default" {
+  command = plan
+
+  assert {
+    condition     = length(aws_api_gateway_resource.workflow) == 0
+    error_message = "/workflow resources must not be created unless slack.workflow_enabled is true."
+  }
+}
+
+run "workflow_endpoint_is_created_when_enabled" {
+  command = plan
+
+  variables {
+    slack = {
+      approver_channel_id = "C0000000000"
+      secret_arn          = "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:dummy-AbCdEf" # pragma: allowlist secret (dummy ARN)
+      workflow_enabled    = true
+    }
+  }
+
+  assert {
+    condition     = length(aws_api_gateway_resource.workflow) == 1 && length(aws_api_gateway_method.workflow_request) == 1
+    error_message = "/workflow/request must be created when slack.workflow_enabled is true."
   }
 }

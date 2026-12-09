@@ -15,7 +15,7 @@ The project is structured to manage multiple environments and components, includ
   - **Root (`terraform/management/root/`)**
     Manages root-level resources such as budgets, Lambda functions, CloudTrail, and organizational policies.
 - **Monitoring and Metrics (`terraform/monitor/`)**  
-  Provides comprehensive monitoring solutions, including CloudWatch metrics and logs for various AWS services (e.g., EC2, RDS, Lambda, ELB (ALB/NLB), API Gateway, CloudFront, SES, SQS), Athena for query-based analytics, Synthetics Canary for endpoint monitoring, and EventBridge for event-driven automation.
+  Provides comprehensive monitoring solutions, including CloudWatch metrics and logs for various AWS services (e.g., EC2, RDS, Lambda, ELB (ALB), API Gateway, CloudFront, SES, SQS), Athena for query-based analytics, Synthetics Canary for endpoint monitoring, and EventBridge for event-driven automation.
 
 ## Requirements
 

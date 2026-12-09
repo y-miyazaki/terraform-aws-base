@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/security/config/rule/s3
 # Purpose: AWS Config managed rules and remediation configurations enforcing S3 security posture (public access blocks, encryption, SSL-only, versioning) and CloudTrail data events.
-# Notes: Multiple remediation configurations leverage SSM Automation runbooks; future enhancement: parameterize rule selection and remediation toggles; verify description accuracy for versioning rule text.
+# Notes: Multiple remediation configurations leverage SSM Automation runbooks; future enhancement: parameterize rule selection and remediation toggles.
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 
@@ -429,7 +429,7 @@ resource "aws_config_config_rule" "s3_bucket_versioning_enabled" {
   count = var.is_enabled ? 1 : 0
 
   region      = local.region
-  description = "Checks that none of the specified applications are installed on the instance. Optionally, specify the version. Newer versions will not be blacklisted. Optionally, specify the platform to apply the rule only to instances running that platform."
+  description = "Checks whether versioning is enabled for your S3 buckets. Optionally, the rule checks if MFA delete is enabled for your S3 buckets."
   name        = "${local.name_prefix}s3-bucket-versioning-enabled"
   tags        = merge(var.tags, { Name = "${local.name_prefix}s3-bucket-versioning-enabled" })
 

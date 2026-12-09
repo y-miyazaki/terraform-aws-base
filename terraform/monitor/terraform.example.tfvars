@@ -681,6 +681,20 @@ metric_log_waf = {
   # check CloudWatch Group name list command.
   # ex) aws logs describe-log-groups --log-group-name-prefix aws-waf | jq -r '.logGroups[] | .logGroupName = "\"" + .logGroupName + "\"," | .logGroupName'
   log_group_names = []
+  # (Optional) Override settings for specific log groups. Key is the exact log group name.
+  # Each log group can override enabled / pattern / threshold / evaluation_periods / datapoints_to_alarm / period (all optional; unspecified values fall back to aws_cloudwatch_log_metric_filter and aws_cloudwatch_metric_alarm).
+  # enabled = false creates neither the metric filter nor the alarm for that log group. pattern replaces the whole filter pattern, so copy the common pattern and add the exclusions.
+  # log_group_override = {
+  #   "aws-waf-logs-example" = {
+  #     enabled             = false
+  #     pattern             = "?ERROR"
+  #     threshold           = 5
+  #     evaluation_periods  = 1
+  #     datapoints_to_alarm = 1
+  #     period              = 60
+  #   }
+  # }
+  log_group_override = {}
   aws_cloudwatch_log_metric_filter = {
     name = "waf-logs-error"
     # CUSTOMIZE: need to change pattern for application log.
@@ -737,6 +751,20 @@ metric_log_waf_us_east_1 = {
   # check CloudWatch Group name list command.
   # ex) aws logs describe-log-groups --log-group-name-prefix aws-waf | jq -r '.logGroups[] | .logGroupName = "\"" + .logGroupName + "\"," | .logGroupName'
   log_group_names = []
+  # (Optional) Override settings for specific log groups. Key is the exact log group name.
+  # Each log group can override enabled / pattern / threshold / evaluation_periods / datapoints_to_alarm / period (all optional; unspecified values fall back to aws_cloudwatch_log_metric_filter and aws_cloudwatch_metric_alarm).
+  # enabled = false creates neither the metric filter nor the alarm for that log group. pattern replaces the whole filter pattern, so copy the common pattern and add the exclusions.
+  # log_group_override = {
+  #   "aws-waf-logs-example" = {
+  #     enabled             = false
+  #     pattern             = "?ERROR"
+  #     threshold           = 5
+  #     evaluation_periods  = 1
+  #     datapoints_to_alarm = 1
+  #     period              = 60
+  #   }
+  # }
+  log_group_override = {}
   aws_cloudwatch_log_metric_filter = {
     name = "waf-logs-error"
     # CUSTOMIZE: need to change pattern for application log.
@@ -788,6 +816,20 @@ metric_log_mysql_slowquery = {
     #    "/aws/rds/cluster/example-db/slowquery",
   ]
 
+  # (Optional) Override settings for specific log groups. Key is the exact log group name.
+  # Each log group can override enabled / pattern / threshold / evaluation_periods / datapoints_to_alarm / period (all optional; unspecified values fall back to aws_cloudwatch_log_metric_filter and aws_cloudwatch_metric_alarm).
+  # enabled = false creates neither the metric filter nor the alarm for that log group. pattern replaces the whole filter pattern, so copy the common pattern and add the exclusions.
+  # log_group_override = {
+  #   "/aws/rds/cluster/example-db/slowquery" = {
+  #     enabled             = false
+  #     pattern             = "?ERROR"
+  #     threshold           = 5
+  #     evaluation_periods  = 1
+  #     datapoints_to_alarm = 1
+  #     period              = 60
+  #   }
+  # }
+  log_group_override = {}
   aws_cloudwatch_log_metric_filter = {
     name = "mysql-slowquery-logs-error"
     # CUSTOMIZE: need to change pattern for postgresql log.
@@ -838,6 +880,20 @@ metric_log_postgresql = {
     # "/aws/rds/cluster/example-db/postgresql"
   ]
 
+  # (Optional) Override settings for specific log groups. Key is the exact log group name.
+  # Each log group can override enabled / pattern / threshold / evaluation_periods / datapoints_to_alarm / period (all optional; unspecified values fall back to aws_cloudwatch_log_metric_filter and aws_cloudwatch_metric_alarm).
+  # enabled = false creates neither the metric filter nor the alarm for that log group. pattern replaces the whole filter pattern, so copy the common pattern and add the exclusions.
+  # log_group_override = {
+  #   "/aws/rds/cluster/example-db/postgresql" = {
+  #     enabled             = false
+  #     pattern             = "?ERROR"
+  #     threshold           = 5
+  #     evaluation_periods  = 1
+  #     datapoints_to_alarm = 1
+  #     period              = 60
+  #   }
+  # }
+  log_group_override = {}
   aws_cloudwatch_log_metric_filter = {
     name = "postgresql-logs-error"
     # CUSTOMIZE: need to change pattern for postgresql log.
@@ -899,6 +955,20 @@ metric_log_postgresql_slowquery = {
     # "/aws/rds/cluster/example-db/postgresql"
   ]
 
+  # (Optional) Override settings for specific log groups. Key is the exact log group name.
+  # Each log group can override enabled / pattern / threshold / evaluation_periods / datapoints_to_alarm / period (all optional; unspecified values fall back to aws_cloudwatch_log_metric_filter and aws_cloudwatch_metric_alarm).
+  # enabled = false creates neither the metric filter nor the alarm for that log group. pattern replaces the whole filter pattern, so copy the common pattern and add the exclusions.
+  # log_group_override = {
+  #   "/aws/rds/cluster/example-db/postgresql" = {
+  #     enabled             = false
+  #     pattern             = "?ERROR"
+  #     threshold           = 5
+  #     evaluation_periods  = 1
+  #     datapoints_to_alarm = 1
+  #     period              = 60
+  #   }
+  # }
+  log_group_override = {}
   aws_cloudwatch_log_metric_filter = {
     name = "postgresql-slowquery-logs-error"
     # CUSTOMIZE: need to change pattern for postgresql slow query filter.
@@ -974,9 +1044,9 @@ metric_resource_api_gateway = {
   # CUSTOMIZE: need to set threshold for API Gateway.
   threshold = {
     # (Required) 4XXerror threshold (unit=%)
-    error4XX = { enabled = false, value = 20 }
+    error_4xx = { enabled = false, value = 20 }
     # (Required) 5XXerror threshold (unit=%)
-    error5XX = { enabled = true, value = 1 }
+    error_5xx = { enabled = true, value = 1 }
     # (Required) IntegrationLatency threshold (unit=Milliseconds)
     integration_latency = { enabled = false, value = 10000 }
     # (Required) Latency threshold (unit=Milliseconds)
@@ -1360,7 +1430,7 @@ metric_resource_elasticache = {
 }
 
 #--------------------------------------------------------------
-# Metrics:ELB (ALB/NLB)
+# Metrics:ELB (ALB)
 # Metrics are data about the performance of your systems. By default,
 # many services provide free metrics for resources (such as Amazon EC2 instances,
 # Amazon EBS volumes, and Amazon RDS DB instances).
@@ -1372,7 +1442,7 @@ metric_resource_elasticache = {
 # https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html
 #--------------------------------------------------------------
 metric_resource_elb = {
-  # CUSTOMIZE: need to set is_enabled for Metric of ELB (ALB/NLB).
+  # CUSTOMIZE: need to set is_enabled for Metric of ELB (ALB).
   is_enabled = false
   # CUSTOMIZE: need to set period for ELB.
   period = 1800
@@ -1384,10 +1454,10 @@ metric_resource_elb = {
     client_tls_negotiation_error_count = { enabled = true, value = 10 }
     # (Required) ConsumedLCUs threshold (unit=Count)
     consumed_lcus = { enabled = true, value = 5 }
-    # (Required) HTTPCode_4XX_Count	threshold (unit=Count)
-    httpcode_4xx_count = { enabled = true, value = 1 }
-    # (Required) HTTPCode_5XX_Count	threshold (unit=Count)
-    httpcode_5xx_count = { enabled = true, value = 1 }
+    # (Required) HTTPCode_Target_4XX_Count threshold (unit=Count)
+    httpcode_target_4xx_count = { enabled = true, value = 1 }
+    # (Required) HTTPCode_Target_5XX_Count threshold (unit=Count)
+    httpcode_target_5xx_count = { enabled = true, value = 1 }
     # (Required) HTTPCode_ELB_4XX_Count	threshold (unit=Count)
     httpcode_elb_4xx_count = { enabled = true, value = 1 }
     # (Required) HTTPCode_ELB_5XX_Count	threshold (unit=Count)
@@ -1541,7 +1611,7 @@ metric_resource_lambda = {
     invocations = { enabled = true, value = 100000 }
     # (Required) IteratorAge threshold (unit=Milliseconds)
     iterator_age = { enabled = true, value = 60000 }
-    # (Optional) OffsetLag threshold (unit=Milliseconds)
+    # (Optional) OffsetLag threshold (unit=Count)
     offset_lag = { enabled = false, value = 100000 }
     # (Optional) PostRuntimeExtensionsDuration threshold (unit=Milliseconds)
     post_runtime_extensions_duration = { enabled = false, value = 5000 }
@@ -1551,8 +1621,8 @@ metric_resource_lambda = {
     provisioned_concurrency_invocations = { enabled = false, value = 10000 }
     # (Optional) ProvisionedConcurrencySpilloverInvocations threshold (unit=Count)
     provisioned_concurrency_spillover_invocations = { enabled = false, value = 100 }
-    # (Optional) ProvisionedConcurrencyUtilization threshold (unit=Percent)
-    provisioned_concurrency_utilization = { enabled = false, value = 80 }
+    # (Optional) ProvisionedConcurrencyUtilization threshold (unit=ratio 0-1, e.g. 0.8 = 80%)
+    provisioned_concurrency_utilization = { enabled = false, value = 0.8 }
     # (Required) RecursiveInvocationsDropped threshold (unit=Count)
     recursive_invocations_dropped = { enabled = true, value = 1 }
     # (Required) Throttles threshold (unit=Count)
@@ -1646,9 +1716,9 @@ metric_resource_nat_gateway = {
     connection_attempt_count = { enabled = true, value = 10000 }
     # (Required) ConnectionEstablishedCount threshold (unit=Count)
     connection_established_count = { enabled = true, value = 10000 }
-    # (Optional) PeakBytesPerSecond threshold (unit=Bytes/Second)
+    # (Optional) PeakBytesPerSecond threshold (unit=Count, bytes per second)
     peak_bytes_per_second = { enabled = false, value = 1073741824 } # 1GB/sec
-    # (Optional) PeakPacketsPerSecond threshold (unit=Count/Second)
+    # (Optional) PeakPacketsPerSecond threshold (unit=Count, packets per second)
     peak_packets_per_second = { enabled = false, value = 100000 }
   }
   # (Optional) Override thresholds for specific resources. Key is the NatGatewayId.
@@ -1725,8 +1795,8 @@ metric_resource_rds_cluster = {
     database_connections = { enabled = true, value = 100 }
     # (Required) Deadlocks threshold (unit=Count)
     deadlocks = { enabled = true, value = 1 }
-    # (Required) DeleteLatency threshold (unit=Count)
-    delete_latency = { enabled = true, value = 10 }
+    # (Required) DeleteLatency threshold (unit=Milliseconds)
+    delete_latency = { enabled = true, value = 10000 }
     # (Required) DiskQueueDepth threshold (unit=Count)
     disk_queue_depth = { enabled = true, value = 64 }
     # (Required) EngineUptime threshold (unit=Seconds)
@@ -1833,8 +1903,8 @@ metric_resource_redshift = {
     queries_completed_per_second = { enabled = true, value = 100 }
     # (Required) QueryDuration threshold (unit=Microseconds)
     query_duration = { enabled = true, value = 3000000 }
-    # (Required) QueryRuntimeBreakdown threshold (unit=Microseconds)
-    query_runtime_breakdown = { enabled = true, value = 3000000 }
+    # (Required) QueryRuntimeBreakdown threshold (unit=Milliseconds)
+    query_runtime_breakdown = { enabled = true, value = 3000 }
     # (Required) ReadIOPS threshold (unit=Count/Second)
     read_iops = { enabled = false, value = 1000 }
     # (Required) ReadLatency threshold (unit=Seconds)
@@ -1889,6 +1959,9 @@ metric_resource_redshift = {
   auto_dimensions_exclude_list = []
   # (Optional) If create_auto_dimensions is set to true and this list is not empty, only Redshift cluster IDs matching any of these patterns (partial match) will be included.
   auto_dimensions_include_list = []
+  # (Optional) Automatically discover the extra dimensions of Redshift (see extra_dimensions) with CloudWatch list-metrics. Independent of create_auto_dimensions: it applies to the clusters that are monitored, whether they are discovered automatically or set in dimensions.
+  # Explicit extra_dimensions entries override discovery. Requires cloudwatch:ListMetrics for the Terraform runner and runs about 11 AWS CLI calls on every plan.
+  create_auto_extra_dimensions = true
   # (Optional) If create_auto_dimensions is set to false, need to set dimensions for monitor of Redshift
   # Specify the instance of the target DB to be monitored by Map.
   # check Redshift Cluster Identifier list command.
@@ -1900,6 +1973,29 @@ metric_resource_redshift = {
   #     },
   #   ]
   dimensions = []
+  # (Optional) Extra CloudWatch dimensions added to ClusterIdentifier per metric. Key is the threshold metric key, value is a list of dimension sets (one alarm per cluster x dimension set).
+  # These metrics publish no data without extra dimensions, so no alarm is created unless an entry is set or discovered: query_duration, queries_completed_per_second, query_runtime_breakdown, schema_quota, storage_used, percentage_quota_used.
+  # wlm_* metrics use the discovered QueueName sets, or { QueueName = "Default queue" } when nothing is discovered or set.
+  # Dimension names: latency (short/medium/long) / wlmid / stage / Database / Schema / QueueName / NodeID. See https://docs.aws.amazon.com/redshift/latest/mgmt/metrics-listing.html
+  # Automatic discovery: when create_auto_extra_dimensions = true, latency / stage / QueueName / wlmid / Database / Schema sets are discovered from CloudWatch list-metrics for the monitored clusters.
+  #   Only dimension sets that already published data in roughly the last two weeks are found, so newly created clusters or schemas appear on a later apply (alarms can appear or disappear with the metric data).
+  #   NodeID sets are excluded. wlm_* metrics use QueueName sets only. query_duration uses latency = short only (medium and long always exceed the default threshold).
+  #   An entry below overrides discovery of that metric for all clusters; metrics without an entry use discovery.
+  # When create_auto_extra_dimensions = false, extra_dimensions must be set manually.
+  # Set below (explicit overrides):
+  #   query_duration: latency = short only (short = under 10 seconds). medium (10 seconds to 10 minutes) and long (over 10 minutes) would always exceed the threshold.
+  #   query_runtime_breakdown: stage = QueryWaiting (time waiting in the WLM queue).
+  # Other metrics (queries_completed_per_second is a throughput alarm, schema_quota, storage_used, percentage_quota_used, wlm_*) are discovered when create_auto_extra_dimensions = true.
+  # ex)
+  # extra_dimensions = {
+  #   queries_completed_per_second = [{ latency = "short" }]
+  #   schema_quota = [{ Database = "dev", Schema = "public" }]
+  #   wlm_queue_length = [{ QueueName = "Default queue" }]
+  # }
+  extra_dimensions = {
+    query_duration          = [{ latency = "short" }]
+    query_runtime_breakdown = [{ stage = "QueryWaiting" }]
+  }
 }
 
 #--------------------------------------------------------------

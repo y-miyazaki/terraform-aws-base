@@ -18,13 +18,13 @@ module "aws_sns_subscription_lambda_metric" {
     }
   )
   aws_sns_topic_subscription = {
-    protocol                        = var.common_lambda.aws_sns_topic_subscription.protocol
+    confirmation_timeout_in_minutes = var.common_lambda.aws_sns_topic_subscription.confirmation_timeout_in_minutes
+    delivery_policy                 = var.common_lambda.aws_sns_topic_subscription.delivery_policy
     endpoint                        = module.aws_lambda_create_lambda_metric[each.key].lambda_function_arn
     endpoint_auto_confirms          = var.common_lambda.aws_sns_topic_subscription.endpoint_auto_confirms
-    confirmation_timeout_in_minutes = var.common_lambda.aws_sns_topic_subscription.confirmation_timeout_in_minutes
-    raw_message_delivery            = var.common_lambda.aws_sns_topic_subscription.raw_message_delivery
     filter_policy                   = var.common_lambda.aws_sns_topic_subscription.filter_policy
-    delivery_policy                 = var.common_lambda.aws_sns_topic_subscription.delivery_policy
+    protocol                        = var.common_lambda.aws_sns_topic_subscription.protocol
+    raw_message_delivery            = var.common_lambda.aws_sns_topic_subscription.raw_message_delivery
     redrive_policy                  = var.common_lambda.aws_sns_topic_subscription.redrive_policy
   }
   kms_master_key_id = module.kms_key[each.key].key_id
@@ -70,10 +70,10 @@ module "aws_lambda_create_lambda_metric" {
   create_unqualified_alias_async_event_config = false
   description                                 = "This program sends the result of metric to Slack."
   environment_variables = merge({
-    LOGGER_FORMATTER    = "json"
-    LOGGER_OUT          = "stdout"
-    LOGGER_LEVEL        = "warn"
     DYNAMODB_TABLE_NAME = module.dynamodb_table_monitor_log[each.key].dynamodb_table_id
+    LOGGER_FORMATTER    = "json"
+    LOGGER_LEVEL        = "warn"
+    LOGGER_OUT          = "stdout"
     # Override SLACK_CHANNEL_ID with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.common_lambda_metric.channel_id, null), var.slack.channel_id)
   }, local.slack_secret_environment[each.key], local.devops_agent_webhook_locale_environment, local.devops_agent_webhook_secret_environment[each.key], var.common_lambda.metric.aws_lambda_function.environment)
@@ -91,8 +91,7 @@ module "aws_lambda_create_lambda_metric" {
   maximum_retry_attempts       = 2
   memory_size                  = 128
   publish                      = false
-  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
-  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  # Lambda runtime provided.al2023: EOL 2029-06-30 (block create 2029-07-31 / block update 2029-08-31); check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "provided.al2023"
   tags                   = var.tags
   timeout                = 300
@@ -117,13 +116,13 @@ module "aws_sns_subscription_lambda_log" {
     }
   )
   aws_sns_topic_subscription = {
-    protocol                        = var.common_lambda.aws_sns_topic_subscription.protocol
+    confirmation_timeout_in_minutes = var.common_lambda.aws_sns_topic_subscription.confirmation_timeout_in_minutes
+    delivery_policy                 = var.common_lambda.aws_sns_topic_subscription.delivery_policy
     endpoint                        = module.aws_lambda_create_lambda_log[each.key].lambda_function_arn
     endpoint_auto_confirms          = var.common_lambda.aws_sns_topic_subscription.endpoint_auto_confirms
-    confirmation_timeout_in_minutes = var.common_lambda.aws_sns_topic_subscription.confirmation_timeout_in_minutes
-    raw_message_delivery            = var.common_lambda.aws_sns_topic_subscription.raw_message_delivery
     filter_policy                   = var.common_lambda.aws_sns_topic_subscription.filter_policy
-    delivery_policy                 = var.common_lambda.aws_sns_topic_subscription.delivery_policy
+    protocol                        = var.common_lambda.aws_sns_topic_subscription.protocol
+    raw_message_delivery            = var.common_lambda.aws_sns_topic_subscription.raw_message_delivery
     redrive_policy                  = var.common_lambda.aws_sns_topic_subscription.redrive_policy
   }
   kms_master_key_id = module.kms_key[each.key].key_id
@@ -170,8 +169,8 @@ module "aws_lambda_create_lambda_log" {
   description                                 = "This program sends the result of log to Slack."
   environment_variables = merge({
     LOGGER_FORMATTER = "json"
-    LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
+    LOGGER_OUT       = "stdout"
     # Override SLACK_CHANNEL_ID with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.common_lambda_log.channel_id, null), var.slack.channel_id)
   }, local.slack_secret_environment[each.key], local.devops_agent_webhook_locale_environment, local.devops_agent_webhook_secret_environment[each.key], var.common_lambda.log.aws_lambda_function.environment)
@@ -189,8 +188,7 @@ module "aws_lambda_create_lambda_log" {
   maximum_retry_attempts       = 2
   memory_size                  = 128
   publish                      = false
-  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
-  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  # Lambda runtime provided.al2023: EOL 2029-06-30 (block create 2029-07-31 / block update 2029-08-31); check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "provided.al2023"
   tags                   = var.tags
   timeout                = 300

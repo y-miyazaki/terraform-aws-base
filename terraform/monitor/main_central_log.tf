@@ -41,15 +41,15 @@ module "s3_application_log" {
   force_destroy                             = var.common_log.s3_application_log.force_destroy
   grant = [
     {
-      type       = "CanonicalUser"
-      permission = "FULL_CONTROL"
       id         = data.aws_canonical_user_id.current.id
+      permission = "FULL_CONTROL"
+      type       = "CanonicalUser"
     },
     {
-      type       = "CanonicalUser"
-      permission = "FULL_CONTROL"
-      id         = data.aws_cloudfront_log_delivery_canonical_user_id.current.id
       # Ref. https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html
+      id         = data.aws_cloudfront_log_delivery_canonical_user_id.current.id
+      permission = "FULL_CONTROL"
+      type       = "CanonicalUser"
     },
   ]
   ignore_public_acls                   = var.common_log.s3_application_log.ignore_public_acls
@@ -77,15 +77,15 @@ module "s3_application_log_notification_cloudfront" {
   eventbridge = true
   lambda_notifications = {
     lambda_notifications_cloudfront_logs = {
-      function_arn  = module.aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena.lambda_function_arn
-      function_name = module.aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena.lambda_function_name
       events = [
         "s3:ObjectCreated:Put",
         "s3:ObjectCreated:Post"
       ]
-      source_account = data.aws_caller_identity.current.account_id
       filter_prefix  = "Logs/CloudFront"
       filter_suffix  = ".gz"
+      function_arn   = module.aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena.lambda_function_arn
+      function_name  = module.aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena.lambda_function_name
+      source_account = data.aws_caller_identity.current.account_id
     }
   }
 }

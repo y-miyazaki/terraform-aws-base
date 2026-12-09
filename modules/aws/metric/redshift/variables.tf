@@ -3,7 +3,7 @@
 #--------------------------------------------------------------
 variable "is_enabled" {
   type        = bool
-  description = "(Optional) A boolean flag to enable/disable settings of SES. Defaults true."
+  description = "(Optional) A boolean flag to enable/disable settings of Redshift. Defaults true."
   default     = true
 }
 
@@ -49,7 +49,7 @@ variable "threshold" {
     queries_completed_per_second = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # (Required) QueryDuration threshold (unit=Microseconds)
     query_duration = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
-    # (Required) QueryRuntimeBreakdown threshold (unit=Microseconds)
+    # (Required) QueryRuntimeBreakdown threshold (unit=Milliseconds)
     query_runtime_breakdown = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # (Required) ReadIOPS threshold (unit=Count/Second)
     read_iops = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
@@ -78,7 +78,7 @@ variable "threshold" {
     # (Required) WriteThroughput threshold (unit=Bytes)
     write_throughput = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
   })
-  description = "(Optional) Set the threshold for each Metric in SES."
+  description = "(Optional) Set the threshold for each Metric in Redshift."
   default = {
     # (Required) CommitQueueLength threshold (unit=Count)
     commit_queue_length = { enabled = true, value = 100 }
@@ -110,8 +110,8 @@ variable "threshold" {
     queries_completed_per_second = { enabled = true, value = 100 }
     # (Required) QueryDuration threshold (unit=Microseconds)
     query_duration = { enabled = true, value = 3000000 }
-    # (Required) QueryRuntimeBreakdown threshold (unit=Microseconds)
-    query_runtime_breakdown = { enabled = true, value = 3000000 }
+    # (Required) QueryRuntimeBreakdown threshold (unit=Milliseconds)
+    query_runtime_breakdown = { enabled = true, value = 3000 }
     # (Required) ReadIOPS threshold (unit=Count/Second)
     read_iops = { enabled = false, value = 1000 }
     # (Required) ReadLatency threshold (unit=Seconds)
@@ -181,7 +181,7 @@ variable "threshold_override" {
     queries_completed_per_second = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # QueryDuration threshold (unit=Microseconds)
     query_duration = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
-    # QueryRuntimeBreakdown threshold (unit=Microseconds)
+    # QueryRuntimeBreakdown threshold (unit=Milliseconds)
     query_runtime_breakdown = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # ReadIOPS threshold (unit=Count/Second)
     read_iops = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
@@ -232,10 +232,80 @@ variable "auto_dimensions_include_list" {
   default     = []
 }
 
+variable "create_auto_extra_dimensions" {
+  type        = bool
+  description = "(Optional) Automatically discovers the extra dimension sets (latency, stage, QueueName, wlmid, Database, Schema) of the clusters in use with CloudWatch list-metrics and creates one alarm per cluster and set. Independent of create_auto_dimensions. Explicit extra_dimensions entries override discovery; discovery overrides the built-in defaults. Requires cloudwatch:ListMetrics for the Terraform runner and runs about 11 AWS CLI calls on every plan. Only dimension sets that published data in roughly the last two weeks are found, so alarms can appear or disappear as metric data appears or stops. NodeID sets are excluded, wlm_* metrics use QueueName sets only, and query_duration uses latency = short only (medium and long always exceed the default threshold; set them explicitly in extra_dimensions if needed)."
+  default     = false
+}
+
 variable "dimensions" {
   type        = list(map(any))
   description = "(Optional) If create_auto_dimensions is set to false, The dimensions for the alarm's associated metric. For the list of available dimensions see the AWS documentation here."
   default     = []
+}
+
+variable "extra_dimensions" {
+  type        = map(list(map(string)))
+  description = "(Optional) Extra CloudWatch dimensions added to ClusterIdentifier, keyed by the metric key of threshold (e.g. query_duration). Each list element is one dimension set and creates one alarm per cluster, named with the dimension values appended (e.g. [{ latency = \"short\" }, { latency = \"long\" }]). An entry overrides discovery by create_auto_extra_dimensions. Metrics without an entry use the ClusterIdentifier dimension only, except: query_duration, queries_completed_per_second (latency or wlmid), query_runtime_breakdown (stage), schema_quota, storage_used and percentage_quota_used (Database and Schema) publish no data without extra dimensions, so no alarm is created for them unless an entry is set or discovered; wlm_* metrics use the discovered QueueName sets, or { QueueName = \"Default queue\" } (one alarm without suffix) when nothing is discovered, unless an entry is set. An empty list is treated as no entry. See https://docs.aws.amazon.com/redshift/latest/mgmt/metrics-listing.html"
+  default     = {}
+
+  validation {
+    condition = alltrue([
+      for m in keys(var.extra_dimensions) : contains([
+        "commit_queue_length",
+        "concurrency_scaling_active_clusters",
+        "concurrency_scaling_seconds",
+        "cpu_utilization",
+        "database_connections",
+        "health_status",
+        "maintenance_mode",
+        "max_configured_concurrency_scaling_clusters",
+        "network_receive_throughput",
+        "network_transmit_throughput",
+        "num_exceeded_schema_quotas",
+        "schema_quota",
+        "storage_used",
+        "percentage_disk_space_used",
+        "percentage_quota_used",
+        "queries_completed_per_second",
+        "query_duration",
+        "query_runtime_breakdown",
+        "read_iops",
+        "read_latency",
+        "read_throughput",
+        "redshift_managed_storage_total_capacity",
+        "total_table_count",
+        "wlm_queue_length",
+        "wlm_queue_wait_time",
+        "wlm_queries_completed_per_second",
+        "wlm_query_duration",
+        "wlm_running_queries",
+        "write_iops",
+        "write_latency",
+        "write_throughput",
+      ], m)
+    ])
+    error_message = "extra_dimensions keys must be metric keys of threshold (e.g. query_duration, wlm_queue_length)."
+  }
+
+  validation {
+    condition     = alltrue([for sets in values(var.extra_dimensions) : alltrue([for dims in sets : length(dims) > 0])])
+    error_message = "Each extra_dimensions dimension set must contain at least one dimension."
+  }
+
+  validation {
+    condition     = alltrue([for sets in values(var.extra_dimensions) : alltrue([for dims in sets : !contains(keys(dims), "ClusterIdentifier")])])
+    error_message = "extra_dimensions must not contain ClusterIdentifier; it is set automatically from the cluster."
+  }
+
+  validation {
+    condition = alltrue([
+      for sets in values(var.extra_dimensions) : length(distinct([
+        for dims in sets : join("-", [for k in sort(keys(dims)) : trim(lower(replace(dims[k], "/[^A-Za-z0-9]+/", "-")), "-")])
+      ])) == length(sets)
+    ])
+    error_message = "Dimension sets of one metric in extra_dimensions must be unique (compared by lower-cased values with non-alphanumeric characters replaced by '-')."
+  }
 }
 
 variable "name_prefix" {

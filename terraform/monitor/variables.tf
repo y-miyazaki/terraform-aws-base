@@ -208,7 +208,7 @@ variable "metric_resource_elasticache" {
 
 variable "metric_resource_elb" {
   type        = any
-  description = "(Required) CloudWatch metric resource(ELB - ALB/NLB) resources on AWS"
+  description = "(Required) CloudWatch metric resource(ELB - ALB) resources on AWS"
 }
 
 variable "metric_resource_eventbridge_scheduler" {

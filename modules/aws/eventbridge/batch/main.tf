@@ -48,7 +48,7 @@ resource "aws_scheduler_schedule" "stop" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Disable AWS Batch job queue ${each.value.job_queue}")
+  description         = coalesce(try(each.value.description, null), var.description, "Disable AWS Batch job queue ${each.value.job_queue}")
   name                = substr("${var.name_prefix}${each.value.key_name}-disable-jq-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_stop
   state               = "ENABLED"
@@ -84,7 +84,7 @@ resource "aws_scheduler_schedule" "start" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Enable AWS Batch job queue ${each.value.job_queue}")
+  description         = coalesce(try(each.value.description, null), var.description, "Enable AWS Batch job queue ${each.value.job_queue}")
   name                = substr("${var.name_prefix}${each.value.key_name}-enable-jq-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_start
   state               = "ENABLED"

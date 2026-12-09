@@ -3,7 +3,7 @@
 #--------------------------------------------------------------
 variable "is_enabled" {
   type        = bool
-  description = "(Optional) A boolean flag to enable/disable settings of Lambda. Defaults true."
+  description = "(Optional) A boolean flag to enable/disable settings of ECS Container Insights. Defaults true."
   default     = true
 }
 
@@ -83,7 +83,7 @@ variable "alarm_actions" {
 variable "ok_actions" {
   type        = list(string)
   description = "(Optional) The list of actions to execute when this alarm transitions into an OK state from any other state. Each action is specified as an Amazon Resource Name (ARN)."
-  default     = null
+  default     = []
 }
 
 variable "insufficient_data_actions" {

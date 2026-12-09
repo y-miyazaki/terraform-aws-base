@@ -1,3 +1,6 @@
+#--------------------------------------------------------------
+# Terraform Provider
+#--------------------------------------------------------------
 terraform {
   # Terraform CLI constraint: EOL not published for open-source releases; check before upgrading: https://github.com/hashicorp/terraform/releases
   required_version = ">= 1.5.7"
@@ -10,7 +13,7 @@ terraform {
     external = {
       # hashicorp/external provider constraint: EOL not published; check before upgrading: https://registry.terraform.io/providers/hashicorp/external/latest
       source  = "hashicorp/external"
-      version = ">= 2.3.0, < 3.0.0"
+      version = ">= 2.4.0, < 2.5.0"
     }
   }
 }

@@ -26,7 +26,7 @@ module "helper" {
   exclude_list       = var.auto_dimensions_exclude_list
   include_list       = var.auto_dimensions_include_list
   manual_dimensions  = var.dimensions
-  source_list        = data.aws_nat_gateways.this.ids
+  source_list        = try(data.aws_nat_gateways.this[0].ids, [])
   threshold_override = var.threshold_override
 }
 
@@ -503,7 +503,7 @@ resource "aws_cloudwatch_metric_alarm" "peak_bytes_per_second" {
   tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-nat-gateway-${each.value.name}-peak-bytes-per-second" })
   threshold                 = local.effective_thresholds[each.key].peak_bytes_per_second.value
   treat_missing_data        = "notBreaching"
-  unit                      = "Bytes/Second"
+  unit                      = "Count"
 }
 
 #--------------------------------------------------------------
@@ -534,5 +534,5 @@ resource "aws_cloudwatch_metric_alarm" "peak_packets_per_second" {
   tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-nat-gateway-${each.value.name}-peak-packets-per-second" })
   threshold                 = local.effective_thresholds[each.key].peak_packets_per_second.value
   treat_missing_data        = "notBreaching"
-  unit                      = "Count/Second"
+  unit                      = "Count"
 }

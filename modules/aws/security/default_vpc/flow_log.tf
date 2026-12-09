@@ -132,7 +132,7 @@ resource "aws_iam_role_policy_attachment" "this" {
 }
 
 #--------------------------------------------------------------
-# Provides a resource to manage a default security group. This resource can manage the default security group of the default or a non-default VPC.
+# Provides a VPC Flow Log resource for the default VPC.
 #--------------------------------------------------------------
 resource "aws_flow_log" "this" {
   count = local.is_active && var.is_enabled_flow_logs ? 1 : 0
@@ -144,9 +144,5 @@ resource "aws_flow_log" "this" {
   traffic_type    = "ALL"
   vpc_id          = aws_default_vpc.this[0].id
 
-  depends_on = [
-    aws_cloudwatch_log_group.this,
-    aws_iam_role.this,
-    aws_default_vpc.this
-  ]
+  depends_on = [aws_iam_role_policy_attachment.this]
 }

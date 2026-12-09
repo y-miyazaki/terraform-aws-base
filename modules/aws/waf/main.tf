@@ -156,13 +156,11 @@ resource "aws_wafv2_web_acl" "this" {
         }
       }
 
-      dynamic "visibility_config" {
-        for_each = try(rule.value.visibility_config, null) != null ? [rule.value.visibility_config] : []
-        content {
-          cloudwatch_metrics_enabled = try(visibility_config.value.cloudwatch_metrics_enabled, true)
-          metric_name                = visibility_config.value.metric_name
-          sampled_requests_enabled   = try(visibility_config.value.sampled_requests_enabled, true)
-        }
+      # visibility_config is required by WAFv2 for every rule; the rule name is used as the metric name when it is omitted.
+      visibility_config {
+        cloudwatch_metrics_enabled = try(rule.value.visibility_config.cloudwatch_metrics_enabled, true)
+        metric_name                = try(rule.value.visibility_config.metric_name, rule.value.name)
+        sampled_requests_enabled   = try(rule.value.visibility_config.sampled_requests_enabled, true)
       }
     }
   }

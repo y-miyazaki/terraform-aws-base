@@ -374,6 +374,35 @@ function display_summary {
 }
 
 #######################################
+# Download a file atomically (a partial download never remains at the destination)
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - url
+#   $2 - dest
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   Exits via error_exit on fatal errors
+#   0 on success
+#######################################
+function download_file {
+    local url="$1"
+    local dest="$2"
+    local part="${dest}.part"
+
+    if ! curl -fsSL "${url}" -o "${part}"; then
+        rm -f "${part}"
+        error_exit "Failed to download: ${url}"
+    fi
+    mv "${part}" "${dest}"
+}
+
+#######################################
 # Download JDBC drivers
 #
 # Globals:
@@ -460,7 +489,7 @@ function download_mysql_jdbc {
 
     local download_url="https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/${JDBC_VERSION_MYSQL}/mysql-connector-j-${JDBC_VERSION_MYSQL}.jar"
 
-    curl -fsSL "${download_url}" -o "${jdbc_jar}"
+    download_file "${download_url}" "${jdbc_jar}"
 
     # Verify download
     if [ -f "${jdbc_jar}" ]; then
@@ -510,7 +539,7 @@ function download_postgresql_jdbc {
 
     local download_url="https://jdbc.postgresql.org/download/postgresql-${JDBC_VERSION_POSTGRESQL}.jar"
 
-    curl -fsSL "${download_url}" -o "${jdbc_jar}"
+    download_file "${download_url}" "${jdbc_jar}"
 
     # Verify download
     if [ -f "${jdbc_jar}" ]; then
@@ -562,7 +591,7 @@ function download_redshift_jdbc {
 
     local download_url="https://s3.amazonaws.com/redshift-downloads/drivers/jdbc/${JDBC_VERSION_REDSHIFT}/redshift-jdbc42-${JDBC_VERSION_REDSHIFT}.jar"
 
-    curl -fsSL "${download_url}" -o "${jdbc_jar}"
+    download_file "${download_url}" "${jdbc_jar}"
 
     # Verify download
     if [ -f "${jdbc_jar}" ]; then
@@ -618,7 +647,7 @@ function download_schemaspy {
 
     local download_url="https://github.com/schemaspy/schemaspy/releases/download/v${SCHEMASPY_VERSION}/schemaspy-app.jar"
 
-    curl -fsSL "${download_url}" -o "${schemaspy_jar}"
+    download_file "${download_url}" "${schemaspy_jar}"
 
     # Verify download
     if [ -f "${schemaspy_jar}" ]; then

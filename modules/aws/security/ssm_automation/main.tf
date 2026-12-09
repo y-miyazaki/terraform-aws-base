@@ -5,7 +5,6 @@
 # https://docs.aws.amazon.com/systems-manager/latest/userguide/automation-action-logging.html
 
 data "aws_region" "current" {}
-data "aws_caller_identity" "current" {}
 
 locals {
   region = coalesce(var.region, data.aws_region.current.region)

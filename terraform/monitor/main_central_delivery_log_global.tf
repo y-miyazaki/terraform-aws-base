@@ -18,7 +18,7 @@ module "log_delivery_application_us_east_1" {
   aws_kinesis_firehose_delivery_stream = merge(var.delivery_log_us_east_1.aws_kinesis_firehose_delivery_stream, {
     server_side_encryption = {
       enabled  = var.kms["monitor"].is_enabled
-      key_arn  = var.kms["monitor"].is_enabled ? module.kms_key[local.is_enabled_global ? "global" : "primary"].key_arn : null
+      key_arn  = var.kms["monitor"].is_enabled ? module.kms_key[local.global_region_key].key_arn : null
       key_type = var.kms["monitor"].is_enabled ? "CUSTOMER_MANAGED_CMK" : null
     }
   })

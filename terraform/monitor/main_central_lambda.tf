@@ -58,8 +58,7 @@ module "aws_lambda_create_lambda_kinesis_data_firehose_cloudwatch_logs_processor
   maximum_retry_attempts       = 2
   memory_size                  = 512
   publish                      = false
-  # Node.js 26 (nodejs26.x): Lambda deprecation date 2029-04-30 (block create 2029-06-01 / block update 2029-07-01).
-  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  # Lambda runtime nodejs26.x: EOL 2029-04-30 (block create 2029-06-01 / block update 2029-07-01); check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "nodejs26.x"
   source_path            = local.nodejs_lambda_source_path["kinesis_data_firehose_cloudwatch_logs_processor"]
   tags                   = var.tags
@@ -108,8 +107,7 @@ module "aws_lambda_create_lambda_s3_notification_s3_object_created_for_athena" {
   maximum_retry_attempts       = 2
   memory_size                  = 128
   publish                      = false
-  # Node.js 26 (nodejs26.x): Lambda deprecation date 2029-04-30 (block create 2029-06-01 / block update 2029-07-01).
-  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  # Lambda runtime nodejs26.x: EOL 2029-04-30 (block create 2029-06-01 / block update 2029-07-01); check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "nodejs26.x"
   source_path            = local.nodejs_lambda_source_path["s3_notification_s3_object_created_for_athena"]
   tags                   = var.tags

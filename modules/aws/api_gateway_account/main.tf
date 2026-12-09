@@ -3,6 +3,8 @@
 # Purpose: Account-level API Gateway settings (singleton per AWS account).
 #          Configures CloudWatch Logs role for REST API access logging.
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
+
 data "aws_region" "current" {}
 
 #--------------------------------------------------------------
@@ -20,6 +22,11 @@ resource "aws_iam_role" "this" {
     Version = "2012-10-17"
     Statement = [{
       Action = "sts:AssumeRole"
+      Condition = {
+        StringEquals = {
+          "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+        }
+      }
       Effect = "Allow"
       Principal = {
         Service = "apigateway.amazonaws.com"

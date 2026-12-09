@@ -82,7 +82,7 @@ data "aws_iam_policy_document" "this" {
       "logs:PutLogEvents",
     ]
     resources = [
-      "arn:aws:logs:${local.region}:${var.account_id}:log-group:/aws/lambda/*"
+      "arn:aws:logs:${local.region}:${var.account_id}:log-group:/aws/lambda/cwsyn-${var.aws_synthetics_canary.name}-*"
     ]
   }
   statement {
@@ -141,7 +141,7 @@ resource "aws_iam_role_policy_attachment" "this" {
 }
 
 #--------------------------------------------------------------
-#️ Provides a Synthetics Canary resource.
+# Provides a Synthetics Canary resource.
 #--------------------------------------------------------------
 resource "aws_synthetics_canary" "this" {
   count = var.is_enabled ? 1 : 0

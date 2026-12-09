@@ -43,9 +43,9 @@ variable "threshold" {
     connection_attempt_count = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # ConnectionEstablishedCount threshold (unit=Count)
     connection_established_count = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
-    # PeakBytesPerSecond threshold (unit=Bytes/Second)
+    # PeakBytesPerSecond threshold (unit=Count, bytes per second)
     peak_bytes_per_second = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
-    # PeakPacketsPerSecond threshold (unit=Count/Second)
+    # PeakPacketsPerSecond threshold (unit=Count, packets per second)
     peak_packets_per_second = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
   })
   description = "(Optional) Set the threshold for each Metric in NAT Gateway."
@@ -99,9 +99,9 @@ variable "threshold_override" {
     connection_attempt_count = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # ConnectionEstablishedCount threshold (unit=Count)
     connection_established_count = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
-    # PeakBytesPerSecond threshold (unit=Bytes/Second)
+    # PeakBytesPerSecond threshold (unit=Count, bytes per second)
     peak_bytes_per_second = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
-    # PeakPacketsPerSecond threshold (unit=Count/Second)
+    # PeakPacketsPerSecond threshold (unit=Count, packets per second)
     peak_packets_per_second = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
   }))
   description = "(Optional) Override thresholds for specific NAT Gateways. Key is the NatGatewayId. Each metric accepts enabled, value, datapoints_to_alarm and evaluation_periods."

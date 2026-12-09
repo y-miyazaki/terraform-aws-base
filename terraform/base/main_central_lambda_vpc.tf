@@ -47,6 +47,7 @@ module "lambda_vpc" {
   enable_nat_gateway = var.common_lambda.vpc.new.enable_nat_gateway
   # VPN Gateway for on-premises connectivity
   enable_vpn_gateway                              = var.common_lambda.vpc.new.enable_vpn_gateway
+  flow_log_cloudwatch_log_group_kms_key_id        = local.kms_key_arns[local.region_global]
   flow_log_cloudwatch_log_group_retention_in_days = coalesce(try(var.cloudwatch_log_group.override.common_lambda_vpc_flow_log.retention_in_days, null), var.cloudwatch_log_group.retention_in_days)
   flow_log_file_format                            = var.common_lambda.vpc.new.flow_log_file_format
   manage_default_security_group                   = true

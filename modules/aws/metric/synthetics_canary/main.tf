@@ -16,7 +16,6 @@ module "helper" {
   source = "../../_internal/metric_helper"
 
   is_enabled = var.is_enabled
-  region     = local.region
 
   base_threshold     = var.threshold
   create_auto        = var.create_auto_dimensions

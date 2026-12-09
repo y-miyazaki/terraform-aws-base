@@ -20,7 +20,7 @@ resource "aws_subnet" "this" {
   for_each = { for s in var.aws_subnet : s.cidr_block => s }
 
   region                  = local.region
-  availability_zone       = try(each.value.availability_zone)
+  availability_zone       = each.value.availability_zone
   cidr_block              = each.key
   map_public_ip_on_launch = try(each.value.map_public_ip_on_launch, false)
   outpost_arn             = try(each.value.outpost_arn, null)
@@ -35,7 +35,7 @@ resource "aws_route_table_association" "this" {
   for_each = aws_subnet.this
 
   region         = local.region
-  route_table_id = try(var.aws_route_table_association.route_table_id)
+  route_table_id = var.aws_route_table_association.route_table_id
   subnet_id      = each.value.id
 }
 
@@ -47,9 +47,9 @@ resource "aws_route_table_association" "this" {
 resource "aws_security_group" "this" {
   region      = local.region
   description = "Allow inbound/outbound traffic"
-  name        = try(var.aws_security_group.name)
-  tags        = merge(var.tags, { Name = try(var.aws_security_group.name) })
-  vpc_id      = try(var.aws_subnet[0].vpc_id)
+  name        = var.aws_security_group.name
+  tags        = merge(var.tags, { Name = var.aws_security_group.name })
+  vpc_id      = var.aws_subnet[0].vpc_id
 
   egress {
     description = "Allow outbound all"
@@ -69,14 +69,14 @@ resource "aws_security_group" "this" {
 # Provides an IAM role.
 #--------------------------------------------------------------
 resource "aws_iam_role" "this" {
-  assume_role_policy = try(var.aws_iam_role.assume_role_policy)
+  assume_role_policy = var.aws_iam_role.assume_role_policy
 
   description           = try(var.aws_iam_role.description, null)
   force_detach_policies = true
-  name                  = try(var.aws_iam_role.name)
+  name                  = var.aws_iam_role.name
   path                  = try(var.aws_iam_role.path, "/")
 
-  tags = merge(var.tags, { Name = try(var.aws_iam_role.name) })
+  tags = merge(var.tags, { Name = var.aws_iam_role.name })
 }
 
 #--------------------------------------------------------------
@@ -84,11 +84,11 @@ resource "aws_iam_role" "this" {
 #--------------------------------------------------------------
 resource "aws_iam_policy" "this" {
   description = try(var.aws_iam_policy.description, null)
-  name        = try(var.aws_iam_policy.name)
+  name        = var.aws_iam_policy.name
   path        = try(var.aws_iam_policy.path, "/")
-  policy      = try(var.aws_iam_policy.policy)
+  policy      = var.aws_iam_policy.policy
 
-  tags = merge(var.tags, { Name = try(var.aws_iam_policy.name) })
+  tags = merge(var.tags, { Name = var.aws_iam_policy.name })
 }
 
 #--------------------------------------------------------------

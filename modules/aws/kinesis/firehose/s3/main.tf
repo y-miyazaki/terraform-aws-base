@@ -124,6 +124,11 @@ resource "aws_iam_role" "this" {
           Service = "firehose.amazonaws.com"
         }
         Action = "sts:AssumeRole"
+        Condition = {
+          StringEquals = {
+            "sts:ExternalId" = var.account_id
+          }
+        }
       }
     ]
   })

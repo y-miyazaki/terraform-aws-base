@@ -3,6 +3,8 @@
 # Purpose: Create IAM role and policy for EventBridge Scheduler (scheduler.amazonaws.com) operations.
 # Notes: Unified tagging applied; future improvement: tighten policy permissions to least privilege per schedule target.
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
+
 #--------------------------------------------------------------
 # Provides an IAM role.
 #--------------------------------------------------------------
@@ -16,6 +18,11 @@ resource "aws_iam_role" "this" {
           Service = "scheduler.amazonaws.com"
         }
         Action = "sts:AssumeRole"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
       }
     ]
   })

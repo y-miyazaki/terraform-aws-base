@@ -44,7 +44,7 @@ module "aws_cloudwatch_alarm_cloudtrail" {
 
   region = var.region.primary
 
-  alarm_actions                     = var.security_cloudtrail.is_enabled ? [module.aws_security_cloudtrail_controltower.sns_topic_arn] : []
+  alarm_actions                     = [module.aws_security_cloudtrail_controltower.sns_topic_arn]
   auto_log_group_names_exclude_list = []
   auto_log_group_names_include_list = []
   aws_cloudwatch_log_metric_filter  = each.value.aws_cloudwatch_log_metric_filter
@@ -54,7 +54,7 @@ module "aws_cloudwatch_alarm_cloudtrail" {
     "aws-controltower/CloudTrailLogs"
   ]
   name_prefix = var.name_prefix
-  ok_actions  = var.security_cloudtrail.is_enabled ? [module.aws_security_cloudtrail_controltower.sns_topic_arn] : []
+  ok_actions  = [module.aws_security_cloudtrail_controltower.sns_topic_arn]
 
   tags = var.tags
 }
@@ -116,8 +116,7 @@ module "lambda_function_cloudtrail" {
   maximum_retry_attempts       = 2
   memory_size                  = 128
   publish                      = false
-  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
-  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  # Lambda runtime provided.al2023: EOL 2029-06-30 (block create 2029-07-31 / block update 2029-08-31); check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "provided.al2023"
   tags                   = var.tags
   timeout                = 300

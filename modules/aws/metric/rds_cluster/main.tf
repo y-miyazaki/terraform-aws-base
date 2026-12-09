@@ -3,9 +3,6 @@
 # Purpose: Provide CloudWatch metric alarms for Amazon RDS (Aurora/MySQL/PostgreSQL) cluster performance and resource utilization.
 # Notes: Supports auto-discovery of DB clusters and engine-specific metrics; unified tagging already applied; future improvement: refine memory unit consistency and add missing engine variants.
 #--------------------------------------------------------------
-#--------------------------------------------------------------
-# Locals
-#--------------------------------------------------------------
 data "aws_region" "current" {}
 
 #--------------------------------------------------------------
@@ -29,7 +26,7 @@ module "helper" {
   exclude_list       = var.auto_dimensions_exclude_list
   include_list       = var.auto_dimensions_include_list
   manual_dimensions  = var.dimensions
-  source_list        = data.aws_rds_clusters.this.cluster_identifiers
+  source_list        = try(data.aws_rds_clusters.this[0].cluster_identifiers, [])
   threshold_override = var.threshold_override
 }
 
@@ -82,7 +79,7 @@ resource "aws_cloudwatch_metric_alarm" "commit_latency" {
 resource "aws_cloudwatch_metric_alarm" "cpu_credit_balance" {
   for_each = {
     for k, v in local.list : k => v
-    if var.is_enabled && local.effective_thresholds[k].cpu_credit_balance.enabled && length(regexall("(t2|t3)", var.db_instance_class)) > 0
+    if var.is_enabled && local.effective_thresholds[k].cpu_credit_balance.enabled && length(regexall("^db\\.t[0-9]", var.db_instance_class)) > 0
   }
 
   region                    = local.region
@@ -212,7 +209,7 @@ resource "aws_cloudwatch_metric_alarm" "delete_latency" {
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = var.alarm_actions
-  alarm_description         = "This is an alarm to check for <${local.url}|RDS delete latency>(>= ${local.effective_thresholds[each.key].delete_latency.value}s)."
+  alarm_description         = "This is an alarm to check for <${local.url}|RDS delete latency>(>= ${local.effective_thresholds[each.key].delete_latency.value}ms)."
   alarm_name                = "${var.name_prefix}metric-rds-cluster-${each.value.name}-delete-latency"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
   datapoints_to_alarm       = local.effective_thresholds[each.key].delete_latency.datapoints_to_alarm
@@ -227,7 +224,7 @@ resource "aws_cloudwatch_metric_alarm" "delete_latency" {
   tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-rds-cluster-${each.value.name}-delete-latency" })
   threshold                 = local.effective_thresholds[each.key].delete_latency.value
   treat_missing_data        = "notBreaching"
-  unit                      = "Seconds"
+  unit                      = "Milliseconds"
 }
 
 #--------------------------------------------------------------
@@ -336,7 +333,7 @@ resource "aws_cloudwatch_metric_alarm" "write_latency" {
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = var.alarm_actions
-  alarm_description         = "This is an alarm to check for <${local.url}|RDS write latency(>= ${local.effective_thresholds[each.key].write_latency.value}s)."
+  alarm_description         = "This is an alarm to check for <${local.url}|RDS write latency>(>= ${local.effective_thresholds[each.key].write_latency.value}s)."
   alarm_name                = "${var.name_prefix}metric-rds-cluster-${each.value.name}-write-latency"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
   datapoints_to_alarm       = local.effective_thresholds[each.key].write_latency.datapoints_to_alarm

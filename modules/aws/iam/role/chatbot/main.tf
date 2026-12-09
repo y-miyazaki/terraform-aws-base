@@ -16,6 +16,11 @@ resource "aws_iam_role" "this" {
           Service = "chatbot.amazonaws.com"
         }
         Action = "sts:AssumeRole"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
       }
     ]
   })
@@ -44,6 +49,8 @@ resource "aws_iam_policy" "securityhub" {
   description = "securityhub policy for AWS Q(Chatbot)."
   name        = "${var.name}-chatbot-securityhub-policy"
   policy      = data.aws_iam_policy_document.securityhub.json
+
+  tags = merge(var.tags, { Name = "${var.name}-chatbot-securityhub-policy" })
 }
 
 resource "aws_iam_role_policy_attachment" "aws_resource_explorer_read_only_access" {

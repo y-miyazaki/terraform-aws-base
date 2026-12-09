@@ -48,7 +48,7 @@ resource "aws_scheduler_schedule" "pause" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Pause Redshift cluster ${each.value.cluster_identifier}")
+  description         = coalesce(try(each.value.description, null), var.description, "Pause Redshift cluster ${each.value.cluster_identifier}")
   name                = substr("${var.name_prefix}${each.value.key_name}-pause-rsc-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_stop
   state               = "ENABLED"
@@ -83,7 +83,7 @@ resource "aws_scheduler_schedule" "resume" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Resume Redshift cluster ${each.value.cluster_identifier}")
+  description         = coalesce(try(each.value.description, null), var.description, "Resume Redshift cluster ${each.value.cluster_identifier}")
   name                = substr("${var.name_prefix}${each.value.key_name}-resume-rsc-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_start
   state               = "ENABLED"

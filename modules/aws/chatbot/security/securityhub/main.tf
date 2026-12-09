@@ -53,12 +53,14 @@ resource "aws_iam_policy" "eventbridge" {
   count = var.is_enabled ? 1 : 0
 
   name   = "${var.name_prefix}security-securityhub-events-policy"
-  policy = data.aws_iam_policy_document.eventbridge.json
+  policy = data.aws_iam_policy_document.eventbridge[0].json
 
   tags = merge(var.tags, { Name = "${var.name_prefix}security-securityhub-events-policy" })
 }
 
 data "aws_iam_policy_document" "eventbridge" {
+  count = var.is_enabled ? 1 : 0
+
   statement {
     actions = [
       "states:StartExecution",
@@ -235,6 +237,8 @@ resource "aws_cloudwatch_event_rule" "securityhub" {
 }
 
 data "aws_iam_policy_document" "sns_topic" {
+  count = var.is_enabled ? 1 : 0
+
   statement {
     effect = "Allow"
     principals {
@@ -271,7 +275,7 @@ resource "aws_sns_topic_policy" "this" {
 
   region = local.region
   arn    = aws_sns_topic.this[0].arn
-  policy = data.aws_iam_policy_document.sns_topic.json
+  policy = data.aws_iam_policy_document.sns_topic[0].json
 }
 
 #--------------------------------------------------------------
@@ -330,7 +334,7 @@ module "step_functions" {
   cloudwatch_log_group_retention_in_days = var.cloudwatch_log_group_retention_in_days
   create_role                            = false
   definition = jsonencode({
-    Comment = "A description of my state machine"
+    Comment = "Update Security Hub findings from NEW to NOTIFIED."
     StartAt = "BatchUpdateFindings"
     States = {
       BatchUpdateFindings = {

@@ -7,11 +7,11 @@
 # CloudWatch.4 event exclusions already cover.
 #--------------------------------------------------------------
 module "identity_center" {
+  count = var.identity_center.is_enabled ? 1 : 0
+
   source = "aws-ia/iam-identity-center/aws"
   # aws-ia/iam-identity-center/aws: EOL not published (semver releases); check before upgrading: https://github.com/aws-ia/terraform-aws-iam-identity-center/releases
   version = "1.0.4"
-
-  count = var.identity_center.is_enabled ? 1 : 0
 
   account_assignments      = var.identity_center.account_assignments
   existing_permission_sets = var.identity_center.existing_permission_sets

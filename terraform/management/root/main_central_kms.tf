@@ -59,6 +59,13 @@ module "kms_key" {
       }]
       actions   = ["kms:Decrypt"]
       resources = ["*"]
+      conditions = [
+        {
+          test     = "StringEquals"
+          variable = "aws:SourceAccount"
+          values   = [data.aws_caller_identity.current.account_id]
+        }
+      ]
     },
   ]
 

@@ -16,9 +16,9 @@ variable "period" {
 variable "threshold" {
   type = object({
     # 4XXerror threshold (unit=%)
-    error4XX = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
+    error_4xx = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # 5XXerror threshold (unit=%)
-    error5XX = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
+    error_5xx = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # IntegrationLatency threshold (unit=Milliseconds)
     integration_latency = object({ enabled = bool, value = number, datapoints_to_alarm = optional(number, 1), evaluation_periods = optional(number, 1) })
     # Latency threshold (unit=Milliseconds)
@@ -26,8 +26,8 @@ variable "threshold" {
   })
   description = "(Optional) Set the threshold for each Metric in API Gateway."
   default = {
-    error4XX            = { enabled = true, value = 1 }
-    error5XX            = { enabled = true, value = 1 }
+    error_4xx           = { enabled = true, value = 1 }
+    error_5xx           = { enabled = true, value = 1 }
     integration_latency = { enabled = true, value = 10000 }
     latency             = { enabled = true, value = 10000 }
   }
@@ -36,9 +36,9 @@ variable "threshold" {
 variable "threshold_override" {
   type = map(object({
     # 4XXerror threshold (unit=%)
-    error4XX = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
+    error_4xx = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # 5XXerror threshold (unit=%)
-    error5XX = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
+    error_5xx = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # IntegrationLatency threshold (unit=Milliseconds)
     integration_latency = optional(object({ enabled = optional(bool), value = optional(number), datapoints_to_alarm = optional(number), evaluation_periods = optional(number) }))
     # Latency threshold (unit=Milliseconds)

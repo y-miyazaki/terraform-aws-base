@@ -15,13 +15,13 @@ variable "region" {
 
 variable "is_enabled_ebs_encryption_by_default" {
   type        = bool
-  description = "(Optional) A boolean flag to enable/disable default EBS encryption at the account level. Defaults false."
+  description = "(Optional) A boolean flag to enable/disable default EBS encryption at the account level. Defaults true."
   default     = true
 }
 
 variable "is_enabled_ebs_public_snapshot_block_access" {
   type        = bool
-  description = "(Optional) A boolean flag to enable/disable blocking public access to EBS snapshots. Defaults false."
+  description = "(Optional) A boolean flag to enable/disable blocking public access to EBS snapshots. Defaults true."
   default     = true
 }
 

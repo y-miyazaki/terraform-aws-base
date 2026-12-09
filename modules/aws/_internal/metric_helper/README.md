@@ -8,9 +8,7 @@
 
 ## Providers
 
-| Name | Version |
-| ---- | ------- |
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.0.0, < 7.0.0 |
+No providers.
 
 ## Modules
 
@@ -18,9 +16,7 @@ No modules.
 
 ## Resources
 
-| Name | Type |
-| ---- | ---- |
-| [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/region) | data source |
+No resources.
 
 ## Inputs
 
@@ -33,7 +29,6 @@ No modules.
 | <a name="input_include_list"></a> [include\_list](#input\_include\_list) | (Optional) Include filter list (empty = include all) | `list(string)` | `[]` | no |
 | <a name="input_is_enabled"></a> [is\_enabled](#input\_is\_enabled) | (Optional) Master switch to enable/disable the entire module | `bool` | `true` | no |
 | <a name="input_manual_dimensions"></a> [manual\_dimensions](#input\_manual\_dimensions) | (Optional) Manual dimensions list (when create\_auto = false) | `any` | `null` | no |
-| <a name="input_region"></a> [region](#input\_region) | (Optional) AWS region. Defaults to provider region. | `string` | `null` | no |
 | <a name="input_source_list"></a> [source\_list](#input\_source\_list) | (Optional) Source list to filter (from data source or external script) | `list(string)` | `[]` | no |
 | <a name="input_threshold_override"></a> [threshold\_override](#input\_threshold\_override) | (Optional) Map of resource name to per-metric threshold overrides. Key is the dimension value (exact match), value is a map of metric name to an object with optional enabled, value, datapoints\_to\_alarm and evaluation\_periods to override. | `any` | `{}` | no |
 

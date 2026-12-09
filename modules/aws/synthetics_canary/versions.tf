@@ -1,6 +1,5 @@
 #--------------------------------------------------------------
 # Terraform Provider
-# https://newreleases.io/project/github/hashicorp/terraform-provider-aws/release/v3.28.0
 #--------------------------------------------------------------
 terraform {
   # Terraform CLI constraint: EOL not published for open-source releases; check before upgrading: https://github.com/hashicorp/terraform/releases

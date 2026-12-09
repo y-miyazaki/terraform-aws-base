@@ -12,6 +12,18 @@ variable "bucket" {
   description = "(Required) The S3 bucket name."
 }
 
+variable "exempt_aws_services" {
+  type        = bool
+  description = "(Optional) Exempt AWS service principals (aws:PrincipalIsAWSService = true, e.g. log delivery) from the Deny so that they are not locked out."
+  default     = true
+}
+
+variable "exempt_principal_arns" {
+  type        = list(string)
+  description = "(Optional) List of principal ARNs (wildcards allowed, e.g. administrator roles) exempt from the Deny. Set at least one to avoid locking out administrators from changing the bucket policy."
+  default     = []
+}
+
 variable "vpce_ids" {
   type        = list(string)
   description = "(Required) List of VPC endpoint IDs (vpce-...) allowed to access the bucket. Requests whose aws:SourceVpce is not in this list are denied."

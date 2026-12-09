@@ -3,6 +3,8 @@
 # Purpose: Attach S3 bucket policy permitting Amazon Redshift to read/write objects (UNLOAD/ANALYZE operations).
 # Notes: Broad access to entire bucket; future improvement: narrow object prefixes based on variable inputs.
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
+
 data "aws_region" "current" {}
 
 #--------------------------------------------------------------
@@ -33,6 +35,11 @@ data "aws_iam_policy_document" "this" {
       "arn:aws:s3:::${var.bucket}",
       "arn:aws:s3:::${var.bucket}/*"
     ]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = distinct(concat([data.aws_caller_identity.current.account_id], var.source_account_ids))
+    }
   }
 }
 

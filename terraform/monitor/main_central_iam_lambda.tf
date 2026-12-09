@@ -54,26 +54,24 @@ locals {
         {
           Sid    = "AllowPostgreSQLSlowQuery"
           Effect = "Allow"
+          # The other logs:* actions on every log group are granted by AllowCloudWatchLogs.
           Action = [
             "logs:GetLogEvents",
-            "logs:FilterLogEvents",
-            "logs:DescribeLogStreams",
-            "logs:DescribeLogGroups",
           ]
           Resource = [
-            "arn:aws:logs:*:*:log-group:/aws/rds/*",
+            "arn:aws:logs:*:${data.aws_caller_identity.current.account_id}:log-group:/aws/rds/*",
           ]
         },
         {
           Sid    = "AllowDynamoDB"
           Effect = "Allow"
           Action = [
-            "dynamodb:PutItem",
-            "dynamodb:GetItem",
             "dynamodb:DeleteItem",
+            "dynamodb:GetItem",
+            "dynamodb:PutItem",
           ]
           Resource = [
-            "arn:aws:dynamodb:*:*:table/${var.name_prefix}monitor-log",
+            "arn:aws:dynamodb:*:${data.aws_caller_identity.current.account_id}:table/${var.name_prefix}monitor-log",
           ]
         },
         # Note: Organizations API access required for account-level metadata in multi-account setups
@@ -99,6 +97,9 @@ locals {
           ]
         },
         # Note: AWS Support API does not support resource-level permissions
+        # TODO: Consider narrowing support:* to the Support API actions the Lambda actually calls
+        # (for example support:Describe* and support:RefreshTrustedAdvisorCheck). Not narrowed yet because the Lambda
+        # source is not in this repository and the exact API usage has not been confirmed.
         {
           Sid    = "AllowSupports"
           Effect = "Allow"

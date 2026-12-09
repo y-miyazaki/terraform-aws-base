@@ -5,7 +5,7 @@
   "main": "index.mjs",
   "type": "module",
   "scripts": {
-    "test": "node test-local.js"
+    "test": "node --test test/move-objects.test.mjs && node test-local.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1182.0"

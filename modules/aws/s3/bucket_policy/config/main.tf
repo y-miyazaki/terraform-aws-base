@@ -9,16 +9,13 @@ data "aws_region" "current" {}
 # Locals
 #--------------------------------------------------------------
 locals {
-  region               = coalesce(var.region, data.aws_region.current.region)
-  temp_resource_config = []
+  region = coalesce(var.region, data.aws_region.current.region)
   resource_config = distinct(flatten([
-    for v in var.config_role_names : concat(local.temp_resource_config, [
+    for v in var.config_role_names : [
       "arn:aws:sts::${var.account_id}:assumed-role/${v}/AWSConfig-BucketConfigCheck",
       "arn:aws:iam::${var.account_id}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig",
-      ]
-    )
     ]
-  ))
+  ]))
 }
 
 #--------------------------------------------------------------
@@ -106,7 +103,7 @@ data "aws_iam_policy_document" "this" {
 # Attaches a policy to an S3 bucket resource.
 #--------------------------------------------------------------
 resource "aws_s3_bucket_policy" "this" {
-  count = length(local.resource_config) > 1 && var.attach_bucket_policy ? 1 : 0
+  count = length(local.resource_config) > 0 && var.attach_bucket_policy ? 1 : 0
 
   region = local.region
   bucket = var.bucket

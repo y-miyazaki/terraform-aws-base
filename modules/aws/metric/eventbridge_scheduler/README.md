@@ -18,7 +18,7 @@
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_metric_helper"></a> [metric\_helper](#module\_metric\_helper) | ../../_internal/metric_helper | n/a |
+| <a name="module_helper"></a> [helper](#module\_helper) | ../../_internal/metric_helper | n/a |
 
 ## Resources
 

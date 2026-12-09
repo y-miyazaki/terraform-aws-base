@@ -6,7 +6,7 @@
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.7 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.0.0, < 7.0.0 |
 | <a name="requirement_awscc"></a> [awscc](#requirement\_awscc) | >= 1.104.0, < 2.0.0 |
-| <a name="requirement_external"></a> [external](#requirement\_external) | >= 2.0.0, < 3.0.0 |
+| <a name="requirement_external"></a> [external](#requirement\_external) | >= 2.4.0, < 2.5.0 |
 | <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.9.0, < 1.0.0 |
 
 ## Providers

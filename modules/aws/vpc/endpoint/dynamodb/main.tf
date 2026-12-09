@@ -23,8 +23,6 @@ resource "aws_vpc_endpoint" "this" {
   route_table_ids     = var.route_table_ids
   service_name        = "com.amazonaws.${local.region}.dynamodb"
   tags                = merge(var.tags, { Name = "vpc-endpoint-dynamodb" })
-  #  subnet_ids          = var.subnet_ids
-  #  security_group_ids  = var.security_group_ids
-  vpc_endpoint_type = "Gateway"
-  vpc_id            = var.vpc_id
+  vpc_endpoint_type   = "Gateway"
+  vpc_id              = var.vpc_id
 }

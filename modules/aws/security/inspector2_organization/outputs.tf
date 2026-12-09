@@ -3,9 +3,9 @@ output "delegated_admin_account_id" {
   value       = try(aws_inspector2_delegated_admin_account.this[0].account_id, null)
 }
 
-output "enabler_id" {
-  description = "The ID of the Inspector2 enabler"
-  value       = try(aws_inspector2_enabler.this[0].id, null)
+output "enabler_ids" {
+  description = "Map of enabler names to the IDs of the Inspector2 enablers"
+  value       = { for k, v in aws_inspector2_enabler.this : k => v.id }
 }
 
 output "organization_configuration_id" {

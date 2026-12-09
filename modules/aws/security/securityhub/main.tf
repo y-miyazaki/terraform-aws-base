@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/security/securityhub
 # Purpose: Enable AWS Security Hub, subscribe to selected standards (CIS, PCI), and configure member accounts, product subscriptions, and custom action targets.
-# Notes: Tagging disabled currently; future enhancement: reintroduce standardized tags and conditional event rules for findings to downstream targets.
+# Notes: Tagging is not applied by this module.
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 
@@ -99,62 +99,3 @@ resource "aws_securityhub_action_target" "this" {
     aws_securityhub_account.this
   ]
 }
-
-#--------------------------------------------------------------
-# Provides an EventBridge Rule resource.
-#--------------------------------------------------------------
-# resource "aws_cloudwatch_event_rule" "this" {
-#   count = var.is_enabled ? 1 : 0
-#
-#   description   = try(var.aws_cloudwatch_event_rule.description, null)
-#   # event_pattern: https://docs.aws.amazon.com/ja_jp/securityhub/latest/userguide/securityhub-cwe-event-formats.html
-#   event_pattern = jsonencode({
-#     source = [
-#       "aws.securityhub"
-#     ]
-#     detail-type = [
-#       "Security Hub Findings - Imported"
-#     ]
-#     detail = {
-#       findings = {
-#         Compliance = {
-#           Status = [
-#             {
-#               anything-but = "PASSED"
-#             }
-#           ]
-#         }
-#         Severity = {
-#           Label = [
-#             "CRITICAL",
-#             "HIGH"
-#           ]
-#         }
-#         Workflow = {
-#           Status = [
-#             "NEW"
-#           ]
-#         }
-#         RecordState = [
-#           "ACTIVE"
-#         ]
-#       }
-#     }
-#   })
-#   name  = try(var.aws_cloudwatch_event_rule.name, null)
-#   tags          = var.tags
-# }
-
-#--------------------------------------------------------------
-# Provides an EventBridge Target resource.
-#--------------------------------------------------------------
-# resource "aws_cloudwatch_event_target" "this" {
-#   count = var.is_enabled ? 1 : 0
-#
-#   rule  = aws_cloudwatch_event_rule.this[0].name
-#   arn   = try(var.aws_cloudwatch_event_target.arn, null)
-#
-#   depends_on = [
-#     aws_cloudwatch_event_rule.this
-#   ]
-# }

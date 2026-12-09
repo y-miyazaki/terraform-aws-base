@@ -48,13 +48,12 @@ module "aws_synthetics_canary" {
     # Configuration block for individual canary runs. Detailed below.
     run_config = [
       {
-        timeout_in_seconds = 60
-        memory_in_mb       = 960
         active_tracing     = false
+        memory_in_mb       = 960
+        timeout_in_seconds = 60
       }
     ]
-    # syn-nodejs-puppeteer-19.1: not in the deprecated list as of 2026-12-01 (no deprecation date published).
-    # Check before upgrading: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Runtime_Support_Policy.html
+    # Synthetics runtime syn-nodejs-puppeteer-19.1: EOL not published (not in the deprecated list as of 2026-12-01); check before upgrading: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Runtime_Support_Policy.html
     runtime_version = "syn-nodejs-puppeteer-19.1"
     # ZIP file path based on function name (heartbeat or linkcheck)
     # Updated package structure for syn-nodejs-puppeteer-11.0+: index.js at root level

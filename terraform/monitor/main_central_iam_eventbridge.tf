@@ -68,8 +68,8 @@ locals {
             Sid    = "AllowRedshiftClusterOperations"
             Effect = "Allow"
             Action = [
-              "redshift:ResumeCluster",
               "redshift:PauseCluster",
+              "redshift:ResumeCluster",
             ]
             Resource = [
               "arn:aws:redshift:*:${data.aws_caller_identity.current.account_id}:cluster:*",
@@ -90,8 +90,8 @@ locals {
             Sid    = "AllowEventBridgeRuleOperations"
             Effect = "Allow"
             Action = [
-              "events:EnableRule",
               "events:DisableRule",
+              "events:EnableRule",
             ]
             Resource = [
               "arn:aws:events:*:${data.aws_caller_identity.current.account_id}:rule/*",

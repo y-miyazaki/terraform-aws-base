@@ -12,7 +12,6 @@ locals {
   region        = coalesce(var.region, data.aws_region.current.region)
   is_s3_enabled = var.is_enabled && var.is_s3_enabled
   bucket_id     = local.is_s3_enabled ? module.s3.s3_bucket_id : var.aws_s3_bucket_existing.bucket_id
-  #   bucket_arn    = local.is_s3_enabled ? module.s3.s3_bucket_arn : var.aws_s3_bucket_existing.bucket_arn
 
   # Trailing newline kept as-is so the patterns do not change.
   cloudwatch_2_pattern = "${module.filter_pattern.cloudwatch_2_pattern}\n"
@@ -883,7 +882,7 @@ resource "aws_cloudtrail" "this" {
   enable_log_file_validation    = try(var.aws_cloudtrail.enable_log_file_validation, true)
   enable_logging                = try(var.aws_cloudtrail.enable_logging, true)
   include_global_service_events = try(var.aws_cloudtrail.include_global_service_events, true)
-  is_multi_region_trail         = try(var.aws_cloudtrail.is_multi_region_trail, false)
+  is_multi_region_trail         = try(var.aws_cloudtrail.is_multi_region_trail, true)
   is_organization_trail         = try(var.aws_cloudtrail.is_organization_trail, false)
   kms_key_id                    = var.cloudtrail_kms_master_key_id
   name                          = var.aws_cloudtrail.name
@@ -917,7 +916,6 @@ resource "aws_cloudtrail" "this" {
   }
 
   depends_on = [
-    aws_cloudwatch_log_group.this,
     aws_iam_role_policy_attachment.this,
     module.s3,
   ]

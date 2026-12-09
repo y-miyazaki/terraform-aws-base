@@ -20,6 +20,9 @@ module "s3_log" {
 
   region = var.region.primary
 
+  # Accept S3 server access logs only from this account (without it any account can deliver logs into the bucket).
+  access_log_delivery_policy_source_accounts = [data.aws_caller_identity.current.account_id]
+
   attach_access_log_delivery_policy         = true
   attach_analytics_destination_policy       = false
   attach_cloudtrail_log_delivery_policy     = true
@@ -116,7 +119,7 @@ module "s3_cloudtrail" {
 
   region = var.region.primary
 
-  attach_access_log_delivery_policy         = true
+  attach_access_log_delivery_policy         = false
   attach_analytics_destination_policy       = false
   attach_cloudtrail_log_delivery_policy     = true
   attach_deny_incorrect_encryption_headers  = false

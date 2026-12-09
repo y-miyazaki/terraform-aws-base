@@ -53,9 +53,3 @@ variable "primary_key" {
   description = "(Required) The primary key name to use for filtering (e.g., 'instance_id' for EC2, 'db_cluster_identifier' for RDS, 'ecs_service' for ECS)"
   type        = string
 }
-
-variable "region" {
-  type        = string
-  description = "(Optional) AWS region. Defaults to provider region."
-  default     = null
-}

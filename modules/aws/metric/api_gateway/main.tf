@@ -48,21 +48,21 @@ locals {
 resource "aws_cloudwatch_metric_alarm" "error_4xx" {
   for_each = {
     for k, v in local.list : k => v
-    if var.is_enabled && local.effective_thresholds[k].error4XX.enabled
+    if var.is_enabled && local.effective_thresholds[k].error_4xx.enabled
   }
 
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = var.alarm_actions
-  alarm_description         = "This is an alarm to check for <${local.url}|API Gateway 4XX errors>(>= ${local.effective_thresholds[each.key].error4XX.value}%)."
+  alarm_description         = "This is an alarm to check for <${local.url}|API Gateway 4XX errors>(>= ${local.effective_thresholds[each.key].error_4xx.value}%)."
   alarm_name                = "${var.name_prefix}metric-api-gateway-${each.value.name}-4xx-error"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
-  datapoints_to_alarm       = local.effective_thresholds[each.key].error4XX.datapoints_to_alarm
-  evaluation_periods        = local.effective_thresholds[each.key].error4XX.evaluation_periods
+  datapoints_to_alarm       = local.effective_thresholds[each.key].error_4xx.datapoints_to_alarm
+  evaluation_periods        = local.effective_thresholds[each.key].error_4xx.evaluation_periods
   insufficient_data_actions = var.insufficient_data_actions
   ok_actions                = var.ok_actions
   tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-api-gateway-${each.value.name}-4xx-error" })
-  threshold                 = local.effective_thresholds[each.key].error4XX.value
+  threshold                 = local.effective_thresholds[each.key].error_4xx.value
   treat_missing_data        = "notBreaching"
 
   metric_query {
@@ -104,21 +104,21 @@ resource "aws_cloudwatch_metric_alarm" "error_4xx" {
 resource "aws_cloudwatch_metric_alarm" "error_5xx" {
   for_each = {
     for k, v in local.list : k => v
-    if var.is_enabled && local.effective_thresholds[k].error5XX.enabled
+    if var.is_enabled && local.effective_thresholds[k].error_5xx.enabled
   }
 
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = var.alarm_actions
-  alarm_description         = "This is an alarm to check for <${local.url}|API Gateway 5XX errors>(>= ${local.effective_thresholds[each.key].error5XX.value}%)."
+  alarm_description         = "This is an alarm to check for <${local.url}|API Gateway 5XX errors>(>= ${local.effective_thresholds[each.key].error_5xx.value}%)."
   alarm_name                = "${var.name_prefix}metric-api-gateway-${each.value.name}-5xx-error"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
-  datapoints_to_alarm       = local.effective_thresholds[each.key].error5XX.datapoints_to_alarm
-  evaluation_periods        = local.effective_thresholds[each.key].error5XX.evaluation_periods
+  datapoints_to_alarm       = local.effective_thresholds[each.key].error_5xx.datapoints_to_alarm
+  evaluation_periods        = local.effective_thresholds[each.key].error_5xx.evaluation_periods
   insufficient_data_actions = var.insufficient_data_actions
   ok_actions                = var.ok_actions
   tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-api-gateway-${each.value.name}-5xx-error" })
-  threshold                 = local.effective_thresholds[each.key].error5XX.value
+  threshold                 = local.effective_thresholds[each.key].error_5xx.value
   treat_missing_data        = "notBreaching"
 
   metric_query {

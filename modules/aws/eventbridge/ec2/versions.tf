@@ -1,5 +1,5 @@
 #--------------------------------------------------------------
-# Terraform version and provider requirements
+# Terraform Provider
 #--------------------------------------------------------------
 terraform {
   # Terraform CLI constraint: EOL not published for open-source releases; check before upgrading: https://github.com/hashicorp/terraform/releases

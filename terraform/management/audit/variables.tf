@@ -59,6 +59,9 @@ variable "cloudwatch_log_group" {
       security_cloudtrail = optional(object({
         retention_in_days = optional(number)
       }))
+      security_securityhub = optional(object({
+        retention_in_days = optional(number)
+      }))
     }))
   })
 }
@@ -185,7 +188,7 @@ variable "securityhub_organization" {
       }))
     })
     configuration_policy_name        = optional(string)
-    configuration_policy_description = optional(string, "")
+    configuration_policy_description = optional(string, "Central Security Hub CSPM policy for organizations")
     target_id                        = string
   })
 }

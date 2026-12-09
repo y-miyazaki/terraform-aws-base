@@ -36,7 +36,7 @@ variable "default_action" {
 
 variable "rules" {
   type        = any
-  description = "(Optional) List of WAF rule definitions. Supports managed_rule_group_statement, rate_based_statement, and custom statements."
+  description = "(Optional) List of WAF rule definitions. Supports managed_rule_group_statement, rate_based_statement, and custom statements. visibility_config (cloudwatch_metrics_enabled, metric_name, sampled_requests_enabled) is optional per rule; metric_name defaults to the rule name."
   default     = []
 }
 

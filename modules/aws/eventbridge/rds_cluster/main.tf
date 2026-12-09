@@ -48,7 +48,7 @@ resource "aws_scheduler_schedule" "stop" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Stop RDS cluster ${each.value.db_cluster_identifier}")
+  description         = coalesce(try(each.value.description, null), var.description, "Stop RDS cluster ${each.value.db_cluster_identifier}")
   name                = substr("${var.name_prefix}${each.value.key_name}-stop-rdsc-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_stop
   state               = "ENABLED"
@@ -83,7 +83,7 @@ resource "aws_scheduler_schedule" "start" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Start RDS cluster ${each.value.db_cluster_identifier}")
+  description         = coalesce(try(each.value.description, null), var.description, "Start RDS cluster ${each.value.db_cluster_identifier}")
   name                = substr("${var.name_prefix}${each.value.key_name}-start-rdsc-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_start
   state               = "ENABLED"

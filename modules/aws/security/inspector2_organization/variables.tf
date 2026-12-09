@@ -4,7 +4,7 @@
 variable "is_enabled" {
   description = "(Optional) Module-level toggle. Default false to prevent accidental org-wide enablement."
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "is_enabled_delegated_admin" {

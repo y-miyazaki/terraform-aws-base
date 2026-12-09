@@ -57,7 +57,8 @@ EOF
 # main: Main execution function
 #
 # Description:
-#   Queries AWS Batch to list job queue names
+#   Lists the delegated service principals of the given account
+#   (aws organizations list-delegated-services-for-account)
 #   and outputs the result as JSON.
 #
 # Arguments:

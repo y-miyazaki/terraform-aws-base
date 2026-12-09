@@ -197,15 +197,14 @@ In Terraform, a profile specifies `permission_set_name` (the Identity Center per
 
 ### Lambda Environment Variables
 
-| Variable               | Source                     | Notes                           |
-| ---------------------- | -------------------------- | ------------------------------- |
-| `APPROVER_CHANNEL_ID`  | `var.slack`                | Approval notification channel   |
-| `DYNAMODB_TABLE_NAME`  | DynamoDB module            | Requests table name             |
-| `IDENTITY_CENTER_ARN`  | Data source                | Identity Center instance ARN    |
-| `IDENTITY_STORE_ID`    | Data source                | Identity Store ID               |
-| `SLACK_SECRET_ARN`     | `var.slack.secret_arn`     | Secret with `bot_token` and `signing_secret` |
-| `SSM_PARAMETER_PREFIX` | `var.ssm_parameter_prefix` | Default: `/jit-access`          |
-| `WORKFLOW_SECRET`      | `var.slack`                | Optional; Workflow Builder auth |
+| Variable               | Source                     | Notes                                                                    |
+| ---------------------- | -------------------------- | ------------------------------------------------------------------------ |
+| `APPROVER_CHANNEL_ID`  | `var.slack`                | Approval notification channel                                            |
+| `DYNAMODB_TABLE_NAME`  | DynamoDB module            | Requests table name                                                      |
+| `IDENTITY_CENTER_ARN`  | Data source                | Identity Center instance ARN                                             |
+| `IDENTITY_STORE_ID`    | Data source                | Identity Store ID                                                        |
+| `SLACK_SECRET_ARN`     | `var.slack.secret_arn`     | Secret with `bot_token`, `signing_secret` and optional `workflow_secret` |
+| `SSM_PARAMETER_PREFIX` | `var.ssm_parameter_prefix` | Default: `/jit-access`                                                   |
 
 ## Slack UX
 
@@ -275,14 +274,16 @@ register a mapping in Parameter Store via Terraform `user_mappings` variable.
 
 ### Endpoint
 
-`POST /workflow/request` (created only when `workflow_secret` is configured)
+`POST /workflow/request` (created only when `slack.workflow_enabled` is `true`)
 
 ### Authentication
 
-Request header: `x-workflow-secret: <WORKFLOW_SECRET>`
+Request header: `x-workflow-secret: <workflow_secret>`
 
 Generate a secure random string (e.g., `openssl rand -base64 32`) and set it
-in both the Terraform `workflow_secret` variable and the Workflow Builder webhook step.
+as `jit_access.workflow_secret` in the SOPS file (`sops/root.enc.yaml`) and in the Workflow Builder webhook step. Terraform writes it to the JSON key `workflow_secret` of the Slack secret (`SLACK_SECRET_ARN`); it is not a tfvars value or a Lambda environment variable.
+
+**Lambda-side change required:** the Lambda code (another repository) must read `workflow_secret` from that secret at run time instead of the former `WORKFLOW_SECRET` environment variable. Do not set `workflow_enabled = true` before the deployed Lambda build does this.
 
 ### Request Body
 

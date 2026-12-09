@@ -48,7 +48,7 @@ resource "aws_scheduler_schedule" "stop" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Stop ECS service ${each.value.ecs_service}")
+  description         = coalesce(try(each.value.description, null), var.description, "Stop ECS service ${each.value.ecs_service}")
   name                = substr("${var.name_prefix}${each.value.key_name}-stop-es-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_stop
   state               = "ENABLED"
@@ -85,7 +85,7 @@ resource "aws_scheduler_schedule" "stop_autoscaling" {
   }
 
   region              = local.region
-  description         = "Set autoscaling min/max capacity to 0 for ECS service ${each.value.ecs_service}"
+  description         = coalesce(try(each.value.description, null), var.description, "Set autoscaling min/max capacity to 0 for ECS service ${each.value.ecs_service}")
   name                = substr("${var.name_prefix}${each.value.key_name}-stop-as-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_stop
   state               = "ENABLED"
@@ -124,7 +124,7 @@ resource "aws_scheduler_schedule" "start" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Start ECS service ${each.value.ecs_service}")
+  description         = coalesce(try(each.value.description, null), var.description, "Start ECS service ${each.value.ecs_service}")
   name                = substr("${var.name_prefix}${each.value.key_name}-start-es-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_start
   state               = "ENABLED"
@@ -161,7 +161,7 @@ resource "aws_scheduler_schedule" "start_autoscaling" {
   }
 
   region              = local.region
-  description         = "Restore autoscaling min/max capacity for ECS service ${each.value.ecs_service}"
+  description         = coalesce(try(each.value.description, null), var.description, "Restore autoscaling min/max capacity for ECS service ${each.value.ecs_service}")
   name                = substr("${var.name_prefix}${each.value.key_name}-start-as-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_start
   state               = "ENABLED"

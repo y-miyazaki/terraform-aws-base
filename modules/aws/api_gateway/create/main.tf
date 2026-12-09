@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/api_gateway/create
 # Purpose: Create an API Gateway REST API with configurable endpoint types and execution endpoint toggle.
-# Notes: Converted direct tag usage to unified local tagging pattern; future improvement: add logging and endpoint policy options.
+# Notes: Tags follow merge(var.tags, { Name = ... }); future improvement: add logging and endpoint policy options.
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 

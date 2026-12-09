@@ -228,8 +228,11 @@ kms = {
 # The target ARN is output(oidc_github_iam_role_arn) for the target ARN.
 # ex) oidc_github_iam_role_arn = "arn:aws:iam::{aws_account_id}:role/{iam_role_name}"
 #
-# SECURITY WARNING: dangerously_attach_admin_policy should be false in production!
-# Use least privilege principles and attach only necessary policies.
+# SECURITY NOTE: dangerously_attach_admin_policy attaches AdministratorAccess.
+# This OIDC role is used for Terraform deployment (apply). Restricting its permissions requires adding
+# permissions for every newly managed resource type, which is not sustainable to maintain,
+# so full access is accepted intentionally. Mitigate by restricting the trust policy subject and by
+# protecting the target repository (branch protection, required reviews, environment approvals).
 #--------------------------------------------------------------
 oidc_github = {
   # CUSTOMIZE: need to set is_enabled for settings of IAM OIDC for GitHub Actions.
@@ -416,6 +419,8 @@ iam_password_expired = {
 iam = {
   # CUSTOMIZE: need to set is_enabled for settings of IAM.
   is_enabled = false
+  # CUSTOMIZE: Either a base-64 encoded PGP public key, or a keybase username in the form keybase:username. Used to encrypt the initial console password of IAM user login profiles.
+  pgp_key = "keybase:your_keybase_username"
   #--------------------------------------------------------------
   # IAM Users Configuration
   # Define IAM users with console access and/or programmatic access (access keys).
@@ -1585,7 +1590,7 @@ common_lambda = {
 common_log = {
   # CUSTOMIZE: need to set elb_account_id for ELB access log.
   # Please specify the account ID for the target region of ELB. Refer to the following URL for the account ID.
-  # https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/classic/enable-access-logs.html
+  # https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/enable-access-logs.html
   # elb account id is ap-northeast-1.
   elb_account_id = "582318560864"
   #--------------------------------------------------------------

@@ -56,10 +56,9 @@
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_debug_scheduler_helper_manual_schedules_with_defaults"></a> [debug\_scheduler\_helper\_manual\_schedules\_with\_defaults](#output\_debug\_scheduler\_helper\_manual\_schedules\_with\_defaults) | Debug: scheduler\_helper's manual\_schedules\_with\_defaults |
-| <a name="output_debug_scheduler_helper_schedule_expression_start"></a> [debug\_scheduler\_helper\_schedule\_expression\_start](#output\_debug\_scheduler\_helper\_schedule\_expression\_start) | Debug: scheduler\_helper's var.schedule\_expression\_start |
-| <a name="output_debug_scheduler_helper_schedule_expression_stop"></a> [debug\_scheduler\_helper\_schedule\_expression\_stop](#output\_debug\_scheduler\_helper\_schedule\_expression\_stop) | Debug: scheduler\_helper's var.schedule\_expression\_stop |
 | <a name="output_schedules"></a> [schedules](#output\_schedules) | Map of schedules being managed |
+| <a name="output_start_autoscaling_schedule_arns"></a> [start\_autoscaling\_schedule\_arns](#output\_start\_autoscaling\_schedule\_arns) | ARNs of start schedules that restore autoscaling min/max capacity |
 | <a name="output_start_schedule_arns"></a> [start\_schedule\_arns](#output\_start\_schedule\_arns) | ARNs of start schedules |
+| <a name="output_stop_autoscaling_schedule_arns"></a> [stop\_autoscaling\_schedule\_arns](#output\_stop\_autoscaling\_schedule\_arns) | ARNs of stop schedules that set autoscaling min/max capacity to 0 |
 | <a name="output_stop_schedule_arns"></a> [stop\_schedule\_arns](#output\_stop\_schedule\_arns) | ARNs of stop schedules |
 <!-- END_TF_DOCS -->

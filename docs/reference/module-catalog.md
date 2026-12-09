@@ -38,7 +38,7 @@ Each metric module creates CloudWatch alarms + SNS notification for a specific A
 | ---------------------- | --------------------------------------------- |
 | ec2                    | EC2 instances (CPU, status checks, disk)      |
 | rds_cluster            | RDS Aurora clusters                           |
-| elb                    | ALB/NLB (5xx, latency, unhealthy targets)     |
+| elb                    | ALB (5xx, latency, unhealthy targets)         |
 | lambda                 | Lambda (errors, duration, throttles)          |
 | nat_gateway            | NAT Gateway (bandwidth, packets, errors)      |
 | elasticache            | ElastiCache (CPU, memory, connections)        |

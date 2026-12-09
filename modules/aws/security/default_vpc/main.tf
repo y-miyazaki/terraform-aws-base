@@ -35,7 +35,7 @@ data "aws_vpcs" "default" {
 
 locals {
   default_vpc_exists = var.is_enabled && length(try(data.aws_vpcs.default[0].ids, [])) > 0
-  is_active          = var.is_enabled && local.default_vpc_exists
+  is_active          = local.default_vpc_exists
 }
 
 #--------------------------------------------------------------
@@ -109,14 +109,11 @@ resource "aws_default_subnet" "this" {
 resource "aws_vpc_endpoint" "this" {
   count = local.is_active && var.is_enabled_vpc_end_point ? 1 : 0
 
-  region = local.region
-  #  auto_accept         = var.auto_accept
-  #  policy              = var.policy
+  region              = local.region
   private_dns_enabled = true
   security_group_ids  = [aws_default_security_group.this[0].id]
   service_name        = "com.amazonaws.${local.region}.ec2"
-  # route_table_ids     = [aws_default_route_table.this[0].id]
-  subnet_ids        = [for subnet in aws_default_subnet.this : subnet.id]
-  vpc_endpoint_type = "Interface"
-  vpc_id            = aws_default_vpc.this[0].id
+  subnet_ids          = [for subnet in aws_default_subnet.this : subnet.id]
+  vpc_endpoint_type   = "Interface"
+  vpc_id              = aws_default_vpc.this[0].id
 }

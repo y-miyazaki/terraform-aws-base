@@ -26,7 +26,7 @@ module "helper" {
   exclude_list       = var.auto_dimensions_exclude_list
   include_list       = var.auto_dimensions_include_list
   manual_dimensions  = var.dimensions
-  source_list        = data.aws_lambda_functions.this.function_names
+  source_list        = try(data.aws_lambda_functions.this[0].function_names, [])
   threshold_override = var.threshold_override
 }
 
@@ -34,7 +34,7 @@ module "helper" {
 # Locals
 #--------------------------------------------------------------
 locals {
-  url = "https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/monitoring-metrics-types.html"
+  url = "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html"
 
   # Use filtered results from helper module
   list                 = module.helper.list
@@ -395,7 +395,7 @@ resource "aws_cloudwatch_metric_alarm" "offset_lag" {
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = var.alarm_actions
-  alarm_description         = "This is an alarm to check for <${local.url}|Lambda offset lag>(>= ${local.effective_thresholds[each.key].offset_lag.value}ms)."
+  alarm_description         = "This is an alarm to check for <${local.url}|Lambda offset lag>(>= ${local.effective_thresholds[each.key].offset_lag.value} offsets)."
   alarm_name                = "${var.name_prefix}metric-lambda-${each.value.name}-offset-lag"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
   datapoints_to_alarm       = local.effective_thresholds[each.key].offset_lag.datapoints_to_alarm
@@ -410,7 +410,7 @@ resource "aws_cloudwatch_metric_alarm" "offset_lag" {
   tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-offset-lag" })
   threshold                 = local.effective_thresholds[each.key].offset_lag.value
   treat_missing_data        = "notBreaching"
-  unit                      = "Milliseconds"
+  unit                      = "Count"
 }
 
 #--------------------------------------------------------------
@@ -550,7 +550,7 @@ resource "aws_cloudwatch_metric_alarm" "provisioned_concurrency_utilization" {
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = var.alarm_actions
-  alarm_description         = "This is an alarm to check for <${local.url}|Lambda provisioned concurrency utilization>(>= ${local.effective_thresholds[each.key].provisioned_concurrency_utilization.value}%)."
+  alarm_description         = "This is an alarm to check for <${local.url}|Lambda provisioned concurrency utilization>(>= ${local.effective_thresholds[each.key].provisioned_concurrency_utilization.value}, ratio 0-1)."
   alarm_name                = "${var.name_prefix}metric-lambda-${each.value.name}-provisioned-concurrency-utilization"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
   datapoints_to_alarm       = local.effective_thresholds[each.key].provisioned_concurrency_utilization.datapoints_to_alarm
@@ -565,7 +565,6 @@ resource "aws_cloudwatch_metric_alarm" "provisioned_concurrency_utilization" {
   tags                      = merge(var.tags, { Name = "${var.name_prefix}metric-lambda-${each.value.name}-provisioned-concurrency-utilization" })
   threshold                 = local.effective_thresholds[each.key].provisioned_concurrency_utilization.value
   treat_missing_data        = "notBreaching"
-  unit                      = "Percent"
 }
 
 #--------------------------------------------------------------

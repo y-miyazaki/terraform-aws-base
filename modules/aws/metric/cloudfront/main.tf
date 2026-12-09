@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/metric/cloudfront
 # Purpose: Provide CloudWatch metric alarms for CloudFront distributions (error rates, cache performance, latency) with optional auto-discovery.
-# Notes: Unified tagging; auto discovery gathers distributions & domains; uses local-exec for realtime metrics subscription lifecycle.
+# Notes: Unified tagging; auto discovery gathers distributions & domains; manages the realtime metrics monitoring subscription with aws_cloudfront_monitoring_subscription.
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 
@@ -59,8 +59,8 @@ locals {
     } : {
     for v in local.safe_dimensions : v.DistributionId => {
       name = v.DistributionId
-      # Domain is only used for the alarm description; default it to the distribution ID when omitted.
-      dimensions = merge({ Domain = v.DistributionId }, v)
+      # Domain is only used for the alarm description; default it to the distribution ID when omitted. CloudFront metrics always carry Region=Global.
+      dimensions = merge({ Domain = v.DistributionId, Region = "Global" }, v)
     } if v != null && try(v.DistributionId, null) != null && v.DistributionId != ""
   }
 
@@ -100,7 +100,7 @@ resource "aws_cloudwatch_metric_alarm" "cache_hit_rate" {
 }
 
 #--------------------------------------------------------------
-# For 404ErrorRate
+# For 401ErrorRate
 # Provides a CloudWatch Metric Alarm resource.
 #--------------------------------------------------------------
 resource "aws_cloudwatch_metric_alarm" "error_401_rate" {
@@ -319,23 +319,14 @@ resource "aws_cloudwatch_metric_alarm" "origin_latency" {
 #--------------------------------------------------------------
 # For CloudFront create monitoring subscription
 #--------------------------------------------------------------
-resource "null_resource" "this" {
+resource "aws_cloudfront_monitoring_subscription" "this" {
   for_each = var.is_enabled ? local.list : {}
 
-  triggers = {
-    name = each.value.dimensions.DistributionId
-  }
-  provisioner "local-exec" {
-    # https://docs.aws.amazon.com/ja_jp/AmazonCloudFront/latest/DeveloperGuide/viewing-cloudfront-metrics.html#monitoring-console.distributions-additional
-    command = "aws cloudfront create-monitoring-subscription --distribution-id ${self.triggers.name} --monitoring-subscription RealtimeMetricsSubscriptionConfig={RealtimeMetricsSubscriptionStatus=Enabled}"
-  }
-  provisioner "local-exec" {
-    when = destroy
-    # https://docs.aws.amazon.com/ja_jp/AmazonCloudFront/latest/DeveloperGuide/viewing-cloudfront-metrics.html#monitoring-console.distributions-additional
-    command = "aws cloudfront delete-monitoring-subscription --distribution-id ${self.triggers.name}"
-  }
+  distribution_id = each.value.dimensions.DistributionId
 
-  lifecycle {
-    create_before_destroy = true
+  monitoring_subscription {
+    realtime_metrics_subscription_config {
+      realtime_metrics_subscription_status = "Enabled"
+    }
   }
 }

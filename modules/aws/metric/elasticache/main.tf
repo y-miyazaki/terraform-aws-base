@@ -201,7 +201,7 @@ resource "aws_cloudwatch_metric_alarm" "database_memory_usage_percentage" {
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = var.alarm_actions
-  alarm_description         = "This is an alarm to check for <${local.url}|ElastiCache database memory usage percentage>(<= ${local.effective_thresholds[each.key].database_memory_usage_percentage.value}%)."
+  alarm_description         = "This is an alarm to check for <${local.url}|ElastiCache database memory usage percentage>(>= ${local.effective_thresholds[each.key].database_memory_usage_percentage.value}%)."
   alarm_name                = "${var.name_prefix}metric-elasticache-${each.value.name}-database-memory-usage-percentage"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
   datapoints_to_alarm       = local.effective_thresholds[each.key].database_memory_usage_percentage.datapoints_to_alarm

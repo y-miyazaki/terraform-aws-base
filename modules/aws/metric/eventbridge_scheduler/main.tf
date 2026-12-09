@@ -15,7 +15,7 @@ locals {
 #--------------------------------------------------------------
 # Auto-discovery metric filter module
 #--------------------------------------------------------------
-module "metric_helper" {
+module "helper" {
   source = "../../_internal/metric_helper"
 
   is_enabled = var.is_enabled
@@ -35,8 +35,8 @@ module "metric_helper" {
 #--------------------------------------------------------------
 locals {
   url                  = "https://docs.aws.amazon.com/scheduler/latest/UserGuide/monitoring-cloudwatch.html"
-  effective_dimensions = module.metric_helper.list
-  effective_thresholds = module.metric_helper.effective_thresholds
+  effective_dimensions = module.helper.list
+  effective_thresholds = module.helper.effective_thresholds
 }
 
 #--------------------------------------------------------------

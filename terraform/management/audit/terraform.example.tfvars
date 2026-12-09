@@ -83,6 +83,9 @@ cloudwatch_log_group = {
     # security_cloudtrail = {
     #   retention_in_days = 90
     # }
+    # security_securityhub = {
+    #   retention_in_days = 90
+    # }
   }
 }
 
@@ -107,8 +110,11 @@ kms = {
 # The target ARN is output(oidc_github_iam_role_arn) for the target ARN.
 # ex) oidc_github_iam_role_arn = "arn:aws:iam::{aws_account_id}:role/{iam_role_name}"
 #
-# SECURITY WARNING: dangerously_attach_admin_policy should be false in production!
-# Use least privilege principles and attach only necessary policies.
+# SECURITY NOTE: dangerously_attach_admin_policy attaches AdministratorAccess.
+# This OIDC role is used for Terraform deployment (apply). Restricting its permissions requires adding
+# permissions for every newly managed resource type, which is not sustainable to maintain,
+# so full access is accepted intentionally. Mitigate by restricting the trust policy subject and by
+# protecting the target repository (branch protection, required reviews, environment approvals).
 #--------------------------------------------------------------
 oidc_github = {
   # CUSTOMIZE: need to set is_enabled for settings of IAM OIDC for GitHub Actions.
@@ -353,13 +359,13 @@ securityhub_organization = {
     service_enabled = true
     name            = "securityhub-configuration-policy"
     # CUSTOMIZE: need to set enabled_standard_arns for settings of AWS SecurityHub Organization.
-    # https://docs.aws.amazon.com/ja_jp/securityhub/latest/userguide/cis-aws-foundations-benchmark.html
+    # https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html
     enabled_standard_arns = [
       "arn:aws:securityhub:{any region}::standards/aws-foundational-security-best-practices/v/1.0.0",
       "arn:aws:securityhub:{any region}::standards/cis-aws-foundations-benchmark/v/5.0.0"
     ]
     # CUSTOMIZE: need to set disabled_control_identifiers for settings of AWS SecurityHub Organization.
-    # https://docs.aws.amazon.com/ja_jp/securityhub/latest/userguide/securityhub-controls-reference.html
+    # https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html
     security_controls_configuration = {
       disabled_control_identifiers = [
         # "RDS.13", # for Automatic updates cause operational problems.

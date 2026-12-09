@@ -8,12 +8,12 @@ The encrypted files are committed to Git. Plaintext secret files are not: `.giti
 
 ## What Is Stored Where
 
-| Stack              | Encrypted file                                   | Keys                                                                            | Read by Terraform |
-| ------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------- | ----------------- |
-| `base`             | `terraform/base/sops/<env>.enc.yaml`             | `slack.oauth_access_token`, `slack.version_unencrypted`                         | Yes               |
-| `monitor`          | `terraform/monitor/sops/<env>.enc.yaml`          | `slack.oauth_access_token`, `devops_agent.webhook_url`, `devops_agent.webhook_hmac_secret`, `slack.version_unencrypted`, `devops_agent.version_unencrypted` | Yes               |
-| `management/root`  | `terraform/management/root/sops/root.enc.yaml`   | `slack.oauth_access_token`, `jit_access.bot_token`, `jit_access.signing_secret`, `slack.version_unencrypted`, `jit_access.version_unencrypted` | Yes               |
-| `management/audit` | `terraform/management/audit/sops/audit.enc.yaml` | none (empty scaffold)                                                           | No                |
+| Stack              | Encrypted file                                   | Keys                                                                                                                                                                                    | Read by Terraform |
+| ------------------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `base`             | `terraform/base/sops/<env>.enc.yaml`             | `slack.oauth_access_token`, `slack.version_unencrypted`                                                                                                                                 | Yes               |
+| `monitor`          | `terraform/monitor/sops/<env>.enc.yaml`          | `slack.oauth_access_token`, `devops_agent.webhook_url`, `devops_agent.webhook_hmac_secret`, `slack.version_unencrypted`, `devops_agent.version_unencrypted`                             | Yes               |
+| `management/root`  | `terraform/management/root/sops/root.enc.yaml`   | `slack.oauth_access_token`, `jit_access.bot_token`, `jit_access.signing_secret`, `jit_access.workflow_secret` (optional), `slack.version_unencrypted`, `jit_access.version_unencrypted` | Yes               |
+| `management/audit` | `terraform/management/audit/sops/audit.enc.yaml` | none (empty scaffold)                                                                                                                                                                   | No                |
 
 `<env>` is `tags.env` in `terraform.<env>.tfvars` (one file per environment). Each `sops/` directory also holds:
 
@@ -21,7 +21,7 @@ The encrypted files are committed to Git. Plaintext secret files are not: `.giti
 - `example.yaml` — plaintext template with dummy values and a comment for every key. It is the only plaintext file kept in Git.
 - `README.md` — the commands for that stack.
 
-Secrets that are still set in tfvars: `jit_access.slack.workflow_secret` (`null` by default). Move them to SOPS before you use them.
+No secret value is set in tfvars. The Workflow Builder shared secret of JIT access is `jit_access.workflow_secret` in `root.enc.yaml` (optional); `jit_access.slack.workflow_enabled` in tfvars is only a boolean switch.
 
 ## Prerequisites
 
@@ -81,9 +81,10 @@ Who may encrypt and decrypt is granted by IAM policies on the KMS key: `kms:Encr
 
 ## Important Behavior
 
-- **State:** The `base`, `monitor` and `management/root` stacks read their file with an ephemeral resource and write the values to Secrets Manager (`<prefix>/slack/base`, `<prefix>/slack/monitor` and `<prefix>/devops-agent/alert-webhook`, `<prefix>/slack/root` and `<prefix>/jit-access/slack`) with a write-only argument, so the values never enter the state; their Lambda functions read the secrets at run time (`SLACK_SECRET_ARN`, `DEVOPS_AGENT_WEBHOOK_SECRET_ARN`). A value set in tfvars (`jit_access.slack.workflow_secret`) still enters the state and the Lambda environment. Keep the state backend encrypted and access-controlled.
-- **Plan output:** On the first plan after the migration, each Lambda function shows `SLACK_OAUTH_ACCESS_TOKEN` removed and `SLACK_SECRET_ARN` added (the JIT access function shows `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET` removed and `SLACK_SECRET_ARN` added).
+- **State:** The `base`, `monitor` and `management/root` stacks read their file with an ephemeral resource and write the values to Secrets Manager (`<prefix>/slack/base`, `<prefix>/slack/monitor` and `<prefix>/devops-agent/alert-webhook`, `<prefix>/slack/root` and `<prefix>/jit-access/slack`, which also holds the optional `workflow_secret`) with a write-only argument, so the values never enter the state; their Lambda functions read the secrets at run time (`SLACK_SECRET_ARN`, `DEVOPS_AGENT_WEBHOOK_SECRET_ARN`). A value set in tfvars (`jit_access.slack.workflow_secret`) still enters the state and the Lambda environment. Keep the state backend encrypted and access-controlled.
+- **Plan output:** On the first plan after the migration, each Lambda function shows `SLACK_OAUTH_ACCESS_TOKEN` removed and `SLACK_SECRET_ARN` added (the JIT access function shows `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET` removed and `SLACK_SECRET_ARN` added; if `jit_access.slack.workflow_secret` was set before, `WORKFLOW_SECRET` is removed too).
 - **Write-only values:** Terraform cannot detect a change of a write-only value. After `sops edit` on the file, increment the matching `*.version_unencrypted` key (`slack`, `devops_agent` for `monitor`, `jit_access` for `management/root`) in the same file and apply. The webhook credentials are the same in every account; when the webhook is re-created, update every environment file. See [Monitor Features Detail](../reference/features-monitor.md).
+- **Workflow secret (Lambda-side change required):** `jit_access.workflow_secret` is written to the JSON key `workflow_secret` of `<prefix>/jit-access/slack`; the Lambda function no longer gets `WORKFLOW_SECRET` as an environment variable. The Lambda code (another repository) must read the key from the secret in `SLACK_SECRET_ARN` at run time before you set `jit_access.slack.workflow_enabled = true`. Omit the key when the endpoint is disabled, and increment `jit_access.version_unencrypted` when you add, change or remove it.
 - **CI:** The CI workflows for `base`, `monitor` and `management/root` also run when `sops/**` changes. `management/audit` is not included because Terraform does not read its file yet.
 - **Example tfvars:** `terraform.example.tfvars` sets `tags.env = "example"`, so a plan with it needs an `example.enc.yaml` that you create from `example.yaml` with your own key.
 

@@ -37,7 +37,7 @@ No modules.
 | <a name="input_name"></a> [name](#input\_name) | (Required) Name of the WAFv2 Web ACL. | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | (Optional) AWS region. Defaults to provider region. | `string` | `null` | no |
 | <a name="input_resource_arns"></a> [resource\_arns](#input\_resource\_arns) | (Optional) Map of resource ARNs to associate the Web ACL with. Key is a stable identifier, value is the ARN. | `map(string)` | `{}` | no |
-| <a name="input_rules"></a> [rules](#input\_rules) | (Optional) List of WAF rule definitions. Supports managed\_rule\_group\_statement, rate\_based\_statement, and custom statements. | `any` | `[]` | no |
+| <a name="input_rules"></a> [rules](#input\_rules) | (Optional) List of WAF rule definitions. Supports managed\_rule\_group\_statement, rate\_based\_statement, and custom statements. visibility\_config (cloudwatch\_metrics\_enabled, metric\_name, sampled\_requests\_enabled) is optional per rule; metric\_name defaults to the rule name. | `any` | `[]` | no |
 | <a name="input_scope"></a> [scope](#input\_scope) | (Optional) Scope of the Web ACL. Valid values: CLOUDFRONT, REGIONAL. | `string` | `"REGIONAL"` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | (Optional) Tags to assign to resources. | `map(string)` | `{}` | no |
 | <a name="input_visibility_config"></a> [visibility\_config](#input\_visibility\_config) | (Required) Visibility config for the Web ACL. | <pre>object({<br/>    cloudwatch_metrics_enabled = optional(bool, true)<br/>    metric_name                = string<br/>    sampled_requests_enabled   = optional(bool, true)<br/>  })</pre> | n/a | yes |

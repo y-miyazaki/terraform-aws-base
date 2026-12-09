@@ -74,7 +74,7 @@ resource "aws_scheduler_schedule" "stop" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Disable EventBridge rule ${each.value.rule_name} (Task: ${each.value.task_definition})")
+  description         = coalesce(try(each.value.description, null), var.description, "Disable EventBridge rule ${each.value.rule_name} (Task: ${each.value.task_definition})")
   name                = substr("${var.name_prefix}${each.value.key_name}-disable-rule-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_stop
   state               = "ENABLED"
@@ -109,7 +109,7 @@ resource "aws_scheduler_schedule" "start" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Enable EventBridge rule ${each.value.rule_name} (Task: ${each.value.task_definition})")
+  description         = coalesce(try(each.value.description, null), var.description, "Enable EventBridge rule ${each.value.rule_name} (Task: ${each.value.task_definition})")
   name                = substr("${var.name_prefix}${each.value.key_name}-enable-rule-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_start
   state               = "ENABLED"

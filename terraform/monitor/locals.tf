@@ -23,8 +23,8 @@ locals {
     local.extra_regions,
   )
 
-  # Key of module.lambda_vpc used by the global-region Lambda functions.
-  lambda_vpc_global_key = local.is_enabled_global ? "global" : "primary"
+  # Key of local.monitor_regions (module.kms_key, module.lambda_vpc, SNS/Lambda alert pipeline) that serves the global region (us-east-1).
+  global_region_key = local.is_enabled_global ? "global" : "primary"
 
   # Lambda VPC settings by monitor region key. Empty when the Lambda VPC is disabled.
   # Uses the VPC created by module.lambda_vpc (create_vpc = true) or var.common_lambda.vpc.exists (create_vpc = false).

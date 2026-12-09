@@ -321,21 +321,20 @@ module "lambda_jit_access" {
   create_role                                 = false
   create_unqualified_alias_async_event_config = false
   description                                 = "JIT Access: Slack handler, grant/revoke access, cleanup checker"
-  environment_variables = merge(
-    {
-      APPROVER_CHANNEL_ID  = var.slack.approver_channel_id
-      DYNAMODB_TABLE_NAME  = module.dynamodb_table_requests.dynamodb_table_id
-      IDENTITY_CENTER_ARN  = local.identity_center_arn
-      IDENTITY_STORE_ID    = local.identity_store_id
-      LOGGER_FORMATTER     = "json"
-      LOGGER_LEVEL         = "info"
-      LOGGER_OUT           = "stdout"
-      SLACK_SECRET_ARN     = var.slack.secret_arn
-      SSM_PARAMETER_PREFIX = var.ssm_parameter_prefix
-      TZ                   = var.timezone
-    },
-    var.slack.workflow_secret != null ? { WORKFLOW_SECRET = var.slack.workflow_secret } : {},
-  )
+  # Slack secret (SLACK_SECRET_ARN, JSON key workflow_secret) by the caller. The Lambda sources live in another repository; before setting
+  # slack.workflow_enabled = true, the deployed build must read it from that secret at run time instead of os.Getenv("WORKFLOW_SECRET").
+  environment_variables = {
+    APPROVER_CHANNEL_ID  = var.slack.approver_channel_id
+    DYNAMODB_TABLE_NAME  = module.dynamodb_table_requests.dynamodb_table_id
+    IDENTITY_CENTER_ARN  = local.identity_center_arn
+    IDENTITY_STORE_ID    = local.identity_store_id
+    LOGGER_FORMATTER     = "json"
+    LOGGER_LEVEL         = "info"
+    LOGGER_OUT           = "stdout"
+    SLACK_SECRET_ARN     = var.slack.secret_arn
+    SSM_PARAMETER_PREFIX = var.ssm_parameter_prefix
+    TZ                   = var.timezone
+  }
   function_name          = local.lambda_function_name
   handler                = "jit_access"
   lambda_role            = aws_iam_role.lambda.arn
@@ -349,11 +348,11 @@ module "lambda_jit_access" {
   maximum_retry_attempts        = 2
   memory_size                   = var.lambda_memory_size
   publish                       = false
-  # provided.al2023 (OS-only runtime): Lambda deprecation date 2029-06-30 (block create 2029-07-31 / block update 2029-08-31).
-  # Check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
+  # Lambda runtime provided.al2023: EOL 2029-06-30 (block create 2029-07-31 / block update 2029-08-31); check before upgrading: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
   runtime                = "provided.al2023"
   tags                   = var.tags
   timeout                = var.lambda_timeout
+  tracing_mode           = "PassThrough"
   vpc_security_group_ids = try(var.vpc_config.security_group_ids, [])
   vpc_subnet_ids         = try(var.vpc_config.subnet_ids, [])
 }
@@ -397,6 +396,7 @@ resource "aws_api_gateway_resource" "slack_commands" {
   rest_api_id = aws_api_gateway_rest_api.slack.id
 }
 
+# authorization = "NONE": the caller is Slack (no IAM/Cognito identity); requests are expected to be authenticated by the Lambda (Slack secret in Secrets Manager); the Lambda source lives in another repository.
 resource "aws_api_gateway_method" "slack_commands" {
   region        = local.region
   authorization = "NONE"
@@ -423,6 +423,7 @@ resource "aws_api_gateway_resource" "slack_interactions" {
   rest_api_id = aws_api_gateway_rest_api.slack.id
 }
 
+# authorization = "NONE": the caller is Slack (no IAM/Cognito identity); requests are expected to be authenticated by the Lambda (Slack secret in Secrets Manager); the Lambda source lives in another repository.
 resource "aws_api_gateway_method" "slack_interactions" {
   region        = local.region
   authorization = "NONE"
@@ -443,7 +444,7 @@ resource "aws_api_gateway_integration" "slack_interactions" {
 
 #--- /workflow resource ---
 resource "aws_api_gateway_resource" "workflow" {
-  count = var.slack.workflow_secret != null ? 1 : 0
+  count = var.slack.workflow_enabled ? 1 : 0
 
   region      = local.region
   parent_id   = aws_api_gateway_rest_api.slack.root_resource_id
@@ -453,7 +454,7 @@ resource "aws_api_gateway_resource" "workflow" {
 
 #--- /workflow/request ---
 resource "aws_api_gateway_resource" "workflow_request" {
-  count = var.slack.workflow_secret != null ? 1 : 0
+  count = var.slack.workflow_enabled ? 1 : 0
 
   region      = local.region
   parent_id   = aws_api_gateway_resource.workflow[0].id
@@ -461,8 +462,9 @@ resource "aws_api_gateway_resource" "workflow_request" {
   rest_api_id = aws_api_gateway_rest_api.slack.id
 }
 
+# authorization = "NONE": the caller is Slack (no IAM/Cognito identity); requests are expected to be authenticated by the Lambda (Slack secret in Secrets Manager); the Lambda source lives in another repository.
 resource "aws_api_gateway_method" "workflow_request" {
-  count = var.slack.workflow_secret != null ? 1 : 0
+  count = var.slack.workflow_enabled ? 1 : 0
 
   region        = local.region
   authorization = "NONE"
@@ -472,7 +474,7 @@ resource "aws_api_gateway_method" "workflow_request" {
 }
 
 resource "aws_api_gateway_integration" "workflow_request" {
-  count = var.slack.workflow_secret != null ? 1 : 0
+  count = var.slack.workflow_enabled ? 1 : 0
 
   region                  = local.region
   http_method             = aws_api_gateway_method.workflow_request[0].http_method

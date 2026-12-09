@@ -41,7 +41,7 @@ data "aws_iam_policy_document" "this" {
 resource "aws_iam_role" "this" {
   count = var.is_enabled && var.aws_iam_role != null ? 1 : 0
 
-  assume_role_policy = var.is_enabled ? data.aws_iam_policy_document.this[0].json : null
+  assume_role_policy = data.aws_iam_policy_document.this[0].json
 
   description           = try(var.aws_iam_role.description, null)
   force_detach_policies = true

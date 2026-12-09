@@ -3,6 +3,8 @@
 # Purpose: Create an IAM role for RDS Enhanced Monitoring with required managed policy attachment.
 # Notes: Uses unified tagging local; future improvement: allow additional custom policies via variable list.
 #--------------------------------------------------------------
+data "aws_caller_identity" "current" {}
+
 #--------------------------------------------------------------
 # Provides an IAM role.
 #--------------------------------------------------------------
@@ -16,6 +18,11 @@ resource "aws_iam_role" "this" {
           Service = "monitoring.rds.amazonaws.com"
         }
         Action = "sts:AssumeRole"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
       }
     ]
   })

@@ -9,8 +9,7 @@ variable "attach_bucket_policy" {
 
 variable "bucket" {
   type        = string
-  description = "(Optional) The S3 bucket name."
-  default     = null
+  description = "(Required) The S3 bucket name."
 }
 
 variable "account_id" {
@@ -25,6 +24,6 @@ variable "config_role_names" {
 
 variable "region" {
   type        = string
-  description = "(Optional) AWS region for the analyzer check script. If not set, uses the provider's default region."
+  description = "(Optional) AWS region for the S3 bucket policy. If not set, uses the provider's default region."
   default     = null
 }

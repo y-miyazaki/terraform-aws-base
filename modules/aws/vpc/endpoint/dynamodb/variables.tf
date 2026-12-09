@@ -35,26 +35,9 @@ variable "route_table_ids" {
   description = "(Optional) One or more route table IDs. Applicable for endpoints of type Gateway."
   default     = []
 }
-# variable "subnet_ids" {
-#   type        = list(any)
-#   description = "(Optional) The ID of one or more subnets in which to create a network interface for the endpoint. Applicable for endpoints of type Interface."
-#   default     = []
-# }
-# variable "security_group_ids" {
-#   type        = list(any)
-#   description = "(Optional) The ID of one or more security groups to associate with the network interface. Required for endpoints of type Interface."
-#   default     = []
-# }
 
 variable "tags" {
   type        = map(any)
   description = "(Optional) A mapping of tags to assign to the resource."
   default     = null
 }
-
-# variable "vpc_endpoint_type" {
-#  type        = string
-#  description = "(Optional) The VPC endpoint type, Gateway or Interface. Defaults to Gateway."
-#  # ex) default = {Gateway|Interface}
-#  default = "Gateway"
-#}

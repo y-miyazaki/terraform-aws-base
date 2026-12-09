@@ -122,6 +122,11 @@ variable "tags" {
 
 variable "region" {
   type        = string
-  description = "(Optional) AWS region. Defaults to provider region."
+  description = "(Optional) AWS region. CloudFront metrics (AWS/CloudFront) exist only in us-east-1, so this must be us-east-1 (or the provider region must be us-east-1 when omitted)."
   default     = null
+
+  validation {
+    condition     = var.region == null || var.region == "us-east-1"
+    error_message = "region must be us-east-1 because CloudFront metrics are published only in us-east-1."
+  }
 }

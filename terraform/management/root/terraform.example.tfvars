@@ -149,8 +149,11 @@ kms = {
 # The target ARN is output(oidc_github_iam_role_arn) for the target ARN.
 # ex) oidc_github_iam_role_arn = "arn:aws:iam::{aws_account_id}:role/{iam_role_name}"
 #
-# SECURITY WARNING: dangerously_attach_admin_policy should be false in production!
-# Use least privilege principles and attach only necessary policies.
+# SECURITY NOTE: dangerously_attach_admin_policy attaches AdministratorAccess.
+# This OIDC role is used for Terraform deployment (apply). Restricting its permissions requires adding
+# permissions for every newly managed resource type, which is not sustainable to maintain,
+# so full access is accepted intentionally. Mitigate by restricting the trust policy subject and by
+# protecting the target repository (branch protection, required reviews, environment approvals).
 #--------------------------------------------------------------
 oidc_github = {
   # CUSTOMIZE: need to set is_enabled for settings of IAM OIDC for GitHub Actions.
@@ -585,12 +588,15 @@ jit_access = {
     }
 
     #---------------------------------------------------------------------------
-    # workflow_secret: Shared secret for Slack Workflow Builder webhook auth.
+    # workflow_enabled: Enable the Slack Workflow Builder webhook endpoint.
     #
-    # Used to authenticate requests to the /workflow/request endpoint.
-    # Set to null to disable (the endpoint will not be created).
+    # Creates the /workflow/request endpoint. The shared secret is not set here;
+    # it is kept in sops/root.enc.yaml (jit_access.workflow_secret) and written to
+    # the Slack secret (JSON key workflow_secret), which the Lambda function reads
+    # at run time. Set true only after the Lambda code reads workflow_secret from
+    # that secret. Set false to disable (the endpoint will not be created).
     #---------------------------------------------------------------------------
-    workflow_secret = null
+    workflow_enabled = false
   }
   timezone = "UTC"
 }

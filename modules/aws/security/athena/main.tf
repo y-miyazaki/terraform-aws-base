@@ -22,23 +22,25 @@ resource "terraform_data" "athena_primary_workgroup_encryptionoption" {
   }
 
   provisioner "local-exec" {
-    command = <<-EOF
-      aws athena update-work-group \
-        --work-group "${var.workgroup}" \
-        --region ${local.region} \
-        --configuration-updates '${jsonencode({
-    EnforceWorkGroupConfiguration   = true
-    PublishCloudWatchMetricsEnabled = true
-    ResultConfigurationUpdates = merge(
-      {
-        RemoveEncryptionConfiguration = false
-        EncryptionConfiguration = {
-          EncryptionOption = "SSE_S3"
-        }
-      },
-      var.output_location != null ? { OutputLocation = var.output_location } : {}
-    )
-})}'
-    EOF
-}
+    # Values are passed through the provisioner environment (never interpolated into the shell string).
+    command     = "aws athena update-work-group --region \"$ATHENA_REGION\" --work-group \"$ATHENA_WORKGROUP\" --configuration-updates \"$ATHENA_CONFIGURATION_UPDATES\""
+    interpreter = ["/bin/bash", "-c"]
+    environment = {
+      ATHENA_CONFIGURATION_UPDATES = jsonencode({
+        EnforceWorkGroupConfiguration   = true
+        PublishCloudWatchMetricsEnabled = true
+        ResultConfigurationUpdates = merge(
+          {
+            EncryptionConfiguration = {
+              EncryptionOption = "SSE_S3"
+            }
+            RemoveEncryptionConfiguration = false
+          },
+          var.output_location != null ? { OutputLocation = var.output_location } : {}
+        )
+      })
+      ATHENA_REGION    = local.region
+      ATHENA_WORKGROUP = var.workgroup
+    }
+  }
 }

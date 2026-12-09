@@ -55,7 +55,7 @@ USAGE
 # main: Main execution function
 #
 # Description:
-#   Queries AWS Batch to list job queue names
+#   Queries AWS to list the resources
 #   and outputs the result as JSON.
 #
 # Arguments:

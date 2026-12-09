@@ -16,8 +16,9 @@ locals {
 }
 
 resource "aws_cloudwatch_event_rule" "this" {
-  region              = local.region
-  description         = try(var.aws_cloudwatch_event_rule.description, null)
+  region      = local.region
+  description = try(var.aws_cloudwatch_event_rule.description, null)
+  # A rule and its target must be on the same event bus, so the single event_bus_name given in aws_cloudwatch_event_target is shared by both.
   event_bus_name      = try(var.aws_cloudwatch_event_target.event_bus_name, null)
   event_pattern       = try(var.aws_cloudwatch_event_rule.event_pattern, null)
   name                = try(var.aws_cloudwatch_event_rule.name, null)

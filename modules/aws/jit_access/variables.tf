@@ -18,10 +18,11 @@ variable "slack" {
     # (Required) ARN of the Secrets Manager secret (same Region as the Lambda function) that holds the Slack bot OAuth token (JSON key bot_token) and the
     # signing secret for request verification (JSON key signing_secret). The Lambda function reads it at run time; the execution role gets secretsmanager:GetSecretValue on it.
     secret_arn = string
-    # (Optional) Shared secret for authenticating Slack Workflow Builder webhook requests via x-workflow-secret header. When null, the /workflow/request endpoint is not created.
-    workflow_secret = optional(string)
     # (Optional) Slack User ID → Identity Center User ID mapping. Required only for users whose Slack email does not match Identity Center UserName.
     user_mappings = optional(map(string), {})
+    # (Optional) Whether to create the /workflow/request endpoint for Slack Workflow Builder webhooks. The shared secret (x-workflow-secret header) is not a variable: the Lambda function reads it
+    # at run time from the Slack secret (JSON key workflow_secret, secret_arn). Requires a Lambda build that reads it from the secret; see the module README. Default false.
+    workflow_enabled = optional(bool, false)
   })
   description = "(Required) Slack App credentials and configuration."
 }

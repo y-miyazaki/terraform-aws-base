@@ -1,5 +1,5 @@
 #--------------------------------------------------------------
-# Module: aws/eventbridge/ec2_instance
+# Module: aws/eventbridge/ec2
 # Purpose: Schedule start and stop of multiple EC2 Instances using EventBridge Scheduler with auto-discovery support.
 # Notes: Creates separate schedules for start/stop if expressions provided; supports auto-discovery of EC2 instances.
 #--------------------------------------------------------------
@@ -48,7 +48,7 @@ resource "aws_scheduler_schedule" "stop" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Stop EC2 instance ${each.value.instance_id}")
+  description         = coalesce(try(each.value.description, null), var.description, "Stop EC2 instance ${each.value.instance_id}")
   name                = substr("${var.name_prefix}${coalesce(try(each.value.key_name, null), each.value.instance_id)}-stop-ec2-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_stop
   state               = "ENABLED"
@@ -81,7 +81,7 @@ resource "aws_scheduler_schedule" "start" {
   }
 
   region              = local.region
-  description         = try(each.value.description, var.description, "Start EC2 instance ${each.value.instance_id}")
+  description         = coalesce(try(each.value.description, null), var.description, "Start EC2 instance ${each.value.instance_id}")
   name                = substr("${var.name_prefix}${coalesce(try(each.value.key_name, null), each.value.instance_id)}-start-ec2-sch", 0, 63)
   schedule_expression = each.value.schedule_expression_start
   state               = "ENABLED"

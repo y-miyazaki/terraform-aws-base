@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/athena
 # Purpose: Manage Athena workgroup, database, and optional CloudFront/SES named queries with on-demand table/view creation.
-# Notes: Uses local-exec for DDL execution (future improvement: replace with native resources if available); tagging not yet unified.
+# Notes: Uses local-exec for DDL execution (future improvement: replace with native resources if available).
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 
@@ -144,10 +144,10 @@ resource "aws_athena_workgroup" "this" {
         kms_key_arn       = try(local.workgroup_encryption_configuration.kms_key, null)
       }
       dynamic "acl_configuration" {
-        for_each = length(keys(try(local.workgroup_result_configuration.acl_configuration, {}))) == 0 ? [] : [try(local.workgroup_result_configuration.acl_configuration, {})]
+        for_each = try(local.workgroup_result_configuration.acl_configuration, null) == null ? [] : [local.workgroup_result_configuration.acl_configuration]
 
         content {
-          s3_acl_option = try(acl_configuration.value.s3_acl_option, null)
+          s3_acl_option = acl_configuration.value.s3_acl_option
         }
       }
       expected_bucket_owner = try(local.workgroup_result_configuration.expected_bucket_owner, null)
@@ -227,7 +227,7 @@ resource "aws_athena_named_query" "cloudfront_query_1week_error" {
 
   region      = local.region
   database    = aws_athena_database.this[0].name
-  description = "List errors encountered by CloudFront for a week, with no duplicate URIs.."
+  description = "List errors encountered by CloudFront for a week, with no duplicate URIs."
   name        = format("%s%s", var.name_prefix, "cloudfront-1week-error")
   query       = local.cloudfront_query_1week_error_query
   workgroup   = aws_athena_workgroup.this[0].id
