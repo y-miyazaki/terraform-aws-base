@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   shell-script-ci:
-    uses: y-miyazaki/config/.github/workflows/ci-shell-script.yaml@705e4c1cffd57a2a7450ca61f99dc5f78fee1183 # v1.12.0
+    uses: y-miyazaki/config/.github/workflows/ci-shell-script.yaml@9b82ebc60914c05f631ebed67b0b60d4b96276bc # v1.12.2
     with:
       script_path: "**/*.sh"
     permissions:

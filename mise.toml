@@ -45,21 +45,21 @@ pnpm = { version = "11.29.0", depends = ["node"] }
 python = "3.14.6" # pinned: onnxruntime (pipx:headroom-ai dependency) has no cp315 wheels yet
 
 # AI agent tools
-"github:microsoft/apm" = { version = "v0.39.2", lazy = true, lazy_bins = ["apm"] }                                 # agent package manager
-claude = { version = "2.1.333", lazy = true, lazy_bins = ["claude"] }                                              # Claude Code CLI
+"github:microsoft/apm" = { version = "v0.39.3", lazy = true, lazy_bins = ["apm"] }                                 # agent package manager
+claude = { version = "2.1.334", lazy = true, lazy_bins = ["claude"] }                                              # Claude Code CLI
 "github:DeusData/codebase-memory-mcp" = { version = "v0.12.1", lazy = true, lazy_bins = ["codebase-memory-mcp"] } # codebase memory MCP server
-"aqua:github/copilot-cli" = { version = "1.0.117", lazy = true, lazy_bins = ["copilot"] }                           # GitHub Copilot CLI
+"aqua:github/copilot-cli" = { version = "1.0.118", lazy = true, lazy_bins = ["copilot"] }                           # GitHub Copilot CLI
 "pipx:headroom-ai" = { version = "0.45.0", extras = "proxy,mcp,bedrock", depends = ["python"], lazy = true, lazy_bins = ["headroom", "headroom-cache-ttl"] }
 "github:microsoft/waza" = { version = "v0.42.1", lazy = true, lazy_bins = ["waza"] }                              # agent skill evaluator
 
 # AWS related tools
-"aqua:aws/aws-cli" = { version = "2.43.0", lazy = true, lazy_bins = ["aws", "aws_completer"] }                     # AWS CLI
+"aqua:aws/aws-cli" = { version = "2.43.1", lazy = true, lazy_bins = ["aws", "aws_completer"] }                     # AWS CLI
 "aqua:aws/aws-sam-cli" = { version = "1.174.1", lazy = true, lazy_bins = ["sam"] }                                 # SAM CLI tool
 "npm:awsp" = { version = "0.2.0", depends = [
   "node",
 ], install_env = { NPM_CONFIG_IGNORE_SCRIPTS = "true" } } # AWS profile switcher
 "aqua:kayac/ecspresso" = { version = "3.0.0", lazy = true, lazy_bins = ["ecspresso"] }                             # ECS deployment tool
-"aqua:Songmu/ecschedule" = { version = "0.21.1", lazy = true, lazy_bins = ["ecschedule"] }                        # ECS scheduled tasks deployment tool
+"aqua:Songmu/ecschedule" = { version = "0.21.3", lazy = true, lazy_bins = ["ecschedule"] }                        # ECS scheduled tasks deployment tool
 "pipx:aws-mfa" = { version = "0.0.12", depends = ["python"], lazy = true, lazy_bins = ["aws-mfa"] }               # AWS MFA helper
 
 # GitHub related tools
@@ -107,7 +107,7 @@ claude = { version = "2.1.333", lazy = true, lazy_bins = ["claude"] }           
 "aqua:bats-core/bats-core" = { version = "1.14.0", lazy = true, lazy_bins = ["bats"] }                             # Bats shell test runner
 "aqua:shenwei356/rush" = { version = "0.11.1", lazy = true, lazy_bins = ["rush"] }                                # parallel runner used by bats --jobs
 "aqua:koalaman/shellcheck" ={ version = "0.11.0", lazy = true, lazy_bins = ["shellcheck"] }                       # shell script linter
-"aqua:mvdan/sh" = { version = "3.14.1", lazy = true, lazy_bins = ["shfmt"] }                                       # shell script formatter (shfmt)
+"aqua:mvdan/sh" = { version = "3.15.0", lazy = true, lazy_bins = ["shfmt"] }                                       # shell script formatter (shfmt)
 "pipx:yamllint" = { version = "1.38.0", depends = ["python"], lazy = true, lazy_bins = ["yamllint"] }              # YAML linter
 
 # Security related tools
@@ -116,7 +116,7 @@ claude = { version = "2.1.333", lazy = true, lazy_bins = ["claude"] }           
   "python",
 ], lazy = true, lazy_bins = ["pre-commit"] } # pre-commit framework
 "pipx:semgrep" = { version = "1.187.0", depends = ["python"], lazy = true, lazy_bins = ["semgrep", "pysemgrep"] } # SAST scanner (uvx-backed pipx)
-"aqua:aquasecurity/trivy" = { version = "0.76.2", lazy = true, lazy_bins = ["trivy"] }                             # vulnerability scanner
+"aqua:aquasecurity/trivy" = { version = "0.77.0", lazy = true, lazy_bins = ["trivy"] }                             # vulnerability scanner
 
 # Terraform related tools
 "aqua:getsops/sops" = { version = "3.13.3", lazy = true, lazy_bins = ["sops"] }                                    # encryption tool
@@ -129,8 +129,8 @@ claude = { version = "2.1.333", lazy = true, lazy_bins = ["claude"] }           
 "pipx:mkdocs" = { version = "1.6.1", depends = ["python"], postinstall = "uv pip install --python $MISE_TOOL_INSTALL_PATH/mkdocs/bin/python mkdocs-material mdx-truly-sane-lists", lazy = true, lazy_bins = ["mkdocs"] } # MkDocs with Material theme
 "aqua:BurntSushi/ripgrep" = { version = "16.0.0", lazy = true, lazy_bins = ["rg"] }                                # grep alternative (rg)
 "aqua:tamasfe/taplo" = { version = "0.10.0", lazy = true, lazy_bins = ["taplo"] }                                  # TOML formatter / LSP
-"aqua:jdx/usage" = { version = "7.4.1", lazy = true, lazy_bins = ["usage"] }                                      # usage CLI tool for command help and completions
-"aqua:astral-sh/uv" = "0.13.10"                                                                                    # uv/uvx
+"aqua:jdx/usage" = { version = "7.5.0", lazy = true, lazy_bins = ["usage"] }                                      # usage CLI tool for command help and completions
+"aqua:astral-sh/uv" = "0.13.12"                                                                                    # uv/uvx
 
 [tasks.mise-install]
 description = "Install tools defined in mise.toml"
