@@ -67,7 +67,6 @@ fi
 # for headroom
 #######################################
 if command -v headroom > /dev/null 2>&1; then
-    export HEADROOM_TELEMETRY=off
     export HEADROOM_OUTPUT_SHAPER=1
 fi
 

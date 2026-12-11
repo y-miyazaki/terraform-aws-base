@@ -7,13 +7,13 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-aws
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/aws
   is_virtual: true
   package_type: apm_package
-  content_hash: sha256:25e14bcbf39f9376033c4aca5e606f4d9ada01f342742c521a52d4f810dace36
+  content_hash: sha256:cf8ec612481dcf72aaab54f9052cea3625019152b9e7e8873dc20ef7763e8407
   declared_license: Apache-2.0
   carried_licenses:
   - path: LICENSE
@@ -22,8 +22,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-common
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/common
   is_virtual: true
@@ -386,7 +386,7 @@ dependencies:
     .cursor/rules/cursor-settings.mdc: sha256:ed678ed4f5237213a594083999b3108a5b3423ad7624dbe4a895e7589c189023
     .cursor/rules/instructions.mdc: sha256:1e1080bb01e9172c6bba3c14e65599b7d77eff6bdf562d59585f5e470a0e4866
     .cursor/rules/markdown.mdc: sha256:3205b9575dcbb829dc84864b87632624b12c44d07e688e237bee3f72d0dee3db
-  content_hash: sha256:f9ef682348a3765219cd24914ef2ec92338ffb3589e0f11fe6267f88226c7429
+  content_hash: sha256:5e9ef96917b58696107fe035a82d2b38854d487bd7b0aac65eca125e287d8257
   declared_license: Apache-2.0
   carried_licenses:
   - path: .apm/skills/agent-skills-review/LICENSE
@@ -407,8 +407,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: common-hooks-claude
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 2.0.0
   virtual_path: .apm/packages/common-hooks-claude
   is_virtual: true
@@ -444,8 +444,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: common-hooks-cursor
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 2.0.0
   virtual_path: .apm/packages/common-hooks-cursor
   is_virtual: true
@@ -481,8 +481,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-github
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/github
   is_virtual: true
@@ -875,7 +875,7 @@ dependencies:
     .agents/skills/github-pr-review/references/category-review-rules.md: sha256:6f957805c1b10ad533e56caad093ab940b90800da51d702f536ba6af9f9fe3a0
     .agents/skills/github-pr-review/references/common-checklist.md: sha256:0a86e21f8995d0b06d93619a203a474a5be04d8fbdd837e01f10335e24ed5a64
     .agents/skills/github-pr-review/references/common-output-format.md: sha256:9c918514020f4042c6434467d78fdae5b60fb11237493d872565c5a24accd4d6
-    .agents/skills/github-pr-review/scripts/detect_pr_review.sh: sha256:4d1814e7b7e0c9c8823ce92717c011234790a4d75dfdea25ea3abb240c73a266
+    .agents/skills/github-pr-review/scripts/detect_pr_review.sh: sha256:fc168171f6754946a07dc20b686992925ed5b3eafe76a47687285e4863c17bdd
     .agents/skills/github-pr-review/scripts/lib/all.sh: sha256:dc9b27d00ff0b37be6f5c986a59a8107f59a83bede4de5818e453a38ae51f216
     .agents/skills/github-pr-review/scripts/lib/aws.sh: sha256:255ff94ce1ec3e2c6fab08530e4e2a8fdba4b0365a2bfb8f03ae758b23789b23
     .agents/skills/github-pr-review/scripts/lib/common.sh: sha256:0ac46c94e935f7a62cdebd56b68a450f741bc55aae32e8cfde95049b8c8c21c5
@@ -1013,7 +1013,7 @@ dependencies:
     .claude/skills/github-pr-review/references/category-review-rules.md: sha256:6f957805c1b10ad533e56caad093ab940b90800da51d702f536ba6af9f9fe3a0
     .claude/skills/github-pr-review/references/common-checklist.md: sha256:0a86e21f8995d0b06d93619a203a474a5be04d8fbdd837e01f10335e24ed5a64
     .claude/skills/github-pr-review/references/common-output-format.md: sha256:9c918514020f4042c6434467d78fdae5b60fb11237493d872565c5a24accd4d6
-    .claude/skills/github-pr-review/scripts/detect_pr_review.sh: sha256:4d1814e7b7e0c9c8823ce92717c011234790a4d75dfdea25ea3abb240c73a266
+    .claude/skills/github-pr-review/scripts/detect_pr_review.sh: sha256:fc168171f6754946a07dc20b686992925ed5b3eafe76a47687285e4863c17bdd
     .claude/skills/github-pr-review/scripts/lib/all.sh: sha256:dc9b27d00ff0b37be6f5c986a59a8107f59a83bede4de5818e453a38ae51f216
     .claude/skills/github-pr-review/scripts/lib/aws.sh: sha256:255ff94ce1ec3e2c6fab08530e4e2a8fdba4b0365a2bfb8f03ae758b23789b23
     .claude/skills/github-pr-review/scripts/lib/common.sh: sha256:0ac46c94e935f7a62cdebd56b68a450f741bc55aae32e8cfde95049b8c8c21c5
@@ -1051,7 +1051,7 @@ dependencies:
     .claude/skills/github-pr-revise/scripts/lib/terraform.sh: sha256:3fa8d41966ff9d2cb20a28ac9a141f6c326cc6770b680ead496dfeac9bf1bef4
     .claude/skills/github-pr-revise/scripts/lib/validation.sh: sha256:90d4a03121954f13303571b84e4590976040d42d47015fbc0b591d0315d8a502
     .claude/skills/github-pr-revise/scripts/lib/yaml_map_order.py: sha256:eb542fe34e2e1c11c08d0f78c4717cb3521fbe5ae2f6e05712317fa5478ccf80
-  content_hash: sha256:d2accb55e4ecf8955a82e9d3a00f41bfe1ae69514642f985b0e19e4b1fc98d74
+  content_hash: sha256:d434fb520df7cf1e7d19474e94fc6b8ae79efa6c5f296bc98abd1c99b7f5ded1
   declared_license: Apache-2.0
   carried_licenses:
   - path: .apm/skills/github-issue-autofix/LICENSE
@@ -1075,8 +1075,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-github-actions
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/github-actions
   is_virtual: true
@@ -1274,8 +1274,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-repo-maintenance
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/repo-maintenance
   is_virtual: true
@@ -2281,8 +2281,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-shell-script
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/shell-script
   is_virtual: true
@@ -2512,8 +2512,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: shell-script-hooks-claude
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/shell-script-hooks-claude
   is_virtual: true
@@ -2535,8 +2535,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: shell-script-hooks-cursor
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/shell-script-hooks-cursor
   is_virtual: true
@@ -2558,8 +2558,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-terraform
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/terraform
   is_virtual: true
@@ -2829,8 +2829,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-terraform-aws
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/terraform-aws
   is_virtual: true
@@ -2850,8 +2850,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: terraform-hooks-claude
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/terraform-hooks-claude
   is_virtual: true
@@ -2873,8 +2873,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: terraform-hooks-cursor
   host: github.com
-  resolved_commit: 9b82ebc60914c05f631ebed67b0b60d4b96276bc
-  resolved_ref: v1.12.2
+  resolved_commit: d74eff8da84e0d5986b1e778f66893c932790559
+  resolved_ref: v1.12.3
   version: 1.0.0
   virtual_path: .apm/packages/terraform-hooks-cursor
   is_virtual: true
@@ -5989,7 +5989,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:4d1814e7b7e0c9c8823ce92717c011234790a4d75dfdea25ea3abb240c73a266
+  content_hash: sha256:fc168171f6754946a07dc20b686992925ed5b3eafe76a47687285e4863c17bdd
 - kind: project-relative
   target: claude
   value: .claude/skills/github-pr-review/scripts/lib/all.sh
@@ -11668,7 +11668,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:4d1814e7b7e0c9c8823ce92717c011234790a4d75dfdea25ea3abb240c73a266
+  content_hash: sha256:fc168171f6754946a07dc20b686992925ed5b3eafe76a47687285e4863c17bdd
 - kind: project-relative
   target: cursor
   value: .agents/skills/github-pr-review/scripts/lib/all.sh
@@ -14719,7 +14719,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:509b91e2d1a3b0d2d009f99f1bb9760a11d5e874936ca65b6afe8b3de8220c20
+  content_hash: sha256:e1552415216776db25e388bfc0b7eb3e395c161d98c3eab77b9306a433ef2a09
 - kind: uri
   target: mcp
   value: awslabs-terraform-mcp-server
@@ -14746,7 +14746,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:c7e5c95fdb58a2f2ea96056e001ff8e1409657d0ddb6585b5e9fc122184fa0de
+  content_hash: sha256:3c5c84e9e098a9a68ac19a11c0e7f6fe73d943ce834e985368b6c8911dd5491d
 - kind: uri
   target: mcp
   value: fetch
@@ -14809,7 +14809,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:509b91e2d1a3b0d2d009f99f1bb9760a11d5e874936ca65b6afe8b3de8220c20
+  content_hash: sha256:e1552415216776db25e388bfc0b7eb3e395c161d98c3eab77b9306a433ef2a09
 - kind: uri
   target: mcp
   value: awslabs-terraform-mcp-server
@@ -14836,7 +14836,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:c7e5c95fdb58a2f2ea96056e001ff8e1409657d0ddb6585b5e9fc122184fa0de
+  content_hash: sha256:3c5c84e9e098a9a68ac19a11c0e7f6fe73d943ce834e985368b6c8911dd5491d
 - kind: uri
   target: mcp
   value: fetch
@@ -14902,7 +14902,7 @@ mcp_configs:
     name: aws-pricing-mcp-server
     transport: stdio
     args:
-    - awslabs.aws-pricing-mcp-server==1.1.2
+    - awslabs.aws-pricing-mcp-server==1.1.3
     registry: false
     command: uvx
   awslabs-terraform-mcp-server:
@@ -14929,7 +14929,7 @@ mcp_configs:
     transport: stdio
     args:
     - -y
-    - '@upstash/context7-mcp@4.9.2'
+    - '@upstash/context7-mcp@4.9.3'
     registry: false
     command: npx
   fetch:

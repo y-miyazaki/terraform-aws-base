@@ -1,0 +1,30 @@
+# Claude Code plugins installed into the devcontainer user profile (~/.claude, a named volume).
+# Read by install_claude_plugins in env/common/scripts/lib/init_steps.sh during postCreateCommand.
+#
+# Format (one directive per line; blank lines and # comments are ignored):
+#   marketplace <owner/repo[#ref] | git URL[#ref]>   claude plugin marketplace add <source> --scope user
+#   plugin <name>@<marketplace>                      claude plugin install <name>@<marketplace> --scope user
+# List every marketplace before the plugins that use it. A marketplace or plugin that is already
+# installed is skipped, so re-running is safe. Edit this file, then run
+#   bash env/common/scripts/post_create.sh
+# (or rebuild the container) to apply the change. Removing a line does not uninstall anything:
+# run `claude plugin uninstall <name>@<marketplace>` yourself.
+#
+# Supply chain: plugins can run hooks and MCP servers. Pin each third-party marketplace with #<ref>
+# (branch, tag or full commit SHA; plugins stored in the marketplace repository are pinned with it).
+# Write a pin as "marketplace owner/repo#<40-hex commit SHA> # <tag>": the .github workflow
+# on-ci-claude-plugins-update-pins moves it weekly to the newest stable tag that is at least 7 days old.
+# Changing a ref is applied automatically: a marketplace registered at another ref is removed
+# (which also uninstalls its plugins) and added again, then the plugin lines reinstall them.
+# Review the upstream repository before adding a source.
+
+marketplace anthropics/claude-plugins-official
+marketplace DietrichGebert/ponytail#7801d061243d7b753bad0e0b3c057cd250b11755 # v5.3.3
+marketplace mattpocock/skills#d1478fcb140db0b93c0c8df17bcfd311844749d0 # v1.3.2
+marketplace mksglu/context-mode#5c27a9d733b99c6bf13b3ecb467cd19214166d0b # v2.2.12
+
+# mattpocock-skills: includes the grilling skills (grill-me, grill-with-docs)
+plugin mattpocock-skills@mattpocock
+plugin superpowers@claude-plugins-official
+plugin context-mode@context-mode
+plugin ponytail@ponytail

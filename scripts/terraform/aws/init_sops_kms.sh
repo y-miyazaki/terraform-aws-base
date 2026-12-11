@@ -283,9 +283,9 @@ function check_key_adoptable {
     fi
     purpose=$(aws kms list-resource-tags --region "${KEY_REGION}" --key-id "${key_id}" \
         --query "Tags[?TagKey=='Purpose'].TagValue | [0]" --output text) || {
-        echo "ERROR: Failed to read the tags of the key behind ${KEY_ALIAS}" >&2
-        return 1
-    }
+            echo "ERROR: Failed to read the tags of the key behind ${KEY_ALIAS}" >&2
+            return 1
+        }
     if [[ ${purpose} != "sops" ]]; then
         echo "ERROR: ${KEY_ALIAS} points at a key without the tag Purpose=sops; refusing to overwrite its policy" >&2
         return 1

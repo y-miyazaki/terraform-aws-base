@@ -7,6 +7,8 @@
     "CONTAINER_WORKSPACE_FOLDER": "${containerWorkspaceFolder}",
     "DISABLE_ERROR_REPORTING": "1",
     "DISABLE_TELEMETRY": "1",
+    "HEADROOM_BEACON": "off",
+    "HEADROOM_TELEMETRY": "on",
     "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}",
     // Review gate Stop hook (optional): empty keeps the session model and the agent's default review command.
     // Per agent: REVIEW_GATE_MODEL_<AGENT> / REVIEW_GATE_COMMAND_<AGENT> (CLAUDE, COPILOT, CURSOR) win over these.

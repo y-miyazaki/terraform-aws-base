@@ -4,6 +4,7 @@
 #   Devcontainer postCreateCommand: one-time user configuration after the tools are installed.
 #   - Copy the Claude and Cursor statusline scripts into the home directory
 #   - Set up the GitHub credential helper for repositories with GitHub remotes
+#   - Install the Claude Code marketplaces and plugins listed in env/common/claude_plugins.txt
 #
 # Usage:
 #   bash env/common/scripts/post_create.sh [-h|--help]
@@ -78,7 +79,8 @@ Usage: post_create.sh [-h|--help]
 
 Description:
     Devcontainer postCreateCommand. Writes user-level configuration once after the tools are installed
-    (statuslines, GitHub credential helper). Every step is optional and best effort.
+    (statuslines, GitHub credential helper, Claude Code plugins from env/common/claude_plugins.txt).
+    Every step is optional and best effort.
 
 Environment:
     CONTAINER_WORKSPACE_FOLDER  Workspace folder (default: /workspace)
@@ -115,6 +117,7 @@ function main {
     configure_claude_statusline
     configure_cursor_statusline
     configure_github_credentials
+    install_claude_plugins
 }
 
 # Only call main function if script is executed directly, not sourced

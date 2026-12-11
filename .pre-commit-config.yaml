@@ -151,7 +151,7 @@ repos:
   # For Renovate
   # --------------------------------------------------------------
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 45.11.2
+    rev: 45.14.1
     hooks:
       - id: renovate-config-validator
         # The hook default only matches renovate.json(c|5) / .renovaterc; also cover shared presets under renovate/.
@@ -178,7 +178,7 @@ repos:
   # For SQL
   # --------------------------------------------------------------
   # - repo: https://github.com/sqlfluff/sqlfluff
-  #   rev: 4.5.0
+  #   rev: 4.6.0
   #   hooks:
   #     - id: sqlfluff-lint
   #       args: [--dialect, mysql]
@@ -218,7 +218,7 @@ repos:
             "modules",
           ]
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.109.5
+    rev: v1.109.6
     hooks:
       - id: terraform_fmt
       - id: terraform_tflint

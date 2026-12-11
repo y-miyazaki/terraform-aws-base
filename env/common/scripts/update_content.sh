@@ -121,7 +121,7 @@ function main {
     install_mise_global_node
     install_apm
     install_aqua
-    install_gh_extension
+    install_extension
     install_pre_commit
     prepare_terraform
 }

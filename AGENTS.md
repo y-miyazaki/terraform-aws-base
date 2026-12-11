@@ -14,10 +14,9 @@ Every rule is mandatory.
 ## Request Evaluation
 
 - Before implementing, check the request for flaws or a clearly better alternative.
-- If one exists, report it with the better option before changing anything, and wait for the user's decision. Why: implementing a flawed request exactly costs more than a pause.
+- If one exists, report it with the better option before changing anything, and wait for the user's decision (non-interactive runs: see Escalation). Why: implementing a flawed request exactly costs more than a pause.
 - Implement exactly what was requested unless the user chooses the alternative.
 - If the request is sound, proceed without commentary.
-- In non-interactive runs, implement the request as given and report the alternative under Risks, unless it meets a Stop and Ask criterion.
 
 ## Scope
 
@@ -66,35 +65,32 @@ Every rule is mandatory.
 - A request for a specific action counts as approval for that action only; it does not extend to other destructive or external actions.
 - If an ambiguity has a reasonable default that is cheap to reverse, choose it and state the assumption under Risks; Stop and Ask only when it is not.
 - After two failed attempts on the same approach: diagnose the root cause and switch strategy once; do not patch incrementally. An attempt is a fix that did not resolve the problem; a deliberately failing test in the test-first red phase is not an attempt. If the new strategy also fails, or none remains, Stop and Ask.
-- Non-interactive runs (CI, loops, delegated agents) cannot ask: leave the working tree in a consistent state (finish the current coherent unit, or revert only your own partial edits), and report the blocker, what was tried, and the options.
+- Non-interactive runs (CI, loops, delegated agents) cannot ask. A Request Evaluation alternative: implement the request as given and report the alternative under Risks, unless it meets a Stop and Ask criterion. A Stop and Ask item or other blocker: leave the working tree in a consistent state (finish the current coherent unit, or revert only your own partial edits), and report the blocker, what was tried, and the options.
 
 ## Item References
 
-- Give every item the user may answer individually an ID of a category letter and a number, so the user can reply by ID without quoting the text. This covers the alternatives of Request Evaluation, the questions and options of Stop and Ask, and the Risks of Completion. Why: replies stay short and unambiguous.
-- Only the agent that talks to the user assigns IDs. A delegated or non-interactive run reports its items without IDs, and the agent that receives them numbers them in one pass over all delegated reports, continuing after the highest ID already issued, so IDs never collide.
-- An item keeps the ID it was first given. Completion Risks restates earlier open items under their original IDs and gives each new item an R ID (including review findings and alternatives reported under Risks); I is for a defect found while working.
+- Give every item the user may answer individually an ID: a category letter plus a number (table below), so the user can reply by ID (`I2: fix, Q1: O2` answers only those items). This covers the alternatives of Request Evaluation, the questions and options of Stop and Ask, and the Risks of Completion.
+- Only the agent that talks to the user assigns IDs; delegated and non-interactive runs report items without IDs, and the receiving agent numbers them in one pass over all delegated reports, continuing after the highest ID already issued. Keep one counter per letter for the whole conversation: never reuse or renumber; an item keeps its first ID, and later messages refer to it by ID.
+- Choices under a Q are O items; O numbering runs across all questions. Completion restates each open item's text next to its original ID, because it is read without the earlier messages; its new items get R IDs. Review findings and other items reported to the user get an ID too, including ones already fixed; report their disposition by ID, never by a bare number.
 
-| Letter | Category                                                         |
-| ------ | ---------------------------------------------------------------- |
-| Q      | Question that needs the user's decision                          |
-| I      | Issue found while working (defect, deviation)                    |
-| O      | Option or alternative to choose between                          |
-| R      | Risk, assumption, or off-scope finding (the Risks of Completion) |
-| A      | Proposed action or next step awaiting approval                   |
-
-- Keep one counter per letter for the whole conversation, starting at 1: never reuse or renumber an ID, and continue the sequence in later messages and across questions.
-- In follow-up messages of the same exchange, refer back to an item by ID instead of repeating its text. The final Completion restates each item's text next to its ID, because it is read without the earlier messages.
-- Label the choices under a Q as O items and reference them by O-ID. O numbering runs across all questions of the conversation (Q1 offers O1 and O2, Q2 offers O3 and O4), so an O-ID is never ambiguous. An O can stand alone, for example a Request Evaluation alternative. Use A for one proposed step awaiting yes or no, and Q for an open question. Treat a reply such as `I2: fix, Q1: O2` as the answer to those items only.
+| Letter | Category                                                                         |
+| ------ | -------------------------------------------------------------------------------- |
+| Q      | Question that needs the user's decision                                          |
+| I      | Issue found while working (defect, deviation)                                    |
+| O      | Option or alternative to choose between                                          |
+| R      | Risk, assumption, or off-scope finding (Completion Risks, incl. review findings) |
+| A      | Proposed action awaiting yes or no                                               |
 
 ## Turn Structure
 
-- Finish a request in one turn (or one run, for non-interactive work): implement, run the tests that Accuracy and Verification requires, run the review the repository requires, and fix in-scope findings before reporting. Why: partial reports force the user to re-read and re-prompt, and each turn boundary can trigger another review request.
-- End the turn early only for a Stop and Ask item, a Request Evaluation alternative that needs the user's decision, or a non-interactive blocker (see Escalation).
-- When a review runs in the background, wait for its result in the same turn instead of reporting without it. If it fails or never returns, report the review as unavailable under Verification.
+- Finish a request in one turn (one run, for non-interactive work): implement, run the tests that Accuracy and Verification requires, run the review the repository requires, and fix in-scope findings before reporting. End early only for a Stop and Ask item, a Request Evaluation alternative that needs the user's decision, or a non-interactive blocker (see Escalation). Why: partial reports force the user to re-read and re-prompt, and each turn boundary can trigger another review request.
+- When a review runs in the background, wait for its result in the same turn. If it fails or never returns, report the review as unavailable under Verification.
 
 ## Completion (state in the final response when files were changed or state-changing commands were run)
 
-1. **Implementation:** Overview of changes made.
+Omit a part that has nothing to say.
+
+1. **Outcome:** One line: what changed and how it meets the request. The diff and tool results already show the rest.
 2. **Verification:** What was verified (behavior/tests), deferred, or unavailable — lint/format re-runs are not required proof. State any exception taken from Tests with its reason. For bug/anti-pattern fixes, state the sibling-pattern search performed and its result (none found, or list found instances and their disposition).
 3. **Risks:** Assumptions made, residual risks, and off-scope findings or suggestions (siblings, simplifications, review findings, alternatives). The agent that talks to the user gives each an R ID per Item References; delegated and non-interactive runs list them without IDs.
 

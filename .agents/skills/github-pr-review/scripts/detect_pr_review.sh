@@ -284,8 +284,8 @@ function hydrate_pr_from_api_if_needed {
 
     pr_json="$(GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}" gh pr view "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" \
         --json author,isDraft,isCrossRepository,labels,baseRefOid,headRefOid,state,title)" || {
-        output_error "failed to fetch PR #${PR_NUMBER} from GitHub API"
-    }
+            output_error "failed to fetch PR #${PR_NUMBER} from GitHub API"
+        }
 
     if [[ -z ${PR_AUTHOR_TYPE:-} ]]; then
         PR_AUTHOR_TYPE="$(jq -r 'if .author.is_bot then "Bot" else "User" end' <<< "${pr_json}")"
@@ -346,8 +346,8 @@ function resolve_changed_files {
 
     PR_CHANGED_FILES_JSON="$(GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}" gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" \
         --jq '.[].filename' | jq -R -s -c 'split("\n") | map(select(length > 0))')" || {
-        output_error "failed to fetch changed files for PR #${PR_NUMBER}"
-    }
+            output_error "failed to fetch changed files for PR #${PR_NUMBER}"
+        }
 }
 
 #######################################

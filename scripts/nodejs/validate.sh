@@ -346,8 +346,8 @@ function find_nodejs_projects {
         ! -path "*/.git/*" \
         ! -path "*/dist/*" \
         ! -path "*/build/*" -print0 | while IFS= read -r -d '' pkg_json; do
-        dirname "$pkg_json"
-    done
+            dirname "$pkg_json"
+        done
 }
 
 #######################################
