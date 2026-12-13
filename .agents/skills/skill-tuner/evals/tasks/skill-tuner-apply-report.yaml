@@ -1,0 +1,20 @@
+id: skill-tuner-apply-report-001
+name: skill-tuner apply report carries rounds, holdout, and diff
+description: >-
+  Validate that an improve request returns the round ledger, the holdout result, and the diff, and does not commit.
+tags:
+  - quality
+  - output-contract
+inputs:
+  prompt: >-
+    Use skill-tuner in apply mode on <skill dir> with fixtures in <fixtures dir>.
+    Return ## Overview, ## Metrics, ## Rounds, ## Holdout, ## Limits, and ## Diff. Do not commit.
+  context:
+    target: SKILL.md
+expected:
+  output_contains:
+    - "## Rounds"
+    - "## Holdout"
+    - "## Diff"
+  outcomes:
+    - type: task_completed

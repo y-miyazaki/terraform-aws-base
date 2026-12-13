@@ -51,6 +51,7 @@ Overall Quality: <High | Medium | Low>
 - Passed checks appear only as counts in `## Checks Summary`; do not list them in `## Checks (Failed/Deferred Only)`.
 - `Status` is `completed` when the review ran, `failed` when it could not run (for example, no target file exists), and `skipped` when there is nothing in scope to review. For `failed` and `skipped`, set the counts to `0`, write one `## Issues` entry without an ItemID that states the cause (it replaces `No issues found`), and omit `## Expert Assessment` and `## Good Practices` — no checks ran, so there is nothing to assess.
 - Keep ItemIDs fixed and sorted in checklist order.
+- Do not report, in `## Issues` or `## Expert Assessment`, a style preference that no checklist item requires, or a suspicion whose failure you cannot state concretely from the files read (the input or situation, what goes wrong, and its impact).
 - `## Issues` must always contain full details for each failed or deferred check.
 - If `Status` is `completed` and there are no failed or deferred checks:
   - In `## Checks (Failed/Deferred Only)`, output `No failed or deferred checks`.

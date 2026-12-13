@@ -8,7 +8,7 @@ This document lists frequent issues found during instructions file reviews and t
 
 **Root Cause**: Testing and Validation written as an H3 under `## Guidelines` instead of its own H2 chapter
 
-**Fix**: Promote it to an H2 chapter placed after Guidelines and before Security Guidelines
+**Fix**: Promote it to an H2 chapter placed after Guidelines
 
 **Example**:
 
@@ -26,8 +26,6 @@ This document lists frequent issues found during instructions file reviews and t
 ### Code Modification Guidelines
 
 ## Testing and Validation
-
-## Security Guidelines
 ```
 
 Related checklist IDs: STRUCT-01, STRUCT-02, STRUCT-03
@@ -48,23 +46,7 @@ Related checklist IDs: STRUCT-01, STRUCT-02, STRUCT-03
 
 Related checklist IDs: TEST-01, TEST-02, STRUCT-07
 
-## Issue 3: Missing Security Guidelines Chapter
-
-**Problem**: Security chapter does not exist
-
-**Root Cause**: Incomplete template usage
-
-**Fix**: Add the chapter and limit it to document-safety risks that automated scanners cannot detect (SEC-03)
-
-**Topics to cover**:
-
-- Secrets policy: no secrets in instruction files; point to environment variables or a secret manager (SEC-02)
-- Risks tools cannot detect: unsafe defaults, destructive command defaults, untrusted link sources, privilege assumptions (SEC-01)
-- Do not restate rules that secret scanners or CI already enforce (SEC-03)
-
-Related checklist IDs: STRUCT-01, SEC-01, SEC-02
-
-## Issue 4: Inconsistent Documentation Level
+## Issue 3: Inconsistent Documentation Level
 
 **Problem**: Chapter coverage or format differs from peer instruction files in the same repository
 
@@ -81,7 +63,7 @@ Related checklist IDs: STRUCT-01, SEC-01, SEC-02
 
 Related checklist IDs: STD-03, CONS-02, QUAL-01
 
-## Issue 5: Output Report Format Drift
+## Issue 4: Output Report Format Drift
 
 **Problem**: Review output format differs from the canonical contract
 

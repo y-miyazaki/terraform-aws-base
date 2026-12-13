@@ -61,11 +61,3 @@ globs: README.md, CONTRIBUTING.md, docs/**/*.md, mkdocs.yml
 ## Testing and Validation
 
 On-demand validation: see markdown-validation skill SKILL.md.
-
-## Security Guidelines
-
-- Do not include sensitive information (tokens, keys, internal URLs, personal data) in documentation.
-- Do not expose internal infrastructure details, private repository URLs, or organization-specific identifiers (AWS account IDs, internal hostnames, Slack/Jira URLs).
-- Do not make destructive operations the default in command examples; add warnings when required.
-- Prefer trustworthy primary sources for external links and avoid unclear shortened URLs.
-- If code samples include dummy credentials, explicitly label them as dummy values.

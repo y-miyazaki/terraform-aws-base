@@ -28,7 +28,3 @@ paths:
 - AWS-09 (SHOULD): S3 backend uses encryption, versioning, and a lock table; no embedded credentials
 - AWS-10 (MUST): Read secrets from Secrets Manager or SSM Parameter Store via data sources; never hardcode
 - AWS-11 (SHOULD): Select the region per resource with the `region` argument set from a variable (e.g. `region = var.region`) instead of provider aliases (`provider = aws.xxx`); requires AWS provider >= 6.0. Resources that are not region-aware keep the provider-level region
-
-## Security Guidelines
-
-- Keep defaults on the safe side for encryption, audit logging, and public exposure settings.

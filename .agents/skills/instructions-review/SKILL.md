@@ -61,7 +61,6 @@ Then, in `## Issues` and `## Checks (Failed/Deferred Only)`, prefix each entry w
 - [common-troubleshooting.md](references/common-troubleshooting.md) (read when a check fails)
 - [category-global.md](references/category-global.md) (always read)
 - [category-testing.md](references/category-testing.md) (always read)
-- [category-security.md](references/category-security.md) (always read)
 - [category-quality.md](references/category-quality.md) (always read)
 - [category-guidelines.md](references/category-guidelines.md) (always read)
 - [category-standards.md](references/category-standards.md) (always read)
@@ -71,7 +70,7 @@ Then, in `## Issues` and `## Checks (Failed/Deferred Only)`, prefix each entry w
 1. Read PR context and identify target instruction files.
 2. If a target file does not exist, mark it `missing` in `## Targets` (not a check failure, so no `## Issues` entry) and continue remaining targets. Process all target files independently — one failure does not stop the review of others.
 3. If PR context is unavailable, identify targets from the user prompt and review the files alone. No checklist item requires PR context, so nothing is deferred for its absence.
-4. Verify required chapter order (Scope → Standards → Guidelines → Testing and Validation → Security Guidelines), then review checklist priorities and collect failed/deferred ItemIDs.
+4. Verify required chapter order (Scope → Standards → Guidelines → Testing and Validation), then review checklist priorities and collect failed/deferred ItemIDs.
 5. Output required report sections per [references/common-output-format.md](references/common-output-format.md).
 
 ### Error Handling

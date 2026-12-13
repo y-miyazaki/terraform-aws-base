@@ -2,7 +2,7 @@
 
 **G-01 (MUST): No secrets hardcoded in Terraform code**
 
-Check: Are there no plaintext secrets in .tf files?
+Check: Are there no plaintext secrets (passwords, API keys, tokens) in .tf or .hcl files?
 Why: Hardcoded credentials, passwords, and tokens cause information leakage, Git history contamination, and security breaches
 Fix: Use variables backed by a secret manager or parameter store
 

@@ -2,7 +2,7 @@
 
 **SEC-01 (MUST): Reference secrets only via secrets.\*; never echo them**
 
-Check: Are secrets referenced only via `${{ secrets.NAME }}` and not directly output?
+Check: Are secrets referenced only via `${{ secrets.NAME }}` and never printed to logs, artifacts, or step outputs?
 Why: Improper secret handling (direct `${{ secrets.* }}` output, log echo, etc.) causes leaks via logs/artifacts
 Fix: Use only `${{ secrets.NAME }}`, prohibit log output, mask when necessary
 
@@ -20,10 +20,10 @@ Fix: Mask logs with `core.setSecret()`/`::add-mask::`
 
 **SEC-04 (SHOULD): Validate/sanitize env inputs before use**
 
-Check: Are environment variable inputs validated and sanitized?
+Check: Are environment variable inputs validated and sanitized, and are PR titles, bodies, branch names, or `workflow_dispatch` inputs kept out of direct `${{ }}` interpolation into `run:` scripts?
 Why: Unvalidated environment variable inputs risk injection, information leaks
 Fix: Validate and sanitize inputs, prohibit direct shell passing of PR values
-Note: Apply only to untrusted (external) inputs — values from PR titles/bodies, issue comments, branch names, or user-controlled workflow_dispatch inputs. Internally generated values (step outputs from prior controlled steps in the same workflow) are trusted and do not require sanitization.
+Note: `zizmor` reports template injection of `${{ }}` expressions into `run:`. When validation output is supplied, take the status of those findings from zizmor and cite it; still evaluate untrusted values that reach the shell through other paths. Apply only to untrusted (external) inputs — values from PR titles/bodies, issue comments, branch names, or user-controlled workflow_dispatch inputs. Internally generated values (step outputs from prior controlled steps in the same workflow) are trusted and do not require sanitization.
 
 **SEC-05 (SHOULD): Public repos gate privileged steps on private/trusted context**
 

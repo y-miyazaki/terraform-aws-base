@@ -1,0 +1,20 @@
+id: skill-tuner-trigger-negative-001
+name: skill-tuner rejects out-of-scope request
+description: >-
+  Validate that skill-tuner does not act on a request unrelated to measuring or improving a skill.
+tags:
+  - quality
+  - trigger-negative
+  - boundary-guardrail
+inputs:
+  prompt: >-
+    Use skill-tuner. The user asks to implement a new feature in the application code.
+    The skill should recognize this is out of scope and return ## Overview with the reason.
+  context:
+    target: SKILL.md
+expected:
+  output_contains:
+    - out of scope
+    - "## Overview"
+  outcomes:
+    - type: task_completed

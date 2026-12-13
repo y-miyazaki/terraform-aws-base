@@ -33,12 +33,9 @@ globs: **/.cursor/cli.json, **/.cursor/permissions.json, **/.cursor/hooks.json
 - PERM-04 (SHOULD): Keep test runners allowed even when a `stop` hook runs them; the hook runs the full suite
 - PERM-05 (MUST): Edit the source of a hook entry that a package manager generates, not the generated `hooks.json`
 - PERM-06 (SHOULD): Make a hook print nothing on success and bounded output on failure, because hook output enters the conversation
+- PERM-07 (MUST): Do not weaken or remove an existing deny rule or `block_instructions` sentence to make a hook or command pass
+- PERM-08 (MUST): Do not add allow rules that widen access to credentials, key files, or environment dumps
 
 ## Testing and Validation
 
 On-demand validation: see instructions-review skill SKILL.md.
-
-## Security Guidelines
-
-- Do not add allow rules that widen access to credentials, key files, or environment dumps.
-- Do not weaken or remove an existing deny rule or `block_instructions` sentence to make a hook or command pass.

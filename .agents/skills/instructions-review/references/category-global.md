@@ -36,17 +36,17 @@ Fix: Add production globs to the companion `applyTo` (for example `**/*.sh,**/*.
 
 ## Structure (STRUCT)
 
-**STRUCT-01 (MUST): Five Required Chapters Exist**
+**STRUCT-01 (MUST): Four Required Chapters Exist**
 
-Check: Scope, Standards, Guidelines, Testing and Validation, and Security Guidelines chapters exist
+Check: Scope, Standards, Guidelines, and Testing and Validation chapters exist
 Why: Missing required chapters cause information gaps, incomplete guidance, standardization failure
-Fix: Ensure all 5 chapters (Scope → Standards → Guidelines → Testing and Validation → Security Guidelines)
+Fix: Ensure all 4 chapters (Scope → Standards → Guidelines → Testing and Validation)
 
 **STRUCT-02 (MUST): Chapter Order Unified**
 
-Check: Chapters follow Scope → Standards → Guidelines → Testing and Validation → Security Guidelines order
+Check: Chapters follow Scope → Standards → Guidelines → Testing and Validation order
 Why: Inconsistent chapter order reduces searchability and cross-file comparison difficulty
-Fix: Standardize to specified order (Scope first, Security last)
+Fix: Standardize to specified order (Scope first, Testing and Validation last)
 
 **STRUCT-03 (MUST): Heading Levels Appropriate**
 
@@ -62,13 +62,13 @@ Fix: Place Naming Conventions first when present; otherwise start Standards with
 
 **STRUCT-05 (MUST): Guidelines Chapter Subsections**
 
-Check: Does the Guidelines chapter have domain rules first, followed by Anti-Patterns, then Code Modification Guidelines?
+Check: Does the Guidelines chapter have domain rules first, followed by Anti-Patterns when that subsection exists, then Code Modification Guidelines? Judge a missing Anti-Patterns subsection under GUIDE-03, not here
 Why: Inconsistent subsection order makes it harder to find specific types of guidance
-Fix: Order subsections as: domain-specific rules → Anti-Patterns → Code Modification Guidelines
+Fix: Order subsections as: domain-specific rules → Anti-Patterns (when present) → Code Modification Guidelines
 
 **STRUCT-06 (MUST): H3 Heading Format**
 
-Check: Do H3 headings use `### Category Name (PREFIX)` for ItemID rule groups (for example `### Security (SEC)`), and `### Name` for process/declaration sections (for example `### Code Modification Guidelines`)?
+Check: Do H3 headings use `### Category Name (PREFIX)` for ItemID rule groups (for example `### Structure (STRUCT)`), and `### Name` for process/declaration sections (for example `### Code Modification Guidelines`)?
 Why: Inconsistent H3 formats make the instruction file type unclear at a glance
 Fix: Use `### Category Name (PREFIX)` for rule groups whose bullets carry `PREFIX-nn` ItemIDs; use `### Name` for non-rule sections
 

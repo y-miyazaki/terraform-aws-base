@@ -69,6 +69,7 @@ Plain H2 sections **without** ItemIDs (for example `## Execution Order`, `## Pas
 ## Guidelines
 
 ### Best Practice Checks (BP)
+
 - BP-01 (SHOULD): Description states what the skill does and when to use it
 - BP-02 (SHOULD): Reference Files Guide states when each reference is read
 - BP-03 (SHOULD): SKILL.md avoids redundant prose already in references
@@ -76,12 +77,14 @@ Plain H2 sections **without** ItemIDs (for example `## Execution Order`, `## Pas
 - BP-05 (SHOULD): Checklist ItemID layout is one style per file
 
 ### Pattern Checks (P)
+
 - P-01 (SHOULD): Workflow matches the skill family pattern (not ad-hoc steps)
 - P-02 (SHOULD): Output matches common-output-format contract
 - P-03 (SHOULD): Gather required context before emitting the final report
 - P-04 (SHOULD): Shared contract rules match sibling skills
 
 ### Quality Checks (Q)
+
 - Q-01 (SHOULD): Output format is implementable (schema or Markdown sections)
 - Q-02 (SHOULD): Execution Scope splits Does vs Out of Scope
 - Q-03 (SHOULD): Execution path is single/canonical or branches are explicit
@@ -96,6 +99,7 @@ Plain H2 sections **without** ItemIDs (for example `## Execution Order`, `## Pas
 - Q-12 (SHOULD): Input/Output/Workflow/References do not contradict each other
 
 ### Structural Checks (S)
+
 - S-01 (MUST): SKILL.md has the five required ## sections
 - S-02 (MUST): Frontmatter has name, description, license (+ version metadata)
 - S-03 (MUST): References/ start with H1 and use consistent heading hierarchy
@@ -106,13 +110,6 @@ Plain H2 sections **without** ItemIDs (for example `## Execution Order`, `## Pas
 
 - Automate deterministic checks (existence, quantitative, file presence) in skill `scripts/`; keep judgment-based checks in the review skill workflow.
 
-
 ## Testing and Validation
 
 On-demand validation: see agent-skills-review skill SKILL.md.
-
-## Security Guidelines
-
-- Do not include raw secret values, credentials, or internal-only URLs in SKILL.md, references, or eval fixtures; use obvious placeholders and document redaction where relevant.
-- Validate inputs in `scripts/` code and prevent arbitrary path operations.
-- Sanitize arguments when invoking external tools to prevent command injection.

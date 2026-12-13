@@ -67,7 +67,6 @@ Each issue must include file path with line reference (`<path>#L<line>`), risk s
 - [category-tfvars.md](references/category-tfvars.md) (always read)
 - [category-variables.md](references/category-variables.md) (always read)
 - [category-versioning.md](references/category-versioning.md) (always read)
-- [category-anti-patterns.md](references/category-anti-patterns.md) (always read)
 
 ## Workflow
 

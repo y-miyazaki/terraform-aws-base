@@ -1,0 +1,20 @@
+id: skill-tuner-survey-default-001
+name: skill-tuner survey reports metrics without editing
+description: >-
+  Validate that a measure-only request returns the survey report with Metrics and Limits and does not edit the target skill.
+tags:
+  - quality
+  - output-contract
+inputs:
+  prompt: >-
+    Use skill-tuner. Measure the review skill at <skill dir> against the fixtures in <fixtures dir>.
+    Return ## Overview, ## Metrics, ## Findings, and ## Limits. Do not edit the skill.
+  context:
+    target: SKILL.md
+expected:
+  output_contains:
+    - "## Overview"
+    - "## Metrics"
+    - "## Limits"
+  outcomes:
+    - type: task_completed
