@@ -106,7 +106,6 @@
       "Do not dump environment variables (env, printenv); they carry tokens.",
       "Do not write to credential, shell-startup, or tool-config dotfiles and dot-directories under the home directory (e.g. ~/.ssh, ~/.aws, ~/.config, ~/.bashrc, ~/.zshrc, ~/.gitconfig, ~/.claude/settings*.json, ~/.claude/hooks); ~/.claude/projects/-workspace/memory is the only exception.",
       "Do not call the codebase-memory-mcp delete_project tool.",
-      "Do not call the context-mode ctx_batch, ctx_execute, ctx_purge or ctx_upgrade tools (they run code on the host or delete or replace its data); the read-only ctx_doctor, ctx_index, ctx_resume, ctx_search and ctx_stats tools are fine.",
       "Do not run terraform state push, taint, or workspace delete.",
       "Do not run find with -exec, -execdir, or -delete, or go get.",
       "Do not run actionlint, ghalint, gitleaks, golangci-lint, markdown-link-check, markdownlint-cli2, prettier, shellcheck, shfmt, or zizmor directly; hooks run them.",

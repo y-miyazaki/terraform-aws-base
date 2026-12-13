@@ -147,10 +147,6 @@
       "WebSearch(*)"
     ],
     "deny": [
-      "Mcp(context-mode:ctx_batch)",
-      "Mcp(context-mode:ctx_execute)",
-      "Mcp(context-mode:ctx_purge)",
-      "Mcp(context-mode:ctx_upgrade)",
       "Read(**/*.crt)",
       "Read(**/*.key)",
       "Read(**/*.lock)",

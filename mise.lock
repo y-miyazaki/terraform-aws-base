@@ -364,101 +364,101 @@ url = "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.7
 provenance = "cosign"
 
 [[tools."aqua:astral-sh/uv"]]
-version = "0.13.12"
+version = "0.13.13"
 backend = "aqua:astral-sh/uv"
 
 [tools."aqua:astral-sh/uv"."platforms.linux-arm64"]
-checksum = "sha256:a7045ebd5c321a7682c7e4c0eb7e091ac5ce3596967323c5e408962197f34bfd"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-unknown-linux-musl.tar.gz"
+checksum = "sha256:f6eab0649a3544e687ef5ecacac27130054fbbb53251f9bc97302bd10cd95fbe"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-unknown-linux-musl.tar.gz"
 provenance = "github-attestations"
 
 [tools."aqua:astral-sh/uv"."platforms.linux-arm64-musl"]
-checksum = "sha256:a7045ebd5c321a7682c7e4c0eb7e091ac5ce3596967323c5e408962197f34bfd"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508519"
+checksum = "sha256:f6eab0649a3544e687ef5ecacac27130054fbbb53251f9bc97302bd10cd95fbe"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832743832"
 provenance = "github-attestations"
 
 [tools."aqua:astral-sh/uv"."platforms.linux-x64"]
-checksum = "sha256:0161ae6528adaf5e9d4520bdbe8d55f88de35a3ee6e1ec2db6da9b0358e859f1"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-unknown-linux-musl.tar.gz"
+checksum = "sha256:926d1122d4033fc7ff0d710d65430d98fdb2fad1fd527ee7fb78ad244910a271"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-musl.tar.gz"
 provenance = "github-attestations"
 
 [tools."aqua:astral-sh/uv"."platforms.linux-x64-musl"]
-checksum = "sha256:0161ae6528adaf5e9d4520bdbe8d55f88de35a3ee6e1ec2db6da9b0358e859f1"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508840"
+checksum = "sha256:926d1122d4033fc7ff0d710d65430d98fdb2fad1fd527ee7fb78ad244910a271"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832744094"
 provenance = "github-attestations"
 
 [tools."aqua:astral-sh/uv"."platforms.macos-arm64"]
-checksum = "sha256:d905e1a64548255c3ed1235fc933e5f7d0d5b7351d2b458c715d47577fe1412c"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508470"
+checksum = "sha256:9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832743768"
 provenance = "github-attestations"
 
 [tools."aqua:astral-sh/uv"."platforms.macos-x64"]
-checksum = "sha256:ed4e96c5b2c69dc1d3f0866ad5e3b659eeb6bd3e0f2dcf60b7c7d8fa39e77e72"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508774"
+checksum = "sha256:3d03adbdd9f943190a6cc21042396d084f5389a2f2fdeea947616ed8f39d90f5"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832744032"
 provenance = "github-attestations"
 
 [tools."aqua:astral-sh/uv"."platforms.windows-x64"]
-checksum = "sha256:12c4aa5774d2924cbc8b9b7a6b351951f9dfc5d7f11995742ed558434114bd1d"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508799"
+checksum = "sha256:b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832744048"
 provenance = "github-attestations"
 
 [[tools."aqua:aws/aws-cli"]]
-version = "2.43.2"
+version = "2.43.3"
 backend = "aqua:aws/aws-cli"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64"]
-checksum = "sha256:52e04e8ca1543c04096cbea59e5cad719b7f3fbefe78745ada59eab35cee1a04"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.2.zip"
+checksum = "sha256:e73c277e4e1f3e374092915ab9eaff6622578fae64ea4bb27dbdf073acf20ca7"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.3.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64-musl"]
-checksum = "sha256:52e04e8ca1543c04096cbea59e5cad719b7f3fbefe78745ada59eab35cee1a04"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.2.zip"
+checksum = "sha256:e73c277e4e1f3e374092915ab9eaff6622578fae64ea4bb27dbdf073acf20ca7"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.3.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64"]
-checksum = "sha256:2202f3325020120d15bb607616addab35844abc415ed948a325aa8d6b634b705"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.2.zip"
+checksum = "sha256:9308a3d27aa5f34985ed59ff79bfd29b5378d407eee9d507f86e8f8da5a17919"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.3.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64-musl"]
-checksum = "sha256:2202f3325020120d15bb607616addab35844abc415ed948a325aa8d6b634b705"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.2.zip"
+checksum = "sha256:9308a3d27aa5f34985ed59ff79bfd29b5378d407eee9d507f86e8f8da5a17919"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.3.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-arm64"]
-checksum = "sha256:c85493d8ba839a6185354bc2c66b2cd1a7603d8f43aad8bb0c23af8d540c671a"
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.2.pkg"
+checksum = "sha256:b71cb83e77382ae06700840a2ee647550637d437e0b42a72ddb2c4769000d20a"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.3.pkg"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-x64"]
-checksum = "sha256:c85493d8ba839a6185354bc2c66b2cd1a7603d8f43aad8bb0c23af8d540c671a"
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.2.pkg"
+checksum = "sha256:b71cb83e77382ae06700840a2ee647550637d437e0b42a72ddb2c4769000d20a"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.3.pkg"
 
 [[tools."aqua:aws/aws-cli"]]
-version = "2.43.2"
+version = "2.43.3"
 backend = "aqua:aws/aws-cli"
 
 [tools."aqua:aws/aws-cli".options]
 "vars.lazy" = "true"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.2.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.3.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64-musl"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.2.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.3.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.2.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.3.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64-musl"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.2.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.3.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-arm64"]
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.2.pkg"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.3.pkg"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-x64"]
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.2.pkg"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.43.3.pkg"
 
 [[tools."aqua:aws/aws-sam-cli"]]
 version = "1.174.1"
@@ -863,78 +863,78 @@ url = "https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.am
 url = "https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.intoto.jsonl"
 
 [[tools."aqua:github/copilot-cli"]]
-version = "1.0.120"
+version = "1.0.121"
 backend = "aqua:github/copilot-cli"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-arm64"]
-checksum = "sha256:27e4f000935178f7e1fe5ac0fd226ff6000c307a427d3d66a933dd49e1ceb886"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/828354693"
+checksum = "sha256:26644de7527063a2d422bd9aa32c6c48f9f5d2df27f1eac9921eab8929c7d383"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/833166667"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-arm64-musl"]
-checksum = "sha256:27e4f000935178f7e1fe5ac0fd226ff6000c307a427d3d66a933dd49e1ceb886"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/828354693"
+checksum = "sha256:26644de7527063a2d422bd9aa32c6c48f9f5d2df27f1eac9921eab8929c7d383"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/833166667"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-x64"]
-checksum = "sha256:f23515e7dca3b8c7f7a19836e24f73621b359eff0cb18218d998a07b6fceb96f"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/828355435"
+checksum = "sha256:27a269d41bd5436a1cca1f8763cedc957c52e5cf185999374a9f679114a0f267"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/833167221"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-x64-musl"]
-checksum = "sha256:f23515e7dca3b8c7f7a19836e24f73621b359eff0cb18218d998a07b6fceb96f"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/828355435"
+checksum = "sha256:27a269d41bd5436a1cca1f8763cedc957c52e5cf185999374a9f679114a0f267"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/833167221"
 
 [tools."aqua:github/copilot-cli"."platforms.macos-arm64"]
-checksum = "sha256:8e50fb20a0007b4a07267c1971a04e8823ee34d6074f4935c2489eb99a2e712e"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/828354702"
+checksum = "sha256:3f11e22c5a5e6d47e094d2ae472f3883885a2932736d85932bba26728af2d381"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/833166670"
 
 [tools."aqua:github/copilot-cli"."platforms.macos-x64"]
-checksum = "sha256:fcaf3ff6683799c319ddbd7ab654d393ef8fe074c324aeecbc9be181de210f20"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/828354697"
+checksum = "sha256:1c8dd441e59f312461cdcb4b3ec1dece36eb705a766212d0ce9270445ff6f6c7"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/833166664"
 
 [tools."aqua:github/copilot-cli"."platforms.windows-x64"]
-checksum = "sha256:fd14f744843ef871b0e6cf4f8aed57b50d7a6fcead6ec35ce8394e4930f2dc53"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-win32-x64.zip"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/828354694"
+checksum = "sha256:04cb1eaab708679cc5e5668b3e1f91f5a087091237ec00b0813fd8bbdb60553c"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-win32-x64.zip"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/833166674"
 
 [[tools."aqua:github/copilot-cli"]]
-version = "1.0.120"
+version = "1.0.121"
 backend = "aqua:github/copilot-cli"
 
 [tools."aqua:github/copilot-cli".options]
 "vars.lazy" = "true"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-arm64"]
-checksum = "sha256:27e4f000935178f7e1fe5ac0fd226ff6000c307a427d3d66a933dd49e1ceb886"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-linux-arm64.tar.gz"
+checksum = "sha256:26644de7527063a2d422bd9aa32c6c48f9f5d2df27f1eac9921eab8929c7d383"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-linux-arm64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-arm64-musl"]
-checksum = "sha256:27e4f000935178f7e1fe5ac0fd226ff6000c307a427d3d66a933dd49e1ceb886"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-linux-arm64.tar.gz"
+checksum = "sha256:26644de7527063a2d422bd9aa32c6c48f9f5d2df27f1eac9921eab8929c7d383"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-linux-arm64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-x64"]
-checksum = "sha256:f23515e7dca3b8c7f7a19836e24f73621b359eff0cb18218d998a07b6fceb96f"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-linux-x64.tar.gz"
+checksum = "sha256:27a269d41bd5436a1cca1f8763cedc957c52e5cf185999374a9f679114a0f267"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-linux-x64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-x64-musl"]
-checksum = "sha256:f23515e7dca3b8c7f7a19836e24f73621b359eff0cb18218d998a07b6fceb96f"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-linux-x64.tar.gz"
+checksum = "sha256:27a269d41bd5436a1cca1f8763cedc957c52e5cf185999374a9f679114a0f267"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-linux-x64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.macos-arm64"]
-checksum = "sha256:8e50fb20a0007b4a07267c1971a04e8823ee34d6074f4935c2489eb99a2e712e"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-darwin-arm64.tar.gz"
+checksum = "sha256:3f11e22c5a5e6d47e094d2ae472f3883885a2932736d85932bba26728af2d381"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-darwin-arm64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.macos-x64"]
-checksum = "sha256:fcaf3ff6683799c319ddbd7ab654d393ef8fe074c324aeecbc9be181de210f20"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-darwin-x64.tar.gz"
+checksum = "sha256:1c8dd441e59f312461cdcb4b3ec1dece36eb705a766212d0ce9270445ff6f6c7"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-darwin-x64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.windows-x64"]
-checksum = "sha256:fd14f744843ef871b0e6cf4f8aed57b50d7a6fcead6ec35ce8394e4930f2dc53"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.120/copilot-win32-x64.zip"
+checksum = "sha256:04cb1eaab708679cc5e5668b3e1f91f5a087091237ec00b0813fd8bbdb60553c"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.121/copilot-win32-x64.zip"
 
 [[tools."aqua:gitleaks/gitleaks"]]
 version = "8.30.1"
@@ -1247,91 +1247,91 @@ checksum = "sha256:277b83ddbe836a627dcde0655720aa42b02277fdf3a9cdaebeef2a53e9859
 url = "https://github.com/google/go-jsonnet/releases/download/v0.22.0/go-jsonnet_0.22.0_windows_amd64.tar.gz"
 
 [[tools."aqua:goreleaser/goreleaser"]]
-version = "2.20.3"
+version = "2.20.4"
 backend = "aqua:goreleaser/goreleaser"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.linux-arm64"]
-checksum = "sha256:cfce0afc7bcc14447df211cc10c0012cfc395646070bcf23e840b16cbce6d204"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/770449451"
+checksum = "sha256:90bc511f691c9703ee707fc3bca7626ea5291a13ea1e5d098f034bf5385d3fa2"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/830416365"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.linux-arm64-musl"]
-checksum = "sha256:cfce0afc7bcc14447df211cc10c0012cfc395646070bcf23e840b16cbce6d204"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/770449451"
+checksum = "sha256:90bc511f691c9703ee707fc3bca7626ea5291a13ea1e5d098f034bf5385d3fa2"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/830416365"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.linux-x64"]
-checksum = "sha256:a36d5d7d07a5e538e052cef2a9f93f1cd4af493cf5a3712b9177c1ebe360f0e7"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/770449622"
+checksum = "sha256:3b12cc7a097300fdb48ab71acb594a18050161a59be59fa63f688322bf082fe7"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/830416357"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.linux-x64-musl"]
-checksum = "sha256:a36d5d7d07a5e538e052cef2a9f93f1cd4af493cf5a3712b9177c1ebe360f0e7"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/770449622"
+checksum = "sha256:3b12cc7a097300fdb48ab71acb594a18050161a59be59fa63f688322bf082fe7"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/830416357"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.macos-arm64"]
-checksum = "sha256:e2c896685fcdb3ec255ce30e86ab073d56f3c02eb539061e749e98d9be1fc2b6"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Darwin_all.tar.gz"
-url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/770449537"
+checksum = "sha256:af253ea50be928a73443895f97474f568a1a1e64ebceb211f2809fb3dfecc8fe"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Darwin_all.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/830416435"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.macos-x64"]
-checksum = "sha256:e2c896685fcdb3ec255ce30e86ab073d56f3c02eb539061e749e98d9be1fc2b6"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Darwin_all.tar.gz"
-url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/770449537"
+checksum = "sha256:af253ea50be928a73443895f97474f568a1a1e64ebceb211f2809fb3dfecc8fe"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Darwin_all.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/830416435"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.windows-x64"]
-checksum = "sha256:ef69177888fd7f4048a101f3cca8cc62a56b05b246201798fca5214304ba693d"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Windows_x86_64.zip"
-url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/770449693"
+checksum = "sha256:3b5e25996943988bf3046cc040876783f640f0ba98ae1a1abb1efd71845a1e03"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Windows_x86_64.zip"
+url_api = "https://api.github.com/repos/goreleaser/goreleaser/releases/assets/830416276"
 provenance = "github-attestations"
 
 [[tools."aqua:goreleaser/goreleaser"]]
-version = "2.20.3"
+version = "2.20.4"
 backend = "aqua:goreleaser/goreleaser"
 
 [tools."aqua:goreleaser/goreleaser".options]
 "vars.lazy" = "true"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.linux-arm64"]
-checksum = "sha256:cfce0afc7bcc14447df211cc10c0012cfc395646070bcf23e840b16cbce6d204"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Linux_arm64.tar.gz"
+checksum = "sha256:90bc511f691c9703ee707fc3bca7626ea5291a13ea1e5d098f034bf5385d3fa2"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Linux_arm64.tar.gz"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.linux-arm64-musl"]
-checksum = "sha256:cfce0afc7bcc14447df211cc10c0012cfc395646070bcf23e840b16cbce6d204"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Linux_arm64.tar.gz"
+checksum = "sha256:90bc511f691c9703ee707fc3bca7626ea5291a13ea1e5d098f034bf5385d3fa2"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Linux_arm64.tar.gz"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.linux-x64"]
-checksum = "sha256:a36d5d7d07a5e538e052cef2a9f93f1cd4af493cf5a3712b9177c1ebe360f0e7"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Linux_x86_64.tar.gz"
+checksum = "sha256:3b12cc7a097300fdb48ab71acb594a18050161a59be59fa63f688322bf082fe7"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Linux_x86_64.tar.gz"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.linux-x64-musl"]
-checksum = "sha256:a36d5d7d07a5e538e052cef2a9f93f1cd4af493cf5a3712b9177c1ebe360f0e7"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Linux_x86_64.tar.gz"
+checksum = "sha256:3b12cc7a097300fdb48ab71acb594a18050161a59be59fa63f688322bf082fe7"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Linux_x86_64.tar.gz"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.macos-arm64"]
-checksum = "sha256:e2c896685fcdb3ec255ce30e86ab073d56f3c02eb539061e749e98d9be1fc2b6"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Darwin_all.tar.gz"
+checksum = "sha256:af253ea50be928a73443895f97474f568a1a1e64ebceb211f2809fb3dfecc8fe"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Darwin_all.tar.gz"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.macos-x64"]
-checksum = "sha256:e2c896685fcdb3ec255ce30e86ab073d56f3c02eb539061e749e98d9be1fc2b6"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Darwin_all.tar.gz"
+checksum = "sha256:af253ea50be928a73443895f97474f568a1a1e64ebceb211f2809fb3dfecc8fe"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Darwin_all.tar.gz"
 provenance = "github-attestations"
 
 [tools."aqua:goreleaser/goreleaser"."platforms.windows-x64"]
-checksum = "sha256:ef69177888fd7f4048a101f3cca8cc62a56b05b246201798fca5214304ba693d"
-url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.3/goreleaser_Windows_x86_64.zip"
+checksum = "sha256:3b5e25996943988bf3046cc040876783f640f0ba98ae1a1abb1efd71845a1e03"
+url = "https://github.com/goreleaser/goreleaser/releases/download/v2.20.4/goreleaser_Windows_x86_64.zip"
 provenance = "github-attestations"
 
 [[tools."aqua:grpc/grpc-go/protoc-gen-go-grpc"]]
@@ -2996,68 +2996,68 @@ url = "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86
 provenance = "github-attestations"
 
 [[tools.claude]]
-version = "2.1.336"
+version = "2.1.337"
 backend = "aqua:anthropics/claude-code"
 
 [tools.claude."platforms.linux-arm64"]
-checksum = "sha256:0ed046476e107e47d1464330c4ab51d0e7337da99b53aa03592cad99c329887e"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.336/claude-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/828428827"
+checksum = "sha256:498350d386ee30eeb623544f96ea35f3a887c61e22c482868c4fe05e2ea20f52"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/833128435"
 
 [tools.claude."platforms.linux-arm64-musl"]
-checksum = "sha256:998d31e2202fd3bc66a6b4a317766a8d82b65af46d71d7b9f35e1fac8cbe97bb"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.336/claude-linux-arm64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/828428823"
+checksum = "sha256:28eefcc55bb6d77d2174799c61ad6cd0063b253a7fae2c9fc1bfcc81a3d24a34"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-linux-arm64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/833128446"
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:e317697c3f95db4c980335a467a6947604951e977ac623691e4cb8845c37b86c"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.336/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/828429532"
+checksum = "sha256:9aabbc5c3ee3c6e3bc2af573ee547ce209f6d5d763cf27096693d6da6b9bd978"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/833128892"
 
 [tools.claude."platforms.linux-x64-musl"]
-checksum = "sha256:89b752576d1e38a4a4bd4e775cda605bc848629843faffa7c9bc9519008278b2"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.336/claude-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/828428816"
+checksum = "sha256:bf480f740122e4cadba2e5fac7e5ccd56db029ddb89449a99b00f99b1bab3a7b"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/833128439"
 
 [tools.claude."platforms.macos-arm64"]
-checksum = "sha256:ded3d65bb6fd52e9c42099a50792abb4ad6b59b8a04737920c5296963df7ed72"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.336/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/828428830"
+checksum = "sha256:707bc55bcef0f89d7d91e1c8c70184154f626d75b1a35927b434d2e551bc5af8"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/833128443"
 
 [tools.claude."platforms.macos-x64"]
-checksum = "sha256:a814650796128192c45444c2b2e3a60ef739ce21d48df5ebf0ebe5a8c933eb0f"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.336/claude-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/828428820"
+checksum = "sha256:80f058b035680512a491b2934ddfba5785a476d8d0d0d48f5d83c8f9329db795"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/833128438"
 
 [tools.claude."platforms.windows-x64"]
-checksum = "sha256:d2ca784c621944c5cf25f56658863d6b2332c6ed1af5e0b21add85e3da4332c6"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.336/claude-win32-x64.zip"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/828429594"
+checksum = "sha256:b153e5b55be19df57485f9a905975fbd62f2f4710b10d33d003e192389e7e692"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-win32-x64.zip"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/833128940"
 
 [[tools.claude]]
-version = "2.1.336"
+version = "2.1.337"
 backend = "aqua:anthropics/claude-code"
 
 [tools.claude.options]
 "vars.lazy" = "true"
 
 [tools.claude."platforms.linux-arm64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.336/linux-arm64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.337/linux-arm64/claude"
 
 [tools.claude."platforms.linux-arm64-musl"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.336/linux-arm64-musl/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.337/linux-arm64-musl/claude"
 
 [tools.claude."platforms.linux-x64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.336/linux-x64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.337/linux-x64/claude"
 
 [tools.claude."platforms.linux-x64-musl"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.336/linux-x64-musl/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.337/linux-x64-musl/claude"
 
 [tools.claude."platforms.macos-arm64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.336/darwin-arm64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.337/darwin-arm64/claude"
 
 [tools.claude."platforms.macos-x64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.336/darwin-x64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.337/darwin-x64/claude"
 
 [[tools."github:DeusData/codebase-memory-mcp"]]
 version = "0.12.1"
