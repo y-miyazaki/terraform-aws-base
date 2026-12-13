@@ -19,8 +19,8 @@
   "customizations": {
     "vscode": {
       "settings": {
-        "extensions.autoUpdate": true,
-        "extensions.autoCheckUpdates": true
+        "extensions.autoUpdate": false,
+        "extensions.autoCheckUpdates": false
         // "extensions.verifySignature": true
       },
       "extensions": [
@@ -50,14 +50,14 @@
         // "mads-hartmann.bash-ide-vscode@1.43.2",
         // "rogalmic.bash-debug@0.3.9",
         // for Go environment
-        "golang.go@0.58.0",
-        "windmilleng.vscode-go-autotest@1.6.0",
-        "timvaneker.serverless-snippets@0.1.0"
+        // "golang.go@0.58.0",
+        // "windmilleng.vscode-go-autotest@1.6.0",
+        // "timvaneker.serverless-snippets@0.1.0",
         // "bufbuild.vscode-buf@0.8.19",
         // for Jsonnet environment
         // "grafana.vscode-jsonnet@0.7.4",
         // for terraform extensions
-        // "hashicorp.terraform@2.40.1"
+        "hashicorp.terraform@2.40.1"
         // for Python environment
         // "charliermarsh.ruff@2026.96.0",
         // "ms-python.mypy-type-checker@2026.8.0",

@@ -19,27 +19,26 @@
   "customizations": {
     "vscode": {
       "settings": {
-        "extensions.autoUpdate": true,
-        "extensions.autoCheckUpdates": true
+        "extensions.autoUpdate": false,
+        "extensions.autoCheckUpdates": false
         // "extensions.verifySignature": true
       },
-      // Cursor installs from Open VSX: pin versions published there (not Visual Studio Marketplace)
       "extensions": [
-        // "3w36zj6.textlint@0.13.0",
+        "3w36zj6.textlint@0.13.0",
         // "davidanson.vscode-markdownlint@0.62.1",
         "editorconfig.editorconfig@0.18.2",
         "esbenp.prettier-vscode@12.4.0",
-        // "fabiospampinato.vscode-diff@2.1.2",
+        "fabiospampinato.vscode-diff@2.1.2",
         "github.vscode-github-actions@0.32.3",
-        "github.vscode-pull-request-github@0.174.0",
+        "github.vscode-pull-request-github@0.180.0",
         "ibm.output-colorizer@0.1.2",
-        // "qufiwefefwoyn.inline-sql-syntax@2.10.3",
+        // "qufiwefefwoyn.inline-sql-syntax@2.16.0",
         "redhat.vscode-yaml@2.0.0",
         // "streetsidesoftware.code-spell-checker@4.10.0",
         // "tamasfe.even-better-toml@0.21.2",
         // "usernamehw.errorlens@3.30.0",
         "vscode-icons-team.vscode-icons@13.0.0",
-        // "yzhang.markdown-all-in-one@3.6.2",
+        // "yzhang.markdown-all-in-one@3.6.3",
         // for AI
         "anthropic.claude-code@2.1.330",
         // "automatalabs.copilot-mcp@0.0.97",
@@ -51,14 +50,14 @@
         // "mads-hartmann.bash-ide-vscode@1.43.2",
         // "rogalmic.bash-debug@0.3.9",
         // for Go environment
-        // "golang.go@0.58.0",
-        // "windmilleng.vscode-go-autotest@1.6.0",
-        // "timvaneker.serverless-snippets@0.1.0",
+        "golang.go@0.58.0",
+        "windmilleng.vscode-go-autotest@1.6.0"
+        // "timvaneker.serverless-snippets@0.1.0"
         // "bufbuild.vscode-buf@0.8.19",
         // for Jsonnet environment
         // "grafana.vscode-jsonnet@0.7.4",
         // for terraform extensions
-        "hashicorp.terraform@2.40.1"
+        // "hashicorp.terraform@2.40.1"
         // for Python environment
         // "charliermarsh.ruff@2026.96.0",
         // "ms-python.mypy-type-checker@2026.8.0",
