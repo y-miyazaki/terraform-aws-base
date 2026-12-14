@@ -1904,7 +1904,7 @@ metric_resource_redshift = {
     # (Required) QueryDuration threshold (unit=Microseconds)
     query_duration = { enabled = true, value = 3000000 }
     # (Required) QueryRuntimeBreakdown threshold (unit=Milliseconds)
-    query_runtime_breakdown = { enabled = true, value = 3000 }
+    query_runtime_breakdown = { enabled = false, value = 3000 }
     # (Required) ReadIOPS threshold (unit=Count/Second)
     read_iops = { enabled = false, value = 1000 }
     # (Required) ReadLatency threshold (unit=Seconds)

@@ -3,11 +3,13 @@
   "dockerFile": "../env/common/Dockerfile",
   "remoteUser": "vscode",
   "containerEnv": {
+    "CLAUDE_CODE_NO_FLICKER": "1",
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
     "CONTAINER_WORKSPACE_FOLDER": "${containerWorkspaceFolder}",
     "DISABLE_ERROR_REPORTING": "1",
     "DISABLE_TELEMETRY": "1",
     "HEADROOM_BEACON": "off",
+    "HEADROOM_OUTPUT_SHAPER": "1",
     "HEADROOM_TELEMETRY": "on",
     "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}",
     // Review gate Stop hook (optional): empty keeps the session model and the agent's default review command.
