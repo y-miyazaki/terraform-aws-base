@@ -8,7 +8,7 @@ description: >-
   request asks for changes to be made (for example fix, apply, or update) or
   automation sets agent_edit_allowed in Constraints. Not for lint-only style,
   features, behavior-changing bugfixes, or upgrades.
-argument-hint: "<paths or symbols> [survey|apply]"
+argument-hint: "[paths, globs, or symbols] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -19,7 +19,13 @@ metadata:
 
 ## Input
 
-- **Interactive (required):** paths/symbols and optional mode — constraints in `## Constraints` or [category-scope.md](references/category-scope.md)
+| Argument | Required | Values | Default |
+| -------- | -------- | ------ | ------- |
+| `paths, globs, or symbols` | no       | one or more paths, globs, or symbols                                      | whole tracked tree (`REFACTOR_SCAN_GLOBS` filter when set) |
+| `survey\|apply` | no       | `survey` or `apply`                                                       | `survey`; `apply` when the request asks for changes (Workflow) |
+
+Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
+
 - **Automation (optional):** detect JSON with `hints[]` in prompt — from a caller or optional skill detect script; not required for interactive runs. Read `agent_edit_allowed` and `agent_edit_target` from `## Constraints` per [category-automation-envelope.md](references/category-automation-envelope.md)
 
 Path allowlist, when present, arrives in `## Constraints`.
@@ -101,8 +107,8 @@ Discover and classify only. Emit a final report from Phase A **only** when this 
 ### Interactive path
 
 1. Resolve `agent_edit_allowed` (table above). Load [category-detect-scope.md](references/category-detect-scope.md).
-2. Resolve universe from the prompt (default = `REFACTOR_SCAN_GLOBS` / skill defaults). If the user named paths/globs, narrow the universe before detect.
-3. If detect JSON is absent, run `scripts/detect_refactor.sh` with the resolved scope (default `--scope all`; set `REFACTOR_SCAN_GLOBS` for a temporary universe). On non-zero exit or `status: "error"`, read stdout and stop.
+2. Resolve universe from the prompt (default = `REFACTOR_SCAN_GLOBS` / skill defaults). If the user named paths/globs, pass them as `--paths` in step 3.
+3. If detect JSON is absent, run `scripts/detect_refactor.sh` with the resolved scope (default `--scope all`; add `--paths <paths or globs>` when the user named any; set `REFACTOR_SCAN_GLOBS` for a temporary universe). On non-zero exit or `status: "error"`, read stdout and stop.
 4. Phase A: classify every `hints[]` entry and Agent-complement structural candidates (read targets — SURVEY-03). Architecture without `approved_slice` stops inside Phase A step 3.
 5. Empty detect alone is not a no-op if complement found apply-worthy or watch-worthy work.
 6. `agent_edit_allowed: false` or `agent_edit_target` ≠ `fix` → emit survey shape; stop.

@@ -12,7 +12,7 @@
 
 ## File-oriented enumeration
 
-When natural units are files: enumerate eligible paths, then apply this skill's glob filter when configured; unset/empty glob means no glob filter. Resolve the universe from the user prompt **before** invoking detect when the user named paths/globs.
+When natural units are files: enumerate eligible paths, then apply this skill's glob filter when configured; unset/empty glob means no glob filter. When the user named paths/globs, resolve the universe from them **before** invoking detect: pass them as `--paths <comma-separated paths or globs>` when the detect script's usage lists `--paths`, otherwise narrow the universe yourself. `--paths` keeps a plain path and everything beneath it, and a glob matches the whole path (`*` also matches `/`, `**/` also matches zero directories); an empty value means no filter.
 
 ## Interactive discovery
 

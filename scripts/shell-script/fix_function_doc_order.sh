@@ -259,7 +259,7 @@ function expand_target_paths {
     done < <(find "$target" -type f -name "*.sh" -print0 2> /dev/null)
 
     while IFS= read -r -d '' script; do
-        if [[ -f $script ]] && head -1 "$script" 2> /dev/null | grep -q "^#!/.*sh"; then
+        if [[ -f $script ]] && grep -q "^#!/.*sh" < <(head -1 "$script" 2> /dev/null); then
             already=false
             for entry in "${scripts[@]}"; do
                 if [[ $entry == "$script" ]]; then

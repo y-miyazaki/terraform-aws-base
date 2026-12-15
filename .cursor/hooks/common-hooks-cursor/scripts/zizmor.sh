@@ -190,13 +190,13 @@ function report_failure {
             hook_event=$(echo "$HOOK_STDIN_DATA" | jq -r '.hook_event_name' 2> /dev/null)
 
             # Check event name pattern to determine agent type
-            if echo "$hook_event" | grep -qE '^(afterFileEdit|beforeShellExecution|beforeMCPExecution|beforeReadFile)$'; then
+            if grep -qE '^(afterFileEdit|beforeShellExecution|beforeMCPExecution|beforeReadFile)$' <<< "$hook_event"; then
                 # camelCase with Cursor-only event names
                 agent="cursor"
-            elif echo "$hook_event" | grep -qE '^(Stop|PostToolUse|PreToolUse)$'; then
+            elif grep -qE '^(Stop|PostToolUse|PreToolUse)$' <<< "$hook_event"; then
                 # PascalCase = Claude Code
                 agent="claude_code"
-            elif echo "$hook_event" | grep -qE '^(stop|postToolUse|preToolUse|agentSpawn|userPromptSubmit)$'; then
+            elif grep -qE '^(stop|postToolUse|preToolUse|agentSpawn|userPromptSubmit)$' <<< "$hook_event"; then
                 # camelCase with Kiro values = Kiro
                 agent="kiro"
             else
@@ -333,11 +333,11 @@ function report_failure {
 function is_zizmor_online_audit_failure {
     local result="$1"
 
-    if ! echo "$result" | grep -q 'fatal: no audit was performed'; then
+    if ! grep -q 'fatal: no audit was performed' <<< "$result"; then
         return 1
     fi
 
-    if echo "$result" | grep -qE 'request error while accessing GitHub API|couldn'\''t list tags for|tcp connect error|Connection timed out|client error \(Connect\)'; then
+    if grep -qE 'request error while accessing GitHub API|couldn' <<< "$result"\''t list tags for|tcp connect error|Connection timed out|client error \(Connect\)'; then
         return 0
     fi
 
@@ -377,7 +377,7 @@ function has_zizmor_reportable_findings {
         return 0
     fi
 
-    if echo "$result" | grep -qE '^(help|error|warning)\['; then
+    if grep -qE '^(help|error|warning)\[' <<< "$result"; then
         return 0
     fi
 

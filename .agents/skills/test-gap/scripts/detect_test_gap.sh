@@ -2,12 +2,14 @@
 #######################################
 # Description: Detect language-agnostic facts for the test-gap automation (thin detect)
 #
-# Usage: ./detect_test_gap.sh [--scope staged|all|range] [--since <ref>]
+# Usage: ./detect_test_gap.sh [--scope staged|all|range] [--since <ref>] [--paths <paths or globs>]
 #   --scope    Cursor axis (default: all)
 #              all: full pass
 #              range: requires --since; echoes since/commit_range
 #              staged: accepted for CLI parity; same output as all
 #   --since    Git ref for range scope (commit SHA from state cursor)
+#   --paths    Comma-separated repository-relative paths or globs; keep only hotspots inside them
+#              (matching rules: repo_path_in_scope in lib/repo_paths.sh; empty = no filter)
 #
 # Output:
 # - JSON object: status, scope, since, commit_range, skip (always false),
@@ -53,6 +55,7 @@ source "${SCRIPT_DIR}/lib/all.sh"
 #######################################
 SCOPE="all"
 SINCE_REF=""
+PATH_SCOPE=""
 COMMIT_RANGE=""
 LEDGER_FILE=""
 LEDGER_PROCESSED_JSON="[]"
@@ -77,7 +80,7 @@ declare -a WARNINGS=()
 #######################################
 function show_usage {
     cat << 'EOF'
-Usage: detect_test_gap.sh [--scope staged|all|range] [--since <ref>]
+Usage: detect_test_gap.sh [--scope staged|all|range] [--since <ref>] [--paths <paths or globs>]
 
 Description:
     Emit language-agnostic facts (git churn hotspots, processed ledger entries) for the
@@ -89,10 +92,12 @@ Options:
                range: requires --since
                staged: accepted for CLI parity
     --since    Git ref for range scope
+    --paths    Comma-separated paths or globs; keep only hotspots inside them (default: no filter)
 
 Examples:
     ./detect_test_gap.sh
     ./detect_test_gap.sh --scope range --since abc1234
+    ./detect_test_gap.sh --paths 'scripts,docs/**/*.md'
 EOF
     exit 0
 }
@@ -101,7 +106,7 @@ EOF
 # parse_arguments: Parse command line arguments
 #
 # Globals:
-#   SCOPE, SINCE_REF - Set
+#   SCOPE, SINCE_REF, PATH_SCOPE - Set
 #
 # Arguments:
 #   $@ - Command line arguments
@@ -129,6 +134,11 @@ function parse_arguments {
                 SINCE_REF="$2"
                 shift 2
                 ;;
+            --paths)
+                [[ $# -lt 2 ]] && output_error "--paths requires a value"
+                PATH_SCOPE="$2"
+                shift 2
+                ;;
             *)
                 output_error "Unknown argument: $1"
                 ;;
@@ -151,6 +161,7 @@ function parse_arguments {
 #   HOTSPOTS_JSON - Output array of hotspot objects (appended)
 #   WARNINGS - Warning messages (appended)
 #   SCOPE, SINCE_REF - Read; range scope limits the log to the since..HEAD range
+#   PATH_SCOPE - Read; hotspots outside the paths/globs are dropped
 #
 # Arguments:
 #   None
@@ -187,6 +198,9 @@ function collect_churn_hotspots {
     while read -r count path; do
         [[ -z ${path} ]] && continue
         if repo_path_should_skip "${path}"; then
+            continue
+        fi
+        if ! repo_path_in_scope "${PATH_SCOPE}" "${path}"; then
             continue
         fi
         if [[ ${count} -lt ${min_count} ]]; then

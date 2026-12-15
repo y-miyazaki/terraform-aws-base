@@ -3,7 +3,7 @@ name: markdown-validation
 description: >-
   Validate Markdown syntax, formatting, and links using markdownlint-cli2 and markdown-link-check.
   Use when committing docs changes, checking broken links, or validating Markdown in pull requests.
-argument-hint: "[file or directory]"
+argument-hint: "[paths or globs] [--fix] [--changed-only] [--quiet|--verbose]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -12,7 +12,14 @@ metadata:
 
 ## Input
 
-- Path (optional): one `.md` file or a directory to scan recursively; defaults to the current directory (globs are not accepted)
+| Argument           | Required | Values                                                  | Default                |
+| ------------------ | -------- | ------------------------------------------------------- | ---------------------- |
+| `paths or globs`   | No       | one or more `.md` files or directories (scanned recursively); globs are expanded by the shell | current directory |
+| `--fix`            | No       | apply markdownlint-cli2 fixes in place                  | off (read-only)        |
+| `--changed-only`   | No       | only Markdown files with uncommitted git changes (staged, unstaged, untracked), narrowed by the paths | off |
+| `--quiet`          | No       | suppress non-error output                               | off                    |
+| `--verbose`        | No       | show markdownlint-cli2 output                           | off                    |
+
 - Validation script: `<skill-dir>/scripts/validate.sh`, run with the repository root as the working directory
 - markdownlint-cli2 config (optional): discovered by markdownlint-cli2 from the working directory
 - markdown-link-check config (optional): `.markdown-link-check.json` in the working directory
@@ -27,7 +34,7 @@ Structured validation results from two tools: markdownlint-cli2 → markdown-lin
 
 - **Always use `scripts/validate.sh`** for the pass/fail result. Run individual tool commands only to get details for a tool the script reported as failed (Workflow step 2).
 - Script runs markdownlint-cli2, then markdown-link-check; both run even when the first fails. Link checking stops at the first file with a broken link.
-- **Do not modify Markdown files.**
+- **Do not modify Markdown files** unless the request asks for fixes; then pass `--fix`.
 - External link checking depends on network connectivity
 
 ### USE FOR:
@@ -51,7 +58,7 @@ Structured validation results from two tools: markdownlint-cli2 → markdown-lin
 
 ## Workflow
 
-1. From the repository root, run `bash <skill-dir>/scripts/validate.sh [path]` (omit `path` to scan the whole working directory).
+1. From the repository root, run `bash <skill-dir>/scripts/validate.sh [paths] [flags]` (omit `paths` to scan the whole working directory).
 2. For each failed tool, get details per [common-individual-commands.md](references/common-individual-commands.md): re-run `markdownlint-cli2 <files>` (the script hides its output), and re-run `markdown-link-check` on every target file (the script stops at the first broken file, so later files are unchecked). Map rule IDs and broken links to checklist ItemIDs and prefix each finding in `## Error Details` with its ItemID, so the report names which checklist item failed.
 3. Report failed/skipped tools per [references/common-output-format.md](references/common-output-format.md).
 

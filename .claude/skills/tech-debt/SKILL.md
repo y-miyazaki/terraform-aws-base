@@ -8,7 +8,7 @@ description: >-
   write agent_report_file and apply closed-set fixes when the request asks for
   changes to be made (for example fix, apply, or update) or automation sets
   agent_edit_allowed in Constraints. Do not apply structural refactors.
-argument-hint: "[paths or signals] [survey|apply]"
+argument-hint: "[paths, globs, or signals] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -19,7 +19,13 @@ metadata:
 
 ## Input
 
-- **Interactive (required):** natural-language request; optional paths/signals — constraints in `## Constraints` or [category-scope.md](references/category-scope.md)
+| Argument | Required | Values | Default |
+| -------- | -------- | ------ | ------- |
+| `paths, globs, or signals` | no       | one or more paths or globs, or signal names                               | full sensor pass                                           |
+| `survey\|apply` | no       | `survey` or `apply`                                                       | `survey`; `apply` when the request asks for changes (Workflow) |
+
+Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
+
 - **Automation (optional):** detect JSON in prompt — from a caller or optional skill detect script; not required for interactive runs. Read `agent_edit_allowed`, `agent_edit_target`, and `agent_report_file` from `## Constraints` per [category-automation-envelope.md](references/category-automation-envelope.md)
 
 Path allowlist, when present, arrives in `## Constraints`.
@@ -72,7 +78,7 @@ When intent is unclear, survey and offer to apply — edits are harder to undo t
 
 When `agent_edit_allowed` is `true`, resolve `agent_edit_target` and `agent_report_file`: on the **interactive** path use `agent_edit_target: report` and `agent_report_file` from detect JSON (`agent_report_file` field) or the user request; on the **automation** path read both from `## Constraints`. Do not branch on other caller metadata outside `## Constraints`. Load [category-scope.md](references/category-scope.md) closed-set rules before any `agent_report_file` write or fix.
 
-1. Resolve scope ([category-scope.md](references/category-scope.md)). Parse detect JSON when present; otherwise resolve the detect universe from the prompt ([category-detect-scope.md](references/category-detect-scope.md)), run this skill's optional detect script with the resolved `--scope` (default `all`), then Agent-complement beyond mechanical output; if tools for detect are unavailable, gather signals/hotspots from the user request and repository tools instead of silent no-op. Load [category-input-schema.md](references/category-input-schema.md) when parsing detect output. On detect script non-zero exit, read stdout and stop.
+1. Resolve scope ([category-scope.md](references/category-scope.md)). Parse detect JSON when present; otherwise resolve the detect universe from the prompt ([category-detect-scope.md](references/category-detect-scope.md)), run this skill's optional detect script with the resolved `--scope` (default `all`; add `--paths <paths or globs>` when the user named any), then Agent-complement beyond mechanical output; if tools for detect are unavailable, gather signals/hotspots from the user request and repository tools instead of silent no-op. Load [category-input-schema.md](references/category-input-schema.md) when parsing detect output. On detect script non-zero exit, read stdout and stop. When the user named paths or globs, detect already limits `signals[]` and `hotspots[]` through `--paths`; keep only complement findings that match them too.
 2. On the automation path, read [category-automation-envelope.md](references/category-automation-envelope.md) for Constraints, PR templates, and Session Metrics.
 3. Read `previous_report` when set. Compare per [common-checklist.md](references/common-checklist.md) EVID-02. IF detect reports `skip` OR both `signals` and `hotspots` are empty after gathering → emit survey no-op per [common-output-format.md](references/common-output-format.md) (Overview explains no-op); on automation path append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md); stop.
 4. For each signal/hotspot, read ±30 lines (EVID-01). Classify per [category-debt-taxonomy.md](references/category-debt-taxonomy.md). Assign Delegate (CLASS-02).

@@ -1007,14 +1007,14 @@ function collect_failures_for_run {
     fi
 
     if is_definition_error_conclusion "${run_conclusion}" \
-        && ! fetch_failed_jobs "${run_id}" | grep -q .; then
+        && ! grep -q . <<< "$(fetch_failed_jobs "${run_id}")"; then
         log_excerpt="$(fetch_definition_error_excerpt "${run_id}" "${run_conclusion}")"
         append_failure "${workflow_name}" "${run_id}" "${head_sha}" "${head_branch}" "${run_url}" \
             "workflow" "regression" "${log_excerpt}" "${workflow_path}"
         return 0
     fi
 
-    if ! fetch_failed_jobs "${run_id}" | grep -q .; then
+    if ! grep -q . <<< "$(fetch_failed_jobs "${run_id}")"; then
         append_failure "${workflow_name}" "${run_id}" "${head_sha}" "${head_branch}" "${run_url}" \
             "unknown" "regression" "Failed workflow run with no failed job metadata." "${workflow_path}"
         return 0

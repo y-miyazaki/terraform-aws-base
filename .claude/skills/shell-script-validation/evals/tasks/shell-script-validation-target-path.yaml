@@ -11,7 +11,7 @@ inputs:
   prompt: |
     Use shell-script-validation on the single shell script path scripts/deploy.sh.
     The path is optional in the skill input and defaults to workspace root when omitted.
-    Include canonical flags `-v -f --check-function-docs`.
+    Include canonical flags `-v --check-function-docs`.
     State the exact bash scripts/validate.sh command. Return ## Summary and ## Tool Results.
   context:
     target: SKILL.md

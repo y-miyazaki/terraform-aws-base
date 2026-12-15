@@ -44,8 +44,8 @@ source "${SCRIPT_DIR}/lib/all.sh"
 #######################################
 VERBOSE=false
 QUIET=false
-WORKFLOWS_DIR=".github/workflows"
-WORKFLOWS_DIR_EXPLICIT=false
+CHANGED_ONLY=false
+PATH_ARGS=()
 
 #######################################
 # Functions
@@ -79,11 +79,13 @@ function resolve_repository_root {
 #
 # Description:
 #   Builds the file list for yaml_map_order.py. Default scope is tracked workflow
-#   YAML plus action.yml files under .github/actions. A custom workflows-dir limits
-#   checks to YAML files under that directory only.
+#   YAML plus action.yml files under .github/actions. Positional paths replace the
+#   default scope with every YAML file under them. --changed-only keeps only files
+#   with uncommitted git changes (staged, unstaged, untracked), narrowed by paths.
 #
 # Globals:
-#   None
+#   CHANGED_ONLY - Keep only files with uncommitted git changes
+#   PATH_ARGS - Absolute paths that scope the check (empty = default scope)
 #
 # Arguments:
 #   $1 - Name reference to output array
@@ -102,15 +104,43 @@ function resolve_repository_root {
 function collect_yaml_map_order_targets {
     # shellcheck disable=SC2178 # nameref to caller array by name
     local -n _out=$1
-    local file pattern repo_root
+    local file pattern repo_root path in_scope
+    local -a candidates=()
 
     _out=()
     repo_root="$(resolve_repository_root)"
 
-    if [[ ${WORKFLOWS_DIR_EXPLICIT} == true ]]; then
+    if [[ ${CHANGED_ONLY} == true ]]; then
+        # shortcut: HEAD-based diff needs one commit, a repository without commits sees only untracked files
+        while IFS= read -r file; do
+            [[ -f "${repo_root}/${file}" ]] && candidates+=("${repo_root}/${file}")
+        done < <(cd "${repo_root}" && {
+            git diff --name-only HEAD 2> /dev/null || true
+            git ls-files --others --exclude-standard
+        } | LC_ALL=C sort -u)
+        if [[ ${#PATH_ARGS[@]} -eq 0 ]]; then
+            pattern='^\.github/(workflows/.*\.(ya?ml)|actions/.*/action\.(ya?ml))$'
+        else
+            pattern='\.ya?ml$'
+        fi
+        for file in ${candidates[@]+"${candidates[@]}"}; do
+            [[ ${file#"${repo_root}"/} =~ ${pattern} ]] || continue
+            in_scope=true
+            if [[ ${#PATH_ARGS[@]} -gt 0 ]]; then
+                in_scope=false
+                for path in "${PATH_ARGS[@]}"; do
+                    [[ ${file} == "${path}" || ${file} == "${path}"/* ]] && in_scope=true
+                done
+            fi
+            [[ ${in_scope} == true ]] && _out+=("${file}")
+        done
+        return 0
+    fi
+
+    if [[ ${#PATH_ARGS[@]} -gt 0 ]]; then
         while IFS= read -r file; do
             [[ -n ${file} ]] && _out+=("${file}")
-        done < <(find "${WORKFLOWS_DIR}" -type f \( -name '*.yml' -o -name '*.yaml' \) 2> /dev/null | LC_ALL=C sort)
+        done < <(find "${PATH_ARGS[@]}" -type f \( -name '*.yml' -o -name '*.yaml' \) 2> /dev/null | LC_ALL=C sort -u)
         return 0
     fi
 
@@ -199,25 +229,28 @@ function validate_yaml_map_key_order {
 #######################################
 function show_usage {
     cat << EOF
-Usage: $0 [options] [workflows-dir]
+Usage: $0 [options] [paths or globs]
 
 Validation tool for GitHub Actions workflows using ORD-01 map order checks, actionlint, ghalint, and zizmor.
 
 Arguments:
-  workflows-dir    Path to a workflows directory, relative to the current directory or absolute;
-                   it scopes the ORD-01 check only (actionlint, ghalint, and zizmor scan the whole repository)
-                   (default: .github/workflows of the repository root)
+  paths            One or more YAML files or directories (the shell expands globs), relative to the
+                   current directory or absolute; they scope the ORD-01 check only (actionlint, ghalint,
+                   and zizmor scan the whole repository)
+                   (default: tracked .github/workflows and .github/actions YAML of the repository root)
 
 Options:
-  -h, --help     Display this help message
-  -v, --verbose  Enable verbose output
-  -q, --quiet    Suppress non-error output
+  -h, --help          Display this help message
+  -v, --verbose       Enable verbose output
+  -q, --quiet         Suppress non-error output
+      --changed-only  Check only YAML files with uncommitted git changes (staged, unstaged, untracked)
+                      in the ORD-01 scope; the other tools still scan the whole repository
 
 Examples:
   $0
   $0 --verbose
-  $0 ci/workflows
-  $0 /path/to/workflows
+  $0 --changed-only
+  $0 ci/workflows .github/actions/foo/action.yml
 EOF
     exit 0
 }
@@ -231,8 +264,8 @@ EOF
 # Globals:
 #   VERBOSE - Enable verbose output
 #   QUIET - Suppress non-error output
-#   WORKFLOWS_DIR - Path to workflows directory
-#   WORKFLOWS_DIR_EXPLICIT - Set to true when the caller passed a workflows directory
+#   CHANGED_ONLY - Set by --changed-only
+#   PATH_ARGS - Absolute paths given by the caller
 #
 # Arguments:
 #   $@ - All command line arguments passed to the script
@@ -241,7 +274,7 @@ EOF
 #   None
 #
 # Returns:
-#   Exits with error if unknown options are provided or a given directory does not exist
+#   Exits with error if unknown options are provided or a given path does not exist or is not YAML
 #
 # Usage:
 #   parse_arguments "$@"
@@ -261,22 +294,21 @@ function parse_arguments {
                 QUIET=true
                 shift
                 ;;
+            --changed-only)
+                CHANGED_ONLY=true
+                shift
+                ;;
             -*)
                 error_exit "Unknown option: $1. Use -h for help."
                 ;;
             *)
-                # Set workflows directory
-                WORKFLOWS_DIR="$1"
-                WORKFLOWS_DIR_EXPLICIT=true
+                [[ -e $1 ]] || error_exit "Path does not exist: $1"
+                [[ -d $1 || $1 =~ \.ya?ml$ ]] || error_exit "Path is not a directory or YAML file: $1"
+                PATH_ARGS+=("$(realpath "$1")")
                 shift
                 ;;
         esac
     done
-
-    if [[ ${WORKFLOWS_DIR_EXPLICIT} == true ]]; then
-        [[ -e ${WORKFLOWS_DIR} ]] || error_exit "Path does not exist: ${WORKFLOWS_DIR}"
-        [[ -d ${WORKFLOWS_DIR} ]] || error_exit "Path is not a directory: ${WORKFLOWS_DIR}"
-    fi
 }
 
 #######################################
@@ -388,11 +420,11 @@ function validate_ghalint {
 function is_zizmor_online_audit_failure {
     local result="$1"
 
-    if ! echo "$result" | grep -q 'fatal: no audit was performed'; then
+    if ! grep -q 'fatal: no audit was performed' <<< "$result"; then
         return 1
     fi
 
-    if echo "$result" | grep -qE 'request error while accessing GitHub API|couldn'\''t list tags for|tcp connect error|Connection timed out|client error \(Connect\)'; then
+    if grep -qE 'request error while accessing GitHub API|couldn'\''t list tags for|tcp connect error|Connection timed out|client error \(Connect\)' <<< "$result"; then
         return 0
     fi
 

@@ -18,7 +18,13 @@ metadata:
 
 ## Input
 
-- **Interactive (required):** natural-language request; optional scope (`all`, or `range` with `--since`) — constraints in `## Constraints` or [category-scope.md](references/category-scope.md)
+| Argument | Required | Values                                                                 | Default                                                        |
+| -------- | -------- | ---------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `all\|range <ref>` | no       | `all` (commits up to the cap) or `range <ref>` (commits `<ref>..HEAD`) | `all`                                                          |
+| `survey\|apply` | no       | `survey` or `apply`                                                    | `survey`; `apply` when the request asks for changes (Workflow) |
+
+Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
+
 - **Automation (optional):** detect JSON in prompt — from a caller or optional skill detect script; not required for interactive runs. Read `agent_edit_allowed` and `agent_edit_target` from `## Constraints` per [category-automation-envelope.md](references/category-automation-envelope.md)
 
 Path allowlist, when present, arrives in `## Constraints`.

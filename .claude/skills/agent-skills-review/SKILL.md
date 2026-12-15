@@ -13,8 +13,11 @@ metadata:
 
 ## Input
 
-- Target (required): `<agent-root>/skills/*/SKILL.md`
-- Sibling skills (optional): other `<agent-root>/skills/*/SKILL.md` in the same package or sharing the target's contract files — enables P-04; without them P-04 is deferred
+| Argument | Required | Values | Default |
+| --- | --- | --- | --- |
+| `skill name or SKILL.md path` | Yes | A skill name, or a path matching `<agent-root>/skills/*/SKILL.md` (one skill per run; the validation scripts resolve one target) | none |
+| `sibling skills` | No | Other `<agent-root>/skills/*/SKILL.md` paths in the same package or sharing the target's contract files; enables P-04 | none; P-04 is deferred |
+
 - Evidence (required when not pre-supplied): outputs from `scripts/validate_waza.sh` and `scripts/validate.sh` — run both in Workflow step 1 when absent from context
 
 ## Output Specification

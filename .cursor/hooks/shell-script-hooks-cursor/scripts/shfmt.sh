@@ -64,7 +64,7 @@ function get_changed_files {
             *.sh | *.bats | *.bash) ;;
             *)
                 # Extensionless scripts count when executable with a shell shebang
-                if [[ ! -x ${path} ]] || ! head -1 "${path}" 2> /dev/null | grep -q '^#!/.*sh'; then
+                if [[ ! -x ${path} ]] || ! grep -q '^#!/.*sh' < <(head -1 "${path}" 2> /dev/null); then
                     continue
                 fi
                 ;;
@@ -196,13 +196,13 @@ function report_failure {
             hook_event=$(echo "$HOOK_STDIN_DATA" | jq -r '.hook_event_name' 2> /dev/null)
 
             # Check event name pattern to determine agent type
-            if echo "$hook_event" | grep -qE '^(afterFileEdit|beforeShellExecution|beforeMCPExecution|beforeReadFile)$'; then
+            if grep -qE '^(afterFileEdit|beforeShellExecution|beforeMCPExecution|beforeReadFile)$' <<< "$hook_event"; then
                 # camelCase with Cursor-only event names
                 agent="cursor"
-            elif echo "$hook_event" | grep -qE '^(Stop|PostToolUse|PreToolUse)$'; then
+            elif grep -qE '^(Stop|PostToolUse|PreToolUse)$' <<< "$hook_event"; then
                 # PascalCase = Claude Code
                 agent="claude_code"
-            elif echo "$hook_event" | grep -qE '^(stop|postToolUse|preToolUse|agentSpawn|userPromptSubmit)$'; then
+            elif grep -qE '^(stop|postToolUse|preToolUse|agentSpawn|userPromptSubmit)$' <<< "$hook_event"; then
                 # camelCase with Kiro values = Kiro
                 agent="kiro"
             else

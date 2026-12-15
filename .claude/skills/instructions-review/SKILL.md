@@ -5,7 +5,7 @@ description: >-
   and portable cross-references — package sources (`*.instructions.md`) and distributed
   agent rule targets (`.cursor/rules/*.mdc`, `.claude/rules/*.md`, `.kiro/steering/*.md`).
   Use when reviewing instruction PRs, audits, or distributed rule changes after package sync.
-argument-hint: "<instruction or rule file paths> [PR]"
+argument-hint: "<paths or globs> [PR number or URL]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -14,8 +14,10 @@ metadata:
 
 ## Input
 
-- Target instruction/rule files (required): package sources (`**/instructions/*.instructions.md`) and/or distributed targets (`.cursor/rules/*.mdc`, `.claude/rules/*.md`, `.kiro/steering/*.md`)
-- PR context (optional)
+| Argument           | Required | Values                                                                                                                                                                                                                                  | Default       |
+| ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `paths or globs` | Required | One or more paths (files or directories) or glob patterns of instruction/rule files (package sources `**/instructions/*.instructions.md` and/or distributed targets `.cursor/rules/*.mdc`, `.claude/rules/*.md`, `.kiro/steering/*.md`) | none          |
+| `PR number or URL` | No       | PR number or URL; a bare number resolves the repository from the working directory                                                                                                                                                      | no PR context |
 
 ## Output Specification
 
@@ -67,7 +69,7 @@ Then, in `## Issues` and `## Checks (Failed/Deferred Only)`, prefix each entry w
 
 ## Workflow
 
-1. Read PR context and identify target instruction files.
+1. When a PR number or URL is given, read it with read-only `gh pr view <n>` and `gh pr diff <n>` (a bare number resolves the repository from the working directory). Read PR context and identify target instruction files.
 2. If a target file does not exist, mark it `missing` in `## Targets` (not a check failure, so no `## Issues` entry) and continue remaining targets. Process all target files independently — one failure does not stop the review of others.
 3. If PR context is unavailable, identify targets from the user prompt and review the files alone. No checklist item requires PR context, so nothing is deferred for its absence.
 4. Verify required chapter order (Scope → Standards → Guidelines → Testing and Validation), then review checklist priorities and collect failed/deferred ItemIDs.

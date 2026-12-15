@@ -4,7 +4,7 @@ Use these commands only to get details after `scripts/validate.sh` reports a fai
 
 ## markdownlint-cli2
 
-`scripts/validate.sh` hides markdownlint-cli2 output. Re-run it to see rule IDs and line numbers:
+`scripts/validate.sh` hides markdownlint-cli2 output unless `--verbose` is set. Re-run it to see rule IDs and line numbers:
 
 ```bash
 # One file

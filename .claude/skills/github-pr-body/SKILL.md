@@ -3,7 +3,7 @@ name: github-pr-body
 description: >-
   Update PR body content with deterministic baseline sections and optional full-body completion.
   Use after a PR exists to fill or regenerate its body from the repository PR template.
-argument-hint: "<PR number> [owner/repo]"
+argument-hint: "<PR number or URL> [owner/repo]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -12,7 +12,11 @@ metadata:
 
 ## Input
 
-- PR number and `owner/repo` (required)
+| Argument | Required | Values | Default |
+| -------- | -------- | ------ | ------- |
+| `PR number or URL` | yes      | PR number or URL; a URL also supplies `owner/repo` | — |
+| `owner/repo` | no       | `owner/repo` for a bare PR number | auto-detect from the git remote (`pr_fetch.sh --repo`) |
+
 - Existing PR template/body context (required)
 - Authenticated `gh` environment (required)
 

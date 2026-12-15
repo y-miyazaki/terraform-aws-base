@@ -265,13 +265,13 @@ function report_failure {
             hook_event=$(echo "$HOOK_STDIN_DATA" | jq -r '.hook_event_name' 2> /dev/null)
 
             # Check event name pattern to determine agent type
-            if echo "$hook_event" | grep -qE '^(afterFileEdit|beforeShellExecution|beforeMCPExecution|beforeReadFile)$'; then
+            if grep -qE '^(afterFileEdit|beforeShellExecution|beforeMCPExecution|beforeReadFile)$' <<< "$hook_event"; then
                 # camelCase with Cursor-only event names
                 agent="cursor"
-            elif echo "$hook_event" | grep -qE '^(Stop|PostToolUse|PreToolUse)$'; then
+            elif grep -qE '^(Stop|PostToolUse|PreToolUse)$' <<< "$hook_event"; then
                 # PascalCase = Claude Code
                 agent="claude_code"
-            elif echo "$hook_event" | grep -qE '^(stop|postToolUse|preToolUse|agentSpawn|userPromptSubmit)$'; then
+            elif grep -qE '^(stop|postToolUse|preToolUse|agentSpawn|userPromptSubmit)$' <<< "$hook_event"; then
                 # camelCase with Kiro values = Kiro
                 agent="kiro"
             else
@@ -601,8 +601,8 @@ function main {
     if markdownlint_requires_failure_report "$result" "$rc"; then
         local failure_detail
         if markdownlint_has_issues "$result"; then
-            failure_detail=$(printf '%s\n' "$result" | grep -m 50 -E ' error MD' || true)
-            if (($(printf '%s\n' "$result" | grep -cE ' error MD' || true) > 50)); then
+            failure_detail=$(grep -m 50 -E ' error MD' <<< "$result" || true)
+            if (($(grep -cE ' error MD' <<< "$result" || true) > 50)); then
                 failure_detail+=$'\n...[markdownlint output truncated]'
             fi
             if [[ -z $failure_detail ]]; then

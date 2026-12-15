@@ -28,13 +28,13 @@ Sources carry a `.txt` suffix so language tooling ignores them; strip it in the 
 }
 ```
 
-| Field     | Rule                                                                                                              |
-| --------- | ----------------------------------------------------------------------------------------------------------------- |
-| `id`      | unique string                                                                                                     |
-| `split`   | `dev` or `holdout`                                                                                                |
-| `kind`    | `seeded` (has defects) or `negative` (must produce no finding)                                                    |
-| `defects` | `id` unique across the file; `lines` is a non-empty list of inclusive `[start, end]` ranges                       |
-| `length`  | optional positive integer, the file's line count; a finding with a larger line number is reported as `unanchored` |
+| Field     | Rule                                                                                                                                                                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`      | unique string                                                                                                                                                                                                                                                                                    |
+| `split`   | `dev` or `holdout`                                                                                                                                                                                                                                                                               |
+| `kind`    | `seeded` (has defects) or `negative` (must produce no finding)                                                                                                                                                                                                                                   |
+| `defects` | `id` unique across the file (`score` checks only the split it scores), so write it as `<fixture id>-D<n>` (for example `g1-D1`): a bare `D1` repeated in two fixtures of one split makes `score` fail with `duplicate defect id`; `lines` is a non-empty list of inclusive `[start, end]` ranges |
+| `length`  | optional positive integer, the file's line count; a finding with a larger line number is reported as `unanchored`                                                                                                                                                                                |
 
 The scorer rejects duplicate ids, a negative fixture that lists defects, and a range whose start is after its end.
 
@@ -60,7 +60,7 @@ Cover every defect class the skill claims to find in at least one fixture; a rul
 - Delegate authoring to a subagent on a different model than the executors; never author from the target skill's rules, and do not let the author read the target skill.
 - Brief the author for defects a careful reviewer might miss, with a written failure scenario for each (concrete input, wrong result), kept outside the fixture directories.
 - Require each file to compile or parse standalone, with neutral names and no comment that reveals the defect; add `length` and line ranges, then check the ranges with `cat -n`.
-- Add the new fixtures to `fixtures.json` and reuse the set on later runs; add fixtures instead of replacing them so earlier measurements stay comparable. A holdout that has been decided is used up: change the `split` of its fixtures to `dev`, add fresh `holdout` fixtures, and start a new ledger.
+- Add the new fixtures to `fixtures.json` and reuse the set on later runs; add fixtures instead of replacing them so earlier measurements stay comparable. A holdout that has been decided is used up: change the `split` of its fixtures to `dev` (the `split` field decides, not the directory; leave the files where they are), add fresh `holdout` fixtures, and start a new ledger.
 
 ## Bias to disclose
 

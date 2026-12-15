@@ -8,7 +8,7 @@ description: >-
   supplies detect JSON (hotspots, ledger). Interactive default is survey only;
   edit test files when the request asks for changes to be made (for example
   fix, apply, or update) or automation sets agent_edit_allowed in Constraints.
-argument-hint: "<target path> [survey|apply]"
+argument-hint: "[paths or globs] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -19,7 +19,13 @@ metadata:
 
 ## Input
 
-- **Interactive (required):** natural-language request; optional target path. Constraints in `## Constraints` or [category-scope.md](references/category-scope.md).
+| Argument | Required | Values | Default |
+| -------- | -------- | ------ | ------- |
+| `paths or globs` | no       | one or more paths or globs                                                | churn-ranked hotspots from detect                          |
+| `survey\|apply` | no       | `survey` or `apply`                                                       | `survey`; `apply` when the request asks for changes (Workflow) |
+
+Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
+
 - **Automation (optional):** detect JSON in the prompt (`hotspots[]`, `ledger.processed[]`) from a caller or the optional skill detect script; not required for interactive runs. Read `agent_edit_allowed` and `agent_edit_target` from `## Constraints` per [category-automation-envelope.md](references/category-automation-envelope.md). Detect never states that tests are missing — you select the target.
 
 ## Output Specification
@@ -69,11 +75,11 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 
 ### Target selection
 
-1. Parse detect JSON when present; otherwise resolve the detect universe from the prompt ([category-detect-scope.md](references/category-detect-scope.md)), run this skill's optional detect script `scripts/detect_test_gap.sh` (default `--scope all`), then Agent-complement beyond its churn facts; if detect cannot run, gather candidates from the user request and repository tools instead of silent no-op. Load [category-input-schema.md](references/category-input-schema.md) when parsing detect output. On detect non-zero exit or `status: "error"`, read stdout and stop.
+1. Parse detect JSON when present; otherwise resolve the detect universe from the prompt ([category-detect-scope.md](references/category-detect-scope.md)), run this skill's optional detect script `scripts/detect_test_gap.sh` (default `--scope all`; add `--paths <paths or globs>` when the user named any), then Agent-complement beyond its churn facts; if detect cannot run, gather candidates from the user request and repository tools instead of silent no-op. Load [category-input-schema.md](references/category-input-schema.md) when parsing detect output. On detect non-zero exit or `status: "error"`, read stdout and stop.
 2. Discover the stack and test layout from the repository (existing test directories, CI config, repository agent rules). Do not assume a language. A caller may restrict the stack (for example to one test framework); when it does, the caller instructions win.
 3. Candidate sources, in order: files in `hotspots[]` (churn) without a matching test; production files with no paired test (per the repository's test-pairing conventions, if any); public functions with no test.
 4. `ledger.processed[]` lists test file paths. Exclude a target whose paired test file path appears there; adding another new test file for that same target also counts as selecting it again. Re-select it only with a stated new reason (for example the production file changed since), written in Overview. An `## Open Rejections` section, when the caller supplies one in the prompt (optional; it lists targets a reviewer rejected in an earlier run, with the reason), counts as a stated new reason for selecting a listed target again.
-5. When the user named a path, that path is the primary target and is not re-ranked. Otherwise rank candidates: prefer the highest churn and the clearest observable behavior.
+5. When the user named paths or globs, detect already limits `hotspots[]` through `--paths`; keep only complement candidates that match them too. A named path with no detect hit is still a target. A single named file is the primary target and is not re-ranked. Otherwise rank candidates: prefer the highest churn and the clearest observable behavior.
 
 ### Edit gate
 

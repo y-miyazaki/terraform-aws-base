@@ -2,21 +2,22 @@
 #######################################
 # Description: Comprehensive Go code quality and testing script for Go projects
 #
-# Usage: ./validate.sh [options] [directory]
+# Usage: ./validate.sh [options] [path ...]
 #   options:
 #     -h, --help       Display this help message
 #     -v, --verbose    Enable verbose output
+#     -q, --quiet      Suppress section banners and INFO logs (errors and the final result stay; cannot be combined with -v)
 #     -d, --dry-run    Run in dry-run mode (no changes made)
 #     -f, --fix        Automatically fix issues where possible
 #         --skip-tests Skip go test, race, coverage, and benchmark checks
 #         --changed-only Validate only packages with uncommitted git changes to .go, go.mod, or go.sum files (per go.mod module)
 #   arguments:
-#     directory        Package or directory to validate (optional; with --changed-only it narrows the changed set)
+#     path             Directory or .go file to validate, repeatable (optional; with --changed-only it narrows the changed set)
 #
 # Design Rules:
 #   - Read-only by default: formatting and go.mod/go.sum changes are applied only with --fix.
 #   - --dry-run prints the planned commands without running them.
-#   - With a directory argument all checks are scoped to it; otherwise the whole repository is validated.
+#   - With path arguments all checks are scoped to them; otherwise the whole repository is validated.
 #   - Exits non-zero when any check fails.
 #######################################
 
@@ -41,6 +42,11 @@ VERBOSE=false
 DRY_RUN=false
 FIX_MODE=false
 TARGET_DIR=""
+# Every positional path (directories, .go files, or ./...)
+TARGET_PATHS=()
+# True when the paths need per-module patterns (several paths, or a .go file)
+MULTI_PATHS=false
+QUIET=false
 TARGET_PATTERNS=("./...")
 COVERAGE_THRESHOLD=80
 EXIT_CODE=0
@@ -92,7 +98,7 @@ CHECKED_MODULES=0
 #######################################
 function show_usage {
     cat << EOF
-Usage: $(basename "$0") [options] [directory]
+Usage: $(basename "$0") [options] [path ...]
 
 Description: Comprehensive Go code quality and testing script for Go projects
              Automatically detects Go directories if no specific target is provided
@@ -100,6 +106,7 @@ Description: Comprehensive Go code quality and testing script for Go projects
 Options:
   -h, --help       Display this help message
   -v, --verbose    Enable verbose output and benchmark tests
+  -q, --quiet      Suppress section banners and INFO logs (errors and the final result stay; cannot be combined with -v)
   -d, --dry-run    Run in dry-run mode (no changes made)
   -f, --fix        Automatically fix issues where possible
       --skip-tests Skip go test, race, coverage, and benchmark checks
@@ -107,10 +114,12 @@ Options:
                    (staged, unstaged, untracked), checked from inside the nearest go.mod
                    module; a changed go.mod/go.sum or a removed package validates its whole module
                    (a removed file in a surviving package selects that package);
-                   a directory argument narrows the set
+                   path arguments narrow the set
 
 Arguments:
-  directory        Target directory to check (optional)
+  path             Directory or .go file to check, repeatable (optional)
+                   A directory is checked recursively; a .go file selects its package only
+                   Paths may lie in different Go modules; each module is checked from its root
                    If not provided, auto-detects all Go directories
                    Use './...' to check all packages recursively
 
@@ -118,6 +127,7 @@ Examples:
   $(basename "$0")                                    # Auto-detect all Go directories
   $(basename "$0") -v                                 # Auto-detect with verbose output
   $(basename "$0") -f ./cmd/cloudwatch                # Check specific directory with auto-fix
+  $(basename "$0") ./cmd/foo ./internal/bar           # Check several paths
   $(basename "$0") -v -f ./...                        # Check all packages recursively
   $(basename "$0") --skip-tests ./cmd/foo             # Lint/build only
   $(basename "$0") --changed-only                     # Only packages with git changes
@@ -132,7 +142,10 @@ EOF
 #   Parses command line arguments and sets global variables accordingly
 #
 # Globals:
-#   TARGET_DIR - Package or directory to validate
+#   TARGET_PATHS - Every positional path
+#   TARGET_DIR - The single directory to validate ("." when none or when MULTI_PATHS)
+#   MULTI_PATHS - Set when several paths or a .go file were given
+#   QUIET - Suppress section banners and INFO logs
 #   IS_SCOPED - Limit checks when TARGET_DIR is not "." or "./..."
 #   SKIP_TESTS - Skip go test, race, coverage, and benchmark checks
 #   CHANGED_ONLY - Limit checks to packages with uncommitted git changes
@@ -160,6 +173,10 @@ function parse_arguments {
                 VERBOSE=true
                 shift
                 ;;
+            -q | --quiet)
+                QUIET=true
+                shift
+                ;;
             -d | --dry-run)
                 DRY_RUN=true
                 shift
@@ -181,22 +198,31 @@ function parse_arguments {
                 ;;
 
             *)
-                if [[ -z ${TARGET_DIR:-} ]]; then
-                    TARGET_DIR="$1"
-                else
-                    error_exit "Unexpected argument: $1"
-                fi
+                TARGET_PATHS+=("$1")
                 shift
                 ;;
         esac
     done
-    if [[ -z ${TARGET_DIR:-} ]]; then
+    if [[ ${#TARGET_PATHS[@]} -eq 0 ]]; then
         TARGET_DIR="."
         log "INFO" "No target specified, will auto-detect Go directories from current location"
+        return 0
     fi
-    if [[ $TARGET_DIR != "./..." && ! -d $TARGET_DIR && $TARGET_DIR != "." ]]; then
-        error_exit "Target directory does not exist: $TARGET_DIR"
+    local path
+    for path in "${TARGET_PATHS[@]}"; do
+        if [[ $path != "./..." && ! -e $path ]]; then
+            error_exit "Target path does not exist: $path"
+        fi
+        if [[ -f $path ]]; then
+            [[ $path == *.go ]] || error_exit "Target is not a directory or .go file: $path"
+        fi
+    done
+    if [[ ${#TARGET_PATHS[@]} -gt 1 || -f ${TARGET_PATHS[0]} ]]; then
+        MULTI_PATHS=true
+        TARGET_DIR="."
+        return 0
     fi
+    TARGET_DIR="${TARGET_PATHS[0]}"
     if [[ $TARGET_DIR != "." && $TARGET_DIR != "./..." ]]; then
         IS_SCOPED=true
     fi
@@ -238,7 +264,7 @@ function cleanup_temp_files {
 #   None
 #
 # Arguments:
-#   $1 - Scope directory (optional; "." or "./..." means the whole repository)
+#   $@ - Scope paths (optional; "." or "./..." means the whole repository)
 #
 # Outputs:
 #   Tab-separated "module<TAB>pattern" lines to stdout, sorted and unique
@@ -251,11 +277,13 @@ function cleanup_temp_files {
 #
 #######################################
 function determine_changed_patterns {
-    local scope=${1:-.}
+    local scope
     local -a scopes=()
-    if [[ $scope != "." && $scope != "./..." ]]; then
-        scopes=("$scope")
-    fi
+    for scope in "$@"; do
+        if [[ $scope != "." && $scope != "./..." ]]; then
+            scopes+=("$scope")
+        fi
+    done
 
     local file dir module pattern
     while IFS= read -r file; do
@@ -280,6 +308,72 @@ function determine_changed_patterns {
         fi
         printf '%s\t%s\n' "$module" "$pattern"
     done < <(REPO_PATHS_INCLUDE_DELETED=true repo_emit_changed_paths '\.go$|(^|/)go\.(mod|sum)$' ${scopes[@]+"${scopes[@]}"}) | sort -u
+}
+
+#######################################
+# determine_path_patterns: Turn path arguments into module-relative package patterns
+#
+# Description:
+#   Emits "module<TAB>pattern" lines (same shape as determine_changed_patterns) for each path.
+#   A directory gives its recursive pattern ("./..." for the module root, "./sub/..." below it);
+#   a .go file gives its own package directory without recursion. The module is the nearest
+#   directory at or above the path that holds a go.mod. Absolute paths must lie under the
+#   current directory.
+#
+# Globals:
+#   PWD - Current directory used to relativize absolute paths
+#
+# Arguments:
+#   $@ - Directories, .go files, or "./..."
+#
+# Outputs:
+#   Tab-separated "module<TAB>pattern" lines to stdout, sorted and unique
+#
+# Returns:
+#   0 on success; exits through error_exit for a path outside the current directory or without a go.mod
+#
+# Usage:
+#   mapfile -t lines < <(determine_path_patterns ./cmd/a ./pkg/b/x.go)
+#
+#######################################
+function determine_path_patterns {
+    local path rel dir module pattern recursive
+    for path in "$@"; do
+        rel="${path#"$PWD"/}"
+        rel="${rel#./}"
+        rel="${rel%/}"
+        if [[ -z $rel || $rel == "..." || $rel == "$PWD" ]]; then
+            rel="."
+        fi
+        if [[ $rel == /* || $rel == ".." || $rel == ../* || $rel == */../* ]]; then
+            error_exit "Path is outside the current directory: $path"
+        fi
+        if [[ -f $rel ]]; then
+            dir="$(dirname "$rel")"
+            recursive=false
+        else
+            dir="$rel"
+            recursive=true
+        fi
+        if ! module="$(repo_nearest_ancestor_with "$dir" go.mod)"; then
+            error_exit "No go.mod found above: $path"
+        fi
+        if [[ $dir == "$module" ]]; then
+            pattern="."
+        elif [[ $module == "." ]]; then
+            pattern="./$dir"
+        else
+            pattern="./${dir#"$module"/}"
+        fi
+        if [[ $recursive == "true" ]]; then
+            if [[ $pattern == "." ]]; then
+                pattern="./..."
+            else
+                pattern="$pattern/..."
+            fi
+        fi
+        printf '%s\t%s\n' "$module" "$pattern"
+    done | sort -u
 }
 
 #######################################
@@ -765,7 +859,7 @@ function run_go_mod_tidy {
             log "ERROR" "go mod tidy failed (dir=$mod_dir)"
             EXIT_CODE=1
         fi
-    elif go help mod tidy 2>&1 | grep -q -- '-diff'; then
+    elif grep -q -- '-diff' <<< "$(go help mod tidy 2>&1)"; then
         # Check only: validation must not rewrite go.mod / go.sum (-diff needs Go 1.23+)
         if go mod tidy -diff; then
             log "INFO" "go.mod and go.sum are tidy (dir=$mod_dir)"
@@ -1037,18 +1131,29 @@ function run_tests {
 function main {
     trap cleanup_temp_files EXIT
     parse_arguments "$@"
+    if [[ $QUIET == "true" && $VERBOSE == "true" ]]; then
+        error_exit "--quiet and --verbose cannot be combined"
+    fi
+    if [[ $QUIET == "true" ]]; then
+        # Quiet mode drops the section banners the library prints
+        function echo_section { :; }
+    fi
     start_time=$(date +%s)
     require_dependencies "go" "golangci-lint"
     local -a changed_lines=()
     if [[ $CHANGED_ONLY == "true" ]]; then
         # Checks run from each module root, so a directory argument only scopes the changed set
         IS_SCOPED=false
-        mapfile -t changed_lines < <(determine_changed_patterns "$TARGET_DIR")
+        mapfile -t changed_lines < <(determine_changed_patterns ${TARGET_PATHS[@]+"${TARGET_PATHS[@]}"})
         if [[ ${#changed_lines[@]} -eq 0 ]]; then
             log "INFO" "--changed-only: no changed Go packages"
             print_validation_result go 0 "changed_only=SKIP|no changed Go packages" || true
             exit 0
         fi
+    elif [[ $MULTI_PATHS == "true" ]]; then
+        # Checks run from each module root, so patterns are module-relative
+        IS_SCOPED=false
+        mapfile -t changed_lines < <(determine_path_patterns "${TARGET_PATHS[@]}")
     else
         TARGET_PATTERNS=("$(determine_target_pattern "$TARGET_DIR")")
     fi
@@ -1059,13 +1164,17 @@ function main {
     fi
     log "INFO" "Scoped mode: $IS_SCOPED"
     log "INFO" "Verbose mode: $VERBOSE"
+    log "INFO" "Quiet mode: $QUIET"
     log "INFO" "Dry-run mode: $DRY_RUN"
     log "INFO" "Fix mode: $FIX_MODE"
     log "INFO" "Skip tests: $SKIP_TESTS"
     log "INFO" "Changed only: $CHANGED_ONLY"
-    if [[ $CHANGED_ONLY == "true" ]]; then
+    if [[ $CHANGED_ONLY == "true" || $MULTI_PATHS == "true" ]]; then
         run_changed_modules "${changed_lines[@]}"
         if [[ $CHECKED_MODULES -eq 0 ]]; then
+            if [[ $MULTI_PATHS == "true" && $CHANGED_ONLY != "true" ]]; then
+                error_exit "No Go package applies to the given paths: ${TARGET_PATHS[*]}"
+            fi
             if [[ $EXIT_CODE -eq 0 ]]; then
                 log "INFO" "--changed-only: no changed package applies to this platform"
                 print_validation_result go 0 "changed_only=SKIP|no changed package applies to this platform" || true

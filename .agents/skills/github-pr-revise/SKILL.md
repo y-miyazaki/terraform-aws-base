@@ -19,8 +19,14 @@ metadata:
 
 ## Input
 
+| Argument | Required | Values | Default |
+| -------- | -------- | ------ | ------- |
+| `PR number or URL` | yes      | PR number or URL; a bare number resolves the repository from the working directory | — |
+| `feedback text or comment URL` | yes      | human feedback to apply: pasted text or a comment URL | — |
+| `survey\|apply` | no       | `survey` or `apply` | `survey`; `apply` when the request asks for changes (Workflow edit gate) |
+
 - **Automation:** detect JSON from `detect_pr_revise.sh` with `result.pr_number`, `result.event_name`, `result.mention`, `result.actor`, the trigger comment fields (`comment_body`, `comment_id`, `path`, `line`, `start_line`, `side`, `diff_hunk`, `in_reply_to_id`, `subject_type`), and `result.comments` (array of open human `@mention` comments with `comment_id`, `body`, `path`, `line`, `start_line`, `side`, `diff_hunk`, `in_reply_to_id`, optional `parent_body`, `source`, `subject_type`). Read `agent_edit_allowed` / `agent_edit_target` from `## Constraints`. Address the full `comments` array — not only `comment_body`.
-- **Interactive:** PR URL or number plus the human feedback to apply (pasted text or a comment URL); there is no detect JSON and no mention gate. Read the PR with read-only `gh pr view <n> --json number,state,headRefName,baseRefOid,headRefOid,body`. `agent_edit_allowed` follows the edit gate in Workflow: survey unless the request asks for changes to be made. A human's explicit request in the conversation is human feedback even when it asks to apply findings that a bot posted (for example a review report); the bot comment itself stays context, never a trigger.
+- **Interactive:** there is no detect JSON and no mention gate. Read the PR with read-only `gh pr view <n> --json number,state,headRefName,baseRefOid,headRefOid,body`. `agent_edit_allowed` follows the edit gate in Workflow: survey unless the request asks for changes to be made. A human's explicit request in the conversation is human feedback even when it asks to apply findings that a bot posted (for example a review report); the bot comment itself stays context, never a trigger.
 
 ## Output Specification
 

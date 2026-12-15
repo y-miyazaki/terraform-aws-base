@@ -3,7 +3,7 @@ name: terraform-validation
 description: >-
   Validate Terraform syntax, linting, and security with terraform fmt/validate, tflint, and trivy.
   Use when committing Terraform changes, running CI validation, or checking IaC security issues.
-argument-hint: "[path] [--fix] [--changed-only] [--check-order] [--generate-docs] [--verbose]"
+argument-hint: "[paths or globs] [--fix] [--changed-only] [--quiet|--verbose] [--check-order] [--generate-docs]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -12,11 +12,17 @@ metadata:
 
 ## Input
 
-- Terraform path or directory (optional): without one, the script targets the caller's current working directory, so pass an explicit path when the working directory is not the project
-- Validation script (required): `scripts/validate.sh` (path relative to the terraform-validation skill directory; the caller's working directory decides the default target)
+| Argument         | Required | Values                                                                 | Default                                 |
+| ---------------- | -------- | ---------------------------------------------------------------------- | --------------------------------------- |
+| `paths or globs` | No       | Directories or `.tf` files (a file selects its directory); shell globs expand before the script runs | The caller's current working directory  |
+| `--fix`          | No       | Flag                                                                   | Off (read-only)                         |
+| `--changed-only` | No       | Flag                                                                   | Off                                     |
+| `--quiet`        | No       | Flag; stdout carries only the `VALIDATION_RESULT` block (errors stay on stderr); not combinable with `--verbose` | Off |
+| `--verbose`      | No       | Flag                                                                   | Off                                     |
+
+- Validation script (required): `scripts/validate.sh` (path relative to the terraform-validation skill directory); pass an explicit path when the working directory is not the project
 - `--fix` (optional): rewrites formatting with `terraform fmt` (and argument order with `--check-order`)
-- `--verbose` (optional)
-- `--changed-only` (optional): validate only the modules (nearest directory with `.tf` files, scanned recursively; `terraform init`/`validate` still run only where `main.tf` exists) of `.tf`/`.tfvars`/`.hcl` files with uncommitted git changes (staged, unstaged, untracked); directory arguments narrow the set; a module at the current directory means the whole tree; exits 0 with nothing checked when none changed
+- `--changed-only` (optional): validate only the modules (nearest directory with `.tf` files, scanned recursively; `terraform init`/`validate` still run only where `main.tf` exists) of `.tf`/`.tfvars`/`.hcl` files with uncommitted git changes (staged, unstaged, untracked); path arguments narrow the set; a module at the current directory means the whole tree; exits 0 with nothing checked when none changed
 - `--check-order` (optional): run the argument order check (ORD-01) on top-level arguments of `resource`, `data`, `module`, `output`, and `variable` blocks; requires `python3` and the bundled `check_attr_order.py` helper next to `validate.sh`
 - `--order-alphabetical` / `--order-meta-keys` (optional, require `--check-order`): opt-in repository conventions beyond the Terraform style guide. `--order-alphabetical` also requires A-Z order of ordinary arguments (and `locals` blocks); `--order-meta-keys` keeps `create`, `is_enabled` and `region` at the top of `resource`, `data` and `module` blocks. Off by default
 - `--generate-docs` (optional): writes `README.md` in each Terraform module directory with `terraform-docs`; requires `terraform-docs`. Pass it only when the user asks for generated docs, because it changes files

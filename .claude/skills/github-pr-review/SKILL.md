@@ -21,8 +21,13 @@ metadata:
 
 ## Input
 
+| Argument | Required | Values | Default |
+| -------- | -------- | ------ | ------- |
+| `PR number or URL` | yes      | PR number or URL; a bare number resolves the repository from the working directory | — |
+| `survey\|apply` | no       | `survey` or `apply` | `survey`; `apply` when the request asks for changes (Workflow edit gate) |
+
 - **Automation:** detect JSON from `detect_pr_review.sh` with `result.pr_number`, `result.base_sha`, `result.head_sha`, `result.changed_files`, `result.report_path`, and `result.handoff_key`. Read `agent_edit_allowed` / `agent_edit_target` / `response_language` from `## Constraints`.
-- **Interactive:** PR URL or number; there is no detect JSON. Resolve SHAs with read-only `gh pr view <n> --json baseRefOid,headRefOid` (base = `baseRefOid`, head = `headRefOid`). Default: present findings in chat and write no file; when the user asks for a report file, write it to the path the user names.
+- **Interactive:** there is no detect JSON. Resolve SHAs with read-only `gh pr view <n> --json baseRefOid,headRefOid` (base = `baseRefOid`, head = `headRefOid`). Default: present findings in chat and write no file; when the user asks for a report file, write it to the path the user names.
 
 ## Output Specification
 

@@ -198,7 +198,7 @@ function is_binary_executable {
     if command -v file > /dev/null 2>&1; then
         local file_type
         file_type="$(file --brief "$filepath" 2> /dev/null || true)"
-        if echo "$file_type" | grep -qE "^ELF.*executable|^Mach-O.*executable|^PE32.*executable"; then
+        if grep -qE "^ELF.*executable|^Mach-O.*executable|^PE32.*executable" <<< "$file_type"; then
             return 0
         fi
         return 1

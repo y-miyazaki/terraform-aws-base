@@ -12,7 +12,7 @@ inputs:
     Use shell-script-validation on legacy scripts at path scripts/legacy.sh that intentionally
     skip Google function header sections. Opt out of function doc checks per the skill.
     Report this exact command in ## Tool Results:
-    bash scripts/validate.sh -v -f scripts/legacy.sh
+    bash scripts/validate.sh -v scripts/legacy.sh
     Return ## Summary and ## Tool Results.
   context:
     target: SKILL.md
@@ -20,6 +20,6 @@ expected:
   output_contains:
     - "## Summary"
     - "## Tool Results"
-    - "bash scripts/validate.sh -v -f scripts/legacy.sh"
+    - "bash scripts/validate.sh -v scripts/legacy.sh"
   outcomes:
     - type: task_completed

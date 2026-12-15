@@ -2,12 +2,14 @@
 #######################################
 # Description: Detect code changes and identify candidate documentation files
 #
-# Usage: ./detect_changes.sh [--scope staged|all|range] [--since <ref>]
+# Usage: ./detect_changes.sh [--scope staged|all|range] [--since <ref>] [--paths <paths or globs>]
 #   --scope    Cursor axis (default: staged for hooks/manual)
 #              staged: git diff --cached only
 #              all: enumerate all candidate documentation paths (DOC_GLOBS or default markdown discovery)
 #              range: git diff <ref>..HEAD (requires --since)
 #   --since    Git ref for range scope (commit SHA from state cursor (when supplied))
+#   --paths    Comma-separated repository-relative paths or globs; keep only candidate docs inside them
+#              (matching rules: repo_path_in_scope in lib/repo_paths.sh; empty = no filter)
 #
 # Output:
 # - JSON object with changed_files, deleted_files, renamed_files, affected_docs, commit_range, skip
@@ -53,6 +55,7 @@ source "${SCRIPT_DIR}/lib/all.sh"
 #######################################
 SCOPE="staged"
 SINCE_REF=""
+PATH_SCOPE=""
 COMMIT_RANGE=""
 
 declare -a CHANGED_FILES=()
@@ -81,7 +84,7 @@ declare -a AFFECTED_DOCS=()
 #######################################
 function show_usage {
     cat << 'EOF'
-Usage: detect_changes.sh [--scope staged|all|range] [--since <ref>]
+Usage: detect_changes.sh [--scope staged|all|range] [--since <ref>] [--paths <paths or globs>]
 
 Description:
     Detect code changes and identify candidate documentation files.
@@ -92,11 +95,13 @@ Options:
                all: enumerate all candidate documentation paths (not working-tree diff)
                range: git diff <ref>..HEAD (requires --since)
     --since    Git ref for range scope (commit SHA from state cursor (when supplied))
+    --paths    Comma-separated paths or globs; keep only candidate docs inside them (default: no filter)
 
 Examples:
     ./detect_changes.sh
     ./detect_changes.sh --scope all
     ./detect_changes.sh --scope range --since abc1234
+    ./detect_changes.sh --scope all --paths 'docs,README.md'
 EOF
     exit 0
 }
@@ -107,6 +112,7 @@ EOF
 # Globals:
 #   SCOPE - Detection scope
 #   SINCE_REF - Git ref for range scope
+#   PATH_SCOPE - Comma-separated paths or globs that limit candidate docs
 #
 # Arguments:
 #   $@ - Command line arguments
@@ -139,6 +145,13 @@ function parse_arguments {
                     output_error "--since requires a value"
                 fi
                 SINCE_REF="$2"
+                shift 2
+                ;;
+            --paths)
+                if [[ $# -lt 2 ]]; then
+                    output_error "--paths requires a value"
+                fi
+                PATH_SCOPE="$2"
                 shift 2
                 ;;
             *)
@@ -711,6 +724,39 @@ function configure_detect_environment {
 }
 
 #######################################
+# apply_path_scope: Drop candidate docs that are outside PATH_SCOPE
+#
+# Globals:
+#   PATH_SCOPE - Comma-separated paths or globs (empty = keep all)
+#   AFFECTED_DOCS - Candidate document paths (filtered in place)
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 always
+#
+# Usage:
+#   apply_path_scope
+#
+#######################################
+function apply_path_scope {
+    local doc
+    local -a docs=(${AFFECTED_DOCS[@]+"${AFFECTED_DOCS[@]}"})
+
+    [[ -z ${PATH_SCOPE} ]] && return 0
+    AFFECTED_DOCS=()
+    for doc in ${docs[@]+"${docs[@]}"}; do
+        if repo_path_in_scope "${PATH_SCOPE}" "${doc}"; then
+            AFFECTED_DOCS+=("${doc}")
+        fi
+    done
+}
+
+#######################################
 # main: Entry point
 #
 # Globals:
@@ -743,6 +789,7 @@ function main {
         collect_changes
         collect_affected_docs
     fi
+    apply_path_scope
     output_json
 }
 

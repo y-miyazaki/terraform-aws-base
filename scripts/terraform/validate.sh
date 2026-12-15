@@ -55,6 +55,8 @@ ORDER_META_KEYS="false"
 CHANGED_ONLY="false"
 # shellcheck disable=SC2034
 VERBOSE="false"
+# true with -q/--quiet: stdout is discarded; errors and the VALIDATION_RESULT block stay on stderr
+QUIET="false"
 EXIT_CODE=0
 
 # Flags for individual checks
@@ -89,15 +91,17 @@ DOCS_FAILED=0
 #######################################
 function show_usage {
     cat << EOF
-Usage: $(basename "$0") [options] [dir1 dir2 ...]
+Usage: $(basename "$0") [options] [path1 path2 ...]
 
 Description: Recursive Terraform validation, formatting check, linting, and security scanning.
              If no directory arguments are provided it scans the entire workspace (current directory).
-             If one or more directories are provided, only those paths (recursively) are processed.
+             If one or more paths are provided, only those paths (recursively) are processed;
+             a file path selects its directory, and shell globs are expanded by the caller.
 
 Options:
   -h, --help           Display this help message
   -v, --verbose        Enable verbose output
+  -q, --quiet          Suppress non-error output (stdout is discarded; errors and the VALIDATION_RESULT block go to stderr)
   -g, --generate-docs  Generate README.md using terraform-docs (requires terraform-docs installed)
                        (-d is a deprecated alias; -d is reserved for --dry-run in the other validate scripts)
   -f, --fix            Automatically fix formatting issues (terraform fmt); with -o also argument order
@@ -128,6 +132,7 @@ EOF
 # Globals:
 #   TARGET_DIRS - Array of target directories to process
 #   CHANGED_ONLY - Limit TARGET_DIRS to directories with uncommitted git changes
+#   QUIET - Redirects stdout to /dev/null
 #
 # Arguments:
 #   $@ - All command line arguments passed to the script
@@ -151,6 +156,9 @@ function parse_arguments {
             -v | --verbose)
                 # shellcheck disable=SC2034
                 VERBOSE="true"
+                ;;
+            -q | --quiet)
+                QUIET="true"
                 ;;
             -g | --generate-docs)
                 GENERATE_DOCS="true"
@@ -179,15 +187,27 @@ function parse_arguments {
                 error_exit "Unknown option: $1"
                 ;;
             *)
-                # Collect target directories
-                TARGET_DIRS+=("$1")
+                # Collect target directories; a file selects the directory that contains it
+                if [[ -f $1 ]]; then
+                    TARGET_DIRS+=("$(dirname "$1")")
+                else
+                    TARGET_DIRS+=("$1")
+                fi
                 ;;
         esac
         shift
     done
 
+    if [[ $QUIET == "true" && $VERBOSE == "true" ]]; then
+        error_exit "--quiet and --verbose cannot be combined"
+    fi
+
     if [[ $CHECK_ORDER != "true" && ($ORDER_ALPHABETICAL == "true" || $ORDER_META_KEYS == "true") ]]; then
         error_exit "--order-alphabetical and --order-meta-keys require --check-order"
+    fi
+
+    if [[ $QUIET == "true" ]]; then
+        exec 1> /dev/null
     fi
 
     if [[ $CHANGED_ONLY == "true" ]]; then

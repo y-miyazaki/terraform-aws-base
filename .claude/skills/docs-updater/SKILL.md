@@ -9,7 +9,7 @@ description: >-
   docs when the request asks for changes to be made (for example fix, apply,
   or update) or automation sets agent_edit_allowed in Constraints. Not for new
   document creation or markdown linting.
-argument-hint: "[all|staged|range <ref>] [path or globs] [survey|apply]"
+argument-hint: "[all|staged|range <ref>] [paths or globs] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -20,7 +20,14 @@ metadata:
 
 ## Input
 
-- **Interactive / hook (required):** resolve scope per [category-detect-scope.md](references/category-detect-scope.md) — Interactive free-form → `all` (full candidate docs); git hook → `staged`; automation cursor → `range` with `--since` — triage per [common-impact-map.md](references/common-impact-map.md); validate patches per [common-checklist.md](references/common-checklist.md)
+| Argument | Required | Values | Default |
+| -------- | -------- | ------ | ------- |
+| `all\|staged\|range <ref>` | no       | `all`, `staged`, or `range <ref>`                                         | `all` (git hook: `staged`; automation cursor: `range`)     |
+| `paths or globs` | no       | one or more doc paths or globs                                            | `DOCS_UPDATER_DOC_GLOBS` or default markdown discovery     |
+| `survey\|apply` | no       | `survey` or `apply`                                                       | `survey`; `apply` when the request asks for changes (Workflow) |
+
+Resolve scope per [category-detect-scope.md](references/category-detect-scope.md); triage per [common-impact-map.md](references/common-impact-map.md); validate patches per [common-checklist.md](references/common-checklist.md).
+
 - **Automation (optional):** detect JSON in prompt — from a caller or optional skill detect script; not required for interactive runs. Read `agent_edit_allowed` and `agent_edit_target` from `## Constraints` per [category-automation-envelope.md](references/category-automation-envelope.md); load [category-input-schema.md](references/category-input-schema.md) on that path only
 
 Path allowlist, when present, arrives in `## Constraints`.
@@ -79,7 +86,7 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 
 ### Interactive / hook path
 
-1. Resolve scope ([category-scope.md](references/category-scope.md)). Parse detect JSON when present; otherwise resolve the detect universe from the prompt ([category-detect-scope.md](references/category-detect-scope.md)), run this skill's optional detect script with the resolved `--scope` (default `all` for Interactive free-form; `staged` for git hook; `range` when the user named a SHA range), then Agent-complement beyond mechanical output; if tools for detect are unavailable, gather changed paths from git and the user request instead of silent no-op. On detect script non-zero exit, read stdout and stop.
+1. Resolve scope ([category-scope.md](references/category-scope.md)). Parse detect JSON when present; otherwise resolve the detect universe from the prompt ([category-detect-scope.md](references/category-detect-scope.md)), run this skill's optional detect script with the resolved `--scope` (default `all` for Interactive free-form; `staged` for git hook; `range` when the user named a SHA range), then Agent-complement beyond mechanical output; if tools for detect are unavailable, gather changed paths from git and the user request instead of silent no-op. On detect script non-zero exit, read stdout and stop. When the user named doc paths or globs, pass them as `--paths <paths or globs>` to the detect script so `affected_docs[]` is limited to them, and keep only complement candidates that match them too.
 2. IF detect reports `skip` OR no documentation impact after gathering → emit survey no-op per [common-output-format.md](references/common-output-format.md) (Overview explains no-op); on automation path append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md); stop.
 3. Triage affected docs per [common-impact-map.md](references/common-impact-map.md): resolve the baseline, build the symbol map, grep before full read, then compare each touched statement with its source and delegate the reading when the map is large. Record `doc:line → source:line → verdict` (UV-07).
 4. IF `agent_edit_allowed` is `false` OR `agent_edit_target` is not `fix` → emit survey shape per [common-output-format.md](references/common-output-format.md); on automation path append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md); stop — do not edit documentation files or run `git add`.

@@ -3,7 +3,7 @@ name: terraform-review
 description: >-
   Review Terraform quality, security, and architecture decisions.
   Use when reviewing Terraform PRs requiring judgment beyond automated checks across modules and environments.
-argument-hint: "<.tf files or PR>"
+argument-hint: "[paths or globs] [PR number or URL]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -12,7 +12,11 @@ metadata:
 
 ## Input
 
-- Terraform `.tf`/`.tfvars` files and PR context or file diffs (required)
+| Argument           | Required                      | Values                                                                                       | Default                                          |
+| ------------------ | ----------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `paths or globs` | Required unless a PR is given | One or more paths (files or directories) or glob patterns of Terraform `.tf`/`.tfvars` files | the PR's changed Terraform `.tf`/`.tfvars` files |
+| `PR number or URL` | No                            | PR number or URL; a bare number resolves the repository from the working directory           | no PR context                                    |
+
 - Validation output from the companion `terraform-validation` report or CI (optional): used to skip tool-detectable checks
 
 ## Output Specification
@@ -70,7 +74,7 @@ Each issue must include file path with line reference (`<path>#L<line>`), risk s
 
 ## Workflow
 
-1. Read PR context and module scope. If PR context is unavailable, review file diffs only and defer PR-context-dependent checks.
+1. When a PR number or URL is given, read it with read-only `gh pr view <n>` and `gh pr diff <n>` (a bare number resolves the repository from the working directory). Read PR context and module scope. If PR context is unavailable, review file diffs only and defer PR-context-dependent checks.
 2. If changed files contain no `.tf` or `.tfvars`, set `Status: skipped` in `## Checks Summary` with reason `no Terraform review target`.
 3. Scope findings to changed files and hunks. Report violations in unchanged code outside the diff only under `## Expert Assessment`, not `## Issues`. For ad-hoc file review without a diff, treat the whole file as in scope.
 4. Exclude generated files and vendored third-party code (for example `.terraform/` directories and `.terraform.lock.hcl`) from primary findings unless they introduce security-critical risk.

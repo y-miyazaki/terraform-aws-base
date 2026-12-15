@@ -8,7 +8,7 @@ description: >-
   Interactive default is survey only; edit files when the request asks for
   changes to be made (for example fix, apply, or update) or automation sets
   agent_edit_allowed in Constraints.
-argument-hint: "<failure URL, job name, or log> [survey|apply]"
+argument-hint: "[failure URL, job name, or log] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -19,7 +19,13 @@ metadata:
 
 ## Input
 
-- **Interactive (required):** natural-language request; optional failure context (URLs, logs, job names) — constraints in `## Constraints` or [category-scope.md](references/category-scope.md)
+| Argument | Required | Values | Default |
+| -------- | -------- | ------ | ------- |
+| `failure URL, job name, or log` | no       | failure run URL, job name, or log text                                    | detect enumerates failed runs (scan limit applies)         |
+| `survey\|apply` | no       | `survey` or `apply`                                                       | `survey`; `apply` when the request asks for changes (Workflow) |
+
+Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
+
 - **Automation (optional):** detect JSON in prompt — from a caller or optional skill detect script; not required for interactive runs. Read `agent_edit_allowed` and `agent_edit_target` from `## Constraints` per [category-automation-envelope.md](references/category-automation-envelope.md)
 
 Path allowlist, when present, arrives in `## Constraints`.

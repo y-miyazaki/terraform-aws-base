@@ -18,8 +18,11 @@ metadata:
 
 ## Input
 
-- **Request (required):** natural language describing what to document
-- **target_file (optional):** explicit path when updating an existing file
+| Argument | Required | Values | Default |
+| --- | --- | --- | --- |
+| `what to document` | Yes | Natural language describing the document | none |
+| `target_file` | No | Path to write; an existing file is updated, a missing path creates a new file there | placement chosen by the workflow |
+
 
 ## Output Specification
 

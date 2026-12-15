@@ -4,7 +4,7 @@ description: >-
   Validate shell scripts with bash -n and shellcheck for syntax safety and maintainability checks.
   Does not enforce Bats suite pairing (TEST-00) — companion stem `bats` covers pairing rules.
   Use when committing script changes, running CI validation, or debugging shellcheck findings in PRs.
-argument-hint: "[path] [--tests PATH] [--skip-tests] [--check-function-docs]"
+argument-hint: "[paths or globs] [--fix] [--changed-only] [--skip-tests] [--quiet|--verbose] [--tests PATH] [--check-function-docs]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -13,10 +13,19 @@ metadata:
 
 ## Input
 
-- Shell script path or directory (recommended): pass explicit target paths. Without a target, the script searches from a root it computes relative to its own install location (three levels above `scripts/`); in an installed skill copy that is the agent root directory (for example `.claude/`), not the repository root. Relative target and `--tests` paths resolve against that same root, so pass absolute paths
+| Argument         | Required    | Values                                                                 | Default                                                       |
+| ---------------- | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `paths or globs` | Recommended | Files or directories; shell globs expand before the script runs        | The script's computed root (see below)                        |
+| `--fix`          | No          | Flag (`-f`)                                                            | Off; pass it only when the request asks for fixes                          |
+| `--changed-only` | No          | Flag                                                                   | Off                                                           |
+| `--skip-tests`   | No          | Flag                                                                   | Off (Bats suites run)                                         |
+| `--quiet`        | No          | Flag (`-q`); suppresses non-error output                               | Off                                                           |
+| `--verbose`      | No          | Flag (`-v`)                                                            | On in this skill's default flags                              |
+
+- Paths: pass explicit target paths. Without a target, the script searches from a root it computes relative to its own install location (three levels above `scripts/`); in an installed skill copy that is the agent root directory (for example `.claude/`), not the repository root. Relative target and `--tests` paths resolve against that same root, so pass absolute paths
 - Validation script (required): `scripts/validate.sh`
-- Default flags: `-v -f --check-function-docs`
-- `-f` (default on): rewrites script formatting with `shfmt` in place and, with `--check-function-docs`, reorders function doc sections with `scripts/fix_function_doc_order.sh` when it is present — review the diff before continuing
+- Default flags: `-v --check-function-docs`
+- `-f` (optional, default off): rewrites script formatting with `shfmt` in place and, with `--check-function-docs`, reorders function doc sections with `scripts/fix_function_doc_order.sh` when it is present — review the diff before continuing
 - `--check-function-docs` (default on in this skill; off in the script unless passed): omit only when targets intentionally skip Google function header sections and function order checks
 - `--tests PATH` (optional, repeatable): limit the Bats suites the script runs to PATH (directory or `.bats` file); pass an absolute path
 - `--skip-tests` (optional): skip Bats execution; use when the repository has no Bats suites or `bats` is not installed
@@ -61,8 +70,8 @@ Structured results for bash -n and shellcheck (syntax and lint), plus Bats suite
 
 ## Workflow
 
-1. Run `bash scripts/validate.sh -v -f --check-function-docs <absolute target path>` (file or directory under review). Add `--tests <absolute path>` to scope Bats to the suites paired with the target, or `--skip-tests` when the repository has no Bats suites.
-2. Review auto-fix diffs from `-f` (formatting and function doc section order) before continuing.
+1. Run `bash scripts/validate.sh -v --check-function-docs <absolute target path>` (file or directory under review). Add `--tests <absolute path>` to scope Bats to the suites paired with the target, or `--skip-tests` when the repository has no Bats suites.
+2. When the request asks for fixes, add `-f` to the command and review its diffs (formatting and function doc section order) before continuing.
 3. If checks fail, fix reported issues and rerun the same command.
 4. Retry at most 2 times after fixes; if checks still fail, return blocking findings and stop.
 
@@ -82,5 +91,5 @@ Structured results for bash -n and shellcheck (syntax and lint), plus Bats suite
 ### Examples
 
 - Prompt: `Validate shell scripts (syntax, shellcheck, optional function docs)`
-- Command: `bash scripts/validate.sh -v -f --check-function-docs`
+- Command: `bash scripts/validate.sh -v --check-function-docs`
 - Result: Structured report per [references/common-output-format.md](references/common-output-format.md). Additional invocations: [common-individual-commands.md](references/common-individual-commands.md) (read on debugging).

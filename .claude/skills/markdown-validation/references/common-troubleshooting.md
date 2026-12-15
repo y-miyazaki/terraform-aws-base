@@ -14,7 +14,7 @@
 **Fix**:
 
 1. Report the rule IDs and lines; do not modify files during validation
-2. When the user asks for fixes, run `markdownlint-cli2 --fix <files>` and adjust remaining lines by hand
+2. When the user asks for fixes, run `bash <skill-dir>/scripts/validate.sh --fix <paths>` and adjust remaining lines by hand
 
 ## markdown-link-check Failures
 

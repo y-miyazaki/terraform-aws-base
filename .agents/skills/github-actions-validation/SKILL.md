@@ -4,18 +4,25 @@ description: >-
   Validate GitHub Actions workflows for syntax and security with ORD-01 map key order checks,
   actionlint, ghalint, and zizmor.
   Use when committing workflow changes, running CI validation, or checking workflow security issues.
-argument-hint: "[workflows directory] [--verbose|--quiet]"
+argument-hint: "[paths or globs] [--changed-only] [--quiet|--verbose]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 ## Input
 
+| Argument         | Required | Values                                                                                                                                                                                                                                                | Default                                                                                      |
+| ---------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `paths or globs` | No       | One or more YAML files or directories (the shell expands globs), relative to the current directory or absolute; scopes the ORD-01 map order check only (a path that does not exist, or a file that is not `.yml`/`.yaml`, is an error)               | Git-tracked `.github/workflows/*.yml\|yaml` and `.github/actions/**/action.yml\|yaml`         |
+| `--changed-only` | No       | ORD-01 checks only YAML files with uncommitted git changes (staged, unstaged, untracked); narrowed by `paths`                                                                                                                                          | Off                                                                                          |
+| `--quiet`        | No       | Suppress non-error output                                                                                                                                                                                                                             | Off                                                                                          |
+| `--verbose`      | No       | Enable verbose output                                                                                                                                                                                                                                 | Off                                                                                          |
+
+There is no `--fix`: no tool here rewrites files, so the option is rejected as unknown. actionlint, ghalint, and zizmor always scan the whole repository, whatever the paths or `--changed-only` (ghalint takes no path argument and reads `.github/workflows` of the repository root). With explicit paths, ORD-01 covers only the YAML files under them, so composite actions outside those paths are not checked. Untracked new files are checked by default only after `git add`; `--changed-only` includes them.
+
 - Validation script (required): `scripts/validate.sh`
-- Workflows directory (optional): a path relative to the current directory or absolute (a path that does not exist is an error); scopes the ORD-01 map order check only. actionlint, ghalint, and zizmor always scan the whole repository (ghalint takes no path argument and reads `.github/workflows` of the repository root). Without it, the ORD-01 check covers git-tracked `.github/workflows/*.yml|yaml` and `.github/actions/**/action.yml|yaml`; untracked new files are not checked until they are added to git. With it, ORD-01 covers only YAML files under that directory, so composite actions are not checked
-- `--verbose` / `--quiet` (optional)
 
 ## Output Specification
 
@@ -50,7 +57,7 @@ Structured validation results from four tools: ORD-01 map order ‚Üí actionlint ‚
 
 ## Workflow
 
-1. Run `bash scripts/validate.sh` (or `bash scripts/validate.sh <workflows-dir>` to scope the ORD-01 check).
+1. Run `bash scripts/validate.sh` (or `bash scripts/validate.sh <paths>` / `--changed-only` to scope the ORD-01 check).
 2. Parse script output and map results to checklist ItemIDs.
 3. Report per-tool results (pass, fail, skipped) per [references/common-output-format.md](references/common-output-format.md).
 4. If checks fail and the user asked for fixes, fix reported issues and rerun the same command; otherwise report the failures.
@@ -60,7 +67,7 @@ Structured validation results from four tools: ORD-01 map order ‚Üí actionlint ‚
 
 | Condition                                                         | Severity    | Action                                                                                                                              |
 | ----------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Workflows directory argument does not exist or is not a directory | Fatal       | The script exits with `Path does not exist` or `Path is not a directory`; pass a path relative to the current directory or absolute |
+| A path argument does not exist or is neither a directory nor a YAML file | Fatal       | The script exits with `Path does not exist` or `Path is not a directory or YAML file`; pass YAML files or directories, relative to the current directory or absolute |
 | `scripts/validate.sh` missing                                     | Fatal       | Stop; report missing script                                                                                                         |
 | No workflow YAML under target path                                | Info        | The script still runs every tool; report each tool's result as printed                                                              |
 | python3 / actionlint / ghalint / zizmor missing                   | Fatal       | Stop; report the missing binary; set `Status: ‚ùå FAIL`                                                                              |

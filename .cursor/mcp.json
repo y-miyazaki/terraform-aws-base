@@ -14,13 +14,6 @@
         "https://knowledge-mcp.global.api.aws"
       ]
     },
-    "aws-documentation-mcp-server": {
-      "type": "stdio",
-      "command": "uvx",
-      "args": [
-        "awslabs.aws-documentation-mcp-server==1.2.8"
-      ]
-    },
     "aws-pricing-mcp-server": {
       "type": "stdio",
       "command": "uvx",
@@ -33,14 +26,14 @@
       "command": "npx",
       "args": [
         "-y",
-        "@upstash/context7-mcp@4.9.5"
+        "@upstash/context7-mcp@4.9.7"
       ]
     },
     "fetch": {
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "mcp-server-fetch==2026.11.27"
+        "mcp-server-fetch==2026.12.5"
       ]
     },
     "codebase-memory-mcp": {

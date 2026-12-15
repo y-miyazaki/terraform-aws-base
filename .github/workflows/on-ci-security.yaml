@@ -90,7 +90,7 @@ permissions:
 
 jobs:
   sast:
-    uses: y-miyazaki/config/.github/workflows/ci-sast.yaml@28ac3938c5b7cde230117225db7e139f936e94e5 # v1.12.4
+    uses: y-miyazaki/config/.github/workflows/ci-sast.yaml@13a388ba597bab83c536452c7d38973be361230c # v1.12.5
     with:
       # Go:         codeql_languages: '["actions","go"]'
       # Node.js:    codeql_languages: '["javascript-typescript","actions"]'
@@ -102,7 +102,7 @@ jobs:
       security-events: write
 
   security:
-    uses: y-miyazaki/config/.github/workflows/ci-security.yaml@28ac3938c5b7cde230117225db7e139f936e94e5 # v1.12.4
+    uses: y-miyazaki/config/.github/workflows/ci-security.yaml@13a388ba597bab83c536452c7d38973be361230c # v1.12.5
 
     permissions:
       contents: read

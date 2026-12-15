@@ -2,12 +2,14 @@
 #######################################
 # Description: Detect mechanical structure hints for refactor automation (H1 only)
 #
-# Usage: ./detect_refactor.sh [--scope staged|all|range] [--since <ref>]
+# Usage: ./detect_refactor.sh [--scope staged|all|range] [--since <ref>] [--paths <paths or globs>]
 #   --scope    Cursor axis (default: all)
 #              all: enumerate eligible files, then REFACTOR_SCAN_GLOBS filter when set
 #              range: files changed in <since>..HEAD matching filter (--since required)
 #              staged: git diff --cached only intersect filter
 #   --since    Git ref for range scope (commit SHA from state cursor (when supplied))
+#   --paths    Comma-separated repository-relative paths or globs; keep only scan files inside them
+#              (matching rules: repo_path_in_scope in lib/repo_paths.sh; empty = no filter; applies on top of REFACTOR_SCAN_GLOBS)
 #
 # Output:
 # - JSON object with hints[], commit_range, skip
@@ -48,6 +50,7 @@ source "${SCRIPT_DIR}/lib/all.sh"
 SCOPE="all"
 SINCE_REF=""
 COMMIT_RANGE=""
+PATH_SCOPE=""
 
 REFACTOR_DUP_MIN_LINES="${REFACTOR_DUP_MIN_LINES:-8}"
 REFACTOR_MAX_HINTS="${REFACTOR_MAX_HINTS:-20}"
@@ -78,7 +81,7 @@ declare -a HINTS_JSON=()
 #######################################
 function show_usage {
     cat << 'EOF'
-Usage: detect_refactor.sh [--scope staged|all|range] [--since <ref>]
+Usage: detect_refactor.sh [--scope staged|all|range] [--since <ref>] [--paths <paths or globs>]
 
 Description:
     Detect mechanical structure hints (duplication_block, oversized_unit) for refactor automation.
@@ -89,10 +92,12 @@ Options:
                range: files changed in <since>..HEAD matching filter (--since required)
                staged: git diff --cached only intersect filter
     --since    Git ref for range scope (commit SHA from state cursor (when supplied))
+    --paths    Comma-separated paths or globs; keep only scan files inside them (default: no filter)
 
 Examples:
     ./detect_refactor.sh --scope all
     ./detect_refactor.sh --scope range --since abc1234
+    ./detect_refactor.sh --paths 'scripts,src/**/*.go'
 EOF
     exit 0
 }
@@ -103,6 +108,7 @@ EOF
 # Globals:
 #   SCOPE - Detection scope
 #   SINCE_REF - Git ref for range scope
+#   PATH_SCOPE - Comma-separated paths or globs that limit scan files
 #
 # Arguments:
 #   $@ - Command line arguments
@@ -135,6 +141,13 @@ function parse_arguments {
                     emit_error_json "missing value for --since"
                 fi
                 SINCE_REF="$2"
+                shift 2
+                ;;
+            --paths)
+                if [[ $# -lt 2 ]]; then
+                    emit_error_json "missing value for --paths"
+                fi
+                PATH_SCOPE="$2"
                 shift 2
                 ;;
             *)
@@ -236,7 +249,7 @@ function has_scan_globs {
 }
 
 #######################################
-# path_matches_scan_globs: Test path against comma-separated globs
+# path_matches_scan_globs: Test path against the REFACTOR_SCAN_GLOBS paths and globs (repo_path_in_scope)
 #
 # Globals:
 #   REFACTOR_SCAN_GLOBS - Comma-separated glob list
@@ -255,26 +268,8 @@ function has_scan_globs {
 #
 #######################################
 function path_matches_scan_globs {
-    local path="$1"
-    local glob_part prefix
-    local -a globs=()
-
     has_scan_globs || return 0
-    IFS=',' read -ra globs <<< "${REFACTOR_SCAN_GLOBS}"
-    for glob_part in "${globs[@]}"; do
-        glob_part="$(trim_whitespace "${glob_part}")"
-        [[ -z ${glob_part} ]] && continue
-        if [[ ${glob_part} == *\*\** ]]; then
-            prefix="${glob_part%%\*\*}"
-            prefix="${prefix%/}"
-            if [[ ${path} == "${prefix}" || ${path} == "${prefix}"/* ]]; then
-                return 0
-            fi
-        elif [[ ${path} == "${glob_part}" ]]; then
-            return 0
-        fi
-    done
-    return 1
+    repo_path_in_scope "${REFACTOR_SCAN_GLOBS}" "$1"
 }
 
 #######################################
@@ -282,6 +277,7 @@ function path_matches_scan_globs {
 #
 # Globals:
 #   SCAN_FILES - Output file list
+#   PATH_SCOPE - Read; files outside the paths/globs are skipped
 #
 # Arguments:
 #   $1 - Repository-relative file path
@@ -303,6 +299,7 @@ function append_scan_file {
     [[ -z ${path} ]] && return 0
     is_pruned_path "${path}" && return 0
     path_matches_scan_globs "${path}" || return 0
+    repo_path_in_scope "${PATH_SCOPE}" "${path}" || return 0
     [[ -f ${path} ]] || return 0
 
     for existing in "${SCAN_FILES[@]}"; do

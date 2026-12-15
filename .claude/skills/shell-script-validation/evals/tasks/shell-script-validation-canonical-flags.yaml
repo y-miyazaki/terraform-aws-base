@@ -2,7 +2,7 @@ id: shell-script-validation-canonical-flags-001
 name: shell-script-validation canonical flags path
 description: |
   Validate that shell-script-validation uses the canonical validate.sh flags
-  `-v -f --check-function-docs` by default.
+  `-v --check-function-docs` by default.
 tags:
   - quality
   - canonical-flags
@@ -11,7 +11,7 @@ inputs:
   prompt: |
     Use shell-script-validation to validate shell scripts before merge.
     State the exact bash scripts/validate.sh command you run, including canonical flags
-    `-v -f --check-function-docs` (always pass all three unless opted out below).
+    `-v --check-function-docs` (always pass both unless opted out below; do not pass -f unless fixes are requested).
     Return ## Summary and ## Tool Results.
   context:
     target: SKILL.md
@@ -20,7 +20,6 @@ expected:
     - "## Summary"
     - "## Tool Results"
     - "-v"
-    - "-f"
     - "--check-function-docs"
     - "scripts/validate.sh"
   outcomes:

@@ -860,7 +860,7 @@ function update_pr_body {
 
     # Preserve non-template H2 sections already present in current PR body.
     while IFS= read -r heading; do
-        if ! printf '%s\n' "$template_headings" | grep -Fxq -- "$heading"; then
+        if ! grep -Fxq -- "$heading" <<< "$template_headings"; then
             current_section=$(extract_h2_section "$current_body" "$heading")
             if [[ -n ${current_section//[[:space:]]/} ]]; then
                 new_body+=$'\n\n'

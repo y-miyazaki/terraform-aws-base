@@ -4,7 +4,7 @@ description: >-
   Review GitHub Actions workflows for correctness, security, and maintainability.
   Use when reviewing GitHub Actions workflow PRs, checking workflow security,
   evaluating CI/CD pipeline design, or assessing permissions and secret handling.
-argument-hint: "<workflow or action YAML paths> [PR]"
+argument-hint: "[paths or globs] [PR number or URL]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -13,7 +13,11 @@ metadata:
 
 ## Input
 
-- Workflow YAML and/or composite action YAML (`action.yml`) and PR context or file diffs (required)
+| Argument           | Required                      | Values                                                                                                                    | Default                                                                       |
+| ------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `paths or globs` | Required unless a PR is given | One or more paths (files or directories) or glob patterns of workflow YAML and composite action YAML (`action.yml`) files | the PR's changed workflow YAML and composite action YAML (`action.yml`) files |
+| `PR number or URL` | No                            | PR number or URL; a bare number resolves the repository from the working directory                                        | no PR context                                                                 |
+
 - Validation output from the companion `github-actions-validation` report or CI (optional): used to skip tool-detectable checks
 
 ## Output Specification
@@ -55,7 +59,7 @@ Each issue must include file path with line reference (`<path>#L<line>`), risk s
 
 ## Workflow
 
-1. Read PR context and workflow intent; extract events, `permissions`, secret usage, and external action references. If PR context is unavailable, review file diffs only and defer PR-context-dependent checks.
+1. When a PR number or URL is given, read it with read-only `gh pr view <n>` and `gh pr diff <n>` (a bare number resolves the repository from the working directory). Read PR context and workflow intent; extract events, `permissions`, secret usage, and external action references. If PR context is unavailable, review file diffs only and defer PR-context-dependent checks.
 2. Scope findings to changed files and hunks. Report violations in unchanged code outside the diff only under `## Expert Assessment`, not `## Issues`. For ad-hoc file review without a diff, treat the whole file as in scope.
 3. Exclude generated files and vendored third-party code (for example workflow files produced by a generator) from primary findings unless they introduce security-critical risk.
 4. For very large PRs (>50 changed workflow or action files), prioritize security/correctness checks first and defer low-risk style checks if evidence is insufficient.

@@ -2,10 +2,16 @@
 #######################################
 # Description: Markdown validation for files and directories (syntax and links)
 #
-# Usage: ./validate.sh [PATH]
+# Usage: ./validate.sh [options] [path ...]
+#   options:
+#     -h, --help       Display this help message
+#     -v, --verbose    Show markdownlint-cli2 output
+#     -q, --quiet      Suppress non-error output
+#     -f, --fix        Apply markdownlint-cli2 fixes in place (read-only by default)
+#         --changed-only Validate only Markdown files with uncommitted git changes
 #   arguments:
-#     PATH           Path to target Markdown file or directory (optional)
-#                    Default: .
+#     path             Markdown files or directories; shell-expanded globs allowed
+#                      Default: .
 #
 # Output:
 # - Human-readable validation results (terminal output)
@@ -39,7 +45,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/lib/all.sh"
 
-TARGET_PATH="."
+CHANGED_ONLY=false
+FIX=false
+QUIET=false
+VERBOSE=false
+declare -a target_paths=()
 declare -a check_names=()
 declare -a check_statuses=()
 declare -a check_details=()
@@ -72,6 +82,31 @@ function cleanup {
 }
 
 #######################################
+# say: Print a non-error status line unless --quiet
+#
+# Description:
+#   Wraps echo for PASS and SKIP messages so --quiet suppresses them
+#
+# Globals:
+#   QUIET - Suppress output when true
+#
+# Arguments:
+#   $* - Message
+#
+# Outputs:
+#   Message to stdout unless QUIET=true
+#
+# Returns:
+#   None
+#
+#######################################
+function say {
+    if [[ ${QUIET} != true ]]; then
+        echo "$*"
+    fi
+}
+
+#######################################
 # show_usage: Display script usage information
 #
 # Description:
@@ -95,14 +130,22 @@ function cleanup {
 #######################################
 function show_usage {
     cat << 'EOF'
-Usage: validate.sh [PATH]
+Usage: validate.sh [options] [path ...]
 
 Description:
     Deterministic Markdown validation for files and directories.
 
+Options:
+    -h, --help       Display this help message
+    -v, --verbose    Show markdownlint-cli2 output
+    -q, --quiet      Suppress non-error output
+    -f, --fix        Apply markdownlint-cli2 fixes in place (read-only by default)
+        --changed-only  Validate only Markdown files with uncommitted git changes
+                        (staged, unstaged, untracked); paths narrow the set
+
 Arguments:
-    PATH        Optional path to target Markdown file or directory
-                            Default: . (current directory)
+    path        Markdown files or directories (shell-expanded globs allowed)
+                Default: . (current directory)
 
 Validation Checks:
     - Markdown syntax (markdownlint-cli2)
@@ -110,8 +153,8 @@ Validation Checks:
 
 Examples:
   ./validate.sh
-    ./validate.sh ./README.md
-    ./validate.sh ./docs/
+    ./validate.sh ./README.md ./docs/
+    ./validate.sh --changed-only --fix
 EOF
     exit 0
 }
@@ -120,10 +163,11 @@ EOF
 # parse_arguments: Parse and validate command line arguments
 #
 # Description:
-#   Parses optional PATH argument and validates target path
+#   Parses options and path arguments; validates and normalizes every path
 #
 # Globals:
-#   TARGET_PATH - Normalized target path
+#   CHANGED_ONLY, FIX, QUIET, VERBOSE - Option flags
+#   target_paths - Normalized target paths (default ".")
 #
 # Arguments:
 #   $@ - Command line arguments
@@ -139,33 +183,56 @@ EOF
 #
 #######################################
 function parse_arguments {
-    if [[ ${1:-} == "-h" ]] || [[ ${1:-} == "--help" ]]; then
-        show_usage
+    local path
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            -h | --help)
+                show_usage
+                ;;
+            -v | --verbose)
+                VERBOSE=true
+                ;;
+            -q | --quiet)
+                QUIET=true
+                ;;
+            -f | --fix)
+                FIX=true
+                ;;
+            --changed-only)
+                CHANGED_ONLY=true
+                ;;
+            -*)
+                error_exit "Error: Unknown option: $1. Use -h for help."
+                ;;
+            *)
+                target_paths+=("$1")
+                ;;
+        esac
+        shift
+    done
+
+    if [[ ${#target_paths[@]} -eq 0 ]]; then
+        target_paths=(".")
     fi
 
-    if [[ $# -gt 1 ]]; then
-        error_exit "Error: Too many arguments. Expected 0 or 1 argument."
-    fi
-
-    if [[ $# -eq 1 ]]; then
-        TARGET_PATH="$1"
-    fi
-
-    if [[ ! -e ${TARGET_PATH} ]]; then
-        error_exit "Error: Path not found: ${TARGET_PATH}"
-    fi
-
-    TARGET_PATH="$(realpath "${TARGET_PATH}")"
+    for path in "${!target_paths[@]}"; do
+        if [[ ! -e ${target_paths[${path}]} ]]; then
+            error_exit "Error: Path not found: ${target_paths[${path}]}"
+        fi
+        target_paths[path]="$(realpath "${target_paths[${path}]}")"
+    done
 }
 
 #######################################
 # collect_markdown_files: Resolve markdown files from target input
 #
 # Description:
-#   Populates markdown_files based on TARGET_PATH (file or directory)
+#   Populates markdown_files from target_paths (files or directories);
+#   with --changed-only, only files with uncommitted git changes under those paths
 #
 # Globals:
-#   TARGET_PATH - Source path to scan
+#   CHANGED_ONLY - Restrict to uncommitted git changes
+#   target_paths - Source paths to scan
 #   markdown_files - Resolved markdown file list
 #
 # Arguments:
@@ -182,17 +249,42 @@ function parse_arguments {
 #
 #######################################
 function collect_markdown_files {
+    local path
+    local changed
     markdown_files=()
 
-    if [[ -f ${TARGET_PATH} ]]; then
-        if [[ ${TARGET_PATH} != *.md ]]; then
-            error_exit "Error: File must have .md extension: ${TARGET_PATH}"
-        fi
-        markdown_files=("${TARGET_PATH}")
+    if [[ ${CHANGED_ONLY} == true ]]; then
+        git rev-parse --is-inside-work-tree > /dev/null 2>&1 || error_exit "Error: --changed-only requires a git work tree"
+        local root
+        root="$(git rev-parse --show-toplevel)"
+        while IFS= read -r changed; do
+            [[ -n ${changed} ]] || continue
+            for path in "${target_paths[@]}"; do
+                if [[ ${root}/${changed} == "${path}" || ${root}/${changed} == "${path}"/* ]]; then
+                    markdown_files+=("${root}/${changed}")
+                    break
+                fi
+            done
+        done < <(
+            {
+                git -C "${root}" diff --name-only --diff-filter=d HEAD -- '*.md' 2> /dev/null || git -C "${root}" diff --name-only --diff-filter=d -- '*.md'
+                git -C "${root}" ls-files --others --exclude-standard -- '*.md'
+            } | sort -u
+        )
         return
     fi
 
-    mapfile -t markdown_files < <(find "${TARGET_PATH}" -type f -name "*.md" ! -path "*/node_modules/*" ! -path "*/.git/*" | sort)
+    for path in "${target_paths[@]}"; do
+        if [[ -f ${path} ]]; then
+            if [[ ${path} != *.md ]]; then
+                error_exit "Error: File must have .md extension: ${path}"
+            fi
+            markdown_files+=("${path}")
+        else
+            mapfile -t -O "${#markdown_files[@]}" markdown_files < <(find "${path}" -type f -name "*.md" ! -path "*/node_modules/*" ! -path "*/.git/*" | sort)
+        fi
+    done
+    mapfile -t markdown_files < <(printf '%s\n' "${markdown_files[@]}" | sort -u | sed '/^$/d')
 }
 
 #######################################
@@ -248,23 +340,34 @@ function validate_markdown_files {
         check_names+=("Markdown Syntax")
         check_statuses+=("SKIP")
         check_details+=("markdownlint-cli2 not installed")
-        echo "⊘ Markdown syntax validation skipped (markdownlint-cli2 not found)"
+        say "⊘ Markdown syntax validation skipped (markdownlint-cli2 not found)"
     else
         if [[ ${#markdown_files[@]} -eq 0 ]]; then
             check_names+=("Markdown Syntax")
             check_statuses+=("SKIP")
             check_details+=("no Markdown files found")
-            echo "⊘ Markdown syntax validation skipped (no .md files found)"
+            say "⊘ Markdown syntax validation skipped (no .md files found)"
         else
-            if markdownlint-cli2 "${markdown_files[@]}" > /dev/null 2>&1; then
+            local lint_output=""
+            if [[ ${FIX} == true ]]; then
+                # Rewrite fixable issues first; the status comes from the plain run below
+                markdownlint-cli2 --fix "${markdown_files[@]}" > /dev/null 2>&1 || true
+            fi
+            if lint_output="$(markdownlint-cli2 "${markdown_files[@]}" 2>&1)"; then
+                if [[ ${VERBOSE} == true ]]; then
+                    echo "${lint_output}"
+                fi
                 check_names+=("Markdown Syntax")
                 check_statuses+=("PASS")
                 check_details+=("${#markdown_files[@]} files")
-                echo "✓ Markdown files pass markdownlint-cli2"
+                say "✓ Markdown files pass markdownlint-cli2"
             else
                 check_names+=("Markdown Syntax")
                 check_statuses+=("FAIL")
                 check_details+=("markdownlint-cli2 validation failed")
+                if [[ ${VERBOSE} == true ]]; then
+                    echo "${lint_output}"
+                fi
                 echo "✗ Markdown files fail markdownlint-cli2 validation"
             fi
         fi
@@ -274,13 +377,13 @@ function validate_markdown_files {
         check_names+=("Markdown Links")
         check_statuses+=("SKIP")
         check_details+=("markdown-link-check not installed")
-        echo "⊘ Markdown link validation skipped (markdown-link-check not found)"
+        say "⊘ Markdown link validation skipped (markdown-link-check not found)"
     else
         if [[ ${#markdown_files[@]} -eq 0 ]]; then
             check_names+=("Markdown Links")
             check_statuses+=("SKIP")
             check_details+=("no Markdown files found")
-            echo "⊘ Markdown link validation skipped (no .md files found)"
+            say "⊘ Markdown link validation skipped (no .md files found)"
         else
             local -a mlc_config_args=()
             if [[ -f .markdown-link-check.json ]]; then
@@ -314,7 +417,7 @@ function validate_markdown_files {
                 check_names+=("Markdown Links")
                 check_statuses+=("PASS")
                 check_details+=("${#markdown_files[@]} files")
-                echo "✓ Markdown links are valid"
+                say "✓ Markdown links are valid"
             fi
         fi
     fi
@@ -405,7 +508,9 @@ function main {
         fi
     done
 
-    print_json_results "${overall_status}"
+    if [[ ${QUIET} != true || ${overall_status} == "FAIL" ]]; then
+        print_json_results "${overall_status}"
+    fi
 
     if [[ ${overall_status} == "FAIL" ]]; then
         exit 1

@@ -514,7 +514,7 @@ function check_description_quality {
     desc=$(awk '/^---$/{ n++; next } n==1 && /^description:/{found=1; sub(/^description: *>?-? */, ""); buf=$0; next} found && /^  /{sub(/^  +/, ""); buf=buf " " $0; next} found{found=0} n==2{exit} END{print buf}' "$SKILL_FILE")
 
     # Check third person (should not start with "Use for" or imperative)
-    if echo "$desc" | grep -qiP '^\s*Use for\b'; then
+    if grep -qiP '^\s*Use for\b' <<< "$desc"; then
         issues+=("not third person")
     fi
 
@@ -522,7 +522,7 @@ function check_description_quality {
     # Do not require the literal phrase "Use when" — recommended, not mandatory.
 
     # Check no implementation instructions
-    if echo "$desc" | grep -qiP 'Always use|For troubleshooting|Individual commands'; then
+    if grep -qiP 'Always use|For troubleshooting|Individual commands' <<< "$desc"; then
         issues+=("contains implementation instructions")
     fi
 
@@ -618,19 +618,19 @@ function check_reference_triggers {
     local ref_line trigger trigger_lower
 
     # Require at least one (always read) — case-insensitive for migration compatibility
-    if ! echo "$ref_section" | grep -qiE '\(always read\)'; then
+    if ! grep -qiE '\(always read\)' <<< "$ref_section"; then
         issues+=("missing (always read) annotation")
     fi
 
     # Each reference line with a link must have an allowlisted parenthetical trigger (BP-02)
     while IFS= read -r ref_line; do
         [[ $ref_line =~ ^-[[:space:]] ]] || continue
-        echo "$ref_line" | grep -qE '\[[^]]+\]\([^)]+\)' || continue
+        grep -qE '\[[^]]+\]\([^)]+\)' <<< "$ref_line" || continue
         remainder=$(echo "$ref_line" | sed -E 's/\[[^]]+\]\([^)]+\)//g')
-        if echo "$remainder" | grep -qE '\([^)]+\)'; then
-            trigger=$(echo "$remainder" | grep -oE '\([^)]+\)' | tail -n 1)
+        if grep -qE '\([^)]+\)' <<< "$remainder"; then
+            trigger=$(grep -oE '\([^)]+\)' <<< "$remainder" | tail -n 1)
             trigger_lower=$(echo "$trigger" | tr '[:upper:]' '[:lower:]')
-            if ! echo "$trigger_lower" | grep -qE "^(${allowlist})$"; then
+            if ! grep -qE "^(${allowlist})$" <<< "$trigger_lower"; then
                 issues+=("non-allowlist trigger ${trigger}")
             fi
         else

@@ -1284,7 +1284,7 @@ function generate_summary_report {
 #
 #######################################
 function has_shell_shebang {
-    head -1 "$1" 2> /dev/null | grep -q "^#!/.*sh"
+    grep -q "^#!/.*sh" < <(head -1 "$1" 2> /dev/null)
 }
 
 #######################################
@@ -1961,7 +1961,7 @@ function validate_function_docs {
         func_sig="$(sed -n "${line_num}p" "$script")"
         doc_chunk="$(extract_function_doc_block "$script" "$line_num")"
 
-        if ! grep -E '^# .+' <<< "${doc_chunk}" | grep -qvE '^# (Globals|Arguments|Outputs|Returns):'; then
+        if ! grep -qvE '^# (Globals|Arguments|Outputs|Returns):' < <(grep -E '^# .+' <<< "${doc_chunk}"); then
             missing+=("$(format_function_doc_issue "$script" "$line_num" "missing function description line")")
             continue
         fi

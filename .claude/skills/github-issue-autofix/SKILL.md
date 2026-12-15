@@ -9,7 +9,7 @@ description: >-
   example fix, apply, or update) or automation sets agent_edit_allowed in
   Constraints. Detect skips when an open/draft PR already closes the Issue.
   Agent must not fire repository_dispatch.
-argument-hint: "<issue number or URL> [survey|apply]"
+argument-hint: "<issue number or URL> [context] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -20,8 +20,14 @@ metadata:
 
 ## Input
 
+| Argument | Required | Values | Default |
+| -------- | -------- | ------ | ------- |
+| `issue number or URL` | yes      | Issue number or URL; a bare number resolves the repository from the working directory | — |
+| `context` | no       | failure context text | none |
+| `survey\|apply` | no       | `survey` or `apply` | `survey`; `apply` when the request asks for changes (Workflow edit gate) |
+
 - **Automation:** detect JSON from `detect_autofix.sh` with `result.issue_number`. Read `agent_edit_allowed` / `agent_edit_target` from `## Constraints`.
-- **Interactive:** Issue number (or URL resolved to a number) plus optional failure context; there is no detect JSON. Read the Issue with read-only `gh issue view <n> --json number,title,body,state,labels,comments`. `agent_edit_allowed` follows the edit gate in Workflow: survey unless the request asks for changes to be made.
+- **Interactive:** there is no detect JSON. Read the Issue with read-only `gh issue view <n> --json number,title,body,state,labels,comments`. `agent_edit_allowed` follows the edit gate in Workflow: survey unless the request asks for changes to be made.
 
 ## Output Specification
 

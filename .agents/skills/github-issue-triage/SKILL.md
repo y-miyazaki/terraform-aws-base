@@ -17,8 +17,12 @@ metadata:
 
 ## Input
 
+| Argument | Required | Values | Default |
+| -------- | -------- | ------ | ------- |
+| `issue number or URL` | yes      | Issue number or URL; a bare number resolves the repository from the working directory | — |
+
 - **Automation:** detect JSON in the prompt with issue facts from `detect_issue.sh`. `agent_edit_allowed` in `## Constraints` is ignored by this skill (see Edit gate). When the prompt names a message directory (a line `Loop message directory: <path>`), the run is a message run: write files there instead of posting. Every other run (Interactive, or Automation without that line) is a direct run: apply labels and post comments with `gh`.
-- **Interactive:** natural-language Issue URL or number; there is no detect JSON. Read the Issue with read-only `gh issue view <n> --json number,title,body,state,labels,author,comments`; same label/comment rules.
+- **Interactive:** there is no detect JSON. Read the Issue with read-only `gh issue view <n> --json number,title,body,state,labels,author,comments`; same label/comment rules.
 
 ## Output Specification
 

@@ -351,6 +351,38 @@ function repo_filter_paths {
 }
 
 #######################################
+# repo_filter_paths_by_scope: Emit stdin paths that are inside a user-named scope
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - Scope: comma-separated repository-relative paths and globs (empty = keep all);
+#        see repo_path_in_scope for the matching rules
+#
+# Outputs:
+#   Paths inside the scope on stdout (one per line)
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   git ls-files | repo_filter_paths_by_scope "src,docs/**/*.md"
+#
+#######################################
+function repo_filter_paths_by_scope {
+    local scope="${1:-}"
+    local path
+
+    while IFS= read -r path; do
+        [[ -z ${path} ]] && continue
+        if repo_path_in_scope "${scope}" "${path}"; then
+            printf '%s\n' "${path}"
+        fi
+    done
+}
+
+#######################################
 # repo_list_extra_prune_roots: Emit merged env and call-time prune roots
 #
 # Globals:
@@ -494,6 +526,77 @@ function repo_path_has_excluded_dot_directory {
 
         return 0
     done
+    return 1
+}
+
+#######################################
+# repo_path_in_scope: Return whether a path is inside a user-named scope
+#
+# Description:
+#   The scope is comma-separated entries; a path is inside when any entry matches.
+#   - Plain entry (no *, ?, [): matches the path itself and everything beneath it;
+#     a leading ./ and a trailing / are ignored; . matches every path
+#   - Glob entry: bash pattern match on the whole path, where * and ? also match /
+#     (so docs/*.md matches docs/a/b.md); a /**/ segment also matches zero directories
+#     and a leading **/ also matches a root-level path
+#   shortcut: no brace expansion or ! negation, upgrade when a caller needs them
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - Scope: comma-separated paths and globs (empty = every path is inside)
+#   $2 - Repository-relative file path
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when the path is inside the scope; 1 when it is outside
+#
+# Usage:
+#   repo_path_in_scope "src,docs/**/*.md" "docs/a/b.md"
+#
+#######################################
+function repo_path_in_scope {
+    local scope="${1:-}"
+    local path="${2#./}"
+    local -a entries=()
+    local entry alt
+    local seen_entry=false
+    local zero_dir_sep='/**/'
+
+    [[ -z ${scope} ]] && return 0
+    IFS=',' read -ra entries <<< "${scope}"
+    for entry in ${entries[@]+"${entries[@]}"}; do
+        entry="${entry#"${entry%%[![:space:]]*}"}"
+        entry="${entry%"${entry##*[![:space:]]}"}"
+        entry="${entry#./}"
+        entry="${entry%/}"
+        [[ -z ${entry} ]] && continue
+        seen_entry=true
+        if [[ ${entry} == "." ]]; then
+            return 0
+        fi
+        if [[ ${entry} != *[\*\?\[]* ]]; then
+            if [[ ${path} == "${entry}" || ${path} == "${entry}"/* ]]; then
+                return 0
+            fi
+            continue
+        fi
+        # shellcheck disable=SC2053
+        if [[ ${path} == ${entry} ]]; then
+            return 0
+        fi
+        for alt in "${entry/"${zero_dir_sep}"/\/}" "${entry//"${zero_dir_sep}"/\/}" "${entry#\*\*/}"; do
+            # shellcheck disable=SC2053
+            if [[ ${alt} != "${entry}" && ${path} == ${alt} ]]; then
+                return 0
+            fi
+        done
+    done
+    # A scope of only blank entries (for example ",") filters nothing, like an empty scope
+    [[ ${seen_entry} == "false" ]] && return 0
     return 1
 }
 

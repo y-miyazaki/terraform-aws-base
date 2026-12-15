@@ -2,12 +2,14 @@
 #######################################
 # Description: Detect technical debt signals and hotspots for tech-debt automation
 #
-# Usage: ./detect_tech_debt.sh [--scope staged|all|range] [--since <ref>]
+# Usage: ./detect_tech_debt.sh [--scope staged|all|range] [--since <ref>] [--paths <paths or globs>]
 #   --scope    Cursor axis (default: all)
 #              all: full repository sensor pass
 #              range: accepted for CLI parity (requires --since); sensor narrowing per current implementation
 #              staged: noop / deprecated (accepted for CLI parity)
 #   --since    Git ref for range scope (commit SHA from state cursor (when supplied))
+#   --paths    Comma-separated repository-relative paths or globs; keep only signals and hotspots inside them
+#              (matching rules: repo_path_in_scope in lib/repo_paths.sh; empty = no filter)
 #
 # Output:
 # - JSON object with signals[], hotspots[], warnings[], skip boolean,
@@ -66,6 +68,7 @@ source "${SCRIPT_DIR}/lib/all.sh"
 #######################################
 SCOPE="all"
 SINCE_REF=""
+PATH_SCOPE=""
 COMMIT_RANGE=""
 REPORT_FILE=""
 PREVIOUS_REPORT=""
@@ -91,7 +94,7 @@ PREVIOUS_REPORT=""
 #######################################
 function show_usage {
     cat << 'EOF'
-Usage: detect_tech_debt.sh [--scope staged|all|range] [--since <ref>]
+Usage: detect_tech_debt.sh [--scope staged|all|range] [--since <ref>] [--paths <paths or globs>]
 
 Description:
     Detect technical debt signals and hotspots for the tech-debt skill.
@@ -102,11 +105,13 @@ Options:
                range: accepted for CLI parity (requires --since)
                staged: noop / deprecated (accepted for CLI parity)
     --since    Git ref for range scope (commit SHA from state cursor (when supplied))
+    --paths    Comma-separated paths or globs; keep only signals and hotspots inside them (default: no filter)
 
 Examples:
     ./detect_tech_debt.sh
     ./detect_tech_debt.sh --scope all
     ./detect_tech_debt.sh --scope range --since abc1234
+    ./detect_tech_debt.sh --paths 'scripts,docs/**/*.md'
 EOF
     exit 0
 }
@@ -117,6 +122,7 @@ EOF
 # Globals:
 #   SCOPE - Detection scope
 #   SINCE_REF - Git ref for range scope
+#   PATH_SCOPE - Comma-separated paths or globs that limit signals and hotspots
 #
 # Arguments:
 #   $@ - Command line arguments
@@ -149,6 +155,13 @@ function parse_arguments {
                     output_error "--since requires a value"
                 fi
                 SINCE_REF="$2"
+                shift 2
+                ;;
+            --paths)
+                if [[ $# -lt 2 ]]; then
+                    output_error "--paths requires a value"
+                fi
+                PATH_SCOPE="$2"
                 shift 2
                 ;;
             *)
@@ -456,6 +469,49 @@ function resolve_report_file {
 }
 
 #######################################
+# apply_path_scope: Drop signals and hotspots whose path is outside PATH_SCOPE
+#
+# Globals:
+#   PATH_SCOPE - Comma-separated paths or globs (empty = keep all)
+#   SIGNALS_JSON - Detected signal objects (filtered in place)
+#   HOTSPOTS_JSON - Detected hotspot objects (filtered in place)
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 always
+#
+# Usage:
+#   apply_path_scope
+#
+#######################################
+function apply_path_scope {
+    local entry path
+    local -a signals=(${SIGNALS_JSON[@]+"${SIGNALS_JSON[@]}"})
+    local -a hotspots=(${HOTSPOTS_JSON[@]+"${HOTSPOTS_JSON[@]}"})
+
+    [[ -z ${PATH_SCOPE} ]] && return 0
+    SIGNALS_JSON=()
+    HOTSPOTS_JSON=()
+    for entry in ${signals[@]+"${signals[@]}"}; do
+        path="$(jq -r '.path // ""' <<< "${entry}")"
+        if repo_path_in_scope "${PATH_SCOPE}" "${path}"; then
+            SIGNALS_JSON+=("${entry}")
+        fi
+    done
+    for entry in ${hotspots[@]+"${hotspots[@]}"}; do
+        path="$(jq -r '.path // ""' <<< "${entry}")"
+        if repo_path_in_scope "${PATH_SCOPE}" "${path}"; then
+            HOTSPOTS_JSON+=("${entry}")
+        fi
+    done
+}
+
+#######################################
 # main: Entry point
 #
 # Globals:
@@ -496,6 +552,7 @@ function main {
     collect_artifact_signals
     collect_doc_signals
     collect_churn_hotspots
+    apply_path_scope
     output_json
 }
 
