@@ -26,7 +26,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@upstash/context7-mcp@4.9.7"
+        "@upstash/context7-mcp@4.9.8"
       ]
     },
     "fetch": {

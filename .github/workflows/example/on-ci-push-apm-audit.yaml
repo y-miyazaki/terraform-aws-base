@@ -42,7 +42,7 @@ permissions:
 
 jobs:
   apm-audit:
-    uses: y-miyazaki/config/.github/workflows/ci-apm-audit.yaml@13a388ba597bab83c536452c7d38973be361230c # v1.12.5
+    uses: y-miyazaki/config/.github/workflows/ci-apm-audit.yaml@1722592a5b3ce8361acc44685d5c68fb21600f3e # v1.12.6
     with:
       # Set true only when installed trees must match APM sources exactly.
       check_drift: false

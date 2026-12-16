@@ -45,10 +45,10 @@ pnpm = { version = "11.29.0", depends = ["node"] }
 python = "3.14.6" # pinned: onnxruntime (pipx:headroom-ai dependency) has no cp315 wheels yet
 
 # AI agent tools
-"github:microsoft/apm" = { version = "v0.39.4", lazy = true, lazy_bins = ["apm"] }                                 # agent package manager
+"github:microsoft/apm" = { version = "v0.40.0", lazy = true, lazy_bins = ["apm"] }                                 # agent package manager
 claude = { version = "2.1.339", lazy = true, lazy_bins = ["claude"] }                                              # Claude Code CLI
 "github:DeusData/codebase-memory-mcp" = { version = "v0.12.1", lazy = true, lazy_bins = ["codebase-memory-mcp"] } # codebase memory MCP server
-"aqua:github/copilot-cli" = { version = "1.0.122", lazy = true, lazy_bins = ["copilot"] }                           # GitHub Copilot CLI
+"aqua:github/copilot-cli" = { version = "1.0.123", lazy = true, lazy_bins = ["copilot"] }                           # GitHub Copilot CLI
 "pipx:headroom-ai" = { version = "0.45.0", extras = "proxy,mcp,bedrock", depends = ["python"], lazy = true, lazy_bins = ["headroom", "headroom-cache-ttl"] }
 "github:microsoft/waza" = { version = "v0.42.3", lazy = true, lazy_bins = ["waza"] }                              # agent skill evaluator
 
@@ -80,6 +80,7 @@ claude = { version = "2.1.339", lazy = true, lazy_bins = ["claude"] }           
 "aqua:goreleaser/goreleaser" = { version = "2.20.5", lazy = true, lazy_bins = ["goreleaser"] }                     # release automation
 "go:golang.org/x/tools/gopls" = { version = "v0.25.0", lazy = true, lazy_bins = ["gopls"] }                        # Go language server
 "go:golang.org/x/vuln/cmd/govulncheck" = { version = "1.3.0", lazy = true, lazy_bins = ["govulncheck"] }           # vulnerability scanner
+"go:github.com/go-gremlins/gremlins/cmd/gremlins" = { version = "0.8.0", lazy = true, lazy_bins = ["gremlins"] }     # mutation testing
 "aqua:ko-build/ko" = { version = "0.19.1", lazy = true, lazy_bins = ["ko"] }                                       # container builder
 "aqua:vektra/mockery" = { version = "3.9.2", lazy = true, lazy_bins = ["mockery"] }                                # mock code generator for interfaces
 "go:github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen" = { version = "v2.9.0", lazy = true, lazy_bins = ["oapi-codegen"] } # OpenAPI code generator

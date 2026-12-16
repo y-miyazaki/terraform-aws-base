@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   mise-update-lock:
-    uses: y-miyazaki/config/.github/workflows/ci-mise-update-lock.yaml@13a388ba597bab83c536452c7d38973be361230c # v1.12.5
+    uses: y-miyazaki/config/.github/workflows/ci-mise-update-lock.yaml@1722592a5b3ce8361acc44685d5c68fb21600f3e # v1.12.6
 
     permissions:
       contents: read
