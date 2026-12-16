@@ -2996,68 +2996,68 @@ url = "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86
 provenance = "github-attestations"
 
 [[tools.claude]]
-version = "2.1.339"
+version = "2.1.340"
 backend = "aqua:anthropics/claude-code"
 
 [tools.claude."platforms.linux-arm64"]
-checksum = "sha256:1cedf4b791bdc652e4cfc251821b5678921c5101fb5adf85713b67d1d2592866"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.339/claude-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/847085632"
+checksum = "sha256:87d2cbe7ece05e26f073f87d0cd3ff19457cc9b5b11ef244fb50933f57b46fce"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097223"
 
 [tools.claude."platforms.linux-arm64-musl"]
-checksum = "sha256:2158313a089463e8933c8e85a1e5def4231eefee274fe1f132af885b7737879c"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.339/claude-linux-arm64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/847085628"
+checksum = "sha256:a1944ba7b9ae772ff06d44c3c8bfc1b9f89da01f16de0e624d648d6b3a59b408"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-linux-arm64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097225"
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:49394a248b4e554e3ddf3cf7540a118bebaa89de09414bc2c0ce73329a926cab"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.339/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/847085828"
+checksum = "sha256:78d0fe2d0c5ce23278fff9b14e3cb1e907f3bbc4026d3538c41d6e12c099aecd"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097835"
 
 [tools.claude."platforms.linux-x64-musl"]
-checksum = "sha256:1378028a055b7ca0c63d374d4fd4c6ff2363f6f2a5ae9516217e65da5a8c3fcb"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.339/claude-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/847085626"
+checksum = "sha256:55e899772d7ddc3f9d7267eaf4514dd1214e654813ed17bb36dcd42dff40860b"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097218"
 
 [tools.claude."platforms.macos-arm64"]
-checksum = "sha256:d0d1742cf53a4b8b70e8ae3804def3bea2d288807be75de570d959ca07854126"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.339/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/847085627"
+checksum = "sha256:96fda964ffca41146d3e370ea55be15e773c1f4654587abd6122a9bc686b6a22"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097227"
 
 [tools.claude."platforms.macos-x64"]
-checksum = "sha256:02bfb0c0e492c441b949ee540a33660fef48bf9e3a0c2acb1f52049dd5c3c2d7"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.339/claude-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/847085629"
+checksum = "sha256:3b1f02f03eff678b5b7b03ffff5dda18cab9eba0dd75029395e6807dcc0922a5"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097216"
 
 [tools.claude."platforms.windows-x64"]
-checksum = "sha256:d3090a2f28be7a341d4331b623f72767732765466bf447842b7b29b1e3421e0c"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.339/claude-win32-x64.zip"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/847085846"
+checksum = "sha256:1b8b1b7f29a5552214b573c20f165f7e0c5abc7c49b3ab949a4327d5607cadeb"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-win32-x64.zip"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097869"
 
 [[tools.claude]]
-version = "2.1.339"
+version = "2.1.340"
 backend = "aqua:anthropics/claude-code"
 
 [tools.claude.options]
 "vars.lazy" = "true"
 
 [tools.claude."platforms.linux-arm64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.339/linux-arm64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.340/linux-arm64/claude"
 
 [tools.claude."platforms.linux-arm64-musl"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.339/linux-arm64-musl/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.340/linux-arm64-musl/claude"
 
 [tools.claude."platforms.linux-x64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.339/linux-x64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.340/linux-x64/claude"
 
 [tools.claude."platforms.linux-x64-musl"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.339/linux-x64-musl/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.340/linux-x64-musl/claude"
 
 [tools.claude."platforms.macos-arm64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.339/darwin-arm64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.340/darwin-arm64/claude"
 
 [tools.claude."platforms.macos-x64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.339/darwin-x64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.340/darwin-x64/claude"
 
 [[tools."github:DeusData/codebase-memory-mcp"]]
 version = "0.12.1"
@@ -3193,6 +3193,10 @@ provenance = "github-attestations"
 [[tools."go:github.com/go-delve/delve/cmd/dlv"]]
 version = "1.27.2"
 backend = "go:github.com/go-delve/delve/cmd/dlv"
+
+[[tools."go:github.com/go-gremlins/gremlins/cmd/gremlins"]]
+version = "0.8.0"
+backend = "go:github.com/go-gremlins/gremlins/cmd/gremlins"
 
 [[tools."go:github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen"]]
 version = "2.9.0"

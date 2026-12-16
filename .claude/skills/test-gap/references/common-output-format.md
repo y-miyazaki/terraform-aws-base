@@ -52,4 +52,6 @@ Survey rules: MUST NOT include `### Changes`, `### Deferred`, or `## Verificatio
 | <test command; when not run, add the expected result and why> | <pass \| fail \| skip \| blocked> |
 ```
 
+Several targets: Overview states the scope, the candidates found, and the number processed. `### Changes` has one row per processed target; `### Deferred` has one row per target not processed (reason: needs production change, tests failed, or `not processed`); `## Verification` has one row per target's test command, with the target named in the Check cell.
+
 Apply rules: omit empty `###` headings. Report only results of commands actually run; never write that tests passed without running them.

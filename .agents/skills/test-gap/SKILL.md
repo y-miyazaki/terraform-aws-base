@@ -19,10 +19,10 @@ metadata:
 
 ## Input
 
-| Argument | Required | Values | Default |
-| -------- | -------- | ------ | ------- |
-| `paths or globs` | no       | one or more paths or globs                                                | churn-ranked hotspots from detect                          |
-| `survey\|apply` | no       | `survey` or `apply`                                                       | `survey`; `apply` when the request asks for changes (Workflow) |
+| Argument         | Required | Values                     | Default                                                        |
+| ---------------- | -------- | -------------------------- | -------------------------------------------------------------- |
+| `paths or globs` | no       | one or more paths or globs | churn-ranked hotspots from detect                              |
+| `survey\|apply`  | no       | `survey` or `apply`        | `survey`; `apply` when the request asks for changes (Workflow) |
 
 Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
 
@@ -37,7 +37,7 @@ Test-gap report per [common-output-format.md](references/common-output-format.md
 ### USE FOR:
 
 - Survey: rank under-tested targets (see Target selection) and report candidates
-- Apply: add new test files or new test cases for one target within the allowlist
+- Apply: add new test files or new test cases for every candidate in scope within the allowlist
 
 ### DO NOT USE FOR:
 
@@ -95,28 +95,29 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 
 ### Apply
 
-1. Choose exactly one target: the top-ranked candidate.
+1. Process every ranked candidate in scope, one target at a time (Target size in [category-scope.md](references/category-scope.md)): run steps 2–5 for a target before starting the next. When the run cannot finish (context or time runs out), list each unprocessed candidate under `### Deferred` with reason `not processed`; the user or the next run continues from the ledger and the paired tests already added.
 2. Read the target and its callers. Read the nearest existing tests and copy their layout, helpers, and naming.
 3. Write tests that assert observable behavior: return values, side effects, error paths. A test that cannot fail is not acceptable.
 4. Place files only within `Allowed paths` (interactive: the repository's existing test directories). Never edit production files.
 5. Run the repository's existing test command for the new tests when it is available and report the actual result in `## Verification`. When you cannot run it (no tooling, or the caller says tests are not run here), state the command and expected result in the Check cell and set Result to `skip` (the caller says tests are not run here) or `blocked` (no tooling) — never claim tests passed without running them.
-6. Emit the apply shape; reconcile `### Changes` / `### Deferred` with `git diff --name-only`.
+6. Emit the apply shape (one row per target in each table); reconcile `### Changes` / `### Deferred` with `git diff --name-only`.
 
 On the automation path, append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md) at every stop.
 
 ### Error Handling
 
-| Condition                                                           | Severity    | Action                                                       |
-| ------------------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
-| Detect script non-zero exit or `status: "error"` (when invoked)     | Fatal       | Read stdout; stop — do not treat as success-path detect JSON |
-| No under-tested target outside the ledger                           | Info        | Emit survey no-op; do not write files                        |
-| Edit requested but `## Constraints` set `agent_edit_allowed: false` | Info        | Survey only; note that the caller Constraints disallow edits |
-| `agent_edit_allowed` true with `agent_edit_target` not `fix`        | Recoverable | Survey only; note expected `agent_edit_target: fix`          |
-| Target needs production changes to be testable                      | Recoverable | Choose another target or list it in `### Deferred`           |
-| Path outside the allowlist                                          | Recoverable | List in `### Deferred`; do not edit                          |
-| Unable to find the repository's test layout                         | Recoverable | Survey only; explain what is missing                         |
+| Condition                                                           | Severity    | Action                                                                                           |
+| ------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------ |
+| Detect script non-zero exit or `status: "error"` (when invoked)     | Fatal       | Read stdout; stop — do not treat as success-path detect JSON                                     |
+| No under-tested target outside the ledger                           | Info        | Emit survey no-op; do not write files                                                            |
+| Edit requested but `## Constraints` set `agent_edit_allowed: false` | Info        | Survey only; note that the caller Constraints disallow edits                                     |
+| `agent_edit_allowed` true with `agent_edit_target` not `fix`        | Recoverable | Survey only; note expected `agent_edit_target: fix`                                              |
+| Target needs production changes to be testable                      | Recoverable | List it in `### Deferred`; continue with the next target                                         |
+| Tests for a target fail and cannot be fixed in tests                | Recoverable | Remove only the tests you added for it, list it in `### Deferred`, continue with the next target |
+| Path outside the allowlist                                          | Recoverable | List in `### Deferred`; do not edit                                                              |
+| Unable to find the repository's test layout                         | Recoverable | Survey only; explain what is missing                                                             |
 
 ### Examples
 
 - Prompt: `Find under-tested scripts in this repository`
-- Result: Survey report per [references/common-output-format.md](references/common-output-format.md); add tests for one target only when `agent_edit_allowed` is true and `agent_edit_target` is `fix`.
+- Result: Survey report per [references/common-output-format.md](references/common-output-format.md); add tests for every in-scope target only when `agent_edit_allowed` is true and `agent_edit_target` is `fix`.

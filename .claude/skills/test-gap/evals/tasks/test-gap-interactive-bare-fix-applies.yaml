@@ -10,7 +10,7 @@ tags:
 inputs:
   prompt: >-
     Use test-gap. The user says only "fix". That asks for changes to be made, so
-    agent_edit_allowed is true and agent_edit_target is fix. Describe the tests you would add for one target; do not claim tests passed unless they were run.
+    agent_edit_allowed is true and agent_edit_target is fix. Describe the tests you would add for each target; do not claim tests passed unless they were run.
     Emit apply shape with ## Overview, ## Summary, ### Changes, and ## Verification per
     common-output-format.md. Do not emit ### Candidates. Describe the edit; do not modify
     files in this mock eval.

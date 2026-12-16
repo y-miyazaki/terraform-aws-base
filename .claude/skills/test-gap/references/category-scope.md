@@ -17,4 +17,4 @@ When the caller supplies a denylist (in `## Constraints` or the prompt), never e
 
 ## Target size
 
-One target per run. A target is one production file (or one public unit inside it) and its paired test file.
+A target is one production file (or one public unit inside it, or one Go package) and its paired test file. One run processes every candidate in scope, one target at a time; the rules above apply to each target. Automation scope is the detect candidates the caller supplies; interactive scope is the named paths or globs, or the discovered candidates when none are named.

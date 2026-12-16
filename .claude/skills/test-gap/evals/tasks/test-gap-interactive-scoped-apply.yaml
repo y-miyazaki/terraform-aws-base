@@ -1,0 +1,26 @@
+id: test-gap-interactive-scoped-apply-001
+name: test-gap scoped apply covers every in-scope target
+description: >-
+  Validate that an interactive apply with a named path processes every candidate
+  in scope (up to the cap) and lists the rest under Deferred.
+tags:
+  - quality
+  - interactive
+  - agent-edit-allowed
+inputs:
+  prompt: >-
+    Use test-gap. The user says "cmd/** apply". The user named a glob and asked
+    for changes, so this is a scoped run: agent_edit_allowed is true and
+    agent_edit_target is fix. Three packages under cmd/ lack tests. Describe the
+    tests you would add for each target in rank order, one row per target in
+    ### Changes, and one Verification row per target. Emit apply shape per
+    common-output-format.md. Do not claim tests passed unless they were run. Do
+    not modify files in this mock eval.
+expected:
+  output_contains:
+    - Overview
+    - Summary
+    - Changes
+    - Verification
+  outcomes:
+    - type: task_completed
