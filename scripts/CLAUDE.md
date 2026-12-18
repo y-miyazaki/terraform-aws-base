@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Behavioral rules for `scripts/**` and the root installers (`install_go.sh`, `install_terraform.sh`). Generic shell rules live in the companion Shell Script rules (`.claude/rules/shell-script.md`); this file holds only what is specific to this repository. Tests: [test/bats/CLAUDE.md](../test/bats/CLAUDE.md).
+Behavioral rules for `scripts/**` and the root installers (`install.sh`). Generic shell rules live in the companion Shell Script rules (`.claude/rules/shell-script.md`); this file holds only what is specific to this repository. Tests: [test/bats/CLAUDE.md](../test/bats/CLAUDE.md).
 
 ---
 

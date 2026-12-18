@@ -21,7 +21,7 @@ The skill detect script (`scripts/detect_test_gap.sh`) emits:
 
 - `skip` is always `false`. Detect never states that tests are missing.
 - `hotspots[]` lists frequently edited paths. They are hints, not findings.
-- `ledger.processed[]` lists recently processed test file paths. Do not select a target whose paired test file path is listed (adding another new test file for that same target also counts as selecting it again) unless you can state a new reason. An `## Open Rejections` section, when the caller supplies one in the prompt (optional; it lists targets a reviewer rejected in an earlier run, with the reason), counts as a stated new reason for selecting a listed target again.
+- `ledger.processed[]` lists recently processed test file paths. Selection rule (including `## Open Rejections`): [SKILL.md](../SKILL.md) Target selection step 4.
 - `warnings[]` lists recoverable sensor problems (for example an invalid `since` ref).
 - `status: "error"` is fatal: stop and report the error text.
 - `verifier_context` is a markdown string listing `ledger.processed[]` paths (with attempts and outcome) so a verifying step (when the caller runs one) can confirm the target is not a recently processed one. It is an empty string when the ledger has no processed entries.

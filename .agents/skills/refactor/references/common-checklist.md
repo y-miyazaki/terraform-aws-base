@@ -7,14 +7,13 @@ Gate IDs are for agent self-check and Deferred/Watch reasons. Candidate identity
 ### INTENT-01: Classify before survey edits
 
 - [ ] Intent is **structural** (default) or **architecture-improvement** per [category-contract.md](category-contract.md)
-- [ ] Ambiguous wording → **structural**
-- [ ] Architecture triggers recognized: architecture improvement, redesign, module boundary, deep module, responsibility split, testability at seams
+- [ ] Ambiguous wording and mixed triggers → **structural**; architecture triggers per [category-contract.md](category-contract.md) (Intent classification, Architecture-improvement triggers)
 - **PASS** if intent is set before discovering candidates
 
 ### INTENT-02: Architecture path gates
 
 - [ ] Architecture without user-approved slice → Phase A proposal only; Outcome `proposal`; no apply
-- [ ] Architecture Phase B → user names **one** approved slice; apply as O2 cap only when `agent_edit_allowed` is `true` and `agent_edit_target` is `fix`
+- [ ] Architecture Phase B → user names **one** approved slice, applied under the O2 cap ([category-contract.md](category-contract.md) O3)
 - **PASS** if architecture never skips proposal → approve → one slice
 
 ## Survey
@@ -30,7 +29,7 @@ Gate IDs are for agent self-check and Deferred/Watch reasons. Candidate identity
 ### SURVEY-02: Apply vs watch marking
 
 - [ ] Apply-worthy candidates → `### Candidates`; otherwise → `### Watch` ([common-output-format.md](common-output-format.md)) — do not put watch-only items in Candidates
-- [ ] Lint/style-only, feature/API, comment-only, cannot-verify, or cross-boundary → **Watch**
+- [ ] Cases in [category-contract.md](category-contract.md) "When not to apply (watch)" → **Watch**
 - [ ] Suggested approach uses plain-language direction from evidence + [category-contract.md](category-contract.md) (dedupe, extract, clarify, shallow move) — load [category-techniques.md](category-techniques.md) when `agent_edit_allowed` is `true`
 - **PASS** if no Candidates row is lint-primary or cross-boundary
 
@@ -55,10 +54,8 @@ Load [category-techniques.md](category-techniques.md) when `agent_edit_allowed` 
 
 - [ ] Treat `duplication_block` as **logic duplication** — dedupe executable/shared logic, not documentation or comment-only templates
 - [ ] When deduplicating logic, preserve file headers and symbol documentation unless consolidating documented behavior in the same edit
-- [ ] Stay in closed depth tiers O1/O2 ([category-contract.md](category-contract.md)): **O1** = local structure same behavior; **O2** = plus shallow same-package move
-- [ ] No public API semantics changes; no feature behavior changes
-- [ ] No one-shot cross-boundary apply or GoF introduction — architecture path is propose → approve → one O2 slice
-- [ ] Automation apply (`agent_edit_allowed: true` and `agent_edit_target: fix`): structural intent only; no architecture Phase A/B during apply
+- [ ] Stay in the closed O1/O2 depth tiers and the Preserve behavior limits of [category-contract.md](category-contract.md); no one-shot cross-boundary apply or GoF introduction
+- [ ] Automation apply: structural intent only; no architecture Phase A/B
 - **PASS** if every edit is behavior-preserving O1/O2 structural work
 
 ## Verification
@@ -67,12 +64,7 @@ Load [category-verification.md](category-verification.md) when `agent_edit_allow
 
 ### VERIFY-01: Verification gates
 
-- [ ] Establish characterization / verification gate before or with edits ([category-verification.md](category-verification.md))
-- [ ] Architecture Phase A: skip apply and verification — proposal only
-- [ ] Re-run applicable gates on all touched areas after Phase B completes
-- [ ] If a same-package move (O2) lacks an adequate gate → downgrade that candidate to O1 or watch
-- [ ] No gate available without user or context direction → watch on candidate — do not invent tests
-- [ ] Lint tools may run as part of a gate; lint-only findings must not expand the target
+- [ ] Follow [category-verification.md](category-verification.md): gate procedure, Downgrade, After Phase B, and When no gate is available
 - **PASS** if apply claims match commands actually run
 
 ## Output

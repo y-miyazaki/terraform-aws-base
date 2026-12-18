@@ -13,7 +13,7 @@
 #     --skip-graphviz      Skip Graphviz installation check/install
 #     --skip-schemaspy     Skip SchemaSpy download
 #     --skip-jdbc          Skip JDBC driver download
-#     --schemaspy-version  SchemaSpy version to install (default: 6.2.4)
+#     --schemaspy-version  SchemaSpy version to install (default: 7.0.2; the version must be pinned in lib/pinned_download.sh)
 #     --install-dir        Installation directory (default: $SCHEMASPY_CACHE_DIR or ~/.cache/schemaspy)
 #
 # Output:
@@ -45,6 +45,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/../lib/all.sh"
+# shellcheck source=lib/pinned_download.sh
+# shellcheck disable=SC1091
+source "${SCRIPT_DIR}/lib/pinned_download.sh"
 
 #######################################
 # Global variables
@@ -104,7 +107,7 @@ Optional Options:
   --skip-graphviz      Skip Graphviz installation check/install
   --skip-schemaspy     Skip SchemaSpy download
   --skip-jdbc          Skip JDBC driver download
-  --schemaspy-version  SchemaSpy version (default: 6.2.4)
+  --schemaspy-version  SchemaSpy version (default: 7.0.2; the version must be pinned in lib/pinned_download.sh)
   --install-dir        Installation directory (default: $SCHEMASPY_CACHE_DIR or ${XDG_CACHE_HOME:-~/.cache}/schemaspy)
 
 Examples:
@@ -374,35 +377,6 @@ function display_summary {
 }
 
 #######################################
-# Download a file atomically (a partial download never remains at the destination)
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - url
-#   $2 - dest
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   Exits via error_exit on fatal errors
-#   0 on success
-#######################################
-function download_file {
-    local url="$1"
-    local dest="$2"
-    local part="${dest}.part"
-
-    if ! curl -fsSL "${url}" -o "${part}"; then
-        rm -f "${part}"
-        error_exit "Failed to download: ${url}"
-    fi
-    mv "${part}" "${dest}"
-}
-
-#######################################
 # Download JDBC drivers
 #
 # Globals:
@@ -474,8 +448,9 @@ function download_mysql_jdbc {
     log "INFO" "Checking MySQL JDBC driver..."
 
     local jdbc_jar="${INSTALL_DIR}/mysql-jdbc.jar"
+    local download_url="https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/${JDBC_VERSION_MYSQL}/mysql-connector-j-${JDBC_VERSION_MYSQL}.jar"
 
-    if [ -f "${jdbc_jar}" ] && [ "${FORCE_INSTALL}" = false ]; then
+    if is_pinned_file "${download_url}" "${jdbc_jar}" && [ "${FORCE_INSTALL}" = false ]; then
         log "INFO" "MySQL JDBC driver is already downloaded: ${jdbc_jar}"
         return 0
     fi
@@ -486,8 +461,6 @@ function download_mysql_jdbc {
         log "INFO" "DRY RUN - Would download MySQL JDBC driver to ${jdbc_jar}"
         return 0
     fi
-
-    local download_url="https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/${JDBC_VERSION_MYSQL}/mysql-connector-j-${JDBC_VERSION_MYSQL}.jar"
 
     download_file "${download_url}" "${jdbc_jar}"
 
@@ -524,8 +497,9 @@ function download_postgresql_jdbc {
     log "INFO" "Checking PostgreSQL JDBC driver..."
 
     local jdbc_jar="${INSTALL_DIR}/pgsql-jdbc.jar"
+    local download_url="https://jdbc.postgresql.org/download/postgresql-${JDBC_VERSION_POSTGRESQL}.jar"
 
-    if [ -f "${jdbc_jar}" ] && [ "${FORCE_INSTALL}" = false ]; then
+    if is_pinned_file "${download_url}" "${jdbc_jar}" && [ "${FORCE_INSTALL}" = false ]; then
         log "INFO" "PostgreSQL JDBC driver is already downloaded: ${jdbc_jar}"
         return 0
     fi
@@ -536,8 +510,6 @@ function download_postgresql_jdbc {
         log "INFO" "DRY RUN - Would download PostgreSQL JDBC driver to ${jdbc_jar}"
         return 0
     fi
-
-    local download_url="https://jdbc.postgresql.org/download/postgresql-${JDBC_VERSION_POSTGRESQL}.jar"
 
     download_file "${download_url}" "${jdbc_jar}"
 
@@ -576,8 +548,9 @@ function download_redshift_jdbc {
     log "INFO" "Checking Redshift JDBC driver..."
 
     local jdbc_jar="${INSTALL_DIR}/redshift-jdbc.jar"
+    local download_url="https://s3.amazonaws.com/redshift-downloads/drivers/jdbc/${JDBC_VERSION_REDSHIFT}/redshift-jdbc42-${JDBC_VERSION_REDSHIFT}.jar"
 
-    if [ -f "${jdbc_jar}" ] && [ "${FORCE_INSTALL}" = false ]; then
+    if is_pinned_file "${download_url}" "${jdbc_jar}" && [ "${FORCE_INSTALL}" = false ]; then
         log "INFO" "Redshift JDBC driver is already downloaded: ${jdbc_jar}"
         return 0
     fi
@@ -588,8 +561,6 @@ function download_redshift_jdbc {
         log "INFO" "DRY RUN - Would download Redshift JDBC driver to ${jdbc_jar}"
         return 0
     fi
-
-    local download_url="https://s3.amazonaws.com/redshift-downloads/drivers/jdbc/${JDBC_VERSION_REDSHIFT}/redshift-jdbc42-${JDBC_VERSION_REDSHIFT}.jar"
 
     download_file "${download_url}" "${jdbc_jar}"
 
@@ -632,8 +603,9 @@ function download_schemaspy {
     log "INFO" "Checking SchemaSpy..."
 
     local schemaspy_jar="${INSTALL_DIR}/schemaspy-${SCHEMASPY_VERSION}.jar"
+    local download_url="https://github.com/schemaspy/schemaspy/releases/download/v${SCHEMASPY_VERSION}/schemaspy-app.jar"
 
-    if [ -f "${schemaspy_jar}" ] && [ "${FORCE_INSTALL}" = false ]; then
+    if is_pinned_file "${download_url}" "${schemaspy_jar}" && [ "${FORCE_INSTALL}" = false ]; then
         log "INFO" "SchemaSpy is already downloaded: ${schemaspy_jar}"
         return 0
     fi
@@ -644,8 +616,6 @@ function download_schemaspy {
         log "INFO" "DRY RUN - Would download SchemaSpy to ${schemaspy_jar}"
         return 0
     fi
-
-    local download_url="https://github.com/schemaspy/schemaspy/releases/download/v${SCHEMASPY_VERSION}/schemaspy-app.jar"
 
     download_file "${download_url}" "${schemaspy_jar}"
 

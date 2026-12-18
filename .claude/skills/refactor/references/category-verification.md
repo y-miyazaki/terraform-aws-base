@@ -12,7 +12,7 @@
 
 - If the gate is insufficient for a same-package move (O2) → apply **local-only (O1)** or watch
 - Record the choice under Verification **Downgrade** using plain labels (`same-package move → local structure` or watch reason)
-- Lint/SAST findings must **not** become the primary reason to select or expand a target
+- Lint tools may run as part of a gate; lint/SAST findings must **not** become the primary reason to select or expand a target
 
 ## After Phase B
 

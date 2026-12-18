@@ -41,8 +41,7 @@ Test-gap report per [common-output-format.md](references/common-output-format.md
 
 ### DO NOT USE FOR:
 
-- Editing production code (report a suspected bug under `### Deferred` instead)
-- Deleting, skipping, commenting out, or loosening existing tests or assertions
+- Editing production code (except the temporary mutation of Apply step 5) or deleting, skipping, commenting out, or loosening existing tests ([category-scope.md](references/category-scope.md) Not allowed)
 - CI repair (use `ci-sweeper`), structural refactors (use `refactor`), reports (use `tech-debt`)
 - Editing caller state or ledger files (the caller owns them)
 
@@ -77,9 +76,9 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 
 1. Parse detect JSON when present; otherwise resolve the detect universe from the prompt ([category-detect-scope.md](references/category-detect-scope.md)), run this skill's optional detect script `scripts/detect_test_gap.sh` (default `--scope all`; add `--paths <paths or globs>` when the user named any), then Agent-complement beyond its churn facts; if detect cannot run, gather candidates from the user request and repository tools instead of silent no-op. Load [category-input-schema.md](references/category-input-schema.md) when parsing detect output. On detect non-zero exit or `status: "error"`, read stdout and stop.
 2. Discover the stack and test layout from the repository (existing test directories, CI config, repository agent rules). Do not assume a language. A caller may restrict the stack (for example to one test framework); when it does, the caller instructions win.
-3. Candidate sources, in order: files in `hotspots[]` (churn) without a matching test; production files with no paired test (per the repository's test-pairing conventions, if any); public functions with no test.
+3. When the stack has a standard coverage tool, run it read-only over the scope when tests can be run here (write its output outside the repository, and remove any artifact it leaves in the working tree) and use the measured coverage as the ranking basis; detect reports churn only and never states that tests are missing. Candidate sources, in order: files in `hotspots[]` (churn) without a matching test; production files with no paired test (per the repository's test-pairing conventions, if any); public functions with no test.
 4. `ledger.processed[]` lists test file paths. Exclude a target whose paired test file path appears there; adding another new test file for that same target also counts as selecting it again. Re-select it only with a stated new reason (for example the production file changed since), written in Overview. An `## Open Rejections` section, when the caller supplies one in the prompt (optional; it lists targets a reviewer rejected in an earlier run, with the reason), counts as a stated new reason for selecting a listed target again.
-5. When the user named paths or globs, detect already limits `hotspots[]` through `--paths`; keep only complement candidates that match them too. A named path with no detect hit is still a target. A single named file is the primary target and is not re-ranked. Otherwise rank candidates: prefer the highest churn and the clearest observable behavior.
+5. When the user named paths or globs, detect already limits `hotspots[]` through `--paths`; keep only complement candidates that match them too. A named path with no detect hit is still a target. A single named file is the primary target and is not re-ranked. Otherwise rank candidates: lowest measured coverage first when coverage was measured, then the highest churn and the clearest observable behavior.
 
 ### Edit gate
 
@@ -95,12 +94,14 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 
 ### Apply
 
-1. Process every ranked candidate in scope, one target at a time (Target size in [category-scope.md](references/category-scope.md)): run steps 2–5 for a target before starting the next. When the run cannot finish (context or time runs out), list each unprocessed candidate under `### Deferred` with reason `not processed`; the user or the next run continues from the ledger and the paired tests already added.
+1. Process every ranked candidate in scope (Target size in [category-scope.md](references/category-scope.md)). Default: sequential — run steps 2–6 for a target before starting the next. With 6 or more targets in scope and subagent delegation available, delegate targets that have distinct test files and share no helper to parallel subagents; each runs steps 2–4 for its targets (tests only, no production edits) and returns its `### Changes` / `### Deferred` rows and its `### Required Seams` rows, and the parent merges them, then runs steps 5–7 serially once over all added files. Never run two targets that share a test file or helper in parallel. When the run cannot finish (context or time runs out), list each unprocessed candidate under `### Deferred` with reason `not processed`; the user or the next run continues from the ledger and the paired tests already added.
 2. Read the target and its callers. Read the nearest existing tests and copy their layout, helpers, and naming.
-3. Write tests that assert observable behavior: return values, side effects, error paths. A test that cannot fail is not acceptable.
-4. Place files only within `Allowed paths` (interactive: the repository's existing test directories). Never edit production files.
-5. Run the repository's existing test command for the new tests when it is available and report the actual result in `## Verification`. When you cannot run it (no tooling, or the caller says tests are not run here), state the command and expected result in the Check cell and set Result to `skip` (the caller says tests are not run here) or `blocked` (no tooling) — never claim tests passed without running them.
-6. Emit the apply shape (one row per target in each table); reconcile `### Changes` / `### Deferred` with `git diff --name-only`.
+3. Before writing, list the expected behaviors of the target from its spec sources (docs, comments, callers, existing tests, the unit's name and contract), not from tracing the implementation. Write tests that assert observable behavior: return values, side effects, error paths. A test that cannot fail is not acceptable; follow TEST-06 to TEST-08 in [common-checklist.md](references/common-checklist.md) (named break, independent expected values, no pinning of behavior that contradicts the spec).
+4. Place files only within `Allowed paths` (interactive: the repository's existing test directories). Never edit production files, except the temporary mutation of step 5.
+5. Prove each new test can fail. Run the repository's mutation-testing tool on the target when one exists. Otherwise, on the interactive path or when `Allowed paths` include the production file, apply one temporary mutation to the production code per test (flip a condition, drop a call, change a return value), run the test, and confirm it fails; then undo exactly that edit by reversing it (do not reset the file, which would discard changes you did not make) and confirm with `git diff --name-only` that no production file differs from before the mutation. A test that still passes under the mutation is rewritten to assert the behavior, or removed when no assertion can observe it. When the tests cannot be run here (step 6 sets Result `skip` or `blocked`), skip this step and say so in `## Verification`; the same applies when no mutation tool exists and `Allowed paths` exclude the production file.
+6. Run the repository's existing test command for the new tests and report it in `## Verification` per HON-01 in [common-checklist.md](references/common-checklist.md).
+7. Run the checks the repository defines for the added files (static analysis, security scan) unless its automation already runs them on save or stop, and the review gate its instructions require before hand-back; fix findings in the added tests and report each run under `## Verification`.
+8. Emit the apply shape (one row per target in each table); reconcile `### Changes` / `### Deferred` with `git diff --name-only`.
 
 On the automation path, append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md) at every stop.
 

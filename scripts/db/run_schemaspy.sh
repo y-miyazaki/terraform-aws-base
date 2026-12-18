@@ -16,7 +16,7 @@
 #     --secret-id          AWS Secrets Manager secret ID (default: {environment}/db/credentials)
 #     --bastion-id         EC2 Bastion instance ID (auto-detected if not specified)
 #     --bastion-tag        EC2 tag filter for Bastion auto-detection (default: *bastion*)
-#     --schemaspy-version  SchemaSpy version to use (default: 6.2.4)
+#     --schemaspy-version  SchemaSpy version to use (default: 7.0.2; the version must be pinned in lib/pinned_download.sh)
 #     --ssl-mode           SSL mode (require, verify-full, verify-ca, disable) (default: require)
 #     --db-threads         Number of database threads for parallel processing (default: 3)
 #     --skip-cleanup       Skip SSM session cleanup (for debugging)
@@ -48,6 +48,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/all.sh
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/../lib/all.sh"
+# shellcheck source=lib/pinned_download.sh
+# shellcheck disable=SC1091
+source "${SCRIPT_DIR}/lib/pinned_download.sh"
 
 # Repository root (portable across environments)
 REPO_ROOT="$(git rev-parse --show-toplevel 2> /dev/null || echo "${SCRIPT_DIR}/../..")"
@@ -125,7 +128,7 @@ Optional Options:
   --secret-id          AWS Secrets Manager secret ID (default: {environment}/db/credentials)
   --bastion-id         EC2 Bastion instance ID (auto-detected if not specified)
   --bastion-tag        EC2 tag filter for Bastion (default: *bastion*)
-  --schemaspy-version  SchemaSpy version (default: 6.2.4)
+  --schemaspy-version  SchemaSpy version (default: 7.0.2; the version must be pinned in lib/pinned_download.sh)
   --db-threads         Number of database threads for parallel processing (default: 5 for stability)
   --skip-cleanup       Skip SSM session cleanup (for debugging)
 
@@ -412,65 +415,39 @@ function download_dependencies {
     SCHEMASPY_JAR="${cache_dir}/schemaspy-${SCHEMASPY_VERSION}.jar"
     JDBC_DRIVER="${cache_dir}/${DB_TYPE}-jdbc.jar"
 
-    # Download SchemaSpy if not cached
-    if [ ! -f "${SCHEMASPY_JAR}" ]; then
+    local schemaspy_url="https://github.com/schemaspy/schemaspy/releases/download/v${SCHEMASPY_VERSION}/schemaspy-app.jar"
+    local jdbc_url
+    case "${DB_TYPE}" in
+        pgsql | pgsql11)
+            jdbc_url="https://jdbc.postgresql.org/download/postgresql-42.7.5.jar"
+            ;;
+        redshift)
+            jdbc_url="https://s3.amazonaws.com/redshift-downloads/drivers/jdbc/2.1.0.32/redshift-jdbc42-2.1.0.32.jar"
+            ;;
+        mysql)
+            jdbc_url="https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.0.33/mysql-connector-j-8.0.33.jar"
+            ;;
+        *)
+            error_exit "Unsupported database type: ${DB_TYPE}"
+            ;;
+    esac
+
+    # A cached file is used only when it matches the pinned SHA-256; otherwise it is downloaded again
+    if ! is_pinned_file "${schemaspy_url}" "${SCHEMASPY_JAR}"; then
         log "INFO" "Downloading SchemaSpy ${SCHEMASPY_VERSION}..."
-        download_file "https://github.com/schemaspy/schemaspy/releases/download/v${SCHEMASPY_VERSION}/schemaspy-app.jar" "${SCHEMASPY_JAR}"
+        download_file "${schemaspy_url}" "${SCHEMASPY_JAR}"
         log "INFO" "SchemaSpy downloaded"
     else
         log "DEBUG" "SchemaSpy already cached"
     fi
 
-    # Download JDBC driver if not cached
-    if [ ! -f "${JDBC_DRIVER}" ]; then
+    if ! is_pinned_file "${jdbc_url}" "${JDBC_DRIVER}"; then
         log "INFO" "Downloading JDBC driver for ${DB_TYPE}..."
-        case "${DB_TYPE}" in
-            pgsql | pgsql11)
-                download_file "https://jdbc.postgresql.org/download/postgresql-42.7.5.jar" "${JDBC_DRIVER}"
-                ;;
-            redshift)
-                download_file "https://s3.amazonaws.com/redshift-downloads/drivers/jdbc/2.1.0.32/redshift-jdbc42-2.1.0.32.jar" "${JDBC_DRIVER}"
-                ;;
-            mysql)
-                download_file "https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.0.33/mysql-connector-j-8.0.33.jar" "${JDBC_DRIVER}"
-                ;;
-            *)
-                error_exit "Unsupported database type: ${DB_TYPE}"
-                ;;
-        esac
+        download_file "${jdbc_url}" "${JDBC_DRIVER}"
         log "INFO" "JDBC driver downloaded"
     else
         log "DEBUG" "JDBC driver already cached"
     fi
-}
-
-#######################################
-# Download a file atomically (a partial download never leaves a corrupt cached file)
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - url
-#   $2 - dest
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   Exits via error_exit on fatal errors
-#   0 on success
-#######################################
-function download_file {
-    local url="$1"
-    local dest="$2"
-    local part="${dest}.part"
-
-    if ! curl -fsSL "${url}" -o "${part}"; then
-        rm -f "${part}"
-        error_exit "Failed to download: ${url}"
-    fi
-    mv "${part}" "${dest}"
 }
 
 #######################################
@@ -632,11 +609,12 @@ function run_schemaspy {
     case "${DB_TYPE}" in
         redshift)
             # Redshift JDBC driver requires AWS SDK dependencies
-            local aws_sdk_jar
+            local aws_sdk_jar aws_sdk_url
             aws_sdk_jar="$(schemaspy_cache_dir)/aws-java-sdk-core.jar"
-            if [ ! -f "${aws_sdk_jar}" ]; then
-                log "WARN" "AWS SDK JAR not found, downloading..."
-                download_file "https://repo1.maven.org/maven2/com/amazonaws/aws-java-sdk-core/1.12.529/aws-java-sdk-core-1.12.529.jar" "${aws_sdk_jar}"
+            aws_sdk_url="https://repo1.maven.org/maven2/com/amazonaws/aws-java-sdk-core/1.12.529/aws-java-sdk-core-1.12.529.jar"
+            if ! is_pinned_file "${aws_sdk_url}" "${aws_sdk_jar}"; then
+                log "WARN" "AWS SDK JAR missing or not matching the pinned SHA-256, downloading..."
+                download_file "${aws_sdk_url}" "${aws_sdk_jar}"
             fi
             # Add Redshift driver + AWS SDK to classpath
             java_cmd+=(-dp "${JDBC_DRIVER}:${aws_sdk_jar}")

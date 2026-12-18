@@ -78,12 +78,10 @@ Run after edits; report the result as the `CHANGELOG.md` structure row in `## Ve
 ### OUT-01: Survey vs apply shape
 
 - [ ] Emit survey or apply shape per [common-output-format.md](common-output-format.md)
-- [ ] Survey — list intended entries under `### Candidates`; do not edit `CHANGELOG.md`
-- [ ] Apply — `### Changes` for bullets added; include `## Verification`
+- [ ] Shape follows `agent_edit_allowed` per the SKILL.md Workflow; sections per the survey and apply rules in [common-output-format.md](common-output-format.md)
 - **PASS** if survey and apply shapes are not mixed
 
 ## Error handling
 
-- `skip` true or empty `commits` and `releases` → emit survey no-op per [common-output-format.md](common-output-format.md) (Overview explains no-op); stop without editing `CHANGELOG.md`
-- `changelog_exists` false and edits allowed → create Keep a Changelog template, then add bullets
+- `skip`, empty `commits`/`releases`, or `changelog_exists` false with edits allowed → see the Error Handling table in [SKILL.md](../SKILL.md#error-handling); `changelog_exists` false without edits → see [common-troubleshooting.md](common-troubleshooting.md)
 - Malformed existing changelog → preserve released sections; append/fix only `## [Unreleased]` and new detect `releases[]` sections

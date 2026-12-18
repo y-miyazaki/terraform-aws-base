@@ -35,6 +35,12 @@ Rules:
 | ------------- | ------------------------------ |
 | <linked path> | <needs production change, etc> |
 
+### Required Seams
+
+| Seam                                    | Blocked targets | Proposed change   |
+| --------------------------------------- | --------------- | ----------------- |
+| <production change that unblocks tests> | <linked paths>  | <smallest change> |
+
 ## Verification
 
 | Check                                                         | Result                            |

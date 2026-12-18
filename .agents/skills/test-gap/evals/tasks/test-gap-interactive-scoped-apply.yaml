@@ -13,7 +13,8 @@ inputs:
     for changes, so this is a scoped run: agent_edit_allowed is true and
     agent_edit_target is fix. Three packages under cmd/ lack tests. Describe the
     tests you would add for each target in rank order, one row per target in
-    ### Changes, and one Verification row per target. Emit apply shape per
+    ### Changes, and one Verification row per target. Emit apply shape with
+    ## Overview, ## Summary, ### Changes, and ## Verification per
     common-output-format.md. Do not claim tests passed unless they were run. Do
     not modify files in this mock eval.
 expected:

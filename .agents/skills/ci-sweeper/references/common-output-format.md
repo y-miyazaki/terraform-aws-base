@@ -64,7 +64,7 @@ No file edits. **Do not emit `### Changes`, `### Deferred`, or `## Verification`
 ### Apply rules
 
 - **MUST NOT** include `### Candidates` or `### Watch` in final output
-- Watch-class failures (`flake`, `infra`, `env`, >5 files) and deferred regressions go under `### Deferred`
+- Watch-class failures ([CLASS-01](common-checklist.md#class-01-failure-type-routing)) and deferred regressions go under `### Deferred`
 - Reconcile `### Changes` and `### Deferred` with `git diff --name-only` before synthesis
 
 ## Session metrics (automation)
@@ -87,7 +87,4 @@ On the automation path, append `## Session Metrics` per [category-automation-env
 
 ## Rules
 
-- Pick one shape per run — survey or apply.
-- When `agent_edit_allowed` is `false`, survey shape only — list candidates but do not edit files.
-- When `agent_edit_allowed` is `true`, apply shape; edit source files only for `regression` failures within allowlist.
-- Do not claim validation passed when commands failed or were not run.
+- Pick one shape per run — survey or apply — per `agent_edit_allowed` (SKILL.md Workflow).

@@ -50,7 +50,6 @@ Only when the repository already maintains a generated documentation index (for 
 When updating docs that describe architecture, APIs, or cross-cutting behavior:
 
 - [ ] Read [category-documentation-maintenance.md](category-documentation-maintenance.md) — link to canonical docs; do not duplicate content in secondary files
-- [ ] One topic → one canonical doc; no duplicate diagrams or tables for the same topic
 - [ ] Consumer maintainer guides under `docs/` consulted when present
 - [ ] Site nav updated when adding or renaming documented pages
 - **PASS** if docs link to a single canonical source per topic and contain no contradictory duplicates

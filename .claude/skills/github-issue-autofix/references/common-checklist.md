@@ -7,9 +7,8 @@ Gate IDs are for agent self-check and Deferred reasons. Issue identity in report
 ### SCOPE-01: Fix and PR shape
 
 - [ ] Implement a minimal fix for the source Issue when `agent_edit_allowed: true` and `agent_edit_target: fix`
-- [ ] Apply shape: PR body includes the literal `Fixes #<N>`
-- [ ] Survey shape: PR body references `Refs #<N>` and contains no closing keyword (`Fixes`, `Closes`, `Resolves`)
-- [ ] Do not call `repository_dispatch` from the Agent
+- [ ] Apply and survey PR bodies follow the closing-keyword rules in [common-output-format.md](common-output-format.md) (apply rules, survey rules)
+- [ ] Do not call `repository_dispatch` from the Agent (`SKILL.md` Execution Scope)
 - **PASS** if apply edits address the Issue and the apply PR body closes it; a survey PR body never closes it
 
 ## Output

@@ -19,10 +19,10 @@ metadata:
 
 ## Input
 
-| Argument | Required | Values | Default |
-| -------- | -------- | ------ | ------- |
-| `failure URL, job name, or log` | no       | failure run URL, job name, or log text                                    | detect enumerates failed runs (scan limit applies)         |
-| `survey\|apply` | no       | `survey` or `apply`                                                       | `survey`; `apply` when the request asks for changes (Workflow) |
+| Argument                        | Required | Values                                 | Default                                                        |
+| ------------------------------- | -------- | -------------------------------------- | -------------------------------------------------------------- |
+| `failure URL, job name, or log` | no       | failure run URL, job name, or log text | detect enumerates failed runs (scan limit applies)             |
+| `survey\|apply`                 | no       | `survey` or `apply`                    | `survey`; `apply` when the request asks for changes (Workflow) |
 
 Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
 
@@ -77,25 +77,26 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 1. Resolve scope ([category-scope.md](references/category-scope.md)). Parse detect JSON when present; otherwise resolve the detect universe from the prompt ([category-detect-scope.md](references/category-detect-scope.md)), run this skill's optional detect script with the resolved `--scope` (default `all`), then Agent-complement beyond mechanical output; if tools for detect are unavailable, gather failures from the user request and available CI/log context instead of silent no-op. Load [category-input-schema.md](references/category-input-schema.md) when parsing detect output. On detect script non-zero exit, read stdout and stop.
 2. On the automation path, read [category-automation-envelope.md](references/category-automation-envelope.md) for Constraints, PR templates, and Session Metrics.
 3. IF detect reports `skip` OR no actionable failures after gathering → emit survey no-op per [common-output-format.md](references/common-output-format.md) (Overview explains no-op); on automation path append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md); stop.
-4. Classify **each** failure per [common-checklist.md](references/common-checklist.md): fixable `regression` within scope, or Watch-class (`flake`, `infra`, `env`, or a fix requiring more than five files). Note `ignored[]` in Overview when non-empty.
+4. Classify **each** failure per [common-checklist.md](references/common-checklist.md): fixable `regression` within scope, or Watch-class (`flake`, `infra`, `env`, or a fix over the file cap in [category-scope.md](references/category-scope.md)). Note `ignored[]` in Overview when non-empty.
 5. IF `agent_edit_allowed` is `false` → emit survey shape (`### Candidates` for regressions, `### Watch` for Watch-class failures); on automation path load `assets/pr-body-template-survey.md` at synthesis and append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md); stop — do not edit files.
 6. ELSE IF `agent_edit_allowed` is `true` AND `agent_edit_target` is not `fix` → emit survey shape; note expected `agent_edit_target: fix` in Overview; stop — do not edit files.
 7. ELSE IF no failure is a fixable regression (every failure is Watch-class) → emit survey shape with `### Watch` per [common-output-format.md](references/common-output-format.md); on automation path load `assets/pr-body-template-survey.md` at synthesis and append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md); stop — do not edit files.
 8. ELSE (`agent_edit_allowed` is `true` AND `agent_edit_target` is `fix`) → read the failing job's log and the files it points to, then fix fixable regressions within [category-scope.md](references/category-scope.md), including its failure-count limit. Watch-class failures get no edits.
 9. After edits, run the repository's existing check for each fixed job (the command the failing job runs, when available locally) and record commands and outcomes in `## Verification`; never claim a check passed when it failed or was not run.
-10. Emit apply shape per [common-output-format.md](references/common-output-format.md): fixed regressions under `### Changes`; deferred regressions and Watch-class failures under `### Deferred`. Reconcile **Changes** / **Deferred** with `git diff --name-only`; on automation path load `assets/pr-body-template.md` at synthesis and append `## Session Metrics` (including validation commands) per [category-automation-envelope.md](references/category-automation-envelope.md).
+10. Emit apply shape per [common-output-format.md](references/common-output-format.md): fixed regressions under `### Changes`; deferred regressions and Watch-class failures under `### Deferred`. Reconcile per the apply rules; on automation path load `assets/pr-body-template.md` at synthesis and append `## Session Metrics` (including validation commands) per [category-automation-envelope.md](references/category-automation-envelope.md).
 
 ### Error Handling
 
-| Condition                                                           | Severity    | Action                                                                                  |
-| ------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------- |
-| Detect script non-zero exit or `status: "error"` (when invoked)     | Fatal       | Read stdout; stop — do not treat as success-path detect JSON                            |
-| `skip` or no actionable `failures`                                  | Info        | Emit survey no-op (Overview explains no-op); stop                                       |
-| Edit requested but `## Constraints` set `agent_edit_allowed: false` | Info        | Survey only; note that the caller Constraints disallow edits                            |
-| `agent_edit_allowed` true with `agent_edit_target` not `fix`        | Recoverable | Survey only; note expected `agent_edit_target: fix`                                     |
-| A failure is infra/env/flake or needs >5 files                      | Recoverable | No edits for that failure; Watch (survey) or Deferred (apply); continue with the others |
-| Validation tooling missing                                          | Recoverable | Defer the failure unless fixing one line from `log_excerpt`                             |
-| Path outside allowlist                                              | Recoverable | Watch or defer; do not edit                                                             |
+| Condition                                                           | Severity    | Action                                                                                                                      |
+| ------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Detect script non-zero exit or `status: "error"` (when invoked)     | Fatal       | Read stdout; stop — do not treat as success-path detect JSON                                                                |
+| `skip` or no actionable `failures`                                  | Info        | Emit survey no-op (Overview explains no-op); stop                                                                           |
+| Edit requested but `## Constraints` set `agent_edit_allowed: false` | Info        | Survey only; note that the caller Constraints disallow edits                                                                |
+| `agent_edit_allowed` true with `agent_edit_target` not `fix`        | Recoverable | Survey only; note expected `agent_edit_target: fix`                                                                         |
+| A failure is infra/env/flake or exceeds the file cap                | Recoverable | No edits for that failure; Watch (survey) or Deferred (apply); continue with the others                                     |
+| Validation tooling missing                                          | Recoverable | No edits for that failure (Watch in survey, Deferred in apply) unless fixing one line from `log_excerpt`                    |
+| More than three failures with `agent_edit_allowed` true             | Recoverable | Apply the failure-count limit in [category-scope.md](references/category-scope.md); list the remainder under `### Deferred` |
+| Path outside allowlist                                              | Recoverable | Watch or defer; do not edit                                                                                                 |
 
 ### Examples
 

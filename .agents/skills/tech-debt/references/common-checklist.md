@@ -75,9 +75,7 @@ Do not mark Resolved when only `line` shifted but `path` + `kind` + snippet stil
 
 ### EDIT-01: Closed-set apply only
 
-- [ ] When `agent_edit_allowed` is `false`, emit survey shape — do not write `agent_report_file`
-- [ ] When `agent_edit_allowed` is `true`, write allowlisted `agent_report_file` (interactive runs with no report path skip the report and note it in Overview — SKILL.md Workflow step 7) and apply closed-set fixes only (`broken_doc_ref`, `stale_doc`, simple `pin_drift`) per [category-scope.md](category-scope.md)
-- [ ] Do not perform structural refactors here (Delegate to refactor)
+- [ ] When `agent_edit_allowed` is `true`, write allowlisted `agent_report_file` (interactive runs with no report path skip the report and note it in Overview — SKILL.md Workflow step 7) and apply closed-set fixes only per [category-scope.md](category-scope.md)
 - **PASS** if apply edits are closed-set only
 
 ## Output
@@ -85,7 +83,7 @@ Do not mark Resolved when only `line` shifted but `path` + `kind` + snippet stil
 ### OUT-01: Survey vs apply shape
 
 - [ ] Emit survey or apply shape per [common-output-format.md](common-output-format.md)
-- [ ] Include `Category` (and `Nature` when set) on every row of tables that carry those columns: survey `### Candidates` and the persisted report's Critical / High-Priority / Watch tables
+- [ ] Include `Category` (and `Nature` when set) on every row of tables that carry those columns, per [common-output-format.md](common-output-format.md)
 - **PASS** if shapes are not mixed and Category is present on every row of those tables
 
 ## Examples

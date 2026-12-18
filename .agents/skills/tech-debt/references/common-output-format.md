@@ -120,7 +120,7 @@ Write `agent_report_file` (path from detect JSON or `## Constraints`) with exten
 ## Rules
 
 - Pick **one** result shape per run — survey-only **or** apply.
-- Cap Critical + High-Priority at 25 combined; defer overflow to Watch with truncation note.
+- Cap Critical + High-Priority per SCOPE-01 in [common-checklist.md](common-checklist.md).
 - Every row of a table with a `Category` column (survey `### Candidates`; persisted Critical / High-Priority / Watch) must include `Category` from the taxonomy.
 
 ## Overview (skill-specific)

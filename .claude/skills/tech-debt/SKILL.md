@@ -19,10 +19,10 @@ metadata:
 
 ## Input
 
-| Argument | Required | Values | Default |
-| -------- | -------- | ------ | ------- |
-| `paths, globs, or signals` | no       | one or more paths or globs, or signal names                               | full sensor pass                                           |
-| `survey\|apply` | no       | `survey` or `apply`                                                       | `survey`; `apply` when the request asks for changes (Workflow) |
+| Argument                   | Required | Values                                      | Default                                                        |
+| -------------------------- | -------- | ------------------------------------------- | -------------------------------------------------------------- |
+| `paths, globs, or signals` | no       | one or more paths or globs, or signal names | full sensor pass                                               |
+| `survey\|apply`            | no       | `survey` or `apply`                         | `survey`; `apply` when the request asks for changes (Workflow) |
 
 Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
 
@@ -40,7 +40,7 @@ Tech-debt report per [common-output-format.md](references/common-output-format.m
 
 - Classify mechanical `signals[]` and `hotspots[]` into prioritized debt findings
 - Survey: emit Candidates with Delegate hints per taxonomy
-- Apply: write `agent_report_file`; apply closed-set fixes (`broken_doc_ref`, `stale_doc`, simple `pin_drift`) within allowlist
+- Apply: write `agent_report_file`; apply closed-set fixes per [category-scope.md](references/category-scope.md)
 
 ### DO NOT USE FOR:
 
@@ -101,7 +101,7 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target` and `agent_repo
 | Edit requested but `## Constraints` set `agent_edit_allowed: false`                         | Info        | Survey only; note that the caller Constraints disallow edits                                                                    |
 | `agent_edit_allowed` true with `agent_edit_target` not `report`                             | Recoverable | Survey only; note expected `agent_edit_target: report`                                                                          |
 | `agent_edit_allowed` true with missing `agent_report_file` when `agent_edit_target: report` | Recoverable | Automation: survey only; note missing `agent_report_file`. Interactive: closed-set fixes only, no report file; note in Overview |
-| Cap exceeded (>25 Critical+High-Priority)                                                   | Recoverable | Retain Critical first; defer overflow to Watch; note truncation                                                                 |
+| Cap exceeded (>25 Critical+High-Priority)                                                   | Recoverable | Apply the cap in SCOPE-01 ([common-checklist.md](references/common-checklist.md)); note truncation                              |
 
 ### Examples
 

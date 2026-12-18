@@ -20,18 +20,18 @@ metadata:
 
 ## Input
 
-| Argument | Required | Values | Default |
-| -------- | -------- | ------ | ------- |
-| `issue number or URL` | yes      | Issue number or URL; a bare number resolves the repository from the working directory | — |
-| `context` | no       | failure context text | none |
-| `survey\|apply` | no       | `survey` or `apply` | `survey`; `apply` when the request asks for changes (Workflow edit gate) |
+| Argument              | Required | Values                                                                                | Default                                                                  |
+| --------------------- | -------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `issue number or URL` | yes      | Issue number or URL; a bare number resolves the repository from the working directory | —                                                                        |
+| `context`             | no       | failure context text                                                                  | none                                                                     |
+| `survey\|apply`       | no       | `survey` or `apply`                                                                   | `survey`; `apply` when the request asks for changes (Workflow edit gate) |
 
 - **Automation:** detect JSON from `detect_autofix.sh` with `result.issue_number`. Read `agent_edit_allowed` / `agent_edit_target` from `## Constraints`.
 - **Interactive:** there is no detect JSON. Read the Issue with read-only `gh issue view <n> --json number,title,body,state,labels,comments`. `agent_edit_allowed` follows the edit gate in Workflow: survey unless the request asks for changes to be made.
 
 ## Output Specification
 
-Report per [common-output-format.md](references/common-output-format.md). On the automation path, follow [category-automation-envelope.md](references/category-automation-envelope.md). Apply shape: PR body includes the literal `Fixes #<N>`. Survey shape: reference the Issue as `Refs #<N>` and never use a closing keyword (`Fixes`, `Closes`, `Resolves`) — merging a survey PR must not close the Issue.
+Report per [common-output-format.md](references/common-output-format.md). On the automation path, follow [category-automation-envelope.md](references/category-automation-envelope.md). The apply and survey rules for `Fixes #<N>` / `Refs #<N>` and closing keywords live in [common-output-format.md](references/common-output-format.md) (Survey rules, Apply rules); merging a survey PR must not close the Issue.
 
 ## Execution Scope
 
@@ -44,7 +44,7 @@ Report per [common-output-format.md](references/common-output-format.md). On the
 
 - Issue triage labels/comments (github-issue-triage)
 - PR revision from review comments (github-pr-revise)
-- Calling `repository_dispatch` from the Agent
+- Calling `repository_dispatch` or starting other loops from the Agent
 
 ## Reference Files Guide
 
@@ -79,7 +79,6 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 4. ELSE IF `agent_edit_allowed` is `true` AND `agent_edit_target` is not `fix` → emit survey shape; note expected `agent_edit_target: fix`; stop.
 5. ELSE IF `agent_edit_allowed` is `true` AND `agent_edit_target` is `fix` → read the Issue body and comments, the code and tests it points to, and the repository instructions nearest to those files; then implement the minimal fix for Issue `#N` on the worktree.
 6. At synthesis, load the apply PR template; ensure body includes `Fixes #<N>` (interactive: the body is written for a PR the user asks you to open, or reported in chat).
-7. Do **not** fire `repository_dispatch` or start other loops from the Agent.
 
 ### Error Handling
 

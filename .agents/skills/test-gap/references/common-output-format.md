@@ -35,15 +35,21 @@ Survey rules: MUST NOT include `### Changes`, `### Deferred`, or `## Verificatio
 
 ### Changes
 
-| Target        | Gap                          | Tests added               |
-| ------------- | ---------------------------- | ------------------------- |
-| <linked path> | <behavior that was untested> | <test names or behaviors> |
+| Target        | Gap                                              | Tests added                                            |
+| ------------- | ------------------------------------------------ | ------------------------------------------------------ |
+| <linked path> | <behavior that was untested and its spec source> | <test names or behaviors; mark characterization tests> |
 
 ### Deferred
 
 | Target        | Reason                         |
 | ------------- | ------------------------------ |
 | <linked path> | <needs production change, etc> |
+
+### Required Seams
+
+| Seam                                    | Blocked targets | Proposed change                                                          |
+| --------------------------------------- | --------------- | ------------------------------------------------------------------------ |
+| <production change that unblocks tests> | <linked paths>  | <smallest change, for example extract a function or inject a dependency> |
 
 ## Verification
 
@@ -54,4 +60,6 @@ Survey rules: MUST NOT include `### Changes`, `### Deferred`, or `## Verificatio
 
 Several targets: Overview states the scope, the candidates found, and the number processed. `### Changes` has one row per processed target; `### Deferred` has one row per target not processed (reason: needs production change, tests failed, or `not processed`); `## Verification` has one row per target's test command, with the target named in the Check cell.
 
-Apply rules: omit empty `###` headings. Report only results of commands actually run; never write that tests passed without running them.
+Required Seams is keyed by seam, not by target, and is omitted when empty: a production change that blocks several targets (for example an untestable entry point or a client constructor shared by packages) appears once, with every blocked target in one row; each blocked target's `### Deferred` row says `see Required Seams`. Suggest the change only — never make it.
+
+Apply rules: omit empty `###` headings. Report `## Verification` results per HON-01 in [common-checklist.md](common-checklist.md).

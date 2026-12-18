@@ -20,11 +20,11 @@ metadata:
 
 ## Input
 
-| Argument | Required | Values | Default |
-| -------- | -------- | ------ | ------- |
-| `all\|staged\|range <ref>` | no       | `all`, `staged`, or `range <ref>`                                         | `all` (git hook: `staged`; automation cursor: `range`)     |
-| `paths or globs` | no       | one or more doc paths or globs                                            | `DOCS_UPDATER_DOC_GLOBS` or default markdown discovery     |
-| `survey\|apply` | no       | `survey` or `apply`                                                       | `survey`; `apply` when the request asks for changes (Workflow) |
+| Argument                   | Required | Values                            | Default                                                        |
+| -------------------------- | -------- | --------------------------------- | -------------------------------------------------------------- |
+| `all\|staged\|range <ref>` | no       | `all`, `staged`, or `range <ref>` | `all` (git hook: `staged`; automation cursor: `range`)         |
+| `paths or globs`           | no       | one or more doc paths or globs    | `DOCS_UPDATER_DOC_GLOBS` or default markdown discovery         |
+| `survey\|apply`            | no       | `survey` or `apply`               | `survey`; `apply` when the request asks for changes (Workflow) |
 
 Resolve scope per [category-detect-scope.md](references/category-detect-scope.md); triage per [common-impact-map.md](references/common-impact-map.md); validate patches per [common-checklist.md](references/common-checklist.md).
 
@@ -98,17 +98,18 @@ When detect JSON and `## Constraints` are present: follow [category-automation-e
 
 ### Error Handling
 
-| Condition                                                           | Severity    | Action                                                                                        |
-| ------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------- |
-| Detect script non-zero exit or `status: "error"` (when invoked)     | Fatal       | Read stdout; stop — do not treat as success-path detect JSON                                  |
-| No git repository                                                   | Fatal       | Stop                                                                                          |
-| Empty diff / no documentation impact                                | Info        | Emit survey no-op (Overview explains no-op); stop                                             |
-| Affected doc file missing                                           | Recoverable | Skip file; note in report                                                                     |
-| Exceeds scope (>3 H2, new top-level document, new section needed)   | Recoverable | Stop for file; report handed off to a documentation authoring workflow                        |
-| Statement cannot be verified against a source                       | Recoverable | Do not patch; list under Watch                                                                |
-| `mkdocs.yml` missing                                                | Recoverable | Skip nav update                                                                               |
-| Edit requested but `## Constraints` set `agent_edit_allowed: false` | Info        | Survey only; note that the caller Constraints disallow edits                                  |
-| Automation `agent_edit_target` mismatch                             | Recoverable | Survey only per [category-automation-envelope.md](references/category-automation-envelope.md) |
+| Condition                                                                      | Severity    | Action                                                                                        |
+| ------------------------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------- |
+| Detect script non-zero exit or `status: "error"` (when invoked)                | Fatal       | Read stdout; stop — do not treat as success-path detect JSON                                  |
+| No git repository                                                              | Fatal       | Stop                                                                                          |
+| Empty diff / no documentation impact                                           | Info        | Emit survey no-op (Overview explains no-op); stop                                             |
+| Affected doc file missing                                                      | Recoverable | Skip file; note in report; continue other candidates                                          |
+| Exceeds the UV-04 scope gate, or a new top-level document or section is needed | Recoverable | Stop for file; report handed off to a documentation authoring workflow or manual review       |
+| Path outside skill or caller scope                                             | Recoverable | Skip file; note in report; do not edit                                                        |
+| Statement cannot be verified against a source                                  | Recoverable | Do not patch; list under Watch                                                                |
+| `mkdocs.yml` missing                                                           | Recoverable | Skip nav update; continue other patches                                                       |
+| Edit requested but `## Constraints` set `agent_edit_allowed: false`            | Info        | Survey only; note that the caller Constraints disallow edits                                  |
+| Automation `agent_edit_target` mismatch                                        | Recoverable | Survey only per [category-automation-envelope.md](references/category-automation-envelope.md) |
 
 ### Examples
 

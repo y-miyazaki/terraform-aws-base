@@ -9,6 +9,7 @@
 
 - Any file outside `Allowed paths` (production code, workflows, docs, config).
 - Deleting, skipping, commenting out, or loosening existing tests or assertions.
+- Any production-code edit left in place. The only production edit allowed is the temporary mutation of SKILL.md Apply step 5, which owns its undo procedure.
 - Tests that call real network services, real cloud APIs, or use real credentials.
 
 ## Denylist
