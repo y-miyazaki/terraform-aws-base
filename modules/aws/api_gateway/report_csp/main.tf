@@ -127,7 +127,7 @@ resource "aws_wafv2_web_acl_association" "this" {
 module "aws_lambda_create_lambda_report_csp" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.3"
+  version = "8.13.4"
 
   create = var.is_enabled
   region = local.region
