@@ -72,7 +72,6 @@ builds
 modules/**/.terraform.lock.hcl
 
 # === Root (project-specific) ===
-.devcontainer/devcontainer.json
 .vscode/**
 !.vscode/cspell.json
 !.vscode/cspell-project.txt
