@@ -108,7 +108,7 @@
       "Do not call the codebase-memory-mcp delete_project tool.",
       "Do not run terraform state push, taint, or workspace delete.",
       "Do not run find with -exec, -execdir, or -delete, or go get.",
-      "Do not run actionlint, ghalint, gitleaks, golangci-lint, markdown-link-check, markdownlint-cli2, prettier, shellcheck, shfmt, or zizmor directly; hooks run them.",
+      "Do not run actionlint, betterleaks, ghalint, golangci-lint, markdown-link-check, markdownlint-cli2, prettier, shellcheck, shfmt, or zizmor directly; hooks run them.",
       "Do not run gofmt, go fmt, go vet, or terraform fmt directly.",
       "Do not run apm directly.",
       "Do not run bundle install, cargo install, composer install, mix deps.get, npm install, pip install, pnpm install, poetry install, yarn, or go mod download.",

@@ -18,12 +18,12 @@ metadata:
 
 ## Input
 
-| Argument | Required | Values | Default |
-| -------- | -------- | ------ | ------- |
-| `skill name or dir` | yes      | skill name or directory with `SKILL.md` (and optional `references/`) | — |
-| `fixtures dir` | no       | directory holding `fixtures.json` and the fixture sources, in the format of [category-fixtures.md](references/category-fixtures.md); when `fixtures.json` is not directly in it, use `<dir>/<target skill directory basename>` if that exists | author the fixtures (workflow step 1) when absent or smaller than the sizes in [category-fixtures.md](references/category-fixtures.md) |
-| `runs <n>` | no       | `runs <n>`: runs per arm; fewer than 5 gives results that cannot separate a change from noise | `5` |
-| `survey\|apply` | no       | `survey` measures and reports; `apply` runs the improvement loop and edits the target skill's `SKILL.md` and `references/` only | `survey` |
+| Argument            | Required | Values                                                                                                                                                                                                                                        | Default                                                                                                                                |
+| ------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `skill name or dir` | yes      | skill name or directory with `SKILL.md` (and optional `references/`)                                                                                                                                                                          | —                                                                                                                                      |
+| `fixtures dir`      | no       | directory holding `fixtures.json` and the fixture sources, in the format of [category-fixtures.md](references/category-fixtures.md); when `fixtures.json` is not directly in it, use `<dir>/<target skill directory basename>` if that exists | author the fixtures (workflow step 1) when absent or smaller than the sizes in [category-fixtures.md](references/category-fixtures.md) |
+| `runs <n>`          | no       | `runs <n>`: runs per arm; fewer than 5 gives results that cannot separate a change from noise                                                                                                                                                 | `5`                                                                                                                                    |
+| `survey\|apply`     | no       | `survey` measures and reports; `apply` runs the improvement loop and edits the target skill's `SKILL.md` and `references/` only                                                                                                               | `survey`                                                                                                                               |
 
 ## Output Specification
 

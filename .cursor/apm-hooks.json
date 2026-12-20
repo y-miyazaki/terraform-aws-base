@@ -18,12 +18,17 @@
   ],
   "beforeSubmitPrompt": [
     {
-      "command": ".cursor/hooks/common-hooks-cursor/scripts/gitleaks_prompt.sh",
+      "command": ".cursor/hooks/common-hooks-cursor/scripts/betterleaks_prompt.sh",
       "timeout": 30,
       "_apm_source": "y-miyazaki/config/.apm/packages/common-hooks-cursor"
     }
   ],
   "stop": [
+    {
+      "command": ".cursor/hooks/common-hooks-cursor/scripts/betterleaks.sh",
+      "timeout": 60,
+      "_apm_source": "y-miyazaki/config/.apm/packages/common-hooks-cursor"
+    },
     {
       "command": ".cursor/hooks/common-hooks-cursor/scripts/actionlint.sh",
       "timeout": 60,
@@ -36,11 +41,6 @@
     },
     {
       "command": ".cursor/hooks/common-hooks-cursor/scripts/zizmor.sh",
-      "timeout": 60,
-      "_apm_source": "y-miyazaki/config/.apm/packages/common-hooks-cursor"
-    },
-    {
-      "command": ".cursor/hooks/common-hooks-cursor/scripts/gitleaks.sh",
       "timeout": 60,
       "_apm_source": "y-miyazaki/config/.apm/packages/common-hooks-cursor"
     },

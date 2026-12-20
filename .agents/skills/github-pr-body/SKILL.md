@@ -12,10 +12,10 @@ metadata:
 
 ## Input
 
-| Argument | Required | Values | Default |
-| -------- | -------- | ------ | ------- |
-| `PR number or URL` | yes      | PR number or URL; a URL also supplies `owner/repo` | — |
-| `owner/repo` | no       | `owner/repo` for a bare PR number | auto-detect from the git remote (`pr_fetch.sh --repo`) |
+| Argument           | Required | Values                                             | Default                                                |
+| ------------------ | -------- | -------------------------------------------------- | ------------------------------------------------------ |
+| `PR number or URL` | yes      | PR number or URL; a URL also supplies `owner/repo` | —                                                      |
+| `owner/repo`       | no       | `owner/repo` for a bare PR number                  | auto-detect from the git remote (`pr_fetch.sh --repo`) |
 
 - Existing PR template/body context (required)
 - Authenticated `gh` environment (required)

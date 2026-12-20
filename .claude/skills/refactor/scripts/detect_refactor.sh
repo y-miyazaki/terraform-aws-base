@@ -215,7 +215,10 @@ function is_pruned_path {
         .agents/* | .claude/* | .codex/* | .cursor/* | .kiro/* | .vscode/*)
             return 0
             ;;
-        */.env | */.env.* | */credentials* | */secrets*)
+        # Same intent as the loop platform denylist (DEFAULT_EXECUTE_DENYLIST in
+        # .github/actions/lib/loop/edit_paths.sh); this skill script is distributed
+        # on its own and cannot source that library, so keep the two lists aligned by hand.
+        .env* | */.env* | credentials* | */credentials* | secrets* | */secrets* | *.key | *.p12 | *.pem | *.pfx | id_dsa* | */id_dsa* | id_ecdsa* | */id_ecdsa* | id_ed25519* | */id_ed25519* | id_rsa* | */id_rsa*)
             return 0
             ;;
         *.lock | *.lock.* | *-lock.json | *.sum)

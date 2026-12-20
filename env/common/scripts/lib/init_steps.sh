@@ -68,7 +68,7 @@ function configure_claude_statusline {
     command -v claude > /dev/null 2>&1 || return 0
     if [[ -f ${REPO_ROOT}/.claude/scripts/statusline.sh ]]; then
         mkdir -p "${HOME}/.claude"
-        cp -rp "${REPO_ROOT}/.claude/scripts/statusline.sh" "${HOME}/.claude/"
+        cp -Rp "${REPO_ROOT}/.claude/scripts/statusline.sh" "${HOME}/.claude/"
     fi
 }
 
@@ -429,7 +429,7 @@ function install_mise {
 # install_mise_global_node: Install the repository-pinned node as the mise global node
 #
 # Description:
-#   pre-commit runs hooks with "language_version: system" (see .pre-commit-config.yaml), so a node
+#   prek (pre-commit compatible) runs hooks with "language_version: system" (see .pre-commit-config.yaml), so a node
 #   must resolve outside the repository directory too. The global version is the one mise.toml
 #   pins (read with "mise current node"), never a wildcard. MISE_LOCKED=0 lets mise write the
 #   global entry, which mise.lock does not cover.
@@ -474,13 +474,13 @@ function install_mise_global_node {
 #   0
 #######################################
 function install_pre_commit {
-    command -v pre-commit > /dev/null 2>&1 || return 0
+    command -v prek > /dev/null 2>&1 || return 0
     [[ -f ${REPO_ROOT}/.pre-commit-config.yaml ]] || return 0
     (
         cd "${REPO_ROOT}" || exit
-        pre-commit install
-        pre-commit install --hook-type commit-msg
-    ) || echo "[warn] pre-commit install failed" >&2
+        prek install
+        prek install --hook-type commit-msg
+    ) || echo "[warn] prek install failed" >&2
 }
 
 #######################################

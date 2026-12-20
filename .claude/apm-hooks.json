@@ -40,6 +40,17 @@
       "hooks": [
         {
           "type": "command",
+          "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/common-hooks-claude/scripts/betterleaks.sh\"",
+          "timeout": 60
+        }
+      ],
+      "_apm_source": "y-miyazaki/config/.apm/packages/common-hooks-claude"
+    },
+    {
+      "matcher": "*",
+      "hooks": [
+        {
+          "type": "command",
           "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/common-hooks-claude/scripts/actionlint.sh\"",
           "timeout": 60
         }
@@ -63,17 +74,6 @@
         {
           "type": "command",
           "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/common-hooks-claude/scripts/zizmor.sh\"",
-          "timeout": 60
-        }
-      ],
-      "_apm_source": "y-miyazaki/config/.apm/packages/common-hooks-claude"
-    },
-    {
-      "matcher": "*",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/common-hooks-claude/scripts/gitleaks.sh\"",
           "timeout": 60
         }
       ],
@@ -141,7 +141,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/common-hooks-claude/scripts/gitleaks_prompt.sh\"",
+          "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/common-hooks-claude/scripts/betterleaks_prompt.sh\"",
           "timeout": 30
         }
       ],

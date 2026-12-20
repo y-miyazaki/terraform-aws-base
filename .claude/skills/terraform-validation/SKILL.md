@@ -12,13 +12,13 @@ metadata:
 
 ## Input
 
-| Argument         | Required | Values                                                                 | Default                                 |
-| ---------------- | -------- | ---------------------------------------------------------------------- | --------------------------------------- |
-| `paths or globs` | No       | Directories or `.tf` files (a file selects its directory); shell globs expand before the script runs | The caller's current working directory  |
-| `--fix`          | No       | Flag                                                                   | Off (read-only)                         |
-| `--changed-only` | No       | Flag                                                                   | Off                                     |
-| `--quiet`        | No       | Flag; stdout carries only the `VALIDATION_RESULT` block (errors stay on stderr); not combinable with `--verbose` | Off |
-| `--verbose`      | No       | Flag                                                                   | Off                                     |
+| Argument         | Required | Values                                                                                                           | Default                                |
+| ---------------- | -------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `paths or globs` | No       | Directories or `.tf` files (a file selects its directory); shell globs expand before the script runs             | The caller's current working directory |
+| `--fix`          | No       | Flag                                                                                                             | Off (read-only)                        |
+| `--changed-only` | No       | Flag                                                                                                             | Off                                    |
+| `--quiet`        | No       | Flag; stdout carries only the `VALIDATION_RESULT` block (errors stay on stderr); not combinable with `--verbose` | Off                                    |
+| `--verbose`      | No       | Flag                                                                                                             | Off                                    |
 
 - Validation script (required): `scripts/validate.sh` (path relative to the terraform-validation skill directory); pass an explicit path when the working directory is not the project
 - `--fix` (optional): rewrites formatting with `terraform fmt` (and argument order with `--check-order`)

@@ -26,21 +26,21 @@
       "command": "npx",
       "args": [
         "-y",
-        "@upstash/context7-mcp@4.9.8"
+        "@upstash/context7-mcp@4.9.9"
       ]
     },
     "fetch": {
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "mcp-server-fetch==2026.12.5"
+        "mcp-server-fetch==2026.12.11"
       ]
     },
     "codebase-memory-mcp": {
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "mcp-compressor==0.34.0",
+        "mcp-compressor==0.40.4",
         "--exclude-tools=delete_project",
         "--",
         "codebase-memory-mcp"
@@ -51,25 +51,14 @@
       "command": "bash",
       "args": [
         "-lc",
-        "TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; exec uvx mcp-compressor==0.34.0 -- https://api.githubcopilot.com/mcp/ -H \"Authorization=Bearer ${env:TOKEN}\" -H \"X-MCP-Readonly=true\" --auth explicit-headers"
+        "TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; exec uvx mcp-compressor==0.40.4 -- https://api.githubcopilot.com/mcp/ -H \"Authorization=Bearer ${env:TOKEN}\" -H \"X-MCP-Readonly=true\" --auth explicit-headers"
       ]
     },
     "hashicorp-terraform-mcp-server": {
       "type": "stdio",
-      "command": "npx",
+      "command": "terraform-mcp-server",
       "args": [
-        "-y",
-        "terraform-mcp-server@0.13.0"
-      ]
-    },
-    "awslabs-terraform-mcp-server": {
-      "type": "stdio",
-      "command": "uvx",
-      "env": {
-        "FASTMCP_LOG_LEVEL": "ERROR"
-      },
-      "args": [
-        "awslabs.terraform-mcp-server==1.0.18"
+        "stdio"
       ]
     }
   }

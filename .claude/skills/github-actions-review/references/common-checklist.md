@@ -27,6 +27,7 @@
 - PERF-01 (SHOULD): Deterministic cache keys invalidated by dependency changes
 - PERF-02 (SHOULD): Balance matrix/parallelism vs runner cost
 - PERF-03 (SHOULD): Cancel redundant runs with concurrency (caller-owned for reusable)
+- PERF-04 (SHOULD): Do not let jobs share one cache key when the first to finish saves
 
 ## Security (SEC)
 
@@ -35,6 +36,8 @@
 - SEC-03 (SHOULD): Mask sensitive values in logs (::add-mask / setSecret)
 - SEC-04 (SHOULD): Validate/sanitize env inputs before use
 - SEC-05 (SHOULD): Public repos gate privileged steps on private/trusted context
+- SEC-06 (SHOULD): Validate values before writing to GITHUB_ENV / GITHUB_OUTPUT
+- SEC-07 (SHOULD): Verify cached binaries and archives on every use
 
 ## Tool Integration (TOOL)
 

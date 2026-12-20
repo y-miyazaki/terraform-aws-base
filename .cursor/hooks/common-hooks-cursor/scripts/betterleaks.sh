@@ -1,6 +1,6 @@
 #!/bin/bash
 #######################################
-# Description: Hook for gitleaks.
+# Description: Hook for betterleaks.
 #              Scans changed files for secrets and reports failures
 #              in the appropriate format for the active AI agent.
 #
@@ -455,7 +455,7 @@ function record_blocked_state {
 # main: Entry point
 #
 # Description:
-#   Runs gitleaks on changed files.
+#   Runs betterleaks on changed files.
 #   Calls report_failure if secrets are found.
 #
 # Globals:
@@ -472,7 +472,7 @@ function record_blocked_state {
 #######################################
 function main {
     command -v jq > /dev/null 2>&1 || exit 0
-    command -v gitleaks > /dev/null 2>&1 || exit 0
+    command -v betterleaks > /dev/null 2>&1 || exit 0
 
     local root
     root=$(git rev-parse --show-toplevel 2> /dev/null) || exit 0
@@ -491,8 +491,8 @@ function main {
     fi
 
     local config_arg=""
-    if [[ -f ".gitleaks.toml" ]]; then
-        config_arg="--config=.gitleaks.toml"
+    if [[ -f ".betterleaks.toml" ]]; then
+        config_arg="--config=.betterleaks.toml"
     fi
 
     local scan_dir=""
@@ -503,14 +503,14 @@ function main {
     local file=""
     for file in "${files[@]}"; do
         [[ -f $file ]] || continue
-        mkdir -p "${scan_dir}/$(dirname "$file")"
-        cp "$file" "${scan_dir}/${file}"
+        mkdir -p "${scan_dir}/$(dirname -- "$file")"
+        cp -- "$file" "${scan_dir}/${file}"
     done
 
     local result=""
     # shellcheck disable=SC2086
-    if ! result=$(gitleaks detect --no-git $config_arg --source "$scan_dir" 2>&1); then
-        report_failure "gitleaks found potential secrets in changed files:
+    if ! result=$(betterleaks fs "$scan_dir" $config_arg --redact --no-banner --allow-signature betterleaks:allow --allow-signature 'pragma: allowlist secret' 2>&1); then
+        report_failure "betterleaks found potential secrets in changed files:
 ${result}"
     fi
 

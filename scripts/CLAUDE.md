@@ -6,12 +6,7 @@ Behavioral rules for `scripts/**` and the root installers (`install.sh`). Generi
 
 ## Source of truth and sync (MUST)
 
-| Edit here                                                                                                                                    | Never hand-edit (synced by the Stop hook)                                                    |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `scripts/lib/*.sh`                                                                                                                           | `.apm/packages/*/.apm/skills/*/scripts/lib/` and the `.claude/`, `.agents/` and other copies |
-| `scripts/{shell-script,go,terraform}/validate.sh`, `scripts/shell-script/fix_function_doc_order.sh`, `scripts/terraform/check_attr_order.py` | The paired skill `scripts/` copies                                                           |
-
-Do not run `apm install` or the `scripts/self/apm/sync_*` scripts by hand; the Stop hook does it. `scripts/self/**` is repository-only tooling and is not distributed.
+Edit `scripts/lib/*.sh`, `scripts/{shell-script,go,terraform}/validate.sh` and their paired helpers here; the skill copies are synced by the Stop hook and never hand-edited (table: [CLAUDE.md § Edit routing](../CLAUDE.md#edit-routing-must)). `scripts/self/**` is repository-only tooling and is not distributed.
 
 ## Library contracts are public (MUST)
 
@@ -41,13 +36,13 @@ Where disposable files go is set in [CLAUDE.md § Conventions](../CLAUDE.md#conv
 
 ## Input paths (MUST)
 
-A path argument resolves against the caller's current working directory, and absolute paths are accepted; a default target is the current directory or a fixed repository location (for example `.github/workflows` of the repository root) that the help states. A script that needs the repository root derives it itself but never re-resolves a path the caller gave against another base (the repository root or the script's own location); a tool that always scans the whole repository (for example actionlint) runs from the repository root. A path that does not exist is an error (see Failure behavior). State the default target in the script's help and in the skill's Input.
+A path argument resolves against the caller's current working directory, and absolute paths are accepted; a default target is the current directory or a fixed repository location (for example `.github/workflows` of the repository root) that the help states. A script that needs the repository root derives it itself but never re-resolves a path the caller gave against another base (the repository root or the script's own location); a script or tool that always scans the whole repository (for example actionlint) changes to the repository root itself, so the result does not depend on the directory it is started in. A path that does not exist is an error (see Failure behavior). State the default target in the script's help and in the skill's Input.
 
-A script passes an argument to an external tool only when that tool's own help or documentation defines it (check `--help`); an argument the tool silently ignores makes the script look scoped when it is not. A script that scans the whole repository changes to the repository root itself, so the result does not depend on the directory it is started in. A default value in a script distributed with a skill names no path or glob of this repository; the caller supplies it (an empty default means no filter).
+A script passes an argument to an external tool only when that tool's own help or documentation defines it (check `--help`); an argument the tool silently ignores makes the script look scoped when it is not. Defaults in a script distributed with a skill follow the portability rules in [.apm/CLAUDE.md](../.apm/CLAUDE.md#skill-design-must) (no path or glob of this repository).
 
 Audited: `scripts/go/validate.sh` and `scripts/terraform/validate.sh` resolve a path argument against the current directory and follow this rule.
 
-Known deviation: `scripts/shell-script/validate.sh` resolves paths against a root derived from its install location and falls back to the repository root; align it the next time it changes.
+Known deviation: `scripts/shell-script/validate.sh` resolves a path against a root derived from its install location (`WORKSPACE_ROOT`) first, and only when the path is absent there against the repository root of the current directory, so a path that exists under both bases resolves to the install root and the current directory itself is never the base; align it the next time it changes.
 
 ## File naming (MUST)
 
@@ -57,4 +52,4 @@ The directory states the domain, so a file name starts with the verb: `scripts/t
 
 ## Pairing (MUST)
 
-Every script and every `scripts/lib/*.sh` has a Bats suite under `test/bats/` that mirrors its path and names it in a `# Tests for <repo-relative path>` header; the Stop hook `scripts/self/hooks/bats_changed.sh` maps changed files to suites through that header, and `scripts/self/hooks/bats_pairing.sh` blocks when a changed script has no changed suite (once per set of unpaired files). Entry scripts keep the `if [[ ${BASH_SOURCE[0]} == "$0" ]]; then main "$@"; fi` guard so a suite can source them and call one function.
+Every script and every `scripts/lib/*.sh` has a Bats suite under `test/bats/` that mirrors its path and carries the `# Tests for <repo-relative path>` header (layout, header and Stop hooks: [test/bats/CLAUDE.md](../test/bats/CLAUDE.md)). Entry scripts keep the `if [[ ${BASH_SOURCE[0]} == "$0" ]]; then main "$@"; fi` guard so a suite can source them and call one function.

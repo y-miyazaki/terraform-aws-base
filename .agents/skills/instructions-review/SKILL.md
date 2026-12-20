@@ -16,7 +16,7 @@ metadata:
 
 | Argument           | Required | Values                                                                                                                                                                                                                                  | Default       |
 | ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `paths or globs` | Required | One or more paths (files or directories) or glob patterns of instruction/rule files (package sources `**/instructions/*.instructions.md` and/or distributed targets `.cursor/rules/*.mdc`, `.claude/rules/*.md`, `.kiro/steering/*.md`) | none          |
+| `paths or globs`   | Required | One or more paths (files or directories) or glob patterns of instruction/rule files (package sources `**/instructions/*.instructions.md` and/or distributed targets `.cursor/rules/*.mdc`, `.claude/rules/*.md`, `.kiro/steering/*.md`) | none          |
 | `PR number or URL` | No       | PR number or URL; a bare number resolves the repository from the working directory                                                                                                                                                      | no PR context |
 
 ## Output Specification

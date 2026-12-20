@@ -2,7 +2,7 @@
 #######################################
 # Description:
 #   Install the extensions of external CLIs when they are missing (currently gh extensions).
-#   - github/gh-aw (latest release)
+#   - github/gh-aw (pinned to GH_AW_VERSION)
 #   - github/gh-actions-lock (workflow dependency lockfiles, pinned to GH_ACTIONS_LOCK_VERSION)
 #
 # Usage:
@@ -14,7 +14,7 @@
 #     extensions placed in its own extension directory.
 #   - Best effort and idempotent: an installed extension is skipped, a failed install warns on
 #     stderr, and the exit status stays 0.
-#   - The pin lives here only; update GH_ACTIONS_LOCK_VERSION when bumping gh-actions-lock.
+#   - The pins live here only; update GH_AW_VERSION and GH_ACTIONS_LOCK_VERSION when bumping an extension.
 #   - A missing gh is not an error (nothing to install into).
 #
 # Output:
@@ -30,6 +30,7 @@ export LC_ALL=C.UTF-8
 
 # Global variables
 GH_ACTIONS_LOCK_VERSION="${GH_ACTIONS_LOCK_VERSION:-v0.5.1}"
+GH_AW_VERSION="${GH_AW_VERSION:-v1.5.0}"
 
 #######################################
 # show_usage: Print usage and exit
@@ -57,6 +58,7 @@ Install the gh extensions gh-aw and gh-actions-lock when they are missing.
 
 Environment:
   GH_ACTIONS_LOCK_VERSION  gh-actions-lock release tag to install (default v0.5.1)
+  GH_AW_VERSION            gh-aw release tag to install (default v1.5.0)
 
 Examples:
   mise run install-extension
@@ -98,6 +100,7 @@ function parse_arguments {
 #
 # Globals:
 #   GH_ACTIONS_LOCK_VERSION - gh-actions-lock release tag to install
+#   GH_AW_VERSION - gh-aw release tag to install
 #
 # Arguments:
 #   None
@@ -113,7 +116,7 @@ function install_extensions {
     local installed
     installed="$(gh extension list 2> /dev/null || true)"
     if ! grep -q "github/gh-aw" <<< "${installed}"; then
-        gh extension install github/gh-aw || echo "[warn] gh extension install failed: github/gh-aw" >&2
+        gh extension install github/gh-aw --pin "${GH_AW_VERSION}" || echo "[warn] gh extension install failed: github/gh-aw" >&2
     fi
     if ! grep -q "github/gh-actions-lock" <<< "${installed}"; then
         gh extension install github/gh-actions-lock --pin "${GH_ACTIONS_LOCK_VERSION}" \

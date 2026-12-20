@@ -641,11 +641,17 @@ function classify_failure_type {
 #######################################
 # sanitize_log_excerpt: Redact likely secrets from CI log text
 #
+# Description:
+#   Portable copy of redact_sensitive_text (.github/actions/lib/loop/redact.sh), which
+#   owns the pattern list: this skill script is distributed alone and cannot source
+#   the platform library. Edit the patterns there only and copy the function body here;
+#   test/bats/scripts/redact_patterns_mirror.bats fails when the bodies differ.
+#
 # Globals:
 #   None
 #
 # Arguments:
-#   None
+#   $1 - Text to redact
 #
 # Outputs:
 #   None
@@ -655,16 +661,22 @@ function classify_failure_type {
 #
 #######################################
 function sanitize_log_excerpt {
-    local excerpt="$1"
-    excerpt="$(sed -E 's/gh[pousr]_[A-Za-z0-9_]{20,}/[REDACTED]/g' <<< "${excerpt}")"
-    excerpt="$(sed -E 's/AKIA[0-9A-Z]{16}/[REDACTED]/g' <<< "${excerpt}")"
-    excerpt="$(sed -E 's/(password|secret|token|api[_-]?key)[[:space:]]*[:=][[:space:]]*[^[:space:]\"]+/\1=[REDACTED]/gi' <<< "${excerpt}")"
-    excerpt="$(sed -E 's/x-access-token:[A-Za-z0-9._-]+/x-access-token:[REDACTED]/g' <<< "${excerpt}")"
-    excerpt="$(sed -E 's/Bearer[[:space:]]+[A-Za-z0-9._-]+/Bearer [REDACTED]/g' <<< "${excerpt}")"
-    excerpt="$(sed -E 's/Authorization:[[:space:]]*[^[:space:]\"]+/Authorization: [REDACTED]/gi' <<< "${excerpt}")"
-    excerpt="$(sed -E 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[REDACTED-JWT]/g' <<< "${excerpt}")"
-    excerpt="$(sed -E 's/-----BEGIN [A-Z ]+-----[^-]*-----END [A-Z ]+-----/[REDACTED-PEM]/g' <<< "${excerpt}")"
-    printf '%s' "${excerpt}"
+    local text="$1"
+    # -z reads the whole text as one record, so the PEM body can span lines
+    text=$(sed -zE 's/-----BEGIN [A-Z ]+-----([^-]|-[^-])*-----END [A-Z ]+-----/[REDACTED-PEM]/g' <<< "${text}")
+    text=$(sed -E 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[REDACTED-JWT]/g' <<< "${text}")
+    text=$(sed -E 's/x-access-token:[A-Za-z0-9._-]+/x-access-token:[REDACTED]/g' <<< "${text}")
+    text=$(sed -E 's/Bearer[[:space:]]+[A-Za-z0-9._-]+/Bearer [REDACTED]/g' <<< "${text}")
+    text=$(sed -E 's/Authorization:[[:space:]]*[^\"]+/Authorization: [REDACTED]/gi' <<< "${text}")
+    text=$(sed -E 's/gh[pousr]_[A-Za-z0-9_]{20,}/[REDACTED]/g' <<< "${text}")
+    text=$(sed -E 's/github_pat_[A-Za-z0-9_]{20,}/[REDACTED]/g' <<< "${text}")
+    text=$(sed -E 's/(AKIA|ASIA)[0-9A-Z]{16}/[REDACTED]/g' <<< "${text}")
+    # sk- keys (sk-ant-api03-..., sk-proj-..., sk-...); the boundary keeps words such as "risk-assessment-..." intact
+    text=$(sed -E 's/(^|[^A-Za-z0-9_-])sk-[A-Za-z0-9_-]{20,}/\1[REDACTED]/g' <<< "${text}")
+    text=$(sed -E 's/xox[abposr]-[A-Za-z0-9-]{10,}/[REDACTED]/g' <<< "${text}")
+    text=$(sed -E 's#(https?://)[^/[:space:]:@]+:[^/[:space:]@]+@#\1[REDACTED]@#g' <<< "${text}")
+    text=$(sed -E 's/(password|secret|secret[_-]?access[_-]?key|token|api[_-]?key)\"?[[:space:]]*[:=][[:space:]]*\"?[^[:space:]\"]+/\1=[REDACTED]/gi' <<< "${text}")
+    printf '%s' "${text}"
 }
 
 #######################################

@@ -19,10 +19,10 @@ metadata:
 
 ## Input
 
-| Argument | Required | Values | Default |
-| -------- | -------- | ------ | ------- |
-| `paths, globs, or symbols` | no       | one or more paths, globs, or symbols                                      | whole tracked tree (`REFACTOR_SCAN_GLOBS` filter when set) |
-| `survey\|apply` | no       | `survey` or `apply`                                                       | `survey`; `apply` when the request asks for changes (Workflow) |
+| Argument                   | Required | Values                               | Default                                                        |
+| -------------------------- | -------- | ------------------------------------ | -------------------------------------------------------------- |
+| `paths, globs, or symbols` | no       | one or more paths, globs, or symbols | whole tracked tree (`REFACTOR_SCAN_GLOBS` filter when set)     |
+| `survey\|apply`            | no       | `survey` or `apply`                  | `survey`; `apply` when the request asks for changes (Workflow) |
 
 Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
 

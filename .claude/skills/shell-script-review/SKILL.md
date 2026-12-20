@@ -16,7 +16,7 @@ metadata:
 
 | Argument           | Required                      | Values                                                                             | Default                             |
 | ------------------ | ----------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------- |
-| `paths or globs` | Required unless a PR is given | One or more paths (files or directories) or glob patterns of shell script files    | the PR's changed shell script files |
+| `paths or globs`   | Required unless a PR is given | One or more paths (files or directories) or glob patterns of shell script files    | the PR's changed shell script files |
 | `PR number or URL` | No                            | PR number or URL; a bare number resolves the repository from the working directory | no PR context                       |
 
 - Related Bats suites paired with changed scripts when present (recommended for TEST-00)

@@ -18,10 +18,10 @@ metadata:
 
 ## Input
 
-| Argument | Required | Values                                                                 | Default                                                        |
-| -------- | -------- | ---------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Argument           | Required | Values                                                                 | Default                                                        |
+| ------------------ | -------- | ---------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `all\|range <ref>` | no       | `all` (commits up to the cap) or `range <ref>` (commits `<ref>..HEAD`) | `all`                                                          |
-| `survey\|apply` | no       | `survey` or `apply`                                                    | `survey`; `apply` when the request asks for changes (Workflow) |
+| `survey\|apply`    | no       | `survey` or `apply`                                                    | `survey`; `apply` when the request asks for changes (Workflow) |
 
 Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
 

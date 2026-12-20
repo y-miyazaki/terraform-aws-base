@@ -11,8 +11,8 @@ ARG TARGETARCH
 ARG USER=vscode
 ARG WORKDIR=/workspace
 
-# version(base)
-ARG MISE_VERSION=v2026.12.6 # https://github.com/jdx/mise/releases
+# version(base): https://github.com/jdx/mise/releases
+ARG MISE_VERSION=v2026.12.7
 
 #--------------------------------------------------------------
 # ENV
@@ -54,12 +54,24 @@ RUN apt-get update && \
     make openssl git tar curl zip jq groff gcc bison python3 python3-dev python3-pip fish
 
 # Install mise to a system-wide path so remoteUser=vscode can always resolve it
-RUN curl -fsSL https://mise.run | MISE_VERSION=${MISE_VERSION} MISE_INSTALL_PATH=/usr/local/bin/mise sh && \
+# The binary comes from the pinned release and is checked against that release's SHASUMS256.txt (no remote install script is run)
+RUN case "${TARGETARCH}" in arm64 | aarch64) MISE_ARCH=arm64 ;; *) MISE_ARCH=x64 ;; esac && \
+    MISE_ASSET="mise-${MISE_VERSION}-linux-${MISE_ARCH}" && \
+    MISE_URL="https://github.com/jdx/mise/releases/download/${MISE_VERSION}" && \
+    curl -fsSL "${MISE_URL}/${MISE_ASSET}" -o "/tmp/${MISE_ASSET}" && \
+    curl -fsSL "${MISE_URL}/SHASUMS256.txt" -o /tmp/SHASUMS256.txt && \
+    (cd /tmp && grep " \./${MISE_ASSET}\$" SHASUMS256.txt | sha256sum -c -) && \
+    install -m 0755 "/tmp/${MISE_ASSET}" /usr/local/bin/mise && \
+    rm -f "/tmp/${MISE_ASSET}" /tmp/SHASUMS256.txt && \
     /usr/local/bin/mise --version
 
 #--------------------------------------------------------------
 # AWS environment
 #--------------------------------------------------------------
+# NOTE: accepted: the Session Manager plugin is installed from the "latest" URL without a version pin or checksum check.
+# Why: AWS documents only the "latest" download URL and publishes no checksum or versioned URL for the .deb, so it cannot be
+# pinned or verified here without an out-of-band value that would go stale; this is a development container only.
+# Revisit: when AWS documents a versioned URL with a checksum (then pin the version and verify it with sha256sum -c).
 # Install Session Manager Plugin: choose package path by TARGETARCH
 RUN if [ "${TARGETARCH}" = "arm64" ] || [ "${TARGETARCH}" = "aarch64" ]; then \
     SSM_ARCH=arm64; \

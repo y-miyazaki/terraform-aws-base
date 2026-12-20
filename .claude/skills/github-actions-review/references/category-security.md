@@ -30,3 +30,15 @@ Note: `zizmor` reports template injection of `${{ }}` expressions into `run:`. W
 Check: Do public repositories have conditional branches like `github.event.repository.private`?
 Why: Public repositories allow anyone to fork and submit PRs, potentially exposing secrets or triggering unintended workflows without proper access controls
 Fix: Add conditional branches with `github.event.repository.private`, restrict usage
+
+**SEC-06 (SHOULD): Validate values before writing to GITHUB_ENV / GITHUB_OUTPUT**
+
+Check: Is a value that can contain external or secret-store text (SSM, Secrets Manager, inputs) checked for newlines before it is written to `GITHUB_ENV` or `GITHUB_OUTPUT`, and before `::add-mask::` is echoed?
+Why: A newline starts a new entry, so a crafted value injects variables or outputs, and a value echoed to stdout is parsed line by line as runner commands.
+Fix: Reject values containing a newline first, then `::add-mask::`, then write the entry.
+
+**SEC-07 (SHOULD): Verify cached binaries and archives on every use**
+
+Check: Is a downloaded binary, JAR, or archive checksum-verified on every run, including a cache hit?
+Why: A verification that runs only on a cache miss trusts whatever the cache restores; a poisoned or stale entry then executes unchecked.
+Fix: Cache the downloaded asset, run `sha256sum -c` against the pinned checksum before each use, then unpack or execute it.

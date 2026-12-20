@@ -17,6 +17,7 @@ Fix: Make explicit with `needs`
 Check: Are secrets or sensitive values exposed at broader scope than necessary? Non-sensitive configuration values at top-level for readability are acceptable.
 Why: Secrets at excessive scope risk accidental exposure via logs or downstream steps.
 Fix: Keep secrets and sensitive values at minimal scope. Non-sensitive settings may remain at top-level when organized for clarity.
+Note: Pass a secret through the step's own `env:` or `with:`, not the job's `env:` (`ghalint` reports `job_secrets`). The `secrets` context is unavailable in `if:`; an earlier step that holds the secret in its own `env:` writes a presence flag to `GITHUB_OUTPUT`, and `if:` tests that output.
 
 **BP-04 (SHOULD): Explicit with: for security/cache/core action inputs**
 

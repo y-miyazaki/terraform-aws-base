@@ -13,14 +13,14 @@ metadata:
 
 ## Input
 
-| Argument         | Required    | Values                                                                 | Default                                                       |
-| ---------------- | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `paths or globs` | Recommended | Files or directories; shell globs expand before the script runs        | The script's computed root (see below)                        |
-| `--fix`          | No          | Flag (`-f`)                                                            | Off; pass it only when the request asks for fixes                          |
-| `--changed-only` | No          | Flag                                                                   | Off                                                           |
-| `--skip-tests`   | No          | Flag                                                                   | Off (Bats suites run)                                         |
-| `--quiet`        | No          | Flag (`-q`); suppresses non-error output                               | Off                                                           |
-| `--verbose`      | No          | Flag (`-v`)                                                            | On in this skill's default flags                              |
+| Argument         | Required    | Values                                                          | Default                                           |
+| ---------------- | ----------- | --------------------------------------------------------------- | ------------------------------------------------- |
+| `paths or globs` | Recommended | Files or directories; shell globs expand before the script runs | The script's computed root (see below)            |
+| `--fix`          | No          | Flag (`-f`)                                                     | Off; pass it only when the request asks for fixes |
+| `--changed-only` | No          | Flag                                                            | Off                                               |
+| `--skip-tests`   | No          | Flag                                                            | Off (Bats suites run)                             |
+| `--quiet`        | No          | Flag (`-q`); suppresses non-error output                        | Off                                               |
+| `--verbose`      | No          | Flag (`-v`)                                                     | On in this skill's default flags                  |
 
 - Paths: pass explicit target paths. Without a target, the script searches from a root it computes relative to its own install location (three levels above `scripts/`); in an installed skill copy that is the agent root directory (for example `.claude/`), not the repository root. Relative target and `--tests` paths resolve against that same root, so pass absolute paths
 - Validation script (required): `scripts/validate.sh`

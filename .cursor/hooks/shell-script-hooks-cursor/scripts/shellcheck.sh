@@ -524,7 +524,7 @@ function main {
     fi
 
     local result
-    result=$(shellcheck -x "${files[@]}" 2>&1) || report_failure "shellcheck found issues in shell scripts:
+    result=$(shellcheck -x -- "${files[@]}" 2>&1) || report_failure "shellcheck found issues in shell scripts:
 ${result}"
 
     clear_blocked_state

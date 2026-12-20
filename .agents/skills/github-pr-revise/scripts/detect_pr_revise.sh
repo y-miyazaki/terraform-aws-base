@@ -13,7 +13,7 @@
 # - Skip bot actors; require maintainer association on all intake paths when known
 # - Require @mention on comment webhooks only
 # - On comment webhooks, gather open human @mention comments into result.comments
-# - Exclude comments that already have an eyes reaction (claimed by a prior run)
+# - Exclude comments that already have an eyes reaction from a bot (claimed by a prior run; a person's eyes does not veto)
 # - Skip when gather runs and result.comments is empty (queued follow-up with nothing left)
 # - repository_dispatch / workflow_dispatch bypass mention (explicit trusted intake)
 # - Output structured JSON via shared lib/json.sh
@@ -491,6 +491,43 @@ function comment_body_contains_mention {
 }
 
 #######################################
+# comment_claimed_by_bot: Return 0 when a bot reacted eyes on the comment (the loop's claim marker)
+#
+# Description:
+#   The loop claims a comment with its own token, so only a Bot reactor or the token owner's own login counts as a claim;
+#   an eyes reaction from another person never vetoes a trusted @mention. Fails closed: an API error counts as claimed.
+#
+# Globals:
+#   GITHUB_REPOSITORY
+#
+# Arguments:
+#   $1 - Reactions endpoint segment (issues/comments or pulls/comments)
+#   $2 - Comment id
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when claimed (or unknown), 1 when no bot eyes reaction exists
+#
+# Usage:
+#   if comment_claimed_by_bot "issues/comments" "${comment_id}"; then continue; fi
+#
+#######################################
+function comment_claimed_by_bot {
+    local out self_login=""
+
+    # A PAT-backed token claims as a User: its own login also counts (an installation token gets 403 here and relies on the Bot rule)
+    self_login="$(gh api user --jq .login 2> /dev/null)" || self_login=""
+    if ! out="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/${1}/${2}/reactions" 2> /dev/null \
+        | jq -r --arg self "${self_login}" \
+            '.[] | select(.content == "eyes" and (.user.type == "Bot" or ($self != "" and .user.login == $self))) | .id')"; then
+        return 0
+    fi
+    [[ -n ${out} ]]
+}
+
+#######################################
 # ensure_dependencies: Fail with detect error JSON when tools are missing
 #
 # Globals:
@@ -604,7 +641,7 @@ function filter_api_comments_to_objects {
         if ! comment_body_contains_mention "${body}" "${mention}"; then
             continue
         fi
-        if [[ ${eyes} != "0" ]]; then
+        if [[ ${eyes} != "0" ]] && comment_claimed_by_bot "issues/comments" "$(jq -r '.id // empty' <<< "${item}")"; then
             continue
         fi
         comment_id="$(jq -r 'if .id then (.id | tostring) else empty end' <<< "${item}")"
@@ -639,7 +676,7 @@ function filter_api_comments_to_objects {
         if ! comment_body_contains_mention "${body}" "${mention}"; then
             continue
         fi
-        if [[ ${eyes} != "0" ]]; then
+        if [[ ${eyes} != "0" ]] && comment_claimed_by_bot "pulls/comments" "$(jq -r '.id // empty' <<< "${item}")"; then
             continue
         fi
         comment_id="$(jq -r 'if .id then (.id | tostring) else empty end' <<< "${item}")"

@@ -11,8 +11,7 @@ tags:
   - specific-check
   - config-completeness
 inputs:
-  prompt:
-    "Use terraform-review. Assume an event-delivery resource sets no retry
+  prompt: "Use terraform-review. Assume an event-delivery resource sets no retry
     policy and no dead-letter target, and a registry module call sets no
     encryption key input. Report CFG-02 and CFG-03 as failed in ## Checks
     (Failed/Deferred Only), include them in ## Checks Summary, and list

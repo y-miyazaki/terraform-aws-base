@@ -514,7 +514,7 @@ function main {
     fi
 
     local result
-    result=$(actionlint "${files[@]}" 2>&1) || report_failure "actionlint found issues in GitHub Actions workflows:
+    result=$(actionlint -- "${files[@]}" 2>&1) || report_failure "actionlint found issues in GitHub Actions workflows:
 ${result}"
 
     clear_blocked_state

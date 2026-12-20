@@ -18,11 +18,10 @@ metadata:
 
 ## Input
 
-| Argument | Required | Values | Default |
-| --- | --- | --- | --- |
-| `what to document` | Yes | Natural language describing the document | none |
-| `target_file` | No | Path to write; an existing file is updated, a missing path creates a new file there | placement chosen by the workflow |
-
+| Argument           | Required | Values                                                                              | Default                          |
+| ------------------ | -------- | ----------------------------------------------------------------------------------- | -------------------------------- |
+| `what to document` | Yes      | Natural language describing the document                                            | none                             |
+| `target_file`      | No       | Path to write; an existing file is updated, a missing path creates a new file there | placement chosen by the workflow |
 
 ## Output Specification
 

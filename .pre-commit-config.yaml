@@ -6,7 +6,7 @@ default_language_version:
   node: system
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0 # pragma: allowlist secret
     hooks:
       - id: check-added-large-files
         args: ["--maxkb=10240"]
@@ -29,22 +29,17 @@ repos:
       - id: requirements-txt-fixer
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
-  - repo: https://github.com/Yelp/detect-secrets
-    rev: v1.5.0
+  - repo: https://github.com/betterleaks/betterleaks
+    rev: bc75d2b1c15aa90276023ec7fd4c61ef5853af76 # frozen: v2.0.3 # pragma: allowlist secret
     hooks:
-      - id: detect-secrets
-        args: ["--disable-plugin", "Base64HighEntropyString"]
-        # args: ['--baseline', '.secrets.baseline']
-        # Exclude go tests, gitleaks config, lock/checksums, .loop/ state, terraform.*.tfvars,
-        # and the SOPS-encrypted files (the Secret Keyword plugin flags key names such as master_password next to ENC[...] ciphertext)
-        exclude: '(.*_test.go|.gitleaks.toml|apm.lock.yaml|aqua-checksums.json|(?:^|/)\.loop/|(?:^|/)(?:.*/)?terraform\.(?!example\.)[^.]+\.tfvars$|(?:^|/)sops/[^/]+\.enc\.yaml$)'
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
-    hooks:
-      - id: gitleaks
-        args: ["--config=.gitleaks.toml"]
+      # betterleaks-system uses the mise-installed binary and scans the staged diff.
+      - id: betterleaks-system
+        args:
+          - --config=.betterleaks.toml
+          - --allow-signature=betterleaks:allow
+          - "--allow-signature=pragma: allowlist secret"
   - repo: https://github.com/semgrep/pre-commit
-    rev: v1.180.0
+    rev: 4d4783a59d394cd5ec148149cfb84f7c163a5e42 # frozen: v1.189.0 # pragma: allowlist secret
     hooks:
       - id: semgrep
         # pass_filenames must be false so .semgrepignore applies; explicit file
@@ -55,7 +50,7 @@ repos:
   # For Commit Message
   # --------------------------------------------------------------
   # - repo: https://github.com/alessandrojcm/commitlint-pre-commit-hook
-  #   rev: v9.25.0
+  #   rev: 1d7031e6d0bbfce76e5a625b0cec24fb22e517a0 # frozen: v9.25.0 # pragma: allowlist secret
   #   hooks:
   #     - id: commitlint
   #       stages: [commit-msg]
@@ -82,7 +77,7 @@ repos:
         types: [yaml]
         files: ^\.github/workflows/.*\.(ya?ml)$
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.33.1
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1 # pragma: allowlist secret
     hooks:
       # Run the linter.
       - id: zizmor
@@ -104,7 +99,7 @@ repos:
   # For Jsonnet
   # --------------------------------------------------------------
   # - repo: https://github.com/google/go-jsonnet
-  #   rev: v0.22.0
+  #   rev: 567b61ac4a6c23546a62d79324bb4aaed6bdc941 # frozen: v0.22.0 # pragma: allowlist secret
   #   hooks:
   #     - id: jsonnet-format
   #     - id: jsonnet-lint
@@ -112,12 +107,12 @@ repos:
   # For Markdown
   # --------------------------------------------------------------
   - repo: https://github.com/tcort/markdown-link-check
-    rev: v3.15.0
+    rev: 275c27c5035a5b4a656fe0e21a4c1403c118c767 # frozen: v3.15.0 # pragma: allowlist secret
     hooks:
       - id: markdown-link-check
         args: [--quiet, -c, .markdown-link-check.json]
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.23.3
+    rev: 916ad0aaa108c64d294101002066f530ea170b10 # frozen: v0.23.3 # pragma: allowlist secret
     hooks:
       - id: markdownlint-cli2
         args: ["--fix"]
@@ -151,7 +146,7 @@ repos:
   # For Renovate
   # --------------------------------------------------------------
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 45.24.7
+    rev: 1c774680c90ff97bb3b966a08b25a90df729a74e # frozen: 45.30.12 # pragma: allowlist secret
     hooks:
       - id: renovate-config-validator
         # The hook default only matches renovate.json(c|5) / .renovaterc; also cover shared presets under renovate/.
@@ -178,7 +173,7 @@ repos:
   # For SQL
   # --------------------------------------------------------------
   # - repo: https://github.com/sqlfluff/sqlfluff
-  #   rev: 4.6.0
+  #   rev: b623d891afe88ca7866fed41c57175db8f027867 # frozen: 4.6.0 # pragma: allowlist secret
   #   hooks:
   #     - id: sqlfluff-lint
   #       args: [--dialect, mysql]
@@ -188,7 +183,7 @@ repos:
   # For Terraform
   # --------------------------------------------------------------
   - repo: https://github.com/terraform-docs/terraform-docs
-    rev: v0.25.1
+    rev: d73141fa37317d84d924366385fb2a8552c0812b # frozen: v0.25.1 # pragma: allowlist secret
     hooks:
       - id: terraform-docs-go
         args:
@@ -203,7 +198,7 @@ repos:
             "terraform",
           ]
   - repo: https://github.com/terraform-docs/terraform-docs
-    rev: v0.25.1
+    rev: d73141fa37317d84d924366385fb2a8552c0812b # frozen: v0.25.1 # pragma: allowlist secret
     hooks:
       - id: terraform-docs-go
         args:
@@ -218,7 +213,7 @@ repos:
             "modules",
           ]
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.109.6
+    rev: 52c56ec8f239981bed34adb0ef9bfc07d80639df # frozen: v1.110.0 # pragma: allowlist secret
     hooks:
       - id: terraform_fmt
       - id: terraform_tflint

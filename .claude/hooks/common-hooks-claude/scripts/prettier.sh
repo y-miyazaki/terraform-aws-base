@@ -343,7 +343,7 @@ function main {
     fi
 
     local result
-    result=$(prettier --write --ignore-unknown "${files[@]}" 2>&1) || report_failure "prettier failed to format files:
+    result=$(prettier --write --ignore-unknown -- "${files[@]}" 2>&1) || report_failure "prettier failed to format files:
 ${result}"
 }
 

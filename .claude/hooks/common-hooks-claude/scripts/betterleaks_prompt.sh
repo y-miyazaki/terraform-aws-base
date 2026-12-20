@@ -1,13 +1,13 @@
 #!/bin/bash
 #######################################
-# Description: Hook for gitleaks on user prompts.
+# Description: Hook for betterleaks on user prompts.
 #              Scans the submitted prompt for secrets before the agent sees it.
 #
 # Usage: Called by apm hook runner (not invoked directly).
 #        Receives the prompt-submit event JSON via stdin.
 #
 # Design Rules:
-#   - Exit 0 if jq/gitleaks is missing, the prompt is empty, or gitleaks itself fails (fail-open)
+#   - Exit 0 if jq/betterleaks is missing, the prompt is empty, or betterleaks itself fails (fail-open)
 #   - Never echo the matched value: only rule IDs and line numbers are reported
 #   - Block where the agent supports it, otherwise warn:
 #       Claude Code (UserPromptSubmit)  : exit 2 + stderr (prompt never reaches the model)
@@ -22,7 +22,7 @@ set -euo pipefail
 umask 077
 export LC_ALL=C.UTF-8
 
-# gitleaks exit code that means "leaks found" (distinct from tool errors)
+# betterleaks exit code that means "leaks found" (distinct from tool errors)
 readonly LEAKS_EXIT_CODE=42
 
 #######################################
@@ -87,7 +87,7 @@ function report_leak {
 }
 
 #######################################
-# scan_prompt: Run gitleaks on the prompt text
+# scan_prompt: Run betterleaks on the prompt text
 #
 # Globals:
 #   LEAKS_EXIT_CODE
@@ -99,24 +99,27 @@ function report_leak {
 #   One "RuleID (line N)" per finding to stdout (secret values are redacted)
 #
 # Returns:
-#   0 when leaks were found, 1 when clean or gitleaks failed
+#   0 when leaks were found, 1 when clean or betterleaks failed
 #######################################
 function scan_prompt {
     local prompt="$1"
-    local report rc=0
+    local report_dir report rc=0
     local -a config_args=()
-    [[ -f .gitleaks.toml ]] && config_args=(--config=.gitleaks.toml)
+    [[ -f .betterleaks.toml ]] && config_args=(--config=.betterleaks.toml)
 
-    report=$(mktemp) || return 1
+    # betterleaks only writes a report whose path ends in .json or .jsonl
+    report_dir=$(mktemp -d) || return 1
+    report="${report_dir}/report.json"
     printf '%s' "$prompt" \
-        | gitleaks stdin --no-banner --redact --exit-code "$LEAKS_EXIT_CODE" \
-            --report-format json --report-path "$report" "${config_args[@]}" > /dev/null 2>&1 || rc=$?
+        | betterleaks stdin --no-banner --redact --exit-code "$LEAKS_EXIT_CODE" \
+            --allow-signature betterleaks:allow --allow-signature 'pragma: allowlist secret' \
+            -o "$report" "${config_args[@]}" > /dev/null 2>&1 || rc=$?
     if ((rc == LEAKS_EXIT_CODE)); then
-        jq -r '.[] | "\(.RuleID) (line \(.StartLine))"' "$report" 2> /dev/null | sort -u
-        rm -f "$report"
+        jq -r '.findings[] | "\(.rule_id) (line \(.location.start_line))"' "$report" 2> /dev/null | sort -u
+        rm -rf "$report_dir"
         return 0
     fi
-    rm -f "$report"
+    rm -rf "$report_dir"
     return 1
 }
 
@@ -137,7 +140,7 @@ function scan_prompt {
 #######################################
 function main {
     command -v jq > /dev/null 2>&1 || exit 0
-    command -v gitleaks > /dev/null 2>&1 || exit 0
+    command -v betterleaks > /dev/null 2>&1 || exit 0
     [[ -t 0 ]] && exit 0
 
     local json prompt agent findings
@@ -155,7 +158,7 @@ function main {
     agent=$(detect_agent "$json")
     local action="Remove the secret and resubmit the prompt."
     [[ $agent == "copilot" ]] && action="This agent cannot block the prompt: treat the secret as exposed and rotate it."
-    report_leak "$agent" "gitleaks found potential secrets in your prompt:
+    report_leak "$agent" "betterleaks found potential secrets in your prompt:
 ${findings}
 ${action}"
 }

@@ -524,7 +524,7 @@ function main {
     for file in "${files[@]}"; do
         [[ -n $file && -f $file ]] || continue
         local result
-        result=$(markdown-link-check "${mlc_config_args[@]}" "$file" 2>&1) || {
+        result=$(markdown-link-check "${mlc_config_args[@]}" -- "$file" 2>&1) || {
             fails=$((fails + 1))
             output+="${result}"$'\n'
         }
