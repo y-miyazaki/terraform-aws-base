@@ -30,6 +30,8 @@ scan:
   skip-files:
     - "**/.betterleaks.toml"
     - "**/.gitleaks.toml"
+    # devcontainer image: DS-0002 (no USER; remoteUser is vscode) and DS-0026 (HEALTHCHECK) are accepted false positives
+    - "env/common/Dockerfile"
 
 #--------------------------------------------------------------
 # Misconfiguration Options
