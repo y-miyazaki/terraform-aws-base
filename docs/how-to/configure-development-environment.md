@@ -54,19 +54,17 @@ This section describes how to use a VS Code devcontainer to create a reproducibl
 
 ### Setting
 
-Since there is a devcontainer setting in [env/example](https://github.com/y-miyazaki/terraform-aws-base/tree/main/env/example), modify this file and build the local environment.
+`.devcontainer/devcontainer.json` is provided from [env/example](https://github.com/y-miyazaki/terraform-aws-base/tree/main/env/example) and does not need to be copied by hand. Modify it as needed and build the local environment.
 
 ### Create Local Development Environment
 
 - Create devcontainer
 
   ```bash
-  mkdir -p .devcontainer
   mkdir -p env/common/tmp/.aws
   mkdir -p env/common/tmp/gh
   touch env/common/tmp/.gitconfig
   cp -p .vscode/settings-example.json .vscode/settings.json
-  cp -p env/example/.devcontainer/cursor/devcontainer.json .devcontainer/devcontainer.json
   cp -p env/example/.aws/config env/common/tmp/.aws/config
   ```
 
