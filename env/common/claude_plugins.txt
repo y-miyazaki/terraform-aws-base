@@ -19,9 +19,9 @@
 # Review the upstream repository before adding a source.
 
 marketplace anthropics/claude-plugins-official
-marketplace DietrichGebert/ponytail#7801d061243d7b753bad0e0b3c057cd250b11755 # v5.3.3
+marketplace DietrichGebert/ponytail#4b36f09c2754e7663f93afe1ee8b79b684e59356 # v5.4.0
 marketplace mattpocock/skills#d1478fcb140db0b93c0c8df17bcfd311844749d0 # v1.3.2
-marketplace mksglu/context-mode#5c27a9d733b99c6bf13b3ecb467cd19214166d0b # v2.2.12
+marketplace mksglu/context-mode#f9dbfa1430fac336c2435644bc531ac283476d59 # v2.2.20
 
 # mattpocock-skills: includes the grilling skills (grill-me, grill-with-docs)
 plugin mattpocock-skills@mattpocock

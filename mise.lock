@@ -202,78 +202,78 @@ checksum = "sha256:54522d20d5eb93d4162d876f52e68a8f9c7651c41a50258d25f39f2b027b9
 url = "https://github.com/Songmu/ecschedule/releases/download/v0.21.3/ecschedule_v0.21.3_windows_amd64.zip"
 
 [[tools."aqua:air-verse/air"]]
-version = "1.67.5"
+version = "1.67.6"
 backend = "aqua:air-verse/air"
 
 [tools."aqua:air-verse/air"."platforms.linux-arm64"]
-checksum = "sha256:e1fb2e773bd6730e61b3d0c195d078ac85f9c5e48aebe05a2f4427e4c57846a2"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841890223"
+checksum = "sha256:3108d992e90890d1cd1dc59a78162b4f03a7c0d0e3b2a01d48b53eeeabe1e87c"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875179075"
 
 [tools."aqua:air-verse/air"."platforms.linux-arm64-musl"]
-checksum = "sha256:e1fb2e773bd6730e61b3d0c195d078ac85f9c5e48aebe05a2f4427e4c57846a2"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841890223"
+checksum = "sha256:3108d992e90890d1cd1dc59a78162b4f03a7c0d0e3b2a01d48b53eeeabe1e87c"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875179075"
 
 [tools."aqua:air-verse/air"."platforms.linux-x64"]
-checksum = "sha256:dff4e9803574ac4c2244ff813278e38479235878fdbcd67affa902f71ca747f9"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841889924"
+checksum = "sha256:1f8e5c61929326e74b938828ea33ace87a78b30f00605e35f199c8755858cca3"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875178843"
 
 [tools."aqua:air-verse/air"."platforms.linux-x64-musl"]
-checksum = "sha256:dff4e9803574ac4c2244ff813278e38479235878fdbcd67affa902f71ca747f9"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841889924"
+checksum = "sha256:1f8e5c61929326e74b938828ea33ace87a78b30f00605e35f199c8755858cca3"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875178843"
 
 [tools."aqua:air-verse/air"."platforms.macos-arm64"]
-checksum = "sha256:680df049afb883ea69675fa595e09171cc0f1882b0404fbcebe279757a2ec85b"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841889928"
+checksum = "sha256:0618d8d3b803be5e1069903a572fa9752bfe82779fc562eadbb274d5a84ff3b3"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875178837"
 
 [tools."aqua:air-verse/air"."platforms.macos-x64"]
-checksum = "sha256:41b70eb7eb8520f2bcbdb41637bb67dbfe2565156028752344a1d37ed48e7878"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841889920"
+checksum = "sha256:7e1fac9d1e6aa4aaea400fd7768799aa02b113e3ce35f883380f1b5547f8ab7d"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875179133"
 
 [tools."aqua:air-verse/air"."platforms.windows-x64"]
-checksum = "sha256:122b8e6180e18e07b2753c1f901d394630351eb90f75e67798ddefced8b1f1f6"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_windows_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841890273"
+checksum = "sha256:56f8d5ead00071bdcec0a98ff897f7aa98ece070d25d1881df1fd38333cb668c"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_windows_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875178847"
 
 [[tools."aqua:air-verse/air"]]
-version = "1.67.5"
+version = "1.67.6"
 backend = "aqua:air-verse/air"
 
 [tools."aqua:air-verse/air".options]
 "vars.lazy" = "true"
 
 [tools."aqua:air-verse/air"."platforms.linux-arm64"]
-checksum = "sha256:e1fb2e773bd6730e61b3d0c195d078ac85f9c5e48aebe05a2f4427e4c57846a2"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_arm64.tar.gz"
+checksum = "sha256:3108d992e90890d1cd1dc59a78162b4f03a7c0d0e3b2a01d48b53eeeabe1e87c"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_arm64.tar.gz"
 
 [tools."aqua:air-verse/air"."platforms.linux-arm64-musl"]
-checksum = "sha256:e1fb2e773bd6730e61b3d0c195d078ac85f9c5e48aebe05a2f4427e4c57846a2"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_arm64.tar.gz"
+checksum = "sha256:3108d992e90890d1cd1dc59a78162b4f03a7c0d0e3b2a01d48b53eeeabe1e87c"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_arm64.tar.gz"
 
 [tools."aqua:air-verse/air"."platforms.linux-x64"]
-checksum = "sha256:dff4e9803574ac4c2244ff813278e38479235878fdbcd67affa902f71ca747f9"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_amd64.tar.gz"
+checksum = "sha256:1f8e5c61929326e74b938828ea33ace87a78b30f00605e35f199c8755858cca3"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_amd64.tar.gz"
 
 [tools."aqua:air-verse/air"."platforms.linux-x64-musl"]
-checksum = "sha256:dff4e9803574ac4c2244ff813278e38479235878fdbcd67affa902f71ca747f9"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_amd64.tar.gz"
+checksum = "sha256:1f8e5c61929326e74b938828ea33ace87a78b30f00605e35f199c8755858cca3"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_amd64.tar.gz"
 
 [tools."aqua:air-verse/air"."platforms.macos-arm64"]
-checksum = "sha256:680df049afb883ea69675fa595e09171cc0f1882b0404fbcebe279757a2ec85b"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_darwin_arm64.tar.gz"
+checksum = "sha256:0618d8d3b803be5e1069903a572fa9752bfe82779fc562eadbb274d5a84ff3b3"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_darwin_arm64.tar.gz"
 
 [tools."aqua:air-verse/air"."platforms.macos-x64"]
-checksum = "sha256:41b70eb7eb8520f2bcbdb41637bb67dbfe2565156028752344a1d37ed48e7878"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_darwin_amd64.tar.gz"
+checksum = "sha256:7e1fac9d1e6aa4aaea400fd7768799aa02b113e3ce35f883380f1b5547f8ab7d"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_darwin_amd64.tar.gz"
 
 [tools."aqua:air-verse/air"."platforms.windows-x64"]
-checksum = "sha256:122b8e6180e18e07b2753c1f901d394630351eb90f75e67798ddefced8b1f1f6"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_windows_amd64.tar.gz"
+checksum = "sha256:56f8d5ead00071bdcec0a98ff897f7aa98ece070d25d1881df1fd38333cb668c"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_windows_amd64.tar.gz"
 
 [[tools."aqua:aquasecurity/trivy"]]
 version = "0.77.0"
@@ -1025,78 +1025,78 @@ checksum = "sha256:9b1de9c353c084f037d2091d32dea5521f9e39330c3032b030fa373a81df6
 url = "https://github.com/github/copilot-cli/releases/download/v1.0.125/copilot-win32-x64.zip"
 
 [[tools."aqua:go-swagger/go-swagger"]]
-version = "0.36.8"
+version = "0.37.0"
 backend = "aqua:go-swagger/go-swagger"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.linux-arm64"]
-checksum = "sha256:6840162de96d40aeb0ed6f4f3ed32e18d23be44619dbb8868896ee6990df4e0c"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/771148613"
+checksum = "sha256:05d06a6c3eae53d6d845f71cc61af54ad72d8e03d110e96c7028b15065bdc1bb"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/874673316"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.linux-arm64-musl"]
-checksum = "sha256:6840162de96d40aeb0ed6f4f3ed32e18d23be44619dbb8868896ee6990df4e0c"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/771148613"
+checksum = "sha256:05d06a6c3eae53d6d845f71cc61af54ad72d8e03d110e96c7028b15065bdc1bb"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/874673316"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.linux-x64"]
-checksum = "sha256:dad0dbc3eb53d01abeca6055270be4ceac23e92bb38d7be4d0cbf14f156c7df0"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/771148599"
+checksum = "sha256:c35f8b323bbeab877600bff0ddae1078581ee46d3d6dbd66550cc1128025302f"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/874673314"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.linux-x64-musl"]
-checksum = "sha256:dad0dbc3eb53d01abeca6055270be4ceac23e92bb38d7be4d0cbf14f156c7df0"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/771148599"
+checksum = "sha256:c35f8b323bbeab877600bff0ddae1078581ee46d3d6dbd66550cc1128025302f"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/874673314"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.macos-arm64"]
-checksum = "sha256:61b1155c3f0a13b91fe0f07d634222c2bc265d51e3a546eca40726e55b9fb41d"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/771148849"
+checksum = "sha256:4091b32da2d6f0cc1698db1f86a72d5311d7c53e86c9126bf9aa19c19d563c68"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/874673320"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.macos-x64"]
-checksum = "sha256:d1dee43fa60c35777fd82eda0cc7656f38520a5aaafccfc03c22fbcc504f39eb"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Darwin_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/771148874"
+checksum = "sha256:270ac10ea679d626ae0345cb28e60b6e819848bb50160dae7a337f705f7b34a9"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Darwin_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/874673618"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.windows-x64"]
-checksum = "sha256:3dcbb78d92100b8d460cd60b89ee97df5c3d0d03bf4509b5228165cdfa7a4f48"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Windows_x86_64.zip"
-url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/771148612"
+checksum = "sha256:591c8a16be86dc1f6ee722cc70e356de7fc5eebd04f38896433553a23819edab"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Windows_x86_64.zip"
+url_api = "https://api.github.com/repos/go-swagger/go-swagger/releases/assets/874673313"
 
 [[tools."aqua:go-swagger/go-swagger"]]
-version = "0.36.8"
+version = "0.37.0"
 backend = "aqua:go-swagger/go-swagger"
 
 [tools."aqua:go-swagger/go-swagger".options]
 "vars.lazy" = "true"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.linux-arm64"]
-checksum = "sha256:6840162de96d40aeb0ed6f4f3ed32e18d23be44619dbb8868896ee6990df4e0c"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Linux_arm64.tar.gz"
+checksum = "sha256:05d06a6c3eae53d6d845f71cc61af54ad72d8e03d110e96c7028b15065bdc1bb"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Linux_arm64.tar.gz"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.linux-arm64-musl"]
-checksum = "sha256:6840162de96d40aeb0ed6f4f3ed32e18d23be44619dbb8868896ee6990df4e0c"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Linux_arm64.tar.gz"
+checksum = "sha256:05d06a6c3eae53d6d845f71cc61af54ad72d8e03d110e96c7028b15065bdc1bb"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Linux_arm64.tar.gz"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.linux-x64"]
-checksum = "sha256:dad0dbc3eb53d01abeca6055270be4ceac23e92bb38d7be4d0cbf14f156c7df0"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Linux_x86_64.tar.gz"
+checksum = "sha256:c35f8b323bbeab877600bff0ddae1078581ee46d3d6dbd66550cc1128025302f"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Linux_x86_64.tar.gz"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.linux-x64-musl"]
-checksum = "sha256:dad0dbc3eb53d01abeca6055270be4ceac23e92bb38d7be4d0cbf14f156c7df0"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Linux_x86_64.tar.gz"
+checksum = "sha256:c35f8b323bbeab877600bff0ddae1078581ee46d3d6dbd66550cc1128025302f"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Linux_x86_64.tar.gz"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.macos-arm64"]
-checksum = "sha256:61b1155c3f0a13b91fe0f07d634222c2bc265d51e3a546eca40726e55b9fb41d"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Darwin_arm64.tar.gz"
+checksum = "sha256:4091b32da2d6f0cc1698db1f86a72d5311d7c53e86c9126bf9aa19c19d563c68"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Darwin_arm64.tar.gz"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.macos-x64"]
-checksum = "sha256:d1dee43fa60c35777fd82eda0cc7656f38520a5aaafccfc03c22fbcc504f39eb"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Darwin_x86_64.tar.gz"
+checksum = "sha256:270ac10ea679d626ae0345cb28e60b6e819848bb50160dae7a337f705f7b34a9"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Darwin_x86_64.tar.gz"
 
 [tools."aqua:go-swagger/go-swagger"."platforms.windows-x64"]
-checksum = "sha256:3dcbb78d92100b8d460cd60b89ee97df5c3d0d03bf4509b5228165cdfa7a4f48"
-url = "https://github.com/go-swagger/go-swagger/releases/download/v0.36.8/swagger_0.36.8_Windows_x86_64.zip"
+checksum = "sha256:591c8a16be86dc1f6ee722cc70e356de7fc5eebd04f38896433553a23819edab"
+url = "https://github.com/go-swagger/go-swagger/releases/download/v0.37.0/swagger_0.37.0_Windows_x86_64.zip"
 
 [[tools."aqua:golangci/golangci-lint"]]
 version = "2.16.0"
@@ -3365,7 +3365,7 @@ version = "0.24.2"
 backend = "npm:markdownlint-cli2"
 
 [[tools."npm:prettier"]]
-version = "3.10.2"
+version = "3.10.3"
 backend = "npm:prettier"
 
 [[tools."pipx:aws-mfa"]]

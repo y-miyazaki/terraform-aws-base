@@ -73,7 +73,7 @@ claude = { version = "2.1.346", lazy = true, lazy_bins = ["claude"] }           
 "aqua:zizmorcore/zizmor" = { version = "1.33.1", lazy = true, lazy_bins = ["zizmor"] }                             # GitHub Actions security auditor
 
 # Go related tools
-"aqua:air-verse/air" = { version = "1.67.5", lazy = true, lazy_bins = ["air"] }                                    # live reload
+"aqua:air-verse/air" = { version = "1.67.6", lazy = true, lazy_bins = ["air"] }                                    # live reload
 "aqua:bufbuild/buf" = { version = "1.76.0", lazy = true, lazy_bins = ["buf", "protoc-gen-buf-breaking", "protoc-gen-buf-lint"] } # protobuf linter and formatter
 "go:github.com/go-delve/delve/cmd/dlv" = { version = "v1.27.2", lazy = true, lazy_bins = ["dlv"] }                 # debugger
 "aqua:mvdan/gofumpt" = { version = "0.12.0", lazy = true, lazy_bins = ["gofumpt"] }                                # code formatter
@@ -90,7 +90,7 @@ claude = { version = "2.1.346", lazy = true, lazy_bins = ["claude"] }           
 "aqua:protocolbuffers/protobuf-go/protoc-gen-go" = { version = "1.36.12", lazy = true, lazy_bins = ["protoc-gen-go"] } # protobuf code generator
 "aqua:grpc/grpc-go/protoc-gen-go-grpc" = { version = "1.86.0", lazy = true, lazy_bins = ["protoc-gen-go-grpc"] }    # gRPC code generator
 "aqua:swaggo/swag" = { version = "1.16.6", lazy = true, lazy_bins = ["swag"] }                                     # API documentation generator
-"aqua:go-swagger/go-swagger" = { version = "0.36.8", lazy = true, lazy_bins = ["swagger"] }                        # API documentation generator (swagger)
+"aqua:go-swagger/go-swagger" = { version = "0.37.0", lazy = true, lazy_bins = ["swagger"] }                        # API documentation generator (swagger)
 
 # Lint / Formatter tools
 "npm:cspell" = { version = "10.7.0", depends = [
@@ -102,7 +102,7 @@ claude = { version = "2.1.346", lazy = true, lazy_bins = ["claude"] }           
 "npm:markdownlint-cli2" = { version = "0.24.2", depends = [
   "node",
 ], install_env = { PNPM_CONFIG_IGNORE_SCRIPTS = "true" }, lazy = true, lazy_bins = ["markdownlint-cli2"] } # Markdown linter
-"npm:prettier" = { version = "3.10.2", depends = [
+"npm:prettier" = { version = "3.10.3", depends = [
   "node",
 ], install_env = { PNPM_CONFIG_IGNORE_SCRIPTS = "true" }, lazy = true, lazy_bins = ["prettier"] } # Code formatter
 

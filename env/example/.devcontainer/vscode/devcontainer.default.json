@@ -27,12 +27,12 @@
       },
       "extensions": [
         "3w36zj6.textlint@0.13.0",
-        "davidanson.vscode-markdownlint@0.62.1",
+        "davidanson.vscode-markdownlint@0.63.1",
         "editorconfig.editorconfig@0.18.2",
         "esbenp.prettier-vscode@12.4.0",
         "fabiospampinato.vscode-diff@2.1.2",
         "github.vscode-github-actions@0.32.3",
-        "github.vscode-pull-request-github@0.180.0",
+        "github.vscode-pull-request-github@0.186.0",
         "ibm.output-colorizer@0.1.2",
         "qufiwefefwoyn.inline-sql-syntax@2.16.0",
         "redhat.vscode-yaml@2.0.0",
@@ -42,13 +42,13 @@
         "vscode-icons-team.vscode-icons@13.0.0",
         "yzhang.markdown-all-in-one@3.6.3",
         // for AI
-        "anthropic.claude-code@2.1.330",
+        "anthropic.claude-code@2.1.346",
         // "automatalabs.copilot-mcp@0.0.97",
         // "github.copilot@1.388.0",
         // "github.copilot-chat@0.48.1",
         // for Shell Script environment
         "foxundermoon.shell-format@7.2.8",
-        "timonwong.shellcheck@0.48.4",
+        "timonwong.shellcheck@0.48.5",
         "mads-hartmann.bash-ide-vscode@1.43.2",
         "rogalmic.bash-debug@0.3.9",
         // for Go environment
