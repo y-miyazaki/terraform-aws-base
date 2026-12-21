@@ -426,13 +426,13 @@ function install_mise {
 }
 
 #######################################
-# install_mise_global_node: Install the repository-pinned node as the mise global node
+# install_mise_global_tools: Install the repository-pinned node and uv as mise globals
 #
 # Description:
 #   prek (pre-commit compatible) runs hooks with "language_version: system" (see .pre-commit-config.yaml), so a node
-#   must resolve outside the repository directory too. The global version is the one mise.toml
-#   pins (read with "mise current node"), never a wildcard. MISE_LOCKED=0 lets mise write the
-#   global entry, which mise.lock does not cover.
+#   must resolve outside the repository directory too, and prek fails without uv on PATH. The global
+#   versions are the ones mise.toml pins (read with "mise current <tool>"), never a wildcard.
+#   MISE_LOCKED=0 lets mise write the global entry, which mise.lock does not cover.
 #
 # Globals:
 #   REPO_ROOT - Repository root holding mise.toml
@@ -446,16 +446,18 @@ function install_mise {
 # Returns:
 #   0
 #######################################
-function install_mise_global_node {
-    local version
+function install_mise_global_tools {
+    local tool version
     command -v mise > /dev/null 2>&1 || return 0
     [[ -f ${REPO_ROOT}/mise.toml ]] || return 0
-    version="$(cd "${REPO_ROOT}" && mise current node 2> /dev/null || true)"
-    if [[ -z ${version} ]]; then
-        echo "[warn] mise global node skipped: mise.toml pins no node" >&2
-        return 0
-    fi
-    MISE_LOCKED=0 mise use -g "node@${version}" || echo "[warn] mise use -g node@${version} failed" >&2
+    for tool in node aqua:astral-sh/uv; do
+        version="$(cd "${REPO_ROOT}" && mise current "${tool}" 2> /dev/null || true)"
+        if [[ -z ${version} ]]; then
+            echo "[warn] mise global ${tool} skipped: mise.toml pins no ${tool}" >&2
+            continue
+        fi
+        MISE_LOCKED=0 mise use -g "${tool}@${version}" || echo "[warn] mise use -g ${tool}@${version} failed" >&2
+    done
 }
 
 #######################################

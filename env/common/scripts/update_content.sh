@@ -2,7 +2,7 @@
 #######################################
 # Description:
 #   Devcontainer updateContentCommand: install the tools the repository content pins.
-#   - Apply mise trust, run mise install, and set the pinned node as the mise global node
+#   - Apply mise trust, run mise install, and set the pinned node and uv as mise globals
 #   - Run apm install (when apm.yml exists)
 #   - Lazy-install aqua tools and apply the aqua policy
 #   - Install gh extensions
@@ -118,7 +118,7 @@ function main {
     REPO_ROOT="$(resolve_repo_root)"
 
     install_mise
-    install_mise_global_node
+    install_mise_global_tools
     install_apm
     install_aqua
     install_extension
