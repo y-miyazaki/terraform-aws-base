@@ -1,7 +1,7 @@
 # trivy:ignore:AVD-DS-0026
 # Pinned to digest for repeatable builds
 # Node.js 26: EOL 2029-04-30 (LTS from 2026-10-28). Check before upgrading: https://nodejs.org/en/about/previous-releases
-FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
+FROM node:26-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b
 
 WORKDIR /app
 
