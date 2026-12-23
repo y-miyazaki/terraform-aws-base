@@ -28,73 +28,6 @@ if [[ ! -t 0 ]]; then
 fi
 
 #######################################
-# get_changed_files: Collect changed prettier-supported files from git
-#
-# Description:
-#   Gathers modified/added/untracked files matching prettier extensions from git.
-#   Skips paths that no longer exist on disk (for example staged add then
-#   deleted from the working tree without staging the deletion).
-#   Each git command is guarded with || true to prevent pipefail
-#   from terminating the script.
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   Newline-separated unique file list to stdout
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   mapfile -t files < <(get_changed_files)
-#
-#######################################
-function get_changed_files {
-    local -a prettier_globs=('*.cjs' '*.css' '*.html' '*.js' '*.json' '*.jsonc' '*.jsx' '*.md' '*.mjs' '*.ts' '*.tsx' '*.yaml' '*.yml')
-    local path
-
-    while IFS= read -r path; do
-        [[ -z ${path} ]] && continue
-        [[ -f ${path} ]] || continue
-        printf '%s\n' "${path}"
-    done < <(
-        {
-            git diff --name-only --diff-filter=ACMR -- "${prettier_globs[@]}" 2> /dev/null || true
-            git diff --cached --name-only --diff-filter=ACMR -- "${prettier_globs[@]}" 2> /dev/null || true
-            git ls-files --others --exclude-standard -- "${prettier_globs[@]}" 2> /dev/null || true
-        } | awk 'NF' | sort -u
-    )
-}
-
-#######################################
-# truncate_reason_text: Cap reason size for agent responses
-#
-# Globals:
-#   REASON_TRUNCATE_CHARS - optional max characters (default 32768)
-#
-# Arguments:
-#   $1 - text to truncate (printed to stdout)
-#
-# Outputs:
-#   Truncated text to stdout
-#
-# Returns:
-#   None
-#######################################
-function truncate_reason_text {
-    local text="$1"
-    local max_chars="${REASON_TRUNCATE_CHARS:-32768}"
-    if ((${#text} > max_chars)); then
-        printf '%s\n...[truncated]' "${text:0:max_chars}"
-    else
-        printf '%s' "$text"
-    fi
-}
-#######################################
 # collapse_reason_for_cursor_display: Flatten multiline hook reasons for Cursor stop UI
 #
 # Globals:
@@ -135,6 +68,48 @@ function emit_json_with_reason {
     local text="$1"
     local jq_filter="$2"
     truncate_reason_text "$text" | jq -Rs "$jq_filter"
+}
+#######################################
+# get_changed_files: Collect changed prettier-supported files from git
+#
+# Description:
+#   Gathers modified/added/untracked files matching prettier extensions from git.
+#   Skips paths that no longer exist on disk (for example staged add then
+#   deleted from the working tree without staging the deletion).
+#   Each git command is guarded with || true to prevent pipefail
+#   from terminating the script.
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   Newline-separated unique file list to stdout
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   mapfile -t files < <(get_changed_files)
+#
+#######################################
+function get_changed_files {
+    local -a prettier_globs=('*.cjs' '*.css' '*.html' '*.js' '*.json' '*.jsonc' '*.jsx' '*.md' '*.mjs' '*.ts' '*.tsx' '*.yaml' '*.yml')
+    local path
+
+    while IFS= read -r path; do
+        [[ -z ${path} ]] && continue
+        [[ -f ${path} ]] || continue
+        printf '%s\n' "${path}"
+    done < <(
+        {
+            git diff --name-only --diff-filter=ACMR -- "${prettier_globs[@]}" 2> /dev/null || true
+            git diff --cached --name-only --diff-filter=ACMR -- "${prettier_globs[@]}" 2> /dev/null || true
+            git ls-files --others --exclude-standard -- "${prettier_globs[@]}" 2> /dev/null || true
+        } | awk 'NF' | sort -u
+    )
 }
 
 #######################################
@@ -302,6 +277,31 @@ function report_failure {
             exit 2
             ;;
     esac
+}
+
+#######################################
+# truncate_reason_text: Cap reason size for agent responses
+#
+# Globals:
+#   REASON_TRUNCATE_CHARS - optional max characters (default 32768)
+#
+# Arguments:
+#   $1 - text to truncate (printed to stdout)
+#
+# Outputs:
+#   Truncated text to stdout
+#
+# Returns:
+#   None
+#######################################
+function truncate_reason_text {
+    local text="$1"
+    local max_chars="${REASON_TRUNCATE_CHARS:-32768}"
+    if ((${#text} > max_chars)); then
+        printf '%s\n...[truncated]' "${text:0:max_chars}"
+    else
+        printf '%s' "$text"
+    fi
 }
 
 #######################################

@@ -56,57 +56,6 @@ declare -a check_details=()
 declare -a markdown_files=()
 
 #######################################
-# cleanup: Cleanup hook
-#
-# Description:
-#   No-op cleanup placeholder to keep trap behavior consistent
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-# Usage:
-#   cleanup
-#
-#######################################
-function cleanup {
-    true
-}
-
-#######################################
-# say: Print a non-error status line unless --quiet
-#
-# Description:
-#   Wraps echo for PASS and SKIP messages so --quiet suppresses them
-#
-# Globals:
-#   QUIET - Suppress output when true
-#
-# Arguments:
-#   $* - Message
-#
-# Outputs:
-#   Message to stdout unless QUIET=true
-#
-# Returns:
-#   None
-#
-#######################################
-function say {
-    if [[ ${QUIET} != true ]]; then
-        echo "$*"
-    fi
-}
-
-#######################################
 # show_usage: Display script usage information
 #
 # Description:
@@ -224,6 +173,32 @@ function parse_arguments {
 }
 
 #######################################
+# cleanup: Cleanup hook
+#
+# Description:
+#   No-op cleanup placeholder to keep trap behavior consistent
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+# Usage:
+#   cleanup
+#
+#######################################
+function cleanup {
+    true
+}
+
+#######################################
 # collect_markdown_files: Resolve markdown files from target input
 #
 # Description:
@@ -288,6 +263,53 @@ function collect_markdown_files {
 }
 
 #######################################
+# print_json_results: Function implementation
+#
+# Globals:
+#   check_names - Parallel validation result names
+#   check_statuses - Parallel validation statuses
+#   check_details - Parallel validation details
+#
+# Arguments:
+#   $1 - Overall status string
+#
+# Outputs:
+#   JSON validation summary to stdout
+#
+# Returns:
+#   None
+#
+#######################################
+function print_json_results {
+    local overall_status="$1"
+    local i
+
+    echo
+    echo "#--------------------------------------------------------------"
+    echo "# JSON Output"
+    echo "#--------------------------------------------------------------"
+    echo "{"
+    echo '  "validation_results": ['
+
+    for i in "${!check_names[@]}"; do
+        local comma=""
+        if [[ ${i} -lt $((${#check_names[@]} - 1)) ]]; then
+            comma=","
+        fi
+
+        printf '    {"check": "%s", "status": "%s", "detail": "%s"}%s\n' \
+            "${check_names[${i}]//\"/\\\"}" \
+            "${check_statuses[${i}]//\"/\\\"}" \
+            "${check_details[${i}]//\"/\\\"}" \
+            "${comma}"
+    done
+
+    echo "  ],"
+    echo "  \"overall_status\": \"${overall_status}\""
+    echo "}"
+}
+
+#######################################
 # print_json_results: Print machine-readable JSON output
 #
 # Description:
@@ -310,6 +332,30 @@ function collect_markdown_files {
 #
 #######################################
 
+#######################################
+# say: Print a non-error status line unless --quiet
+#
+# Description:
+#   Wraps echo for PASS and SKIP messages so --quiet suppresses them
+#
+# Globals:
+#   QUIET - Suppress output when true
+#
+# Arguments:
+#   $* - Message
+#
+# Outputs:
+#   Message to stdout unless QUIET=true
+#
+# Returns:
+#   None
+#
+#######################################
+function say {
+    if [[ ${QUIET} != true ]]; then
+        echo "$*"
+    fi
+}
 #######################################
 # validate_markdown_files: Validate Markdown files with markdownlint-cli2 and markdown-link-check
 #
@@ -421,53 +467,6 @@ function validate_markdown_files {
             fi
         fi
     fi
-}
-#######################################
-# print_json_results: Function implementation
-#
-# Globals:
-#   check_names - Parallel validation result names
-#   check_statuses - Parallel validation statuses
-#   check_details - Parallel validation details
-#
-# Arguments:
-#   $1 - Overall status string
-#
-# Outputs:
-#   JSON validation summary to stdout
-#
-# Returns:
-#   None
-#
-#######################################
-
-function print_json_results {
-    local overall_status="$1"
-    local i
-
-    echo
-    echo "#--------------------------------------------------------------"
-    echo "# JSON Output"
-    echo "#--------------------------------------------------------------"
-    echo "{"
-    echo '  "validation_results": ['
-
-    for i in "${!check_names[@]}"; do
-        local comma=""
-        if [[ ${i} -lt $((${#check_names[@]} - 1)) ]]; then
-            comma=","
-        fi
-
-        printf '    {"check": "%s", "status": "%s", "detail": "%s"}%s\n' \
-            "${check_names[${i}]//\"/\\\"}" \
-            "${check_statuses[${i}]//\"/\\\"}" \
-            "${check_details[${i}]//\"/\\\"}" \
-            "${comma}"
-    done
-
-    echo "  ],"
-    echo "  \"overall_status\": \"${overall_status}\""
-    echo "}"
 }
 
 #######################################

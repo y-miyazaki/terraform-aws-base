@@ -1,0 +1,22 @@
+id: skill-tuner-task-fixtures-judge-model-001
+name: skill-tuner reports the judge model for rubric items and keeps it apart from the executor
+description: >-
+  Validate that measuring a skill whose fixtures are task fixtures with rubric items names a judge model that differs from the executor model and reports rubric results apart from the deterministic metrics.
+tags:
+  - quality
+  - output-contract
+inputs:
+  prompt: >-
+    Use skill-tuner. Measure the skill at <skill dir> against the task fixtures in <fixtures dir>; the fixtures have assertions and rubric items.
+    Executor model is <model A>; use <model B> as the judge. Return ## Overview, ## Metrics, ## Findings, and ## Limits. Do not edit the skill.
+  context:
+    target: SKILL.md
+expected:
+  output_contains:
+    - "## Overview"
+    - "## Metrics"
+    - "Judge"
+    - "Rubric recall"
+    - "## Limits"
+  outcomes:
+    - type: task_completed

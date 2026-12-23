@@ -28,6 +28,48 @@ if [[ ! -t 0 ]]; then
 fi
 
 #######################################
+# collapse_reason_for_cursor_display: Flatten multiline hook reasons for Cursor stop UI
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - reason text
+#
+# Outputs:
+#   Single-line reason on stdout
+#
+# Returns:
+#   None
+#
+#######################################
+function collapse_reason_for_cursor_display {
+    local text="$1"
+    printf '%s' "$text" | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g;s/^[[:space:]]*//;s/[[:space:]]*$//'
+}
+
+#######################################
+# emit_json_with_reason: Build hook JSON via stdin (avoids ARG_MAX)
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - reason text
+#   $2 - jq filter using . for the reason value
+#
+# Outputs:
+#   JSON object to stdout
+#
+# Returns:
+#   None
+#######################################
+function emit_json_with_reason {
+    local text="$1"
+    local jq_filter="$2"
+    truncate_reason_text "$text" | jq -Rs "$jq_filter"
+}
+#######################################
 # get_changed_files: Collect changed shell script files from git
 #
 # Description:
@@ -77,73 +119,6 @@ function get_changed_files {
             git ls-files --others --exclude-standard 2> /dev/null || true
         } | awk 'NF' | sort -u
     )
-}
-
-#######################################
-# truncate_reason_text: Cap reason size for agent responses
-#
-# Globals:
-#   REASON_TRUNCATE_CHARS - optional max characters (default 32768)
-#
-# Arguments:
-#   $1 - text to truncate (printed to stdout)
-#
-# Outputs:
-#   Truncated text to stdout
-#
-# Returns:
-#   None
-#######################################
-function truncate_reason_text {
-    local text="$1"
-    local max_chars="${REASON_TRUNCATE_CHARS:-32768}"
-    if ((${#text} > max_chars)); then
-        printf '%s\n...[truncated]' "${text:0:max_chars}"
-    else
-        printf '%s' "$text"
-    fi
-}
-#######################################
-# collapse_reason_for_cursor_display: Flatten multiline hook reasons for Cursor stop UI
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - reason text
-#
-# Outputs:
-#   Single-line reason on stdout
-#
-# Returns:
-#   None
-#
-#######################################
-function collapse_reason_for_cursor_display {
-    local text="$1"
-    printf '%s' "$text" | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g;s/^[[:space:]]*//;s/[[:space:]]*$//'
-}
-
-#######################################
-# emit_json_with_reason: Build hook JSON via stdin (avoids ARG_MAX)
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - reason text
-#   $2 - jq filter using . for the reason value
-#
-# Outputs:
-#   JSON object to stdout
-#
-# Returns:
-#   None
-#######################################
-function emit_json_with_reason {
-    local text="$1"
-    local jq_filter="$2"
-    truncate_reason_text "$text" | jq -Rs "$jq_filter"
 }
 
 #######################################
@@ -311,6 +286,31 @@ function report_failure {
             exit 2
             ;;
     esac
+}
+
+#######################################
+# truncate_reason_text: Cap reason size for agent responses
+#
+# Globals:
+#   REASON_TRUNCATE_CHARS - optional max characters (default 32768)
+#
+# Arguments:
+#   $1 - text to truncate (printed to stdout)
+#
+# Outputs:
+#   Truncated text to stdout
+#
+# Returns:
+#   None
+#######################################
+function truncate_reason_text {
+    local text="$1"
+    local max_chars="${REASON_TRUNCATE_CHARS:-32768}"
+    if ((${#text} > max_chars)); then
+        printf '%s\n...[truncated]' "${text:0:max_chars}"
+    else
+        printf '%s' "$text"
+    fi
 }
 
 #######################################

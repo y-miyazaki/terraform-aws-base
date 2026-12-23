@@ -143,10 +143,34 @@ repos:
         files: \.(cjs|css|html|js|json|jsonc|jsx|md|mjs|tsx?|ya?ml)$
         language: system
   # --------------------------------------------------------------
+  # For Python
+  # --------------------------------------------------------------
+  # - repo: local
+  #   hooks:
+  #     - id: ruff
+  #       name: ruff
+  #       description: Python linter (rules from ruff.toml).
+  #       entry: ruff check --force-exclude
+  #       language: system
+  #       files: \.pyi?$
+  #     - id: ruff-format
+  #       name: ruff-format
+  #       description: Python formatter (settings from ruff.toml).
+  #       entry: ruff format --force-exclude
+  #       language: system
+  #       files: \.pyi?$
+  #     - id: pytest
+  #       name: pytest
+  #       description: Python test runner (settings from pytest.ini).
+  #       entry: pytest
+  #       language: system
+  #       pass_filenames: false
+  #       files: (\.py|(^|/)(pytest\.ini|pyproject\.toml|setup\.cfg|tox\.ini))$
+  # --------------------------------------------------------------
   # For Renovate
   # --------------------------------------------------------------
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 9bc26f51428fee28477deec8ce11a023621e40bd # frozen: 45.32.2 # pragma: allowlist secret
+    rev: 5f2bfca163897ea09f43d9ac234177565611b398 # frozen: 45.38.0 # pragma: allowlist secret
     hooks:
       - id: renovate-config-validator
         # The hook default only matches renovate.json(c|5) / .renovaterc; also cover shared presets under renovate/.

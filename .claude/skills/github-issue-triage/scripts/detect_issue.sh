@@ -60,37 +60,71 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/all.sh"
 
 #######################################
-# output_error: Print structured JSON error and exit
+# build_result_json: Build the result object JSON
 #
 # Globals:
-#   None
+#   ISSUE_NUMBER
+#   ISSUE_TITLE
+#   ISSUE_BODY
+#   ISSUE_LABELS_JSON
+#   ISSUE_EVENT_NAME
+#   ISSUE_EVENT_ACTION
+#   ISSUE_ACTOR
+#   ISSUE_ACTOR_TYPE
 #
 # Arguments:
-#   $1 - Error message
+#   None
 #
 # Outputs:
-#   JSON error object to stdout
+#   JSON object to stdout
 #
 # Returns:
-#   Exits with code 1
+#   0 on success
 #
 # Usage:
-#   output_error "ISSUE_NUMBER is required"
+#   result_json="$(build_result_json)"
 #
 #######################################
-function output_error {
-    local message="$1"
-
-    if ! command -v jq &> /dev/null; then
-        json_emit_minimal_error "${message}"
-        exit 1
-    fi
+function build_result_json {
+    local comment_id
+    comment_id="$(resolve_comment_id_json)"
 
     json_object \
-        status "error" \
-        skip "true" \
-        message "${message}"
-    exit 1
+        handoff_key "entity:issue:${ISSUE_NUMBER}" \
+        entity '{"kind":"issue"}' \
+        issue_number "$(json_number "${ISSUE_NUMBER}")" \
+        title "${ISSUE_TITLE}" \
+        body "${ISSUE_BODY}" \
+        labels "${ISSUE_LABELS_JSON}" \
+        event_name "${ISSUE_EVENT_NAME}" \
+        event_action "${ISSUE_EVENT_ACTION}" \
+        comment_id "${comment_id}" \
+        actor "${ISSUE_ACTOR}" \
+        actor_type "${ISSUE_ACTOR_TYPE}"
+}
+
+#######################################
+# build_verifier_context: Build verifier_context string for handoff
+#
+# Globals:
+#   ISSUE_NUMBER
+#   ISSUE_TITLE
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   Checker context string on stdout
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   verifier_context="$(build_verifier_context)"
+#
+#######################################
+function build_verifier_context {
+    printf 'Issue #%s: %s' "${ISSUE_NUMBER}" "${ISSUE_TITLE}"
 }
 
 #######################################
@@ -267,30 +301,123 @@ function hydrate_issue_from_api_if_needed {
 }
 
 #######################################
-# validate_issue_number: Fail when ISSUE_NUMBER is not a positive integer
+# output_error: Print structured JSON error and exit
 #
 # Globals:
 #   None
 #
 # Arguments:
-#   $1 - Issue number string
+#   $1 - Error message
 #
 # Outputs:
-#   None
+#   JSON error object to stdout
 #
 # Returns:
-#   None (calls output_error on invalid input)
+#   Exits with code 1
 #
 # Usage:
-#   validate_issue_number "${ISSUE_NUMBER}"
+#   output_error "ISSUE_NUMBER is required"
 #
 #######################################
-function validate_issue_number {
-    local issue_number="$1"
+function output_error {
+    local message="$1"
 
-    if [[ ! ${issue_number} =~ ^[1-9][0-9]*$ ]]; then
-        output_error "ISSUE_NUMBER must be a positive integer"
+    if ! command -v jq &> /dev/null; then
+        json_emit_minimal_error "${message}"
+        exit 1
     fi
+
+    json_object \
+        status "error" \
+        skip "true" \
+        message "${message}"
+    exit 1
+}
+
+#######################################
+# output_json: Print structured detect JSON result
+#
+# Globals:
+#   ISSUE_NUMBER
+#   ISSUE_TITLE
+#   ISSUE_ACTOR
+#   ISSUE_ACTOR_TYPE
+#   ISSUE_ACTOR_ASSOCIATION
+#   ISSUE_ACTOR_IS_OWNER
+#   ISSUE_COMMENT_USER_TYPE
+#   ISSUE_EVENT_NAME
+#   ISSUE_STATE
+#
+# Arguments:
+#   $1 - skip flag (true|false)
+#
+# Outputs:
+#   JSON object to stdout
+#
+# Returns:
+#   None
+#
+# Usage:
+#   output_json "${skip}"
+#
+#######################################
+function output_json {
+    local skip="$1"
+    local result_json verifier_context source actor_type
+
+    result_json="$(build_result_json)"
+    # Facts for the admission gate (it decides; this script does not): the actor, the trigger source, and the
+    # entity state only when it is known. A comment author that is a bot makes the actor a bot.
+    case "${ISSUE_EVENT_NAME}" in
+        schedule) source="schedule" ;;
+        workflow_dispatch) source="dispatch" ;;
+        *) source="webhook" ;;
+    esac
+    actor_type="${ISSUE_ACTOR_TYPE:-}"
+    if [[ ${ISSUE_EVENT_NAME} == "issue_comment" && ${ISSUE_COMMENT_USER_TYPE:-} == "Bot" ]]; then
+        actor_type="Bot"
+    fi
+    result_json="$(jq -c --argjson n "${ISSUE_NUMBER}" --arg state "${ISSUE_STATE:-}" \
+        --arg login "${ISSUE_ACTOR:-}" --arg type "${actor_type}" --arg source "${source}" \
+        --arg association "${ISSUE_ACTOR_ASSOCIATION:-}" --arg owner "${ISSUE_ACTOR_IS_OWNER:-}" \
+        '. + {gate: {entity: ({kind: "issue", number: $n} + (if $state == "" then {} else {state: $state} end)),
+            actor: {login: $login, type: $type, association: $association, repository_owner: ($owner == "true")},
+            trigger: {source: $source}}}' <<< "${result_json}")"
+    verifier_context="$(build_verifier_context)"
+
+    json_object \
+        status "ok" \
+        skip "${skip}" \
+        result "${result_json}" \
+        verifier_context "${verifier_context}"
+}
+
+#######################################
+# resolve_comment_id_json: Resolve comment_id field for result JSON
+#
+# Globals:
+#   ISSUE_COMMENT_ID
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   JSON number or null literal on stdout
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   comment_id="$(resolve_comment_id_json)"
+#
+#######################################
+function resolve_comment_id_json {
+    if [[ -n ${ISSUE_COMMENT_ID:-} ]]; then
+        json_number "${ISSUE_COMMENT_ID}"
+        return 0
+    fi
+
+    printf '%s' "null"
 }
 
 #######################################
@@ -350,157 +477,30 @@ function should_skip_issue {
 }
 
 #######################################
-# resolve_comment_id_json: Resolve comment_id field for result JSON
+# validate_issue_number: Fail when ISSUE_NUMBER is not a positive integer
 #
 # Globals:
-#   ISSUE_COMMENT_ID
-#
-# Arguments:
 #   None
 #
+# Arguments:
+#   $1 - Issue number string
+#
 # Outputs:
-#   JSON number or null literal on stdout
+#   None
 #
 # Returns:
-#   0 on success
+#   None (calls output_error on invalid input)
 #
 # Usage:
-#   comment_id="$(resolve_comment_id_json)"
+#   validate_issue_number "${ISSUE_NUMBER}"
 #
 #######################################
-function resolve_comment_id_json {
-    if [[ -n ${ISSUE_COMMENT_ID:-} ]]; then
-        json_number "${ISSUE_COMMENT_ID}"
-        return 0
+function validate_issue_number {
+    local issue_number="$1"
+
+    if [[ ! ${issue_number} =~ ^[1-9][0-9]*$ ]]; then
+        output_error "ISSUE_NUMBER must be a positive integer"
     fi
-
-    printf '%s' "null"
-}
-
-#######################################
-# build_verifier_context: Build verifier_context string for handoff
-#
-# Globals:
-#   ISSUE_NUMBER
-#   ISSUE_TITLE
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   Checker context string on stdout
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   verifier_context="$(build_verifier_context)"
-#
-#######################################
-function build_verifier_context {
-    printf 'Issue #%s: %s' "${ISSUE_NUMBER}" "${ISSUE_TITLE}"
-}
-
-#######################################
-# build_result_json: Build the result object JSON
-#
-# Globals:
-#   ISSUE_NUMBER
-#   ISSUE_TITLE
-#   ISSUE_BODY
-#   ISSUE_LABELS_JSON
-#   ISSUE_EVENT_NAME
-#   ISSUE_EVENT_ACTION
-#   ISSUE_ACTOR
-#   ISSUE_ACTOR_TYPE
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   JSON object to stdout
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   result_json="$(build_result_json)"
-#
-#######################################
-function build_result_json {
-    local comment_id
-    comment_id="$(resolve_comment_id_json)"
-
-    json_object \
-        handoff_key "entity:issue:${ISSUE_NUMBER}" \
-        entity '{"kind":"issue"}' \
-        issue_number "$(json_number "${ISSUE_NUMBER}")" \
-        title "${ISSUE_TITLE}" \
-        body "${ISSUE_BODY}" \
-        labels "${ISSUE_LABELS_JSON}" \
-        event_name "${ISSUE_EVENT_NAME}" \
-        event_action "${ISSUE_EVENT_ACTION}" \
-        comment_id "${comment_id}" \
-        actor "${ISSUE_ACTOR}" \
-        actor_type "${ISSUE_ACTOR_TYPE}"
-}
-
-#######################################
-# output_json: Print structured detect JSON result
-#
-# Globals:
-#   ISSUE_NUMBER
-#   ISSUE_TITLE
-#   ISSUE_ACTOR
-#   ISSUE_ACTOR_TYPE
-#   ISSUE_ACTOR_ASSOCIATION
-#   ISSUE_ACTOR_IS_OWNER
-#   ISSUE_COMMENT_USER_TYPE
-#   ISSUE_EVENT_NAME
-#   ISSUE_STATE
-#
-# Arguments:
-#   $1 - skip flag (true|false)
-#
-# Outputs:
-#   JSON object to stdout
-#
-# Returns:
-#   None
-#
-# Usage:
-#   output_json "${skip}"
-#
-#######################################
-function output_json {
-    local skip="$1"
-    local result_json verifier_context source actor_type
-
-    result_json="$(build_result_json)"
-    # Facts for the admission gate (it decides; this script does not): the actor, the trigger source, and the
-    # entity state only when it is known. A comment author that is a bot makes the actor a bot.
-    case "${ISSUE_EVENT_NAME}" in
-        schedule) source="schedule" ;;
-        workflow_dispatch) source="dispatch" ;;
-        *) source="webhook" ;;
-    esac
-    actor_type="${ISSUE_ACTOR_TYPE:-}"
-    if [[ ${ISSUE_EVENT_NAME} == "issue_comment" && ${ISSUE_COMMENT_USER_TYPE:-} == "Bot" ]]; then
-        actor_type="Bot"
-    fi
-    result_json="$(jq -c --argjson n "${ISSUE_NUMBER}" --arg state "${ISSUE_STATE:-}" \
-        --arg login "${ISSUE_ACTOR:-}" --arg type "${actor_type}" --arg source "${source}" \
-        --arg association "${ISSUE_ACTOR_ASSOCIATION:-}" --arg owner "${ISSUE_ACTOR_IS_OWNER:-}" \
-        '. + {gate: {entity: ({kind: "issue", number: $n} + (if $state == "" then {} else {state: $state} end)),
-            actor: {login: $login, type: $type, association: $association, repository_owner: ($owner == "true")},
-            trigger: {source: $source}}}' <<< "${result_json}")"
-    verifier_context="$(build_verifier_context)"
-
-    json_object \
-        status "ok" \
-        skip "${skip}" \
-        result "${result_json}" \
-        verifier_context "${verifier_context}"
 }
 
 #######################################

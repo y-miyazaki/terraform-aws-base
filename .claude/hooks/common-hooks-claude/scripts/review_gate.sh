@@ -51,6 +51,153 @@ if [[ ! -t 0 ]]; then
 fi
 
 #######################################
+# blocked_state_file: Resolve the per-session, per-hook file that stores the blocked state
+#
+# Globals:
+#   HOOK_STDIN_DATA - hook event JSON (session_id / conversation_id / sessionId / conversationId)
+#   TMPDIR          - optional base directory (default /tmp)
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   State file path to stdout
+#
+# Returns:
+#   0 always
+#
+#######################################
+function blocked_state_file {
+    local session name
+    session=$(printf '%s' "${HOOK_STDIN_DATA:-}" | jq -r '.session_id // .conversation_id // .sessionId // .conversationId // empty' 2> /dev/null || true)
+    session=$(printf '%s' "${session:-nosession}" | tr -c 'A-Za-z0-9_-' '_')
+    name=$(basename "${BASH_SOURCE[0]}" .sh)
+    printf '%s/hook-state-%s/%s__%s\n' "${TMPDIR:-/tmp}" "$(id -u)" "${session:0:64}" "$name"
+}
+
+#######################################
+# clear_blocked_state: Forget the blocked state (hash and session counts) after a passing run
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 always
+#
+#######################################
+function clear_blocked_state {
+    rm -f "$(blocked_state_file)" 2> /dev/null || true
+}
+#######################################
+# collapse_reason_for_cursor_display: Flatten multiline hook reasons for Cursor stop UI
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - reason text
+#
+# Outputs:
+#   Single-line reason on stdout
+#
+# Returns:
+#   None
+#
+#######################################
+function collapse_reason_for_cursor_display {
+    local text="$1"
+    printf '%s' "$text" | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g;s/^[[:space:]]*//;s/[[:space:]]*$//'
+}
+
+#######################################
+# compute_state_hash: Hash the working-tree change state (tracked diff + untracked content)
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   Hex digest to stdout (empty when no hash command is available)
+#
+# Returns:
+#   0 always
+#
+#######################################
+function compute_state_hash {
+    local -a hasher
+    if command -v sha256sum > /dev/null 2>&1; then
+        hasher=(sha256sum)
+    elif command -v shasum > /dev/null 2>&1; then
+        hasher=(shasum -a 256)
+    else
+        return 0
+    fi
+
+    {
+        git diff HEAD 2> /dev/null || true
+        git ls-files --others --exclude-standard -z 2> /dev/null | xargs -0 -r "${hasher[@]}" 2> /dev/null || true
+    } | "${hasher[@]}" | cut -d' ' -f1
+}
+
+#######################################
+# detect_agent: Name the agent that sent the hook event
+#
+# Globals:
+#   HOOK_STDIN_DATA - hook event JSON
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   claude, copilot, cursor or unknown to stdout
+#
+# Returns:
+#   0 always
+#
+#######################################
+function detect_agent {
+    if printf '%s' "$HOOK_STDIN_DATA" | jq -e 'has("cursor_version") or has("generation_id") or has("workspace_roots")' > /dev/null 2>&1; then
+        echo cursor
+    elif printf '%s' "$HOOK_STDIN_DATA" | jq -e 'has("transcriptPath") or has("stopReason")' > /dev/null 2>&1; then
+        echo copilot
+    elif printf '%s' "$HOOK_STDIN_DATA" | jq -e 'has("transcript_path")' > /dev/null 2>&1; then
+        echo claude
+    else
+        echo unknown
+    fi
+}
+
+#######################################
+# emit_json_with_reason: Build hook JSON via stdin (avoids ARG_MAX)
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - reason text
+#   $2 - jq filter using . for the reason value
+#
+# Outputs:
+#   JSON object to stdout
+#
+# Returns:
+#   None
+#######################################
+function emit_json_with_reason {
+    local text="$1"
+    local jq_filter="$2"
+    truncate_reason_text "$text" | jq -Rs "$jq_filter"
+}
+
+#######################################
 # get_changed_files: Collect changed files from git
 #
 # Globals:
@@ -85,71 +232,121 @@ function get_changed_files {
 }
 
 #######################################
-# truncate_reason_text: Cap reason size for agent responses
+# get_review_files: Changed files that need a review
 #
 # Globals:
-#   REASON_TRUNCATE_CHARS - optional max characters (default 32768)
+#   REVIEW_IGNORE_PATHS - ERE of paths to skip
 #
 # Arguments:
-#   $1 - text to truncate (printed to stdout)
+#   None
 #
 # Outputs:
-#   Truncated text to stdout
+#   Newline-separated unique existing file paths to stdout
 #
 # Returns:
-#   None
-#######################################
-function truncate_reason_text {
-    local text="$1"
-    local max_chars="${REASON_TRUNCATE_CHARS:-32768}"
-    if ((${#text} > max_chars)); then
-        printf '%s\n...[truncated]' "${text:0:max_chars}"
-    else
-        printf '%s' "$text"
-    fi
-}
-#######################################
-# collapse_reason_for_cursor_display: Flatten multiline hook reasons for Cursor stop UI
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - reason text
-#
-# Outputs:
-#   Single-line reason on stdout
-#
-# Returns:
-#   None
+#   0 always
 #
 #######################################
-function collapse_reason_for_cursor_display {
-    local text="$1"
-    printf '%s' "$text" | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g;s/^[[:space:]]*//;s/[[:space:]]*$//'
+function get_review_files {
+    local path
+    {
+        git diff --name-only --diff-filter=ACMR HEAD 2> /dev/null || true
+        git ls-files --others --exclude-standard 2> /dev/null || true
+    } | awk 'NF' | grep -v -E "$REVIEW_IGNORE_PATHS" | sort -u | while IFS= read -r path; do
+        [[ -f $path ]] && printf '%s\n' "$path"
+    done || true
 }
 
 #######################################
-# emit_json_with_reason: Build hook JSON via stdin (avoids ARG_MAX)
+# is_blocked_state: Decide from the saved state whether the hook should let the agent stop
+#
+# Description:
+#   One shared decision, controlled by variables the hook sets in main (all optional):
+#   the same state reported HOOK_BLOCK_LIMIT times, or the session reported HOOK_SESSION_LIMIT
+#   times in total. stop_hook_active is not consulted: a changed state is asked about again.
+#   After the session limit the hook no longer runs its check unless it clears the state earlier
+#   (a hook with a cheap clean-tree test, such as review_gate.sh, does).
+#
+# Globals:
+#   HOOK_BLOCK_LIMIT - max reports per unchanged state (default 2)
+#   HOOK_SESSION_LIMIT - max reports per session across changing states (default 0 = unlimited)
+#   HOOK_STATE_HASH - state hash captured at hook start
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when the hook should pass (limit reached), 1 when it should report
+#
+#######################################
+function is_blocked_state {
+    local current="${HOOK_STATE_HASH:-}"
+    [[ -n $current ]] || return 1
+
+    local limit="${HOOK_BLOCK_LIMIT:-2}" session_limit="${HOOK_SESSION_LIMIT:-0}"
+    [[ $limit =~ ^[0-9]+$ ]] || limit=2
+    [[ $session_limit =~ ^[0-9]+$ ]] || session_limit=0
+
+    local file saved="" count=0 total=0
+    file=$(blocked_state_file)
+    [[ -f $file ]] || return 1
+    read -r saved count total < "$file" || true
+    [[ ${count:-0} =~ ^[0-9]+$ ]] || count=0
+    [[ ${total:-0} =~ ^[0-9]+$ ]] || total=0
+    if ((session_limit > 0 && total >= session_limit)); then
+        return 0
+    fi
+    [[ $saved == "$current" ]] || return 1
+    ((count >= limit))
+}
+
+#######################################
+# record_blocked_state: Count one more report for the post-run state
+#
+# Description:
+#   Re-hashes after the tool ran so auto-fixes made by the tool itself are included.
+#   The per-state count restarts at 1 when the state differs from the stored one;
+#   the session total keeps counting until clear_blocked_state.
 #
 # Globals:
 #   None
 #
 # Arguments:
-#   $1 - reason text
-#   $2 - jq filter using . for the reason value
+#   None
 #
 # Outputs:
-#   JSON object to stdout
+#   None
 #
 # Returns:
-#   None
+#   0 always
+#
 #######################################
-function emit_json_with_reason {
-    local text="$1"
-    local jq_filter="$2"
-    truncate_reason_text "$text" | jq -Rs "$jq_filter"
+function record_blocked_state {
+    local hash file saved="" count=0 total=0
+    hash=$(compute_state_hash)
+    [[ -n $hash ]] || return 0
+    file=$(blocked_state_file)
+    if [[ -f $file ]]; then
+        read -r saved count total < "$file" || true
+    fi
+    [[ ${count:-0} =~ ^[0-9]+$ ]] || count=0
+    [[ ${total:-0} =~ ^[0-9]+$ ]] || total=0
+    if [[ $saved == "$hash" ]]; then
+        count=$((count + 1))
+    else
+        count=1
+    fi
+    total=$((total + 1))
+    {
+        mkdir -p "$(dirname "$file")" \
+            && printf '%s %s %s\n' "$hash" "$count" "$total" > "$file"
+    } 2> /dev/null || true
 }
+
+# Agent-specific strings: replace these to adapt the gate to another agent or review command.
 
 #######################################
 # report_failure: Emit error in the format the current agent expects, then exit.
@@ -306,231 +503,9 @@ function report_failure {
     esac
 }
 
-#######################################
-# blocked_state_file: Resolve the per-session, per-hook file that stores the blocked state
-#
-# Globals:
-#   HOOK_STDIN_DATA - hook event JSON (session_id / conversation_id / sessionId / conversationId)
-#   TMPDIR          - optional base directory (default /tmp)
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   State file path to stdout
-#
-# Returns:
-#   0 always
-#
-#######################################
-function blocked_state_file {
-    local session name
-    session=$(printf '%s' "${HOOK_STDIN_DATA:-}" | jq -r '.session_id // .conversation_id // .sessionId // .conversationId // empty' 2> /dev/null || true)
-    session=$(printf '%s' "${session:-nosession}" | tr -c 'A-Za-z0-9_-' '_')
-    name=$(basename "${BASH_SOURCE[0]}" .sh)
-    printf '%s/hook-state-%s/%s__%s\n' "${TMPDIR:-/tmp}" "$(id -u)" "${session:0:64}" "$name"
-}
-
-#######################################
-# clear_blocked_state: Forget the blocked state (hash and session counts) after a passing run
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 always
-#
-#######################################
-function clear_blocked_state {
-    rm -f "$(blocked_state_file)" 2> /dev/null || true
-}
-
-#######################################
-# compute_state_hash: Hash the working-tree change state (tracked diff + untracked content)
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   Hex digest to stdout (empty when no hash command is available)
-#
-# Returns:
-#   0 always
-#
-#######################################
-function compute_state_hash {
-    local -a hasher
-    if command -v sha256sum > /dev/null 2>&1; then
-        hasher=(sha256sum)
-    elif command -v shasum > /dev/null 2>&1; then
-        hasher=(shasum -a 256)
-    else
-        return 0
-    fi
-
-    {
-        git diff HEAD 2> /dev/null || true
-        git ls-files --others --exclude-standard -z 2> /dev/null | xargs -0 -r "${hasher[@]}" 2> /dev/null || true
-    } | "${hasher[@]}" | cut -d' ' -f1
-}
-
-#######################################
-# is_blocked_state: Decide from the saved state whether the hook should let the agent stop
-#
-# Description:
-#   One shared decision, controlled by variables the hook sets in main (all optional):
-#   the same state reported HOOK_BLOCK_LIMIT times, or the session reported HOOK_SESSION_LIMIT
-#   times in total. stop_hook_active is not consulted: a changed state is asked about again.
-#   After the session limit the hook no longer runs its check unless it clears the state earlier
-#   (a hook with a cheap clean-tree test, such as review_gate.sh, does).
-#
-# Globals:
-#   HOOK_BLOCK_LIMIT - max reports per unchanged state (default 2)
-#   HOOK_SESSION_LIMIT - max reports per session across changing states (default 0 = unlimited)
-#   HOOK_STATE_HASH - state hash captured at hook start
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 when the hook should pass (limit reached), 1 when it should report
-#
-#######################################
-function is_blocked_state {
-    local current="${HOOK_STATE_HASH:-}"
-    [[ -n $current ]] || return 1
-
-    local limit="${HOOK_BLOCK_LIMIT:-2}" session_limit="${HOOK_SESSION_LIMIT:-0}"
-    [[ $limit =~ ^[0-9]+$ ]] || limit=2
-    [[ $session_limit =~ ^[0-9]+$ ]] || session_limit=0
-
-    local file saved="" count=0 total=0
-    file=$(blocked_state_file)
-    [[ -f $file ]] || return 1
-    read -r saved count total < "$file" || true
-    [[ ${count:-0} =~ ^[0-9]+$ ]] || count=0
-    [[ ${total:-0} =~ ^[0-9]+$ ]] || total=0
-    if ((session_limit > 0 && total >= session_limit)); then
-        return 0
-    fi
-    [[ $saved == "$current" ]] || return 1
-    ((count >= limit))
-}
-
-#######################################
-# record_blocked_state: Count one more report for the post-run state
-#
-# Description:
-#   Re-hashes after the tool ran so auto-fixes made by the tool itself are included.
-#   The per-state count restarts at 1 when the state differs from the stored one;
-#   the session total keeps counting until clear_blocked_state.
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 always
-#
-#######################################
-function record_blocked_state {
-    local hash file saved="" count=0 total=0
-    hash=$(compute_state_hash)
-    [[ -n $hash ]] || return 0
-    file=$(blocked_state_file)
-    if [[ -f $file ]]; then
-        read -r saved count total < "$file" || true
-    fi
-    [[ ${count:-0} =~ ^[0-9]+$ ]] || count=0
-    [[ ${total:-0} =~ ^[0-9]+$ ]] || total=0
-    if [[ $saved == "$hash" ]]; then
-        count=$((count + 1))
-    else
-        count=1
-    fi
-    total=$((total + 1))
-    {
-        mkdir -p "$(dirname "$file")" \
-            && printf '%s %s %s\n' "$hash" "$count" "$total" > "$file"
-    } 2> /dev/null || true
-}
-
-# Agent-specific strings: replace these to adapt the gate to another agent or review command.
-
-#######################################
-# detect_agent: Name the agent that sent the hook event
-#
-# Globals:
-#   HOOK_STDIN_DATA - hook event JSON
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   claude, copilot, cursor or unknown to stdout
-#
-# Returns:
-#   0 always
-#
-#######################################
-function detect_agent {
-    if printf '%s' "$HOOK_STDIN_DATA" | jq -e 'has("cursor_version") or has("generation_id") or has("workspace_roots")' > /dev/null 2>&1; then
-        echo cursor
-    elif printf '%s' "$HOOK_STDIN_DATA" | jq -e 'has("transcriptPath") or has("stopReason")' > /dev/null 2>&1; then
-        echo copilot
-    elif printf '%s' "$HOOK_STDIN_DATA" | jq -e 'has("transcript_path")' > /dev/null 2>&1; then
-        echo claude
-    else
-        echo unknown
-    fi
-}
-
 # Agent-managed and generated paths that never need a review (single owner of the ignore list);
 # hand-edited files such as .claude/settings.json still count.
 REVIEW_IGNORE_PATHS='^(\.agents/|\.codex/|\.kiro/|\.vscode/|apm_modules/|apm\.lock\.yaml$|\.github/hooks/|\.claude/(rules|skills|agents|hooks|commands|tmp)/|\.cursor/(rules|skills|agents|hooks)/)'
-
-#######################################
-# get_review_files: Changed files that need a review
-#
-# Globals:
-#   REVIEW_IGNORE_PATHS - ERE of paths to skip
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   Newline-separated unique existing file paths to stdout
-#
-# Returns:
-#   0 always
-#
-#######################################
-function get_review_files {
-    local path
-    {
-        git diff --name-only --diff-filter=ACMR HEAD 2> /dev/null || true
-        git ls-files --others --exclude-standard 2> /dev/null || true
-    } | awk 'NF' | grep -v -E "$REVIEW_IGNORE_PATHS" | sort -u | while IFS= read -r path; do
-        [[ -f $path ]] && printf '%s\n' "$path"
-    done || true
-}
 
 #######################################
 # set_review_options: Choose the review command and model for the detected agent
@@ -564,6 +539,31 @@ function set_review_options {
     # Optional model for the review; empty keeps the session (base) model
     local model_var="REVIEW_GATE_MODEL_${1^^}"
     REVIEW_MODEL="${!model_var-${REVIEW_GATE_MODEL:-}}"
+}
+
+#######################################
+# truncate_reason_text: Cap reason size for agent responses
+#
+# Globals:
+#   REASON_TRUNCATE_CHARS - optional max characters (default 32768)
+#
+# Arguments:
+#   $1 - text to truncate (printed to stdout)
+#
+# Outputs:
+#   Truncated text to stdout
+#
+# Returns:
+#   None
+#######################################
+function truncate_reason_text {
+    local text="$1"
+    local max_chars="${REASON_TRUNCATE_CHARS:-32768}"
+    if ((${#text} > max_chars)); then
+        printf '%s\n...[truncated]' "${text:0:max_chars}"
+    else
+        printf '%s' "$text"
+    fi
 }
 
 #######################################

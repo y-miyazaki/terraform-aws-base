@@ -48,44 +48,6 @@ BODY_FILE="/tmp/pr_body_$$.md"
 TMP_FILES=()
 
 #######################################
-# Cleanup function
-#######################################
-# cleanup: Remove temporary files
-#
-# Description:
-#   Removes all temporary files created during script execution.
-#   Registered as EXIT trap handler for automatic cleanup.
-#
-# Globals:
-#   TMP_FILES - Array of temporary file paths to clean up
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-# Usage:
-#   cleanup
-#
-#######################################
-function cleanup {
-    # Remove temporary files
-    for file in "${TMP_FILES[@]}"; do
-        if [[ -f $file ]]; then
-            rm -f "$file"
-        fi
-    done
-}
-
-if [[ ${BASH_SOURCE[0]} == "${0}" ]]; then
-    trap cleanup EXIT
-fi
-
-#######################################
 # show_usage: Display usage information
 #
 # Description:
@@ -141,56 +103,88 @@ For more information, see: SKILL.md
 EOF
 }
 
+if [[ ${BASH_SOURCE[0]} == "${0}" ]]; then
+    trap cleanup EXIT
+fi
+
 #######################################
-# get_repository_from_git: Auto-detect repository from git remote
+# parse_arguments: Parse command line arguments
 #
 # Description:
-#   Extracts repository name in owner/repo format from git remote URL.
-#   Handles both HTTPS and SSH git URL formats.
+#   Parses command line arguments and sets global variables accordingly
 #
 # Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   repository name (owner/repo) on success, exits with error on failure
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   REPOSITORY=$(get_repository_from_git)
-#
-#######################################
-function get_repository_from_git {
-    if ! git remote get-url origin &> /dev/null; then
-        return 1
-    fi
-
-    local remote_url
-    remote_url=$(git remote get-url origin)
-
-    # Extract owner/repo from git URL
-    # Handles both HTTPS (github.com/owner/repo.git) and SSH (github.com:owner/repo.git) formats
-    if [[ $remote_url =~ github\.com[:/]([^/]+)/(.+?)(.git)?$ ]]; then
-        echo "${BASH_REMATCH[1]}/${BASH_REMATCH[2]%.git}"
-    else
-        return 1
-    fi
-}
-
-#######################################
-# validate_pr_exists: Check if PR exists
-#
-# Description:
-#   Verifies that the specified PR exists in the given repository.
-#   Exits with error if PR is not found.
-#
-# Globals:
-#   PR_NUMBER - GitHub PR number to validate
+#   PR_NUMBER - GitHub PR number
 #   REPOSITORY - Repository in owner/repo format
+#   DRY_RUN - Enable dry-run mode
+#
+# Arguments:
+#   $@ - All command line arguments passed to the script
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None (sets global variables, exits on error)
+#
+# Usage:
+#   parse_arguments "$@"
+#
+#######################################
+function parse_arguments {
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -h | --help)
+                show_usage
+                exit 0
+                ;;
+            --repo)
+                REPOSITORY="$2"
+                shift 2
+                ;;
+            --body-file)
+                COMPLETE_BODY_FILE="$2"
+                shift 2
+                ;;
+            --verbose)
+                export SCRIPT_VERBOSE=1
+                shift
+                ;;
+            --dry-run)
+                export DRY_RUN="true"
+                shift
+                ;;
+            *)
+                if [[ -z $PR_NUMBER ]] && [[ $1 =~ ^[0-9]+$ ]]; then
+                    PR_NUMBER="$1"
+                else
+                    error_exit "Invalid argument: $1"
+                fi
+                shift
+                ;;
+        esac
+    done
+
+    # Validate required arguments
+    if [[ -z $PR_NUMBER ]]; then
+        error_exit "PR_NUMBER is required"
+    fi
+}
+
+#######################################
+# apply_complete_pr_body: Apply full PR body from file
+#
+# Description:
+#   Applies a fully AI-completed PR body file to the target PR. This is used
+#   after deterministic baseline generation when the caller has prepared a
+#   complete body that includes sections like Testing, Type of Change,
+#   Checklist, and Additional Notes.
+#
+# Globals:
+#   COMPLETE_BODY_FILE - Path to complete PR body markdown file
+#   PR_NUMBER - GitHub PR number
+#   REPOSITORY - Repository in owner/repo format
+#   DRY_RUN - Enable dry-run mode flag
 #
 # Arguments:
 #   None
@@ -199,88 +193,75 @@ function get_repository_from_git {
 #   None
 #
 # Returns:
-#   None (exits with error if PR not found)
+#   None (updates PR or exits with error)
 #
 # Usage:
-#   validate_pr_exists
+#   apply_complete_pr_body
 #
 #######################################
-function validate_pr_exists {
-    if ! gh pr view "$PR_NUMBER" --repo "$REPOSITORY" &> /dev/null; then
-        error_exit "PR #$PR_NUMBER not found in $REPOSITORY"
+function apply_complete_pr_body {
+    local complete_body
+
+    if [[ ! -f $COMPLETE_BODY_FILE ]]; then
+        error_exit "Body file not found: $COMPLETE_BODY_FILE"
     fi
+
+    complete_body=$(cat "$COMPLETE_BODY_FILE")
+
+    if [[ -z ${complete_body//[[:space:]]/} ]]; then
+        error_exit "Body file is empty: $COMPLETE_BODY_FILE"
+    fi
+
+    if [[ $DRY_RUN == "true" ]]; then
+        log "INFO" "DRY-RUN MODE"
+        log "INFO" "Would update PR #$PR_NUMBER body from: $COMPLETE_BODY_FILE"
+        log "INFO" ""
+        log "INFO" "New body:"
+        log "INFO" "---"
+        printf '%s\n' "$complete_body" >&2
+        log "INFO" "---"
+        return 0
+    fi
+
+    log "INFO" "Updating PR #$PR_NUMBER body from complete body file"
+
+    gh pr edit "$PR_NUMBER" \
+        --repo "$REPOSITORY" \
+        --body-file "$COMPLETE_BODY_FILE" || error_exit "Failed to update PR body from file"
+
+    log "INFO" "✅ PR body updated successfully from complete body file"
 }
 
 #######################################
-# parse_template_sections: Extract template sections from PR body
+# build_fallback_section: Build deterministic fallback section content
 #
 # Description:
-#   Parses PR body to extract key template sections:
-#   - Overview/Summary/Description
-#   - Related Issues
-#   - Changes
-#   - Type of Change
-#   - Testing
+#   Returns the template section unchanged for empty sections.
+#   Semantic completion is handled by a separate AI refinement step.
 #
 # Globals:
 #   None
 #
 # Arguments:
-#   $1 - PR body text
+#   $1 - H2 heading text (for example: "## Testing")
+#   $2 - Template section markdown text
 #
 # Outputs:
-#   JSON with extracted sections
+#   section markdown
 #
 # Returns:
 #   0 on success
 #
 # Usage:
-#   sections=$(parse_template_sections "$pr_body")
-#   overview=$(echo "$sections" | jq -r '.overview')
+#   fallback=$(build_fallback_section "## Testing" "$template_section")
 #
 #######################################
-function parse_template_sections {
-    local pr_body="$1"
-    local overview=""
-    local changes=""
-    local type_of_change=""
-    local testing=""
-    local related_issues=""
+function build_fallback_section {
+    local heading="$1"
+    local template_section="$2"
 
-    # Extract Overview/Summary/Description (first major content section)
-    # Match only single # header, extract until next ## header
-    overview=$(echo "$pr_body" \
-        | sed -n '/^# Overview\|^# Summary\|^# Description/,/^## /p' \
-        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | grep -v '^[[:space:]]*$' | head -20 || echo "")
-
-    # Extract Changes section (## level, extract until next ## header)
-    changes=$(echo "$pr_body" \
-        | sed -n '/^## Changes/,/^## /p' \
-        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | grep -v '^[[:space:]]*$' || echo "")
-
-    # Extract Type of Change section
-    type_of_change=$(echo "$pr_body" \
-        | sed -n '/^## Type of Change/,/^## /p' \
-        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | grep -v '^[[:space:]]*$' || echo "")
-
-    # Extract Testing section
-    testing=$(echo "$pr_body" \
-        | sed -n '/^## Test/,/^## /p' \
-        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | grep -v '^[[:space:]]*$' || echo "")
-
-    # Extract Related Issues
-    related_issues=$(echo "$pr_body" \
-        | sed -n '/^## Related\|^## Issue/,/^## /p' \
-        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | grep -v '^[[:space:]]*$' || echo "")
-
-    # Output as JSON
-    jq -n \
-        --arg overview "$overview" \
-        --arg changes "$changes" \
-        --arg type_of_change "$type_of_change" \
-        --arg testing "$testing" \
-        --arg related_issues "$related_issues" \
-        '{overview: $overview, changes: $changes, type_of_change: $type_of_change, testing: $testing, related_issues: $related_issues}'
+    # Keep the interface stable while preserving template structure.
+    printf '%s\n' "$template_section"
 }
 
 #######################################
@@ -336,56 +317,84 @@ function classify_file_changes {
 }
 
 #######################################
-# generate_changes_section: Generate detailed Changes section
+# Cleanup function
+#######################################
+# cleanup: Remove temporary files
 #
 # Description:
-#   Creates a detailed Changes section grouped by file type and directory.
-#   Lists specific modifications with line counts.
+#   Removes all temporary files created during script execution.
+#   Registered as EXIT trap handler for automatic cleanup.
+#
+# Globals:
+#   TMP_FILES - Array of temporary file paths to clean up
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+# Usage:
+#   cleanup
+#
+#######################################
+function cleanup {
+    # Remove temporary files
+    for file in "${TMP_FILES[@]}"; do
+        if [[ -f $file ]]; then
+            rm -f "$file"
+        fi
+    done
+}
+
+#######################################
+# extract_h2_section: Extract an H2 section from markdown text
+#
+# Description:
+#   Extracts a section starting at a specific H2 heading and ending
+#   before the next H2 heading. Handles CRLF line endings.
 #
 # Globals:
 #   None
 #
 # Arguments:
-#   $1 - JSON with classified files
+#   $1 - Markdown text
+#   $2 - H2 heading text (for example: "## Changes")
 #
 # Outputs:
-#   markdown for Changes section
+#   the matched section or empty output if not found
 #
 # Returns:
 #   0 on success
 #
 # Usage:
-#   generate_changes_section "$classified_files"
+#   section=$(extract_h2_section "$markdown" "## Changes")
 #
 #######################################
-function generate_changes_section {
-    local classified_json="$1"
-    local threshold="${2:-$CHANGES_LIST_THRESHOLD}"
+function extract_h2_section {
+    local markdown_text="$1"
+    local heading="$2"
 
-    local total_files
-    total_files=$(echo "$classified_json" | jq '[.[].files | length] | add // 0')
-
-    if ((total_files > threshold)); then
-        echo "_Changes list is summarized because total changed files exceed ${threshold}._"
-        echo ""
-
-        echo "$classified_json" | jq -r '
-        .[] |
-        "### " + .type + " (" + ((.files | length) | tostring) + " files, +" + (([.files[].additions] | add // 0) | tostring) + " / -" + (([.files[].deletions] | add // 0) | tostring) + " lines)\n" +
-        ((.files | .[0:5] | map("- **\(.path)**: +\(.additions) / -\(.deletions) lines") | join("\n"))) +
-        (if (.files | length) > 5 then "\n- ... and " + (((.files | length) - 5) | tostring) + " more files" else "" end) +
-        "\n"
-        '
-    else
-        echo "$classified_json" | jq -r '
-        .[] |
-        "### " + .type + "\n" +
-        (.files |
-        map("- **\(.path)**: +\(.additions) / -\(.deletions) lines") |
-        join("\n")) +
-        "\n"
-        '
-    fi
+    printf '%s\n' "$markdown_text" | awk -v target_heading="$heading" '
+        {
+            line = $0
+            sub(/\r$/, "", line)
+        }
+        line == target_heading {
+            in_section = 1
+            print line
+            next
+        }
+        in_section == 1 && line ~ /^##[[:space:]]+/ {
+            exit
+        }
+        in_section == 1 {
+            print line
+        }
+    '
 }
 
 #######################################
@@ -472,50 +481,168 @@ function generate_body_sections {
 }
 
 #######################################
-# extract_h2_section: Extract an H2 section from markdown text
+# generate_changes_section: Generate detailed Changes section
 #
 # Description:
-#   Extracts a section starting at a specific H2 heading and ending
-#   before the next H2 heading. Handles CRLF line endings.
+#   Creates a detailed Changes section grouped by file type and directory.
+#   Lists specific modifications with line counts.
 #
 # Globals:
 #   None
 #
 # Arguments:
-#   $1 - Markdown text
-#   $2 - H2 heading text (for example: "## Changes")
+#   $1 - JSON with classified files
 #
 # Outputs:
-#   the matched section or empty output if not found
+#   markdown for Changes section
 #
 # Returns:
 #   0 on success
 #
 # Usage:
-#   section=$(extract_h2_section "$markdown" "## Changes")
+#   generate_changes_section "$classified_files"
 #
 #######################################
-function extract_h2_section {
-    local markdown_text="$1"
-    local heading="$2"
+function generate_changes_section {
+    local classified_json="$1"
+    local threshold="${2:-$CHANGES_LIST_THRESHOLD}"
 
-    printf '%s\n' "$markdown_text" | awk -v target_heading="$heading" '
-        {
-            line = $0
-            sub(/\r$/, "", line)
-        }
-        line == target_heading {
-            in_section = 1
-            print line
-            next
-        }
-        in_section == 1 && line ~ /^##[[:space:]]+/ {
-            exit
-        }
-        in_section == 1 {
-            print line
-        }
-    '
+    local total_files
+    total_files=$(echo "$classified_json" | jq '[.[].files | length] | add // 0')
+
+    if ((total_files > threshold)); then
+        echo "_Changes list is summarized because total changed files exceed ${threshold}._"
+        echo ""
+
+        echo "$classified_json" | jq -r '
+        .[] |
+        "### " + .type + " (" + ((.files | length) | tostring) + " files, +" + (([.files[].additions] | add // 0) | tostring) + " / -" + (([.files[].deletions] | add // 0) | tostring) + " lines)\n" +
+        ((.files | .[0:5] | map("- **\(.path)**: +\(.additions) / -\(.deletions) lines") | join("\n"))) +
+        (if (.files | length) > 5 then "\n- ... and " + (((.files | length) - 5) | tostring) + " more files" else "" end) +
+        "\n"
+        '
+    else
+        echo "$classified_json" | jq -r '
+        .[] |
+        "### " + .type + "\n" +
+        (.files |
+        map("- **\(.path)**: +\(.additions) / -\(.deletions) lines") |
+        join("\n")) +
+        "\n"
+        '
+    fi
+}
+
+#######################################
+# get_repository_from_git: Auto-detect repository from git remote
+#
+# Description:
+#   Extracts repository name in owner/repo format from git remote URL.
+#   Handles both HTTPS and SSH git URL formats.
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   repository name (owner/repo) on success, exits with error on failure
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   REPOSITORY=$(get_repository_from_git)
+#
+#######################################
+function get_repository_from_git {
+    if ! git remote get-url origin &> /dev/null; then
+        return 1
+    fi
+
+    local remote_url
+    remote_url=$(git remote get-url origin)
+
+    # Extract owner/repo from git URL
+    # Handles both HTTPS (github.com/owner/repo.git) and SSH (github.com:owner/repo.git) formats
+    if [[ $remote_url =~ github\.com[:/]([^/]+)/(.+?)(.git)?$ ]]; then
+        echo "${BASH_REMATCH[1]}/${BASH_REMATCH[2]%.git}"
+    else
+        return 1
+    fi
+}
+
+#######################################
+# parse_template_sections: Extract template sections from PR body
+#
+# Description:
+#   Parses PR body to extract key template sections:
+#   - Overview/Summary/Description
+#   - Related Issues
+#   - Changes
+#   - Type of Change
+#   - Testing
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - PR body text
+#
+# Outputs:
+#   JSON with extracted sections
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   sections=$(parse_template_sections "$pr_body")
+#   overview=$(echo "$sections" | jq -r '.overview')
+#
+#######################################
+function parse_template_sections {
+    local pr_body="$1"
+    local overview=""
+    local changes=""
+    local type_of_change=""
+    local testing=""
+    local related_issues=""
+
+    # Extract Overview/Summary/Description (first major content section)
+    # Match only single # header, extract until next ## header
+    overview=$(echo "$pr_body" \
+        | sed -n '/^# Overview\|^# Summary\|^# Description/,/^## /p' \
+        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | grep -v '^[[:space:]]*$' | head -20 || echo "")
+
+    # Extract Changes section (## level, extract until next ## header)
+    changes=$(echo "$pr_body" \
+        | sed -n '/^## Changes/,/^## /p' \
+        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | grep -v '^[[:space:]]*$' || echo "")
+
+    # Extract Type of Change section
+    type_of_change=$(echo "$pr_body" \
+        | sed -n '/^## Type of Change/,/^## /p' \
+        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | grep -v '^[[:space:]]*$' || echo "")
+
+    # Extract Testing section
+    testing=$(echo "$pr_body" \
+        | sed -n '/^## Test/,/^## /p' \
+        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | grep -v '^[[:space:]]*$' || echo "")
+
+    # Extract Related Issues
+    related_issues=$(echo "$pr_body" \
+        | sed -n '/^## Related\|^## Issue/,/^## /p' \
+        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | grep -v '^[[:space:]]*$' || echo "")
+
+    # Output as JSON
+    jq -n \
+        --arg overview "$overview" \
+        --arg changes "$changes" \
+        --arg type_of_change "$type_of_change" \
+        --arg testing "$testing" \
+        --arg related_issues "$related_issues" \
+        '{overview: $overview, changes: $changes, type_of_change: $type_of_change, testing: $testing, related_issues: $related_issues}'
 }
 
 #######################################
@@ -630,99 +757,6 @@ function section_has_visible_content {
             exit 1
         }
     '
-}
-
-#######################################
-# build_fallback_section: Build deterministic fallback section content
-#
-# Description:
-#   Returns the template section unchanged for empty sections.
-#   Semantic completion is handled by a separate AI refinement step.
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - H2 heading text (for example: "## Testing")
-#   $2 - Template section markdown text
-#
-# Outputs:
-#   section markdown
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   fallback=$(build_fallback_section "## Testing" "$template_section")
-#
-#######################################
-function build_fallback_section {
-    local heading="$1"
-    local template_section="$2"
-
-    # Keep the interface stable while preserving template structure.
-    printf '%s\n' "$template_section"
-}
-
-#######################################
-# apply_complete_pr_body: Apply full PR body from file
-#
-# Description:
-#   Applies a fully AI-completed PR body file to the target PR. This is used
-#   after deterministic baseline generation when the caller has prepared a
-#   complete body that includes sections like Testing, Type of Change,
-#   Checklist, and Additional Notes.
-#
-# Globals:
-#   COMPLETE_BODY_FILE - Path to complete PR body markdown file
-#   PR_NUMBER - GitHub PR number
-#   REPOSITORY - Repository in owner/repo format
-#   DRY_RUN - Enable dry-run mode flag
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None (updates PR or exits with error)
-#
-# Usage:
-#   apply_complete_pr_body
-#
-#######################################
-function apply_complete_pr_body {
-    local complete_body
-
-    if [[ ! -f $COMPLETE_BODY_FILE ]]; then
-        error_exit "Body file not found: $COMPLETE_BODY_FILE"
-    fi
-
-    complete_body=$(cat "$COMPLETE_BODY_FILE")
-
-    if [[ -z ${complete_body//[[:space:]]/} ]]; then
-        error_exit "Body file is empty: $COMPLETE_BODY_FILE"
-    fi
-
-    if [[ $DRY_RUN == "true" ]]; then
-        log "INFO" "DRY-RUN MODE"
-        log "INFO" "Would update PR #$PR_NUMBER body from: $COMPLETE_BODY_FILE"
-        log "INFO" ""
-        log "INFO" "New body:"
-        log "INFO" "---"
-        printf '%s\n' "$complete_body" >&2
-        log "INFO" "---"
-        return 0
-    fi
-
-    log "INFO" "Updating PR #$PR_NUMBER body from complete body file"
-
-    gh pr edit "$PR_NUMBER" \
-        --repo "$REPOSITORY" \
-        --body-file "$COMPLETE_BODY_FILE" || error_exit "Failed to update PR body from file"
-
-    log "INFO" "✅ PR body updated successfully from complete body file"
 }
 
 #######################################
@@ -900,66 +934,32 @@ function update_pr_body {
 }
 
 #######################################
-# parse_arguments: Parse command line arguments
+# validate_pr_exists: Check if PR exists
 #
 # Description:
-#   Parses command line arguments and sets global variables accordingly
+#   Verifies that the specified PR exists in the given repository.
+#   Exits with error if PR is not found.
 #
 # Globals:
-#   PR_NUMBER - GitHub PR number
+#   PR_NUMBER - GitHub PR number to validate
 #   REPOSITORY - Repository in owner/repo format
-#   DRY_RUN - Enable dry-run mode
 #
 # Arguments:
-#   $@ - All command line arguments passed to the script
+#   None
 #
 # Outputs:
 #   None
 #
 # Returns:
-#   None (sets global variables, exits on error)
+#   None (exits with error if PR not found)
 #
 # Usage:
-#   parse_arguments "$@"
+#   validate_pr_exists
 #
 #######################################
-function parse_arguments {
-    while [[ $# -gt 0 ]]; do
-        case "$1" in
-            -h | --help)
-                show_usage
-                exit 0
-                ;;
-            --repo)
-                REPOSITORY="$2"
-                shift 2
-                ;;
-            --body-file)
-                COMPLETE_BODY_FILE="$2"
-                shift 2
-                ;;
-            --verbose)
-                export SCRIPT_VERBOSE=1
-                shift
-                ;;
-            --dry-run)
-                export DRY_RUN="true"
-                shift
-                ;;
-            *)
-                if [[ -z $PR_NUMBER ]] && [[ $1 =~ ^[0-9]+$ ]]; then
-                    PR_NUMBER="$1"
-                else
-                    error_exit "Invalid argument: $1"
-                fi
-                shift
-                ;;
-        esac
-    done
-
-    # Validate required arguments
-    if [[ -z $PR_NUMBER ]]; then
-        error_exit "PR_NUMBER is required"
+function validate_pr_exists {
+    if ! gh pr view "$PR_NUMBER" --repo "$REPOSITORY" &> /dev/null; then
+        error_exit "PR #$PR_NUMBER not found in $REPOSITORY"
     fi
 }
 

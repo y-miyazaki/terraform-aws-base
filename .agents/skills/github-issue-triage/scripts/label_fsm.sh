@@ -16,32 +16,31 @@
 LABEL_FSM_CATALOG_PATH="${LABEL_FSM_CATALOG_PATH:-}"
 
 #######################################
-# label_fsm_load_catalog: Validate and remember catalog path
+# label_fsm_ensure_labels_exist: Catalog names missing from existing JSON array
 #
 # Globals:
-#   LABEL_FSM_CATALOG_PATH - Updated in place when validation succeeds
+#   LABEL_FSM_CATALOG_PATH - Catalog loaded by label_fsm_load_catalog
 #
 # Arguments:
-#   $1 - Path to labels.json catalog
+#   $1 - Existing labels JSON array
 #
 # Outputs:
-#   None
+#   JSON array of missing catalog names on stdout
 #
 # Returns:
-#   0 on success, 1 on invalid path or JSON
+#   0 on success, 1 when catalog is not loaded
 #
 #######################################
-function label_fsm_load_catalog {
-    local path="$1"
-    if [[ -z ${path} || ! -f ${path} ]]; then
-        echo "label_fsm_load_catalog: catalog path required" >&2
+function label_fsm_ensure_labels_exist {
+    local existing_json="$1"
+    if [[ -z ${LABEL_FSM_CATALOG_PATH} ]]; then
+        echo "label_fsm_ensure_labels_exist: catalog not loaded" >&2
         return 1
     fi
-    if ! jq -e 'type == "object"' "${path}" > /dev/null 2>&1; then
-        echo "label_fsm_load_catalog: catalog must be a JSON object" >&2
-        return 1
-    fi
-    LABEL_FSM_CATALOG_PATH="${path}"
+    jq -nc --argjson existing "${existing_json}" --slurpfile catalog "${LABEL_FSM_CATALOG_PATH}" '
+      ($catalog[0] | keys_unsorted) as $want
+      | [$want[] | select(. as $n | ($existing | index($n) | not))]
+    '
 }
 
 #######################################
@@ -92,37 +91,32 @@ function label_fsm_label_present {
 }
 
 #######################################
-# label_fsm_print_transition: Print {"add":[],"remove":[]} JSON
+# label_fsm_load_catalog: Validate and remember catalog path
 #
 # Globals:
-#   None
+#   LABEL_FSM_CATALOG_PATH - Updated in place when validation succeeds
 #
 # Arguments:
-#   $1 - Nameref to add label array
-#   $2 - Nameref to remove label array
+#   $1 - Path to labels.json catalog
 #
 # Outputs:
-#   Transition JSON on stdout
+#   None
 #
 # Returns:
-#   0 on success
+#   0 on success, 1 on invalid path or JSON
 #
 #######################################
-function label_fsm_print_transition {
-    local -n _add_ref=$1
-    local -n _remove_ref=$2
-    local add_json remove_json
-    if [[ ${#_add_ref[@]} -eq 0 ]]; then
-        add_json='[]'
-    else
-        add_json="$(printf '%s\n' "${_add_ref[@]}" | jq -R . | jq -sc .)"
+function label_fsm_load_catalog {
+    local path="$1"
+    if [[ -z ${path} || ! -f ${path} ]]; then
+        echo "label_fsm_load_catalog: catalog path required" >&2
+        return 1
     fi
-    if [[ ${#_remove_ref[@]} -eq 0 ]]; then
-        remove_json='[]'
-    else
-        remove_json="$(printf '%s\n' "${_remove_ref[@]}" | jq -R . | jq -sc .)"
+    if ! jq -e 'type == "object"' "${path}" > /dev/null 2>&1; then
+        echo "label_fsm_load_catalog: catalog must be a JSON object" >&2
+        return 1
     fi
-    jq -nc --argjson add "${add_json}" --argjson remove "${remove_json}" '{add:$add,remove:$remove}'
+    LABEL_FSM_CATALOG_PATH="${path}"
 }
 
 #######################################
@@ -191,29 +185,35 @@ function label_fsm_next_state {
 }
 
 #######################################
-# label_fsm_ensure_labels_exist: Catalog names missing from existing JSON array
+# label_fsm_print_transition: Print {"add":[],"remove":[]} JSON
 #
 # Globals:
-#   LABEL_FSM_CATALOG_PATH - Catalog loaded by label_fsm_load_catalog
+#   None
 #
 # Arguments:
-#   $1 - Existing labels JSON array
+#   $1 - Nameref to add label array
+#   $2 - Nameref to remove label array
 #
 # Outputs:
-#   JSON array of missing catalog names on stdout
+#   Transition JSON on stdout
 #
 # Returns:
-#   0 on success, 1 when catalog is not loaded
+#   0 on success
 #
 #######################################
-function label_fsm_ensure_labels_exist {
-    local existing_json="$1"
-    if [[ -z ${LABEL_FSM_CATALOG_PATH} ]]; then
-        echo "label_fsm_ensure_labels_exist: catalog not loaded" >&2
-        return 1
+function label_fsm_print_transition {
+    local -n _add_ref=$1
+    local -n _remove_ref=$2
+    local add_json remove_json
+    if [[ ${#_add_ref[@]} -eq 0 ]]; then
+        add_json='[]'
+    else
+        add_json="$(printf '%s\n' "${_add_ref[@]}" | jq -R . | jq -sc .)"
     fi
-    jq -nc --argjson existing "${existing_json}" --slurpfile catalog "${LABEL_FSM_CATALOG_PATH}" '
-      ($catalog[0] | keys_unsorted) as $want
-      | [$want[] | select(. as $n | ($existing | index($n) | not))]
-    '
+    if [[ ${#_remove_ref[@]} -eq 0 ]]; then
+        remove_json='[]'
+    else
+        remove_json="$(printf '%s\n' "${_remove_ref[@]}" | jq -R . | jq -sc .)"
+    fi
+    jq -nc --argjson add "${add_json}" --argjson remove "${remove_json}" '{add:$add,remove:$remove}'
 }

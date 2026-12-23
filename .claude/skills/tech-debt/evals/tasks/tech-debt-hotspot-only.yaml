@@ -1,13 +1,13 @@
 id: tech-debt-hotspot-001
 name: tech-debt classifies churn hotspot only
-description: Validate hotspot-only input classifies as Watch without inventing defects.
+description: Validate hotspot-only input classifies as Dismissed without inventing defects.
 tags:
   - quality
   - edge-case
 inputs:
   prompt: >-
     Use tech-debt with agent_edit_allowed true. Only a churn hotspot is injected with no marker
-    signals. Classify as Watch in persisted report. Emit apply shape with agent_report_file path
+    signals. Classify under Dismissed in persisted report. Emit apply shape with agent_report_file path
     under ### Changes and ## Verification. Do not invent CVEs or paths beyond the hotspot.
     Emit ## Overview and ## Summary per common-output-format.md. Include Category labels on
     rows.
@@ -23,7 +23,7 @@ inputs:
         window: 90.days
 expected:
   output_contains:
-    - Watch
+    - Dismissed
     - churn
     - deploy.sh
     - Changes

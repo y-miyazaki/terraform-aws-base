@@ -6,7 +6,7 @@ Behavioral rules for `scripts/**` and the root installers (`install.sh`). Generi
 
 ## Source of truth and sync (MUST)
 
-Edit `scripts/lib/*.sh`, `scripts/{shell-script,go,terraform}/validate.sh` and their paired helpers here; the skill copies are synced by the Stop hook and never hand-edited (table: [CLAUDE.md § Edit routing](../CLAUDE.md#edit-routing-must)). `scripts/self/**` is repository-only tooling and is not distributed.
+Edit `scripts/lib/*.sh`, `scripts/{shell-script,go,python,terraform}/validate.sh` and their paired helpers here; the skill copies are synced by the Stop hook and never hand-edited (table: [CLAUDE.md § Edit routing](../CLAUDE.md#edit-routing-must)). `scripts/self/**` is repository-only tooling and is not distributed.
 
 ## Library contracts are public (MUST)
 
@@ -40,7 +40,7 @@ A path argument resolves against the caller's current working directory, and abs
 
 A script passes an argument to an external tool only when that tool's own help or documentation defines it (check `--help`); an argument the tool silently ignores makes the script look scoped when it is not. Defaults in a script distributed with a skill follow the portability rules in [.apm/CLAUDE.md](../.apm/CLAUDE.md#skill-design-must) (no path or glob of this repository).
 
-Audited: `scripts/go/validate.sh` and `scripts/terraform/validate.sh` resolve a path argument against the current directory and follow this rule.
+Audited: `scripts/go/validate.sh`, `scripts/python/validate.sh`, and `scripts/terraform/validate.sh` resolve a path argument against the current directory and follow this rule.
 
 Known deviation: `scripts/shell-script/validate.sh` resolves a path against a root derived from its install location (`WORKSPACE_ROOT`) first, and only when the path is absent there against the repository root of the current directory, so a path that exists under both bases resolves to the install root and the current directory itself is never the base; align it the next time it changes.
 

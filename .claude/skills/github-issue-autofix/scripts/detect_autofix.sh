@@ -72,37 +72,52 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/all.sh"
 
 #######################################
-# output_error: Print structured JSON error and exit
+# build_gate_json: Build the result.gate facts of the Issue
 #
 # Globals:
-#   None
+#   ISSUE_NUMBER
+#   ISSUE_STATE
 #
 # Arguments:
-#   $1 - Error message
+#   None
 #
 # Outputs:
-#   JSON error object to stdout
+#   {"entity":{"kind":"issue","number":N,"state":S}} on stdout (no trigger: the admission gate
+#   skips the actor and mention checks without a webhook source)
 #
 # Returns:
-#   Exits with code 1
-#
-# Usage:
-#   output_error "ISSUE_NUMBER is required"
+#   0 on success
 #
 #######################################
-function output_error {
-    local message="$1"
+function build_gate_json {
+    jq -nc --argjson n "${ISSUE_NUMBER}" --arg state "${ISSUE_STATE:-}" \
+        '{entity: {kind: "issue", number: $n, state: $state}}'
+}
 
-    if ! command -v jq &> /dev/null; then
-        json_emit_minimal_error "${message}"
-        exit 1
-    fi
-
-    json_object \
-        status "error" \
-        skip "true" \
-        message "${message}"
-    exit 1
+#######################################
+# build_result_json: Build the result object JSON
+#
+# Globals:
+#   ISSUE_NUMBER
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   JSON object to stdout
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   result_json="$(build_result_json)"
+#
+#######################################
+function build_result_json {
+    local gate
+    gate="$(build_gate_json)"
+    jq -nc --arg issue_number "${ISSUE_NUMBER}" --argjson gate "${gate}" \
+        '{issue_number: $issue_number, gate: $gate}'
 }
 
 #######################################
@@ -136,6 +151,41 @@ function ensure_dependencies {
 
     if [[ ${#missing_tools[@]} -gt 0 ]]; then
         output_error "Missing required tools: ${missing_tools[*]}. Please install them and ensure they are in PATH."
+    fi
+}
+
+#######################################
+# ensure_pr_scan_prerequisites: Fail closed when duplicate-PR scan cannot run
+#
+# Globals:
+#   GITHUB_REPOSITORY
+#   GH_TOKEN
+#   GITHUB_TOKEN
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None (calls output_error when prerequisites are missing)
+#
+# Usage:
+#   ensure_pr_scan_prerequisites
+#
+#######################################
+function ensure_pr_scan_prerequisites {
+    if [[ -z ${GITHUB_REPOSITORY:-} ]]; then
+        output_error "github-issue-autofix: GITHUB_REPOSITORY required to scan open PRs"
+    fi
+
+    if [[ -z ${GH_TOKEN:-${GITHUB_TOKEN:-}} ]]; then
+        output_error "github-issue-autofix: GH_TOKEN or GITHUB_TOKEN required to scan open PRs"
+    fi
+
+    if ! command -v gh &> /dev/null; then
+        output_error "github-issue-autofix: gh required to scan open PRs"
     fi
 }
 
@@ -176,134 +226,6 @@ function hydrate_issue_number_from_event {
 
     if [[ ${ISSUE_NUMBER} == "null" || ${ISSUE_NUMBER} == "" ]]; then
         ISSUE_NUMBER=""
-    fi
-}
-
-#######################################
-# validate_issue_number: Fail when ISSUE_NUMBER is not a positive integer
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - Issue number string
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None (calls output_error on invalid input)
-#
-# Usage:
-#   validate_issue_number "${ISSUE_NUMBER}"
-#
-#######################################
-function validate_issue_number {
-    local issue_number="$1"
-
-    if [[ ! ${issue_number} =~ ^[1-9][0-9]*$ ]]; then
-        output_error "ISSUE_NUMBER must be a positive integer"
-    fi
-}
-
-#######################################
-# ensure_pr_scan_prerequisites: Fail closed when duplicate-PR scan cannot run
-#
-# Globals:
-#   GITHUB_REPOSITORY
-#   GH_TOKEN
-#   GITHUB_TOKEN
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None (calls output_error when prerequisites are missing)
-#
-# Usage:
-#   ensure_pr_scan_prerequisites
-#
-#######################################
-function ensure_pr_scan_prerequisites {
-    if [[ -z ${GITHUB_REPOSITORY:-} ]]; then
-        output_error "github-issue-autofix: GITHUB_REPOSITORY required to scan open PRs"
-    fi
-
-    if [[ -z ${GH_TOKEN:-${GITHUB_TOKEN:-}} ]]; then
-        output_error "github-issue-autofix: GH_TOKEN or GITHUB_TOKEN required to scan open PRs"
-    fi
-
-    if ! command -v gh &> /dev/null; then
-        output_error "github-issue-autofix: gh required to scan open PRs"
-    fi
-}
-
-#######################################
-# validate_pr_scan_limit: Validate AUTOFIX_PR_SCAN_LIMIT and set PR_SCAN_LIMIT
-#
-# Globals:
-#   AUTOFIX_PR_SCAN_LIMIT
-#   PR_SCAN_LIMIT (set; decimal integer, default 1000)
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None (calls output_error when the value is not a positive integer)
-#
-# Usage:
-#   validate_pr_scan_limit
-#
-#######################################
-function validate_pr_scan_limit {
-    PR_SCAN_LIMIT=1000
-    if [[ -n ${AUTOFIX_PR_SCAN_LIMIT:-} ]]; then
-        if [[ ! ${AUTOFIX_PR_SCAN_LIMIT} =~ ^[0-9]+$ || $((10#${AUTOFIX_PR_SCAN_LIMIT})) -lt 1 ]]; then
-            output_error "github-issue-autofix: AUTOFIX_PR_SCAN_LIMIT must be a positive integer"
-        fi
-        PR_SCAN_LIMIT=$((10#${AUTOFIX_PR_SCAN_LIMIT}))
-    fi
-}
-
-#######################################
-# resolve_issue_state: Read the Issue state fact into ISSUE_STATE
-#
-# Globals:
-#   GITHUB_REPOSITORY
-#   GH_TOKEN
-#   GITHUB_TOKEN
-#   ISSUE_STATE (set; open | closed)
-#
-# Arguments:
-#   $1 - Issue number
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 on success; calls output_error (exit 1) when gh or jq fails. Not run in a subshell so
-#   output_error can emit the error JSON
-#
-# Usage:
-#   resolve_issue_state "${ISSUE_NUMBER}"
-#
-#######################################
-function resolve_issue_state {
-    local issue_number="$1"
-    local issue
-
-    export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
-    if ! issue="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}" 2> /dev/null)"; then
-        output_error "github-issue-autofix: failed to read Issue #${issue_number}"
-    fi
-    if ! ISSUE_STATE="$(jq -er '.state' <<< "${issue}" 2> /dev/null)"; then
-        output_error "github-issue-autofix: unreadable state for Issue #${issue_number}"
     fi
 }
 
@@ -355,52 +277,37 @@ function open_pr_fixes_issue {
 }
 
 #######################################
-# build_gate_json: Build the result.gate facts of the Issue
+# output_error: Print structured JSON error and exit
 #
 # Globals:
-#   ISSUE_NUMBER
-#   ISSUE_STATE
-#
-# Arguments:
 #   None
 #
-# Outputs:
-#   {"entity":{"kind":"issue","number":N,"state":S}} on stdout (no trigger: the admission gate
-#   skips the actor and mention checks without a webhook source)
-#
-# Returns:
-#   0 on success
-#
-#######################################
-function build_gate_json {
-    jq -nc --argjson n "${ISSUE_NUMBER}" --arg state "${ISSUE_STATE:-}" \
-        '{entity: {kind: "issue", number: $n, state: $state}}'
-}
-
-#######################################
-# build_result_json: Build the result object JSON
-#
-# Globals:
-#   ISSUE_NUMBER
-#
 # Arguments:
-#   None
+#   $1 - Error message
 #
 # Outputs:
-#   JSON object to stdout
+#   JSON error object to stdout
 #
 # Returns:
-#   0 on success
+#   Exits with code 1
 #
 # Usage:
-#   result_json="$(build_result_json)"
+#   output_error "ISSUE_NUMBER is required"
 #
 #######################################
-function build_result_json {
-    local gate
-    gate="$(build_gate_json)"
-    jq -nc --arg issue_number "${ISSUE_NUMBER}" --argjson gate "${gate}" \
-        '{issue_number: $issue_number, gate: $gate}'
+function output_error {
+    local message="$1"
+
+    if ! command -v jq &> /dev/null; then
+        json_emit_minimal_error "${message}"
+        exit 1
+    fi
+
+    json_object \
+        status "error" \
+        skip "true" \
+        message "${message}"
+    exit 1
 }
 
 #######################################
@@ -461,206 +368,39 @@ function output_json {
 }
 
 #######################################
-# scan_validate_env: Fail when scan mode required environment is missing
-#
-# Globals:
-#   AUTOFIX_SOURCE_LABEL
-#   AUTOFIX_SOURCE_MARKER
-#   AUTOFIX_PR_LABEL
-#   AUTOFIX_MAX_OPEN_PRS
-#   AUTOFIX_PR_SCAN_LIMIT
-#   PR_SCAN_LIMIT (set; decimal integer, default 1000)
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None (calls output_error on missing or invalid values)
-#
-# Usage:
-#   scan_validate_env
-#
-#######################################
-function scan_validate_env {
-    local name
-    for name in AUTOFIX_SOURCE_LABEL AUTOFIX_SOURCE_MARKER AUTOFIX_PR_LABEL; do
-        if [[ -z ${!name:-} ]]; then
-            output_error "github-issue-autofix: ${name} required when AUTOFIX_SCAN=true"
-        fi
-    done
-
-    if [[ -n ${AUTOFIX_MAX_OPEN_PRS:-} && ! ${AUTOFIX_MAX_OPEN_PRS} =~ ^[0-9]+$ ]]; then
-        output_error "github-issue-autofix: AUTOFIX_MAX_OPEN_PRS must be a non-negative integer"
-    fi
-
-    validate_pr_scan_limit
-}
-
-#######################################
-# scan_list_open_prs: List open PRs once (number, title, body, head, labels)
+# resolve_issue_state: Read the Issue state fact into ISSUE_STATE
 #
 # Globals:
 #   GITHUB_REPOSITORY
 #   GH_TOKEN
 #   GITHUB_TOKEN
-#   PR_SCAN_LIMIT
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   JSON array to stdout
-#
-# Returns:
-#   gh exit status (caller reports the error; output_error cannot run inside $(...))
-#
-# Usage:
-#   open_prs="$(scan_list_open_prs)" || output_error "..."
-#
-#######################################
-function scan_list_open_prs {
-    export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
-    gh pr list --repo "${GITHUB_REPOSITORY}" --state open --limit "${PR_SCAN_LIMIT}" \
-        --json number,title,body,headRefName,labels 2> /dev/null
-}
-
-#######################################
-# scan_open_pr_count: Count open autofix PRs (label + head branch prefix)
-#
-# Globals:
-#   AUTOFIX_PR_LABEL
-#   AUTOFIX_BRANCH_PREFIX
-#
-# Arguments:
-#   $1 - Open PR JSON array (from scan_list_open_prs)
-#
-# Outputs:
-#   Integer count to stdout
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   count="$(scan_open_pr_count "${open_prs}")"
-#
-#######################################
-function scan_open_pr_count {
-    jq -r --arg label "${AUTOFIX_PR_LABEL}" --arg prefix "${AUTOFIX_BRANCH_PREFIX:-}" '
-        [.[] | select(((.labels // []) | map(.name) | index($label)) != null)
-             | select((.headRefName // "") | startswith($prefix))] | length
-    ' <<< "$1"
-}
-
-#######################################
-# scan_fetch_issues: Fetch candidate Issue numbers (oldest first)
-#
-# Globals:
-#   GITHUB_REPOSITORY
-#   AUTOFIX_SOURCE_LABEL
-#   AUTOFIX_SOURCE_MARKER
-#   GH_TOKEN
-#   GITHUB_TOKEN
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   JSON array of Issue numbers to stdout
-#
-# Returns:
-#   non-zero when gh or jq fails (caller reports the error)
-#
-# Usage:
-#   numbers="$(scan_fetch_issues)" || output_error "..."
-#
-#######################################
-function scan_fetch_issues {
-    local encoded raw
-    encoded="$(jq -rn --arg v "${AUTOFIX_SOURCE_LABEL}" '$v | @uri')"
-    export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
-    raw="$(gh api --paginate \
-        "repos/${GITHUB_REPOSITORY}/issues?labels=${encoded}&state=open&sort=created&direction=asc&per_page=100" 2> /dev/null)" || return 1
-
-    jq -s -c --arg label "${AUTOFIX_SOURCE_LABEL}" --arg marker "${AUTOFIX_SOURCE_MARKER}" '
-        [.[] | (if type == "array" then .[] else empty end)
-            | select((.pull_request // null) == null)
-            | select(((.labels // []) | map((.name // "") | ascii_downcase) | index($label | ascii_downcase)) != null)
-            | select(((.labels // []) | map((.name // "") | ascii_downcase) | index("autofix")) == null)
-            | select((.user.type // "") == "Bot")
-            | select((.body // "") | contains($marker))
-            | .number]
-    ' <<< "${raw}"
-}
-
-#######################################
-# scan_latest_closed_at: Latest closedAt of closed autofix PRs referencing an Issue
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - Closed PR JSON array
-#   $2 - Issue number
-#
-# Outputs:
-#   closedAt string to stdout, empty when none
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   closed_at="$(scan_latest_closed_at "${closed_prs}" 12)"
-#
-#######################################
-function scan_latest_closed_at {
-    local pattern="(?i)\\b(fix(?:e[sd])?|close[sd]?|resolve[sd]?)\\s+#${2}\\b"
-    jq -r --arg re "${pattern}" '
-        [.[] | select(.closedAt != null)
-             | select(((.title // "") + "\n" + (.body // "")) | test($re))
-             | .closedAt] | max // ""
-    ' <<< "$1"
-}
-
-#######################################
-# scan_has_newer_human_comment: Whether a trusted human (OWNER/MEMBER/COLLABORATOR, non-Bot) commented after closedAt
-#
-# Globals:
-#   GITHUB_REPOSITORY
+#   ISSUE_STATE (set; open | closed)
 #
 # Arguments:
 #   $1 - Issue number
-#   $2 - closedAt (ISO-8601 UTC)
 #
 # Outputs:
 #   None
 #
 # Returns:
-#   0 when a newer human comment exists; 1 when none (calls output_error when gh or jq fails)
+#   0 on success; calls output_error (exit 1) when gh or jq fails. Not run in a subshell so
+#   output_error can emit the error JSON
 #
 # Usage:
-#   if scan_has_newer_human_comment 12 "${closed_at}"; then ...; fi
+#   resolve_issue_state "${ISSUE_NUMBER}"
 #
 #######################################
-function scan_has_newer_human_comment {
-    local comments
-    if ! comments="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${1}/comments?per_page=100" 2> /dev/null)"; then
-        output_error "github-issue-autofix: failed to list comments for Issue #${1}"
+function resolve_issue_state {
+    local issue_number="$1"
+    local issue
+
+    export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+    if ! issue="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}" 2> /dev/null)"; then
+        output_error "github-issue-autofix: failed to read Issue #${issue_number}"
     fi
-    local rc=0
-    jq -s -e --arg closed "${2}" '
-        [.[] | (if type == "array" then .[] else empty end)
-             | select((.user.type // "") != "Bot"
-                      and ((.author_association // "") | IN("OWNER","MEMBER","COLLABORATOR")))
-             | .created_at // ""] | any(. > $closed)
-    ' <<< "${comments}" > /dev/null 2>&1 || rc=$?
-    case "${rc}" in
-        0) return 0 ;;
-        1) return 1 ;;
-        *) output_error "github-issue-autofix: failed to evaluate comments for Issue #${1} (jq exit ${rc})" ;;
-    esac
+    if ! ISSUE_STATE="$(jq -er '.state' <<< "${issue}" 2> /dev/null)"; then
+        output_error "github-issue-autofix: unreadable state for Issue #${issue_number}"
+    fi
 }
 
 #######################################
@@ -772,6 +512,143 @@ function scan_build_items {
 }
 
 #######################################
+# scan_fetch_issues: Fetch candidate Issue numbers (oldest first)
+#
+# Globals:
+#   GITHUB_REPOSITORY
+#   AUTOFIX_SOURCE_LABEL
+#   AUTOFIX_SOURCE_MARKER
+#   GH_TOKEN
+#   GITHUB_TOKEN
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   JSON array of Issue numbers to stdout
+#
+# Returns:
+#   non-zero when gh or jq fails (caller reports the error)
+#
+# Usage:
+#   numbers="$(scan_fetch_issues)" || output_error "..."
+#
+#######################################
+function scan_fetch_issues {
+    local encoded raw
+    encoded="$(jq -rn --arg v "${AUTOFIX_SOURCE_LABEL}" '$v | @uri')"
+    export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+    raw="$(gh api --paginate \
+        "repos/${GITHUB_REPOSITORY}/issues?labels=${encoded}&state=open&sort=created&direction=asc&per_page=100" 2> /dev/null)" || return 1
+
+    jq -s -c --arg label "${AUTOFIX_SOURCE_LABEL}" --arg marker "${AUTOFIX_SOURCE_MARKER}" '
+        [.[] | (if type == "array" then .[] else empty end)
+            | select((.pull_request // null) == null)
+            | select(((.labels // []) | map((.name // "") | ascii_downcase) | index($label | ascii_downcase)) != null)
+            | select(((.labels // []) | map((.name // "") | ascii_downcase) | index("autofix")) == null)
+            | select((.user.type // "") == "Bot")
+            | select((.body // "") | contains($marker))
+            | .number]
+    ' <<< "${raw}"
+}
+
+#######################################
+# scan_has_newer_human_comment: Whether a trusted human (OWNER/MEMBER/COLLABORATOR, non-Bot) commented after closedAt
+#
+# Globals:
+#   GITHUB_REPOSITORY
+#
+# Arguments:
+#   $1 - Issue number
+#   $2 - closedAt (ISO-8601 UTC)
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when a newer human comment exists; 1 when none (calls output_error when gh or jq fails)
+#
+# Usage:
+#   if scan_has_newer_human_comment 12 "${closed_at}"; then ...; fi
+#
+#######################################
+function scan_has_newer_human_comment {
+    local comments
+    if ! comments="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${1}/comments?per_page=100" 2> /dev/null)"; then
+        output_error "github-issue-autofix: failed to list comments for Issue #${1}"
+    fi
+    local rc=0
+    jq -s -e --arg closed "${2}" '
+        [.[] | (if type == "array" then .[] else empty end)
+             | select((.user.type // "") != "Bot"
+                      and ((.author_association // "") | IN("OWNER","MEMBER","COLLABORATOR")))
+             | .created_at // ""] | any(. > $closed)
+    ' <<< "${comments}" > /dev/null 2>&1 || rc=$?
+    case "${rc}" in
+        0) return 0 ;;
+        1) return 1 ;;
+        *) output_error "github-issue-autofix: failed to evaluate comments for Issue #${1} (jq exit ${rc})" ;;
+    esac
+}
+
+#######################################
+# scan_latest_closed_at: Latest closedAt of closed autofix PRs referencing an Issue
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - Closed PR JSON array
+#   $2 - Issue number
+#
+# Outputs:
+#   closedAt string to stdout, empty when none
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   closed_at="$(scan_latest_closed_at "${closed_prs}" 12)"
+#
+#######################################
+function scan_latest_closed_at {
+    local pattern="(?i)\\b(fix(?:e[sd])?|close[sd]?|resolve[sd]?)\\s+#${2}\\b"
+    jq -r --arg re "${pattern}" '
+        [.[] | select(.closedAt != null)
+             | select(((.title // "") + "\n" + (.body // "")) | test($re))
+             | .closedAt] | max // ""
+    ' <<< "$1"
+}
+
+#######################################
+# scan_list_open_prs: List open PRs once (number, title, body, head, labels)
+#
+# Globals:
+#   GITHUB_REPOSITORY
+#   GH_TOKEN
+#   GITHUB_TOKEN
+#   PR_SCAN_LIMIT
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   JSON array to stdout
+#
+# Returns:
+#   gh exit status (caller reports the error; output_error cannot run inside $(...))
+#
+# Usage:
+#   open_prs="$(scan_list_open_prs)" || output_error "..."
+#
+#######################################
+function scan_list_open_prs {
+    export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+    gh pr list --repo "${GITHUB_REPOSITORY}" --state open --limit "${PR_SCAN_LIMIT}" \
+        --json number,title,body,headRefName,labels 2> /dev/null
+}
+
+#######################################
 # scan_main: Scan mode entry; emit detect JSON with result.items
 #
 # Globals:
@@ -823,6 +700,129 @@ function scan_main {
     json_object status "ok" skip "false" \
         message "github-issue-autofix: ${count} eligible Issue(s)" \
         result "$(jq -c '{items: .}' <<< "${items}")"
+}
+
+#######################################
+# scan_open_pr_count: Count open autofix PRs (label + head branch prefix)
+#
+# Globals:
+#   AUTOFIX_PR_LABEL
+#   AUTOFIX_BRANCH_PREFIX
+#
+# Arguments:
+#   $1 - Open PR JSON array (from scan_list_open_prs)
+#
+# Outputs:
+#   Integer count to stdout
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   count="$(scan_open_pr_count "${open_prs}")"
+#
+#######################################
+function scan_open_pr_count {
+    jq -r --arg label "${AUTOFIX_PR_LABEL}" --arg prefix "${AUTOFIX_BRANCH_PREFIX:-}" '
+        [.[] | select(((.labels // []) | map(.name) | index($label)) != null)
+             | select((.headRefName // "") | startswith($prefix))] | length
+    ' <<< "$1"
+}
+
+#######################################
+# scan_validate_env: Fail when scan mode required environment is missing
+#
+# Globals:
+#   AUTOFIX_SOURCE_LABEL
+#   AUTOFIX_SOURCE_MARKER
+#   AUTOFIX_PR_LABEL
+#   AUTOFIX_MAX_OPEN_PRS
+#   AUTOFIX_PR_SCAN_LIMIT
+#   PR_SCAN_LIMIT (set; decimal integer, default 1000)
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None (calls output_error on missing or invalid values)
+#
+# Usage:
+#   scan_validate_env
+#
+#######################################
+function scan_validate_env {
+    local name
+    for name in AUTOFIX_SOURCE_LABEL AUTOFIX_SOURCE_MARKER AUTOFIX_PR_LABEL; do
+        if [[ -z ${!name:-} ]]; then
+            output_error "github-issue-autofix: ${name} required when AUTOFIX_SCAN=true"
+        fi
+    done
+
+    if [[ -n ${AUTOFIX_MAX_OPEN_PRS:-} && ! ${AUTOFIX_MAX_OPEN_PRS} =~ ^[0-9]+$ ]]; then
+        output_error "github-issue-autofix: AUTOFIX_MAX_OPEN_PRS must be a non-negative integer"
+    fi
+
+    validate_pr_scan_limit
+}
+
+#######################################
+# validate_issue_number: Fail when ISSUE_NUMBER is not a positive integer
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - Issue number string
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None (calls output_error on invalid input)
+#
+# Usage:
+#   validate_issue_number "${ISSUE_NUMBER}"
+#
+#######################################
+function validate_issue_number {
+    local issue_number="$1"
+
+    if [[ ! ${issue_number} =~ ^[1-9][0-9]*$ ]]; then
+        output_error "ISSUE_NUMBER must be a positive integer"
+    fi
+}
+
+#######################################
+# validate_pr_scan_limit: Validate AUTOFIX_PR_SCAN_LIMIT and set PR_SCAN_LIMIT
+#
+# Globals:
+#   AUTOFIX_PR_SCAN_LIMIT
+#   PR_SCAN_LIMIT (set; decimal integer, default 1000)
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None (calls output_error when the value is not a positive integer)
+#
+# Usage:
+#   validate_pr_scan_limit
+#
+#######################################
+function validate_pr_scan_limit {
+    PR_SCAN_LIMIT=1000
+    if [[ -n ${AUTOFIX_PR_SCAN_LIMIT:-} ]]; then
+        if [[ ! ${AUTOFIX_PR_SCAN_LIMIT} =~ ^[0-9]+$ || $((10#${AUTOFIX_PR_SCAN_LIMIT})) -lt 1 ]]; then
+            output_error "github-issue-autofix: AUTOFIX_PR_SCAN_LIMIT must be a positive integer"
+        fi
+        PR_SCAN_LIMIT=$((10#${AUTOFIX_PR_SCAN_LIMIT}))
+    fi
 }
 
 #######################################

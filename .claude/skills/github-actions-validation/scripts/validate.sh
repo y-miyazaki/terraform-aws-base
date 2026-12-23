@@ -52,160 +52,6 @@ PATH_ARGS=()
 #######################################
 
 #######################################
-# resolve_repository_root: Return the git repository root directory
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   Repository root path on stdout
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   repo_root="$(resolve_repository_root)"
-#
-#######################################
-function resolve_repository_root {
-    git rev-parse --show-toplevel 2> /dev/null || pwd
-}
-
-#######################################
-# collect_yaml_map_order_targets: Collect workflow and action YAML paths for ORD-01
-#
-# Description:
-#   Builds the file list for yaml_map_order.py. Default scope is tracked workflow
-#   YAML plus action.yml files under .github/actions. Positional paths replace the
-#   default scope with every YAML file under them. --changed-only keeps only files
-#   with uncommitted git changes (staged, unstaged, untracked), narrowed by paths.
-#
-# Globals:
-#   CHANGED_ONLY - Keep only files with uncommitted git changes
-#   PATH_ARGS - Absolute paths that scope the check (empty = default scope)
-#
-# Arguments:
-#   $1 - Name reference to output array
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   local -a targets=()
-#   collect_yaml_map_order_targets targets
-#
-#######################################
-function collect_yaml_map_order_targets {
-    # shellcheck disable=SC2178 # nameref to caller array by name
-    local -n _out=$1
-    local file pattern repo_root path in_scope
-    local -a candidates=()
-
-    _out=()
-    repo_root="$(resolve_repository_root)"
-
-    if [[ ${CHANGED_ONLY} == true ]]; then
-        # shortcut: HEAD-based diff needs one commit, a repository without commits sees only untracked files
-        while IFS= read -r file; do
-            [[ -f "${repo_root}/${file}" ]] && candidates+=("${repo_root}/${file}")
-        done < <(cd "${repo_root}" && {
-            git diff --name-only HEAD 2> /dev/null || true
-            git ls-files --others --exclude-standard
-        } | LC_ALL=C sort -u)
-        if [[ ${#PATH_ARGS[@]} -eq 0 ]]; then
-            pattern='^\.github/(workflows/.*\.(ya?ml)|actions/.*/action\.(ya?ml))$'
-        else
-            pattern='\.ya?ml$'
-        fi
-        for file in ${candidates[@]+"${candidates[@]}"}; do
-            [[ ${file#"${repo_root}"/} =~ ${pattern} ]] || continue
-            in_scope=true
-            if [[ ${#PATH_ARGS[@]} -gt 0 ]]; then
-                in_scope=false
-                for path in "${PATH_ARGS[@]}"; do
-                    [[ ${file} == "${path}" || ${file} == "${path}"/* ]] && in_scope=true
-                done
-            fi
-            [[ ${in_scope} == true ]] && _out+=("${file}")
-        done
-        return 0
-    fi
-
-    if [[ ${#PATH_ARGS[@]} -gt 0 ]]; then
-        while IFS= read -r file; do
-            [[ -n ${file} ]] && _out+=("${file}")
-        done < <(find "${PATH_ARGS[@]}" -type f \( -name '*.yml' -o -name '*.yaml' \) 2> /dev/null | LC_ALL=C sort -u)
-        return 0
-    fi
-
-    pattern='^\.github/(workflows/.*\.(ya?ml)|actions/.*/action\.(ya?ml))$'
-    while IFS= read -r file; do
-        [[ -z ${file} ]] && continue
-        if [[ ${file} =~ ${pattern} ]]; then
-            _out+=("${repo_root}/${file}")
-        fi
-    done < <(cd "${repo_root}" && repo_emit_tracked_paths '\.(ya?ml)$')
-}
-
-#######################################
-# validate_yaml_map_key_order: Validate alphabetical map key order (ORD-01)
-#
-# Description:
-#   Runs yaml_map_order.py check against workflow and action YAML files.
-#
-# Globals:
-#   VERBOSE - Enable verbose output
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 on success, 1 on failure
-#
-# Usage:
-#   validate_yaml_map_key_order
-#
-#######################################
-function validate_yaml_map_key_order {
-    echo_section "Checking YAML map key order (ORD-01)"
-    local start_time checker
-    local -a targets=()
-    start_time=$(date +%s)
-    checker="${SCRIPT_DIR}/lib/yaml_map_order.py"
-
-    validate_file_exists "${checker}" "YAML map order checker"
-    collect_yaml_map_order_targets targets
-
-    if [[ ${#targets[@]} -eq 0 ]]; then
-        if [[ $VERBOSE == true ]]; then
-            log INFO "No workflow or action YAML files found for ORD-01 check"
-        fi
-        end_echo_section "ORD-01 check completed" "$start_time"
-        return 0
-    fi
-
-    if [[ $VERBOSE == true ]]; then
-        log INFO "Checking ${#targets[@]} YAML file(s) for alphabetical map key order"
-    fi
-
-    if ! python3 "${checker}" check "${targets[@]}"; then
-        error_exit "YAML map key order validation failed (ORD-01)"
-    fi
-
-    end_echo_section "ORD-01 check completed" "$start_time"
-}
-
-#######################################
 # show_usage: Display script usage information
 #
 # Description:
@@ -312,6 +158,145 @@ function parse_arguments {
 }
 
 #######################################
+# collect_yaml_map_order_targets: Collect workflow and action YAML paths for ORD-01
+#
+# Description:
+#   Builds the file list for yaml_map_order.py. Default scope is tracked workflow
+#   YAML plus action.yml files under .github/actions. Positional paths replace the
+#   default scope with every YAML file under them. --changed-only keeps only files
+#   with uncommitted git changes (staged, unstaged, untracked), narrowed by paths.
+#
+# Globals:
+#   CHANGED_ONLY - Keep only files with uncommitted git changes
+#   PATH_ARGS - Absolute paths that scope the check (empty = default scope)
+#
+# Arguments:
+#   $1 - Name reference to output array
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   local -a targets=()
+#   collect_yaml_map_order_targets targets
+#
+#######################################
+function collect_yaml_map_order_targets {
+    # shellcheck disable=SC2178 # nameref to caller array by name
+    local -n _out=$1
+    local file pattern repo_root path in_scope
+    local -a candidates=()
+
+    _out=()
+    repo_root="$(resolve_repository_root)"
+
+    if [[ ${CHANGED_ONLY} == true ]]; then
+        # shortcut: HEAD-based diff needs one commit, a repository without commits sees only untracked files
+        while IFS= read -r file; do
+            [[ -f "${repo_root}/${file}" ]] && candidates+=("${repo_root}/${file}")
+        done < <(cd "${repo_root}" && {
+            git diff --name-only HEAD 2> /dev/null || true
+            git ls-files --others --exclude-standard
+        } | LC_ALL=C sort -u)
+        if [[ ${#PATH_ARGS[@]} -eq 0 ]]; then
+            pattern='^\.github/(workflows/.*\.(ya?ml)|actions/.*/action\.(ya?ml))$'
+        else
+            pattern='\.ya?ml$'
+        fi
+        for file in ${candidates[@]+"${candidates[@]}"}; do
+            [[ ${file#"${repo_root}"/} =~ ${pattern} ]] || continue
+            in_scope=true
+            if [[ ${#PATH_ARGS[@]} -gt 0 ]]; then
+                in_scope=false
+                for path in "${PATH_ARGS[@]}"; do
+                    [[ ${file} == "${path}" || ${file} == "${path}"/* ]] && in_scope=true
+                done
+            fi
+            [[ ${in_scope} == true ]] && _out+=("${file}")
+        done
+        return 0
+    fi
+
+    if [[ ${#PATH_ARGS[@]} -gt 0 ]]; then
+        while IFS= read -r file; do
+            [[ -n ${file} ]] && _out+=("${file}")
+        done < <(find "${PATH_ARGS[@]}" -type f \( -name '*.yml' -o -name '*.yaml' \) 2> /dev/null | LC_ALL=C sort -u)
+        return 0
+    fi
+
+    pattern='^\.github/(workflows/.*\.(ya?ml)|actions/.*/action\.(ya?ml))$'
+    while IFS= read -r file; do
+        [[ -z ${file} ]] && continue
+        if [[ ${file} =~ ${pattern} ]]; then
+            _out+=("${repo_root}/${file}")
+        fi
+    done < <(cd "${repo_root}" && repo_emit_tracked_paths '\.(ya?ml)$')
+}
+
+#######################################
+# is_zizmor_online_audit_failure: Detect GitHub API connectivity failures
+#
+# Description:
+#   Returns success when zizmor failed before producing findings because an
+#   online audit could not reach the GitHub API (for example impostor-commit).
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - result: Captured zizmor stdout/stderr
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when the failure looks like an online-audit connectivity issue, 1 otherwise
+#
+# Usage:
+#   is_zizmor_online_audit_failure "$result"
+#
+#######################################
+function is_zizmor_online_audit_failure {
+    local result="$1"
+
+    if ! grep -q 'fatal: no audit was performed' <<< "$result"; then
+        return 1
+    fi
+
+    if grep -qE 'request error while accessing GitHub API|couldn'\''t list tags for|tcp connect error|Connection timed out|client error \(Connect\)' <<< "$result"; then
+        return 0
+    fi
+
+    return 1
+}
+
+#######################################
+# resolve_repository_root: Return the git repository root directory
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   Repository root path on stdout
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   repo_root="$(resolve_repository_root)"
+#
+#######################################
+function resolve_repository_root {
+    git rev-parse --show-toplevel 2> /dev/null || pwd
+}
+
+#######################################
 # validate_actionlint: Validate workflows with actionlint
 #
 # Description:
@@ -395,40 +380,55 @@ function validate_ghalint {
 }
 
 #######################################
-# is_zizmor_online_audit_failure: Detect GitHub API connectivity failures
+# validate_yaml_map_key_order: Validate alphabetical map key order (ORD-01)
 #
 # Description:
-#   Returns success when zizmor failed before producing findings because an
-#   online audit could not reach the GitHub API (for example impostor-commit).
+#   Runs yaml_map_order.py check against workflow and action YAML files.
 #
 # Globals:
+#   VERBOSE - Enable verbose output
 #   None
 #
 # Arguments:
-#   $1 - result: Captured zizmor stdout/stderr
+#   None
 #
 # Outputs:
 #   None
 #
 # Returns:
-#   0 when the failure looks like an online-audit connectivity issue, 1 otherwise
+#   0 on success, 1 on failure
 #
 # Usage:
-#   is_zizmor_online_audit_failure "$result"
+#   validate_yaml_map_key_order
 #
 #######################################
-function is_zizmor_online_audit_failure {
-    local result="$1"
+function validate_yaml_map_key_order {
+    echo_section "Checking YAML map key order (ORD-01)"
+    local start_time checker
+    local -a targets=()
+    start_time=$(date +%s)
+    checker="${SCRIPT_DIR}/lib/yaml_map_order.py"
 
-    if ! grep -q 'fatal: no audit was performed' <<< "$result"; then
-        return 1
-    fi
+    validate_file_exists "${checker}" "YAML map order checker"
+    collect_yaml_map_order_targets targets
 
-    if grep -qE 'request error while accessing GitHub API|couldn'\''t list tags for|tcp connect error|Connection timed out|client error \(Connect\)' <<< "$result"; then
+    if [[ ${#targets[@]} -eq 0 ]]; then
+        if [[ $VERBOSE == true ]]; then
+            log INFO "No workflow or action YAML files found for ORD-01 check"
+        fi
+        end_echo_section "ORD-01 check completed" "$start_time"
         return 0
     fi
 
-    return 1
+    if [[ $VERBOSE == true ]]; then
+        log INFO "Checking ${#targets[@]} YAML file(s) for alphabetical map key order"
+    fi
+
+    if ! python3 "${checker}" check "${targets[@]}"; then
+        error_exit "YAML map key order validation failed (ORD-01)"
+    fi
+
+    end_echo_section "ORD-01 check completed" "$start_time"
 }
 
 #######################################

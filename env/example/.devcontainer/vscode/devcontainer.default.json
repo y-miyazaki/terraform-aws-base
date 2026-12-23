@@ -86,7 +86,7 @@
   "updateContentCommand": "/bin/bash env/common/scripts/update_content.sh",
   "waitFor": "postCreateCommand",
   "remoteEnv": {
-    "PATH": "/home/vscode/.local/share/mise/shims:${containerEnv:PATH}"
+    "PATH": "/home/vscode/.local/share/mise/installs/node/latest/bin:/home/vscode/.local/share/mise/shims:${containerEnv:PATH}"
   },
   "workspaceMount": "",
   "workspaceFolder": "/workspace",

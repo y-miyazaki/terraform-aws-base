@@ -24,11 +24,11 @@ When natural units are files: enumerate eligible paths, then apply this skill's 
 
 ## This skill (`test-gap`)
 
-| Field         | Value                                                                                         |
-| ------------- | --------------------------------------------------------------------------------------------- |
-| Universe      | Repository production files, ranked by git churn (`hotspots[]`) and filtered by `ledger`      |
-| `all`         | Churn hotspots over the configured window, capped by the detect hotspot limit                 |
-| `range`       | Churn hotspots limited to commits in `<since>..HEAD` (still within the window)                |
-| `staged`      | Not used — no index cursor; the detect script accepts it and returns the same output as `all` |
-| Detect script | `scripts/detect_test_gap.sh`                                                                  |
-| Interactive   | A user-named path is the primary target; still run detect when JSON is absent and tools allow |
+| Field         | Value                                                                                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Universe      | Repository production files, ranked by git churn (`hotspots[]`), with `gaps[]` facts (unpaired sources, low coverage) and filtered by `ledger` |
+| `all`         | Churn hotspots over the configured window, capped by the detect hotspot limit                                                                  |
+| `range`       | Churn hotspots limited to commits in `<since>..HEAD` (still within the window)                                                                 |
+| `staged`      | Not used — no index cursor; the detect script accepts it and returns the same output as `all`                                                  |
+| Detect script | `scripts/detect_test_gap.sh`                                                                                                                   |
+| Interactive   | A user-named path is the primary target; still run detect when JSON is absent and tools allow                                                  |

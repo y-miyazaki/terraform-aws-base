@@ -61,7 +61,7 @@ Field set emitted by this skill's detect script or an equivalent caller-supplied
 
 ### Closed `signals[].kind` set
 
-Detect emits only these kinds. Unexpected kinds → classify as Watch or Noise.
+Detect emits only these kinds. Unexpected kinds → classify as Watch or Dismissed.
 
 | Kind               | Sensor role | Typical `source`      |
 | ------------------ | ----------- | --------------------- |
@@ -78,7 +78,7 @@ Detect emits only these kinds. Unexpected kinds → classify as Watch or Noise.
 
 **`tracked_artifact`** is one signal per directory (not per file): `path` is the directory (`.` for the repository root), `snippet` carries the file count and total bytes, and `hint` is `operational`. Extensions come from `TECH_DEBT_ARTIFACT_EXTENSIONS` (comma-separated, case-insensitive, leading dot optional); byte totals are the tracked blob sizes, not the work-tree files. Paths use the same exclusions as the other sensors (including `REPO_PATHS_EXTRA_PRUNES`), except that build-output directories and tracked files matching ignore rules are kept, since those are what this kind reports. At most 50 directories are reported; beyond that, `warnings` carries `tracked_artifact signals truncated`. Classify as `operational` and report only; removing tracked files from history is a human decision.
 
-**Marker kinds** (`todo_comment`, `fixme`, `hack`, `xxx`) are secondary enrichment — default toward Watch unless systemic. Core sensors cover dependency manifests, docs links/staleness, and churn hotspots.
+**Marker kinds** (`todo_comment`, `fixme`, `hack`, `xxx`) are secondary enrichment — default toward Watch unless systemic; Dismissed when the text is fixture, example, or test input. Core sensors cover dependency manifests, docs links/staleness, and churn hotspots.
 
 `signals` and `hotspots` may be empty arrays.
 

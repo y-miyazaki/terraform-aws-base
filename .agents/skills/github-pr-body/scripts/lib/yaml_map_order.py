@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import argparse
-import os
+import contextlib
 import re
 import sys
 import tempfile
@@ -33,9 +33,7 @@ KEY_RE = re.compile(
 )
 
 
-def parse_block(
-    lines: list[str], start: int, header_indent: int
-) -> tuple[list[tuple[str, list[str]]], int]:
+def parse_block(lines: list[str], start: int, header_indent: int) -> tuple[list[tuple[str, list[str]]], int]:
     key_indent = header_indent + 2
     entries: list[tuple[str, list[str]]] = []
     pending_prefix: list[str] = []
@@ -112,6 +110,13 @@ def parse_block(
     return entries, i
 
 
+def line_indent_and_header(line: str) -> tuple[int, str]:
+    stripped = line.strip()
+    indent = len(line) - len(line.lstrip())
+    header = stripped if stripped.endswith(":") else f"{stripped}:"
+    return indent, header
+
+
 def sort_maps_in_text(text: str) -> str:
     lines = text.splitlines(keepends=True)
     out: list[str] = []
@@ -120,14 +125,12 @@ def sort_maps_in_text(text: str) -> str:
 
     while i < n:
         line = lines[i]
-        stripped = line.strip()
-        indent = len(line) - len(line.lstrip())
-        header = stripped if stripped.endswith(":") else f"{stripped}:"
+        indent, header = line_indent_and_header(line)
 
         if header in MAP_HEADERS:
             out.append(line)
             entries, next_i = parse_block(lines, i + 1, indent)
-            for key, entry_lines in sorted(entries, key=lambda item: item[0]):
+            for _, entry_lines in sorted(entries, key=lambda item: item[0]):
                 out.extend(entry_lines)
             i = next_i
             continue
@@ -146,18 +149,14 @@ def check_maps_in_text(text: str, path: str) -> list[str]:
 
     while i < n:
         line = lines[i]
-        stripped = line.strip()
-        indent = len(line) - len(line.lstrip())
-        header = stripped if stripped.endswith(":") else f"{stripped}:"
+        indent, header = line_indent_and_header(line)
 
         if header in MAP_HEADERS:
             header_line = i + 1
             entries, next_i = parse_block(lines, i + 1, indent)
             keys = [key for key, _ in entries if key]
             if len(keys) > 1 and keys != sorted(keys):
-                errors.append(
-                    f"{path}:{header_line}: {header.rstrip(':')} block keys not alphabetically ordered"
-                )
+                errors.append(f"{path}:{header_line}: {header.rstrip(':')} block keys not alphabetically ordered")
             i = next_i
             continue
 
@@ -205,19 +204,18 @@ def write_atomically(path: Path, text: str) -> None:
     Writes to a temporary file in the same directory (same filesystem, so ``os.replace``
     is atomic) and carries the original file mode over.
     """
-    handle = tempfile.NamedTemporaryFile(
+    handle = tempfile.NamedTemporaryFile(  # noqa: SIM115 - closed by `with handle` below; delete=False keeps it for the replace
         "w", encoding="utf-8", newline="", dir=path.parent, prefix=f".{path.name}.", delete=False
     )
     try:
         with handle:
             handle.write(text)
-        os.chmod(handle.name, path.stat().st_mode & 0o7777)
-        os.replace(handle.name, path)
+        temp = Path(handle.name)
+        temp.chmod(path.stat().st_mode & 0o7777)
+        temp.replace(path)
     except BaseException:
-        try:
-            os.unlink(handle.name)
-        except OSError:
-            pass
+        with contextlib.suppress(OSError):
+            Path(handle.name).unlink()
         raise
 
 
@@ -250,9 +248,7 @@ def cmd_fix(paths: list[str]) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Check or fix alphabetical map key order in GitHub Actions YAML (ORD-01)."
-    )
+    parser = argparse.ArgumentParser(description="Check or fix alphabetical map key order in GitHub Actions YAML (ORD-01).")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     check_parser = subparsers.add_parser("check", help="Verify map key order")

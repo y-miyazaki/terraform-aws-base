@@ -66,37 +66,65 @@ source "${SCRIPT_DIR}/lib/all.sh"
 readonly REVIEW_MARKER='<!-- github-pr-review:v1 -->'
 
 #######################################
-# output_error: Print structured JSON error and exit
+# build_result_json: Build the result object JSON
 #
 # Globals:
-#   None
+#   PR_NUMBER
+#   PR_BASE_SHA
+#   PR_HEAD_SHA
+#   PR_CHANGED_FILES_JSON
+#   PR_EVENT_NAME
+#   PR_EVENT_ACTION
+#   PR_FORCE
+#   PR_IS_FORK
+#   PR_STATE
+#   PR_DRAFT
+#   PR_AUTHOR_TYPE
+#   PR_AUTHOR_LOGIN
+#   PR_TITLE
+#   PR_LABELS_JSON
+#   PR_REVIEWED
 #
 # Arguments:
-#   $1 - Error message
+#   None
 #
 # Outputs:
-#   JSON error object to stdout
+#   JSON object to stdout
 #
 # Returns:
-#   Exits with code 1
+#   0 on success
 #
 # Usage:
-#   output_error "PR_NUMBER is required"
+#   result_json="$(build_result_json)"
 #
 #######################################
-function output_error {
-    local message="$1"
+function build_result_json {
+    local result_json
 
-    if ! command -v jq &> /dev/null; then
-        json_emit_minimal_error "${message}"
-        exit 1
-    fi
-
-    json_object \
-        status "error" \
-        skip "true" \
-        message "${message}"
-    exit 1
+    result_json="$(json_object \
+        handoff_key "entity:pr:${PR_NUMBER}" \
+        entity '{"kind":"pr"}' \
+        pr_number "$(json_number "${PR_NUMBER}")" \
+        base_sha "${PR_BASE_SHA}" \
+        head_sha "${PR_HEAD_SHA}" \
+        changed_files "${PR_CHANGED_FILES_JSON}" \
+        report_path ".loop-review/pr-${PR_NUMBER}.json" \
+        event_name "${PR_EVENT_NAME}" \
+        event_action "${PR_EVENT_ACTION}" \
+        force "${PR_FORCE}")"
+    # Facts for the caller's admission step (it decides; this script does not): the entity state only when it is
+    # known, the PR scope facts in gh shape (the head origin always, null when unknown so the gate fails closed),
+    # and whether a marker review exists only when the reviews were gathered.
+    result_json="$(jq -c --argjson n "${PR_NUMBER}" --arg fork "${PR_IS_FORK}" --arg state "${PR_STATE:-}" \
+        --arg draft "${PR_DRAFT}" --arg type "${PR_AUTHOR_TYPE}" --arg login "${PR_AUTHOR_LOGIN:-}" \
+        --arg title "${PR_TITLE:-}" --arg labels "${PR_LABELS_JSON}" --arg reviewed "${PR_REVIEWED:-}" \
+        '. + {gate: ({entity: ({kind: "pr", number: $n} + (if $state == "" then {} else {state: $state} end)),
+          pr_scope: {isCrossRepository: (if $fork == "true" then true elif $fork == "false" then false else null end),
+            isDraft: ($draft == "true"), title: $title,
+            labels: [($labels | try fromjson catch [])[]? | strings | {name: .}],
+            author: {login: $login, is_bot: ($type == "Bot")}}}
+          + (if $reviewed == "" then {} else {dedupe: {reviewed: ($reviewed == "true")}} end))}' <<< "${result_json}")"
+    printf '%s' "${result_json}"
 }
 
 #######################################
@@ -131,6 +159,69 @@ function ensure_dependencies {
     if [[ ${#missing_tools[@]} -gt 0 ]]; then
         output_error "Missing required tools: ${missing_tools[*]}. Please install them and ensure they are in PATH."
     fi
+}
+
+#######################################
+# gh_available: Return whether gh API calls can be made
+#
+# Globals:
+#   GH_TOKEN
+#   GITHUB_TOKEN
+#   GITHUB_REPOSITORY
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when gh, a token, and a repository are available
+#
+# Usage:
+#   if gh_available; then ...
+#
+#######################################
+function gh_available {
+    [[ -n ${GH_TOKEN:-${GITHUB_TOKEN:-}} && -n ${GITHUB_REPOSITORY:-} ]] && command -v gh &> /dev/null
+}
+
+#######################################
+# has_marker_review: Return whether a Bot-authored review with the marker exists
+#
+# Globals:
+#   PR_NUMBER
+#   PR_REVIEWS_JSON (set when fetched)
+#   REVIEW_MARKER
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when a Bot-authored marker review exists, 1 otherwise; calls output_error when the gh fetch fails
+#
+# Usage:
+#   if has_marker_review; then ...
+#
+#######################################
+function has_marker_review {
+    if [[ -z ${PR_REVIEWS_JSON:-} ]]; then
+        if ! gh_available; then
+            output_error "cannot determine existing reviews for PR #${PR_NUMBER}: gh, token, or GITHUB_REPOSITORY unavailable"
+        fi
+        PR_REVIEWS_JSON="$(GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}" gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews" | jq -cs 'add // []')" || {
+            output_error "failed to fetch reviews for PR #${PR_NUMBER}"
+        }
+    fi
+
+    # Only a Bot-authored review counts: anyone can paste the marker into a
+    # human review to suppress the review for this PR.
+    jq -e --arg marker "${REVIEW_MARKER}" \
+        'any(.[]?; (.user.type? // "") == "Bot" and ((.body // "") | contains($marker)))' \
+        <<< "${PR_REVIEWS_JSON}" > /dev/null 2>&1
 }
 
 #######################################
@@ -223,31 +314,6 @@ function hydrate_pr_env_from_event {
 }
 
 #######################################
-# gh_available: Return whether gh API calls can be made
-#
-# Globals:
-#   GH_TOKEN
-#   GITHUB_TOKEN
-#   GITHUB_REPOSITORY
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 when gh, a token, and a repository are available
-#
-# Usage:
-#   if gh_available; then ...
-#
-#######################################
-function gh_available {
-    [[ -n ${GH_TOKEN:-${GITHUB_TOKEN:-}} && -n ${GITHUB_REPOSITORY:-} ]] && command -v gh &> /dev/null
-}
-
-#######################################
 # hydrate_pr_from_api_if_needed: Fill missing PR facts for workflow_dispatch via gh pr view
 #
 # Globals:
@@ -317,6 +383,40 @@ function hydrate_pr_from_api_if_needed {
 }
 
 #######################################
+# output_error: Print structured JSON error and exit
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - Error message
+#
+# Outputs:
+#   JSON error object to stdout
+#
+# Returns:
+#   Exits with code 1
+#
+# Usage:
+#   output_error "PR_NUMBER is required"
+#
+#######################################
+function output_error {
+    local message="$1"
+
+    if ! command -v jq &> /dev/null; then
+        json_emit_minimal_error "${message}"
+        exit 1
+    fi
+
+    json_object \
+        status "error" \
+        skip "true" \
+        message "${message}"
+    exit 1
+}
+
+#######################################
 # resolve_changed_files: Ensure PR_CHANGED_FILES_JSON is set
 #
 # Globals:
@@ -348,106 +448,6 @@ function resolve_changed_files {
         --jq '.[].filename' | jq -R -s -c 'split("\n") | map(select(length > 0))')" || {
             output_error "failed to fetch changed files for PR #${PR_NUMBER}"
         }
-}
-
-#######################################
-# has_marker_review: Return whether a Bot-authored review with the marker exists
-#
-# Globals:
-#   PR_NUMBER
-#   PR_REVIEWS_JSON (set when fetched)
-#   REVIEW_MARKER
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 when a Bot-authored marker review exists, 1 otherwise; calls output_error when the gh fetch fails
-#
-# Usage:
-#   if has_marker_review; then ...
-#
-#######################################
-function has_marker_review {
-    if [[ -z ${PR_REVIEWS_JSON:-} ]]; then
-        if ! gh_available; then
-            output_error "cannot determine existing reviews for PR #${PR_NUMBER}: gh, token, or GITHUB_REPOSITORY unavailable"
-        fi
-        PR_REVIEWS_JSON="$(GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}" gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews" | jq -cs 'add // []')" || {
-            output_error "failed to fetch reviews for PR #${PR_NUMBER}"
-        }
-    fi
-
-    # Only a Bot-authored review counts: anyone can paste the marker into a
-    # human review to suppress the review for this PR.
-    jq -e --arg marker "${REVIEW_MARKER}" \
-        'any(.[]?; (.user.type? // "") == "Bot" and ((.body // "") | contains($marker)))' \
-        <<< "${PR_REVIEWS_JSON}" > /dev/null 2>&1
-}
-
-#######################################
-# build_result_json: Build the result object JSON
-#
-# Globals:
-#   PR_NUMBER
-#   PR_BASE_SHA
-#   PR_HEAD_SHA
-#   PR_CHANGED_FILES_JSON
-#   PR_EVENT_NAME
-#   PR_EVENT_ACTION
-#   PR_FORCE
-#   PR_IS_FORK
-#   PR_STATE
-#   PR_DRAFT
-#   PR_AUTHOR_TYPE
-#   PR_AUTHOR_LOGIN
-#   PR_TITLE
-#   PR_LABELS_JSON
-#   PR_REVIEWED
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   JSON object to stdout
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   result_json="$(build_result_json)"
-#
-#######################################
-function build_result_json {
-    local result_json
-
-    result_json="$(json_object \
-        handoff_key "entity:pr:${PR_NUMBER}" \
-        entity '{"kind":"pr"}' \
-        pr_number "$(json_number "${PR_NUMBER}")" \
-        base_sha "${PR_BASE_SHA}" \
-        head_sha "${PR_HEAD_SHA}" \
-        changed_files "${PR_CHANGED_FILES_JSON}" \
-        report_path ".loop-review/pr-${PR_NUMBER}.json" \
-        event_name "${PR_EVENT_NAME}" \
-        event_action "${PR_EVENT_ACTION}" \
-        force "${PR_FORCE}")"
-    # Facts for the caller's admission step (it decides; this script does not): the entity state only when it is
-    # known, the PR scope facts in gh shape (the head origin always, null when unknown so the gate fails closed),
-    # and whether a marker review exists only when the reviews were gathered.
-    result_json="$(jq -c --argjson n "${PR_NUMBER}" --arg fork "${PR_IS_FORK}" --arg state "${PR_STATE:-}" \
-        --arg draft "${PR_DRAFT}" --arg type "${PR_AUTHOR_TYPE}" --arg login "${PR_AUTHOR_LOGIN:-}" \
-        --arg title "${PR_TITLE:-}" --arg labels "${PR_LABELS_JSON}" --arg reviewed "${PR_REVIEWED:-}" \
-        '. + {gate: ({entity: ({kind: "pr", number: $n} + (if $state == "" then {} else {state: $state} end)),
-          pr_scope: {isCrossRepository: (if $fork == "true" then true elif $fork == "false" then false else null end),
-            isDraft: ($draft == "true"), title: $title,
-            labels: [($labels | try fromjson catch [])[]? | strings | {name: .}],
-            author: {login: $login, is_bot: ($type == "Bot")}}}
-          + (if $reviewed == "" then {} else {dedupe: {reviewed: ($reviewed == "true")}} end))}' <<< "${result_json}")"
-    printf '%s' "${result_json}"
 }
 
 #######################################

@@ -602,31 +602,23 @@ function run_tests {
         return 0
     fi
 
+    local test_status=0
     if [[ $VERBOSE == "true" ]]; then
-        if npm test; then
-            log "INFO" "  ✅ All tests passed"
-            popd > /dev/null
-            return 0
-        else
-            log "ERROR" "  ❌ Tests failed"
-            TEST_FAILED=1
-            EXIT_CODE=1
-            popd > /dev/null
-            return 1
-        fi
+        npm test || test_status=$?
     else
-        if npm test > /dev/null 2>&1; then
-            log "INFO" "  ✅ All tests passed"
-            popd > /dev/null
-            return 0
-        else
-            log "ERROR" "  ❌ Tests failed"
-            TEST_FAILED=1
-            EXIT_CODE=1
-            popd > /dev/null
-            return 1
-        fi
+        npm test > /dev/null 2>&1 || test_status=$?
     fi
+
+    popd > /dev/null
+    if ((test_status == 0)); then
+        log "INFO" "  ✅ All tests passed"
+        return 0
+    fi
+
+    log "ERROR" "  ❌ Tests failed"
+    TEST_FAILED=1
+    EXIT_CODE=1
+    return 1
 }
 
 #######################################

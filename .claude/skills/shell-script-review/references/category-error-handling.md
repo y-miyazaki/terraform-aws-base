@@ -14,9 +14,9 @@ Fix: Check `$?`, use `|| error_exit`, apply proper error handling
 
 **ERR-03 (SHOULD): Errors include enough context to locate the failure**
 
-Check: Do error messages include enough context to locate the failure (command, path, or relevant values)?
+Check: Read every message printed on a failure path (`echo`/`printf` to stderr, log or die helpers, before a non-zero `exit` or `return`). Does each one name the failing object (file or path, command, host or remote target, the value or count that was rejected) so a reader can locate the failure without rerunning? A generic message such as "failed" or "error occurred" that names no object is a finding, even when the script otherwise exits correctly
 Why: Unclear messages make debugging difficult, delay problem identification, confuse users
-Fix: Use clear messages, output variable values, add `"${BASH_SOURCE}:${LINENO}"` when helpful
+Fix: Put the variables that identify the failing object into the message (for example `"Error: copy of ${src} to ${dest} failed"`), and add `"${BASH_SOURCE}:${LINENO}"` when helpful
 
 **ERR-04 (SHOULD): Clean up temps/processes/locks on exit**
 

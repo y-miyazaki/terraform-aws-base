@@ -228,45 +228,13 @@ function collect_commits {
 }
 
 #######################################
-# get_repository_from_git: Resolve owner/repo from origin remote URL
+# collect_releases: Build RELEASES_JSON from tags and undocumented versions
 #
 # Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   owner/repo on stdout when detected
-#
-# Returns:
-#   0 on success, 1 otherwise
-#
-#######################################
-function get_repository_from_git {
-    local remote_url
-
-    if ! git remote get-url origin &> /dev/null; then
-        return 1
-    fi
-
-    remote_url="$(git remote get-url origin)"
-    if [[ ${remote_url} =~ github\.com[:/]([^/]+)/(.+?)(\.git)?$ ]]; then
-        printf '%s/%s' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]%.git}"
-        return 0
-    fi
-
-    return 1
-}
-
-#######################################
-# resolve_repository_context: Populate REPOSITORY and REPOSITORY_URL
-#
-# Description:
-#   Prefer CHANGELOG_* overrides, then GitHub Actions env, then git remote.
-#
-# Globals:
-#   None
+#   CHANGELOG_FILE - Target changelog path
+#   COMMITS_JSON - Collected commits (used for pin grouping)
+#   RELEASES_JSON - Output release objects
+#   SINCE_REF - Range start ref
 #
 # Arguments:
 #   None
@@ -278,66 +246,108 @@ function get_repository_from_git {
 #   None
 #
 #######################################
-function resolve_repository_context {
-    local detected_repo=""
+function collect_releases {
+    local -A version_tags=()
+    local -A version_dates=()
+    local -A version_tag_shas=()
+    local -A version_commit_lists=()
+    local tag tag_sha release_date version commit_json sha subject commit_shas oldest_documented
 
-    if [[ -n ${REPOSITORY_URL} ]]; then
-        REPOSITORY_URL="${REPOSITORY_URL%/}"
-        if [[ -z ${REPOSITORY} ]]; then
-            if [[ ${REPOSITORY_URL} =~ github\.com/([^/]+/[^/]+)$ ]]; then
-                REPOSITORY="${BASH_REMATCH[1]}"
+    detect_changelog_exists
+    oldest_documented="$(oldest_documented_version)"
+
+    while IFS= read -r tag; do
+        [[ -z ${tag} ]] && continue
+        [[ ${tag} =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+        version="${tag#v}"
+        version_documented_in_changelog "${version}" && continue
+        version_older_than_changelog "${version}" "${oldest_documented}" && continue
+        tag_sha="$(git rev-parse "${tag}^{commit}" 2> /dev/null || true)"
+        [[ -z ${tag_sha} ]] && continue
+        if [[ ${SCOPE} == "range" ]]; then
+            if ! git merge-base --is-ancestor "${SINCE_REF}" "${tag_sha}" 2> /dev/null; then
+                continue
+            fi
+            if git merge-base --is-ancestor "${tag_sha}" "${SINCE_REF}" 2> /dev/null \
+                && [[ "$(git rev-parse "${SINCE_REF}")" == "${tag_sha}" ]]; then
+                continue
             fi
         fi
-        return 0
-    fi
+        release_date="$(git log -1 --format=%aI "${tag_sha}" 2> /dev/null | cut -dT -f1)"
+        version_tags["${version}"]="${tag}"
+        version_tag_shas["${version}"]="${tag_sha}"
+        version_dates["${version}"]="${release_date}"
+    done < <(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-creatordate 2> /dev/null || true)
 
-    if [[ -n ${GITHUB_SERVER_URL:-} && -n ${GITHUB_REPOSITORY:-} ]]; then
-        REPOSITORY="${GITHUB_REPOSITORY}"
-        REPOSITORY_URL="${GITHUB_SERVER_URL%/}/${GITHUB_REPOSITORY}"
-        return 0
-    fi
+    for commit_json in "${COMMITS_JSON[@]}"; do
+        sha="$(jq -r '.sha' <<< "${commit_json}")"
+        subject="$(jq -r '.subject' <<< "${commit_json}")"
+        version="$(extract_release_version_from_subject "${subject}" || true)"
+        [[ -z ${version} ]] && continue
+        version_documented_in_changelog "${version}" && continue
+        version_older_than_changelog "${version}" "${oldest_documented}" && continue
+        if [[ -z ${version_commit_lists["${version}"]+x} ]]; then
+            version_commit_lists["${version}"]="\"${sha}\""
+        else
+            version_commit_lists["${version}"]+=",\"${sha}\""
+        fi
+        if [[ -z ${version_dates["${version}"]+x} ]]; then
+            version_dates["${version}"]="$(git log -1 --format=%aI "${sha}" 2> /dev/null | cut -dT -f1)"
+        fi
+        if [[ -z ${version_tags["${version}"]+x} ]]; then
+            version_tags["${version}"]="v${version}"
+            version_tag_shas["${version}"]="${sha}"
+        fi
+    done
 
-    if [[ -n ${REPOSITORY} ]]; then
-        REPOSITORY_URL="https://github.com/${REPOSITORY}"
-        return 0
-    fi
-
-    if detected_repo="$(get_repository_from_git)"; then
-        REPOSITORY="${detected_repo}"
-        REPOSITORY_URL="https://github.com/${REPOSITORY}"
-        return 0
-    fi
-
-    REPOSITORY=""
-    REPOSITORY_URL=""
+    for version in "${!version_tags[@]}"; do
+        commit_shas="$(release_commit_shas_json \
+            "${version}" \
+            "${version_tag_shas["${version}"]}" \
+            "${version_commit_lists["${version}"]:-}")"
+        RELEASES_JSON+=("$(release_object_json \
+            "${version}" \
+            "${version_tags["${version}"]}" \
+            "${version_tag_shas["${version}"]}" \
+            "${version_dates["${version}"]}" \
+            "${commit_shas}")")
+    done
 }
 
 #######################################
-# resolve_compare_url: Set COMPARE_URL from repository context and active range
+# commit_in_tag_release_range: Return 0 when a commit belongs to a tag release range
 #
 # Globals:
-#   None
+#   SCOPE - Detection scope
+#   SINCE_REF - Range start ref for range scope
 #
 # Arguments:
-#   None
+#   $1 - Commit SHA
+#   $2 - Tag anchor commit SHA
+#   $3 - Previous release tag commit SHA (optional)
 #
 # Outputs:
 #   None
 #
 # Returns:
-#   None
+#   0 when the commit is in the release range, 1 otherwise
 #
 #######################################
-function resolve_compare_url {
-    COMPARE_URL=""
+function commit_in_tag_release_range {
+    local sha="$1"
+    local tag_sha="$2"
+    local prev_tag_sha="${3:-}"
 
-    if [[ -z ${REPOSITORY_URL} || -z ${HEAD_SHA} ]]; then
-        return 0
+    git merge-base --is-ancestor "${sha}" "${tag_sha}" 2> /dev/null || return 1
+    # Already part of the previous release: not new in this one
+    if [[ -n ${prev_tag_sha} ]] && git merge-base --is-ancestor "${sha}" "${prev_tag_sha}" 2> /dev/null; then
+        return 1
     fi
-
     if [[ ${SCOPE} == "range" && -n ${SINCE_REF} ]]; then
-        COMPARE_URL="${REPOSITORY_URL}/compare/${SINCE_REF}...${HEAD_SHA}"
+        git merge-base --is-ancestor "${SINCE_REF}" "${sha}" 2> /dev/null || return 1
+        [[ "$(git rev-parse "${SINCE_REF}")" == "${sha}" ]] && return 1
     fi
+    return 0
 }
 
 #######################################
@@ -373,6 +383,38 @@ function commit_object_json {
 }
 
 #######################################
+# configure_detect_environment: Normalize domain env into globals once at startup
+#
+# Globals:
+#   CHANGELOG_FILE - Target changelog path
+#   CHANGELOG_MAX_COMMITS - Max commits for --scope all
+#   CHANGELOG_MERGE_COMMITS - Include merge commits when "true"
+#   REPOSITORY - owner/repo override
+#   REPOSITORY_URL - Repository web base URL override
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+# Usage:
+#   configure_detect_environment
+#
+#######################################
+function configure_detect_environment {
+    CHANGELOG_FILE="${CHANGELOG_FILE:-CHANGELOG.md}"
+    CHANGELOG_FILE="${CHANGELOG_FILE#./}"
+    CHANGELOG_MAX_COMMITS="${CHANGELOG_MAX_COMMITS:-100}"
+    CHANGELOG_MERGE_COMMITS="${CHANGELOG_MERGE_COMMITS:-false}"
+    REPOSITORY="${CHANGELOG_REPOSITORY:-}"
+    REPOSITORY_URL="${CHANGELOG_REPOSITORY_URL:-}"
+}
+
+#######################################
 # output_error: Print structured JSON error and exit
 #
 # Globals:
@@ -396,6 +438,101 @@ function detect_changelog_exists {
     if [[ -f ${CHANGELOG_FILE} ]]; then
         CHANGELOG_EXISTS="true"
     fi
+}
+
+#######################################
+# ensure_dependencies: Fail with detect error JSON when tools are missing
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $@ - Required tools/commands
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None (calls output_error on missing dependencies)
+#
+# Usage:
+#   ensure_dependencies bash git jq
+#
+#######################################
+function ensure_dependencies {
+    local -a missing_tools=()
+    local tool
+
+    while IFS= read -r tool; do
+        if [[ -n ${tool} ]]; then
+            missing_tools+=("${tool}")
+        fi
+    done < <(validate_dependencies "$@" || true)
+
+    if [[ ${#missing_tools[@]} -gt 0 ]]; then
+        output_error "Missing required tools: ${missing_tools[*]}. Please install them and ensure they are in PATH."
+    fi
+}
+
+#######################################
+# extract_release_version_from_subject: Parse semver from pin/finalize subjects
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - Commit subject text after prefix
+#
+# Outputs:
+#   version on stdout when matched
+#
+# Returns:
+#   0 on success, 1 otherwise
+#
+#######################################
+function extract_release_version_from_subject {
+    local subject="$1"
+
+    if [[ ! ${subject} =~ ^([Pp]in|[Ff]inalize|[Aa]lign)[[:space:]] ]]; then
+        return 1
+    fi
+    if [[ ${subject} =~ v?([0-9]+\.[0-9]+\.[0-9]+) ]]; then
+        printf '%s' "${BASH_REMATCH[1]}"
+        return 0
+    fi
+    return 1
+}
+
+#######################################
+# get_repository_from_git: Resolve owner/repo from origin remote URL
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   owner/repo on stdout when detected
+#
+# Returns:
+#   0 on success, 1 otherwise
+#
+#######################################
+function get_repository_from_git {
+    local remote_url
+
+    if ! git remote get-url origin &> /dev/null; then
+        return 1
+    fi
+
+    remote_url="$(git remote get-url origin)"
+    if [[ ${remote_url} =~ github\.com[:/]([^/]+)/(.+?)(\.git)?$ ]]; then
+        printf '%s/%s' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]%.git}"
+        return 0
+    fi
+
+    return 1
 }
 
 #######################################
@@ -529,40 +666,6 @@ function output_error {
 }
 
 #######################################
-# ensure_dependencies: Fail with detect error JSON when tools are missing
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $@ - Required tools/commands
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None (calls output_error on missing dependencies)
-#
-# Usage:
-#   ensure_dependencies bash git jq
-#
-#######################################
-function ensure_dependencies {
-    local -a missing_tools=()
-    local tool
-
-    while IFS= read -r tool; do
-        if [[ -n ${tool} ]]; then
-            missing_tools+=("${tool}")
-        fi
-    done < <(validate_dependencies "$@" || true)
-
-    if [[ ${#missing_tools[@]} -gt 0 ]]; then
-        output_error "Missing required tools: ${missing_tools[*]}. Please install them and ensure they are in PATH."
-    fi
-}
-
-#######################################
 # output_json: Print structured JSON result using lib/json.sh helpers
 #
 # Globals:
@@ -682,55 +785,71 @@ function parse_commit_subject {
 }
 
 #######################################
-# version_documented_in_changelog: Return 0 when ## [version] exists
+# release_commit_shas_json: Build commit_shas JSON array for one release version
 #
 # Globals:
-#   None
+#   COMMITS_JSON - Collected commits
 #
 # Arguments:
-#   $1 - Semantic version without leading v (e.g. 1.8.16)
+#   $1 - Version without leading v
+#   $2 - Tag anchor commit SHA
+#   $3 - Optional comma-separated quoted pin-commit SHA list
 #
 # Outputs:
-#   None
+#   JSON array string to stdout
 #
 # Returns:
-#   0 when documented, 1 otherwise
+#   0 on success
 #
 #######################################
-function version_documented_in_changelog {
+function release_commit_shas_json {
     local version="$1"
+    local tag_sha="$2"
+    local pin_commit_list="${3:-}"
+    local -A seen=()
+    local -a sha_list=()
+    local commit_json sha entry prev_tag_sha
 
-    [[ -f ${CHANGELOG_FILE} ]] || return 1
-    grep -qE "^## \\[${version//./\\.}\\]" "${CHANGELOG_FILE}"
-}
+    # Previous release: highest vX.Y.Z tag (same ^vX.Y.Z$ rule as collect_releases) reachable from the tag parent
+    prev_tag_sha=""
+    while IFS= read -r entry; do
+        [[ ${entry} =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+        prev_tag_sha="$(git rev-parse "${entry}^{commit}" 2> /dev/null || true)"
+        break
+    done < <(git tag --merged "${tag_sha}^" --sort=-v:refname 2> /dev/null || true)
 
-#######################################
-# extract_release_version_from_subject: Parse semver from pin/finalize subjects
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - Commit subject text after prefix
-#
-# Outputs:
-#   version on stdout when matched
-#
-# Returns:
-#   0 on success, 1 otherwise
-#
-#######################################
-function extract_release_version_from_subject {
-    local subject="$1"
-
-    if [[ ! ${subject} =~ [Pp]in|[Ff]inalize|[Aa]lign ]]; then
-        return 1
+    if [[ -n ${pin_commit_list} ]]; then
+        while IFS= read -r entry; do
+            [[ -z ${entry} ]] && continue
+            sha="${entry//\"/}"
+            [[ -n ${seen["${sha}"]+x} ]] && continue
+            seen["${sha}"]=1
+            sha_list+=("\"${sha}\"")
+        done < <(printf '%s' "${pin_commit_list}" | tr ',' '\n')
     fi
-    if [[ ${subject} =~ v?([0-9]+\.[0-9]+\.[0-9]+) ]]; then
-        printf '%s' "${BASH_REMATCH[1]}"
+
+    for commit_json in "${COMMITS_JSON[@]}"; do
+        sha="$(jq -r '.sha' <<< "${commit_json}")"
+        [[ -n ${seen["${sha}"]+x} ]] && continue
+        if commit_in_tag_release_range "${sha}" "${tag_sha}" "${prev_tag_sha}"; then
+            seen["${sha}"]=1
+            sha_list+=("\"${sha}\"")
+        fi
+    done
+
+    if [[ ${#sha_list[@]} -eq 0 ]]; then
+        printf '[%s]' "\"${tag_sha}\""
         return 0
     fi
-    return 1
+
+    local joined=""
+    for sha in "${sha_list[@]}"; do
+        if [[ -n ${joined} ]]; then
+            joined+=","
+        fi
+        joined+="${sha}"
+    done
+    printf '[%s]' "${joined}"
 }
 
 #######################################
@@ -763,103 +882,41 @@ function release_object_json {
 }
 
 #######################################
-# commit_in_tag_release_range: Return 0 when a commit belongs to a tag release range
+# resolve_compare_url: Set COMPARE_URL from repository context and active range
 #
 # Globals:
-#   SCOPE - Detection scope
-#   SINCE_REF - Range start ref for range scope
+#   None
 #
 # Arguments:
-#   $1 - Commit SHA
-#   $2 - Tag anchor commit SHA
+#   None
 #
 # Outputs:
 #   None
 #
 # Returns:
-#   0 when the commit is in the release range, 1 otherwise
+#   None
 #
 #######################################
-function commit_in_tag_release_range {
-    local sha="$1"
-    local tag_sha="$2"
+function resolve_compare_url {
+    COMPARE_URL=""
 
-    git merge-base --is-ancestor "${sha}" "${tag_sha}" 2> /dev/null || return 1
-    if [[ ${SCOPE} == "range" && -n ${SINCE_REF} ]]; then
-        git merge-base --is-ancestor "${SINCE_REF}" "${sha}" 2> /dev/null || return 1
-        [[ "$(git rev-parse "${SINCE_REF}")" == "${sha}" ]] && return 1
-    fi
-    return 0
-}
-
-#######################################
-# release_commit_shas_json: Build commit_shas JSON array for one release version
-#
-# Globals:
-#   COMMITS_JSON - Collected commits
-#
-# Arguments:
-#   $1 - Version without leading v
-#   $2 - Tag anchor commit SHA
-#   $3 - Optional comma-separated quoted pin-commit SHA list
-#
-# Outputs:
-#   JSON array string to stdout
-#
-# Returns:
-#   0 on success
-#
-#######################################
-function release_commit_shas_json {
-    local version="$1"
-    local tag_sha="$2"
-    local pin_commit_list="${3:-}"
-    local -A seen=()
-    local -a sha_list=()
-    local commit_json sha entry
-
-    if [[ -n ${pin_commit_list} ]]; then
-        while IFS= read -r entry; do
-            [[ -z ${entry} ]] && continue
-            sha="${entry//\"/}"
-            [[ -n ${seen["${sha}"]+x} ]] && continue
-            seen["${sha}"]=1
-            sha_list+=("\"${sha}\"")
-        done < <(printf '%s' "${pin_commit_list}" | tr ',' '\n')
-    fi
-
-    for commit_json in "${COMMITS_JSON[@]}"; do
-        sha="$(jq -r '.sha' <<< "${commit_json}")"
-        [[ -n ${seen["${sha}"]+x} ]] && continue
-        if commit_in_tag_release_range "${sha}" "${tag_sha}"; then
-            seen["${sha}"]=1
-            sha_list+=("\"${sha}\"")
-        fi
-    done
-
-    if [[ ${#sha_list[@]} -eq 0 ]]; then
-        printf '[%s]' "\"${tag_sha}\""
+    if [[ -z ${REPOSITORY_URL} || -z ${HEAD_SHA} ]]; then
         return 0
     fi
 
-    local joined=""
-    for sha in "${sha_list[@]}"; do
-        if [[ -n ${joined} ]]; then
-            joined+=","
-        fi
-        joined+="${sha}"
-    done
-    printf '[%s]' "${joined}"
+    if [[ ${SCOPE} == "range" && -n ${SINCE_REF} ]]; then
+        COMPARE_URL="${REPOSITORY_URL}/compare/${SINCE_REF}...${HEAD_SHA}"
+    fi
 }
 
 #######################################
-# collect_releases: Build RELEASES_JSON from tags and undocumented versions
+# resolve_repository_context: Populate REPOSITORY and REPOSITORY_URL
+#
+# Description:
+#   Prefer CHANGELOG_* overrides, then GitHub Actions env, then git remote.
 #
 # Globals:
-#   CHANGELOG_FILE - Target changelog path
-#   COMMITS_JSON - Collected commits (used for pin grouping)
-#   RELEASES_JSON - Output release objects
-#   SINCE_REF - Range start ref
+#   None
 #
 # Arguments:
 #   None
@@ -871,101 +928,94 @@ function release_commit_shas_json {
 #   None
 #
 #######################################
-function collect_releases {
-    local -A version_tags=()
-    local -A version_dates=()
-    local -A version_tag_shas=()
-    local -A version_commit_lists=()
-    local tag tag_sha release_date version commit_json sha subject commit_shas
+function resolve_repository_context {
+    local detected_repo=""
 
-    detect_changelog_exists
-
-    while IFS= read -r tag; do
-        [[ -z ${tag} ]] && continue
-        [[ ${tag} =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
-        version="${tag#v}"
-        version_documented_in_changelog "${version}" && continue
-        tag_sha="$(git rev-parse "${tag}^{commit}" 2> /dev/null || true)"
-        [[ -z ${tag_sha} ]] && continue
-        if [[ ${SCOPE} == "range" ]]; then
-            if ! git merge-base --is-ancestor "${SINCE_REF}" "${tag_sha}" 2> /dev/null; then
-                continue
-            fi
-            if git merge-base --is-ancestor "${tag_sha}" "${SINCE_REF}" 2> /dev/null \
-                && [[ "$(git rev-parse "${SINCE_REF}")" == "${tag_sha}" ]]; then
-                continue
+    if [[ -n ${REPOSITORY_URL} ]]; then
+        REPOSITORY_URL="${REPOSITORY_URL%/}"
+        if [[ -z ${REPOSITORY} ]]; then
+            if [[ ${REPOSITORY_URL} =~ github\.com/([^/]+/[^/]+)$ ]]; then
+                REPOSITORY="${BASH_REMATCH[1]}"
             fi
         fi
-        release_date="$(git log -1 --format=%aI "${tag_sha}" 2> /dev/null | cut -dT -f1)"
-        version_tags["${version}"]="${tag}"
-        version_tag_shas["${version}"]="${tag_sha}"
-        version_dates["${version}"]="${release_date}"
-    done < <(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-creatordate 2> /dev/null || true)
+        return 0
+    fi
 
-    for commit_json in "${COMMITS_JSON[@]}"; do
-        sha="$(jq -r '.sha' <<< "${commit_json}")"
-        subject="$(jq -r '.subject' <<< "${commit_json}")"
-        version="$(extract_release_version_from_subject "${subject}" || true)"
-        [[ -z ${version} ]] && continue
-        version_documented_in_changelog "${version}" && continue
-        if [[ -z ${version_commit_lists["${version}"]+x} ]]; then
-            version_commit_lists["${version}"]="\"${sha}\""
-        else
-            version_commit_lists["${version}"]+=",\"${sha}\""
-        fi
-        if [[ -z ${version_dates["${version}"]+x} ]]; then
-            version_dates["${version}"]="$(git log -1 --format=%aI "${sha}" 2> /dev/null | cut -dT -f1)"
-        fi
-        if [[ -z ${version_tags["${version}"]+x} ]]; then
-            version_tags["${version}"]="v${version}"
-            version_tag_shas["${version}"]="${sha}"
-        fi
-    done
+    if [[ -n ${GITHUB_SERVER_URL:-} && -n ${GITHUB_REPOSITORY:-} ]]; then
+        REPOSITORY="${GITHUB_REPOSITORY}"
+        REPOSITORY_URL="${GITHUB_SERVER_URL%/}/${GITHUB_REPOSITORY}"
+        return 0
+    fi
 
-    for version in "${!version_tags[@]}"; do
-        commit_shas="$(release_commit_shas_json \
-            "${version}" \
-            "${version_tag_shas["${version}"]}" \
-            "${version_commit_lists["${version}"]:-}")"
-        RELEASES_JSON+=("$(release_object_json \
-            "${version}" \
-            "${version_tags["${version}"]}" \
-            "${version_tag_shas["${version}"]}" \
-            "${version_dates["${version}"]}" \
-            "${commit_shas}")")
-    done
+    if [[ -n ${REPOSITORY} ]]; then
+        REPOSITORY_URL="https://github.com/${REPOSITORY}"
+        return 0
+    fi
+
+    if detected_repo="$(get_repository_from_git)"; then
+        REPOSITORY="${detected_repo}"
+        REPOSITORY_URL="https://github.com/${REPOSITORY}"
+        return 0
+    fi
+
+    REPOSITORY=""
+    REPOSITORY_URL=""
 }
 
 #######################################
-# configure_detect_environment: Normalize domain env into globals once at startup
+# oldest_documented_version: Print the lowest `## [x.y.z]` version in the changelog
 #
 # Globals:
-#   CHANGELOG_FILE - Target changelog path
-#   CHANGELOG_MAX_COMMITS - Max commits for --scope all
-#   CHANGELOG_MERGE_COMMITS - Include merge commits when "true"
-#   REPOSITORY - owner/repo override
-#   REPOSITORY_URL - Repository web base URL override
+#   CHANGELOG_FILE
+#
+# Outputs:
+#   Version without leading v, or nothing when none is documented
+#
+# Returns:
+#   0
+#######################################
+function oldest_documented_version {
+    [[ -f ${CHANGELOG_FILE} ]] || return 0
+    { grep -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' "${CHANGELOG_FILE}" || true; } \
+        | tr -d "#[] " | sort -V | sed -n 1p
+}
+
+#######################################
+# version_older_than_changelog: Return 0 when a version predates the changelog
 #
 # Arguments:
+#   $1 - Version without leading v
+#   $2 - Oldest documented version (empty: no floor, returns 1)
+#
+# Returns:
+#   0 when $1 < $2, 1 otherwise
+#######################################
+function version_older_than_changelog {
+    [[ -n $2 && $1 != "$2" ]] || return 1
+    [[ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" == "$1" ]]
+}
+
+#######################################
+# version_documented_in_changelog: Return 0 when ## [version] exists
+#
+# Globals:
 #   None
+#
+# Arguments:
+#   $1 - Semantic version without leading v (e.g. 1.8.16)
 #
 # Outputs:
 #   None
 #
 # Returns:
-#   None
-#
-# Usage:
-#   configure_detect_environment
+#   0 when documented, 1 otherwise
 #
 #######################################
-function configure_detect_environment {
-    CHANGELOG_FILE="${CHANGELOG_FILE:-CHANGELOG.md}"
-    CHANGELOG_FILE="${CHANGELOG_FILE#./}"
-    CHANGELOG_MAX_COMMITS="${CHANGELOG_MAX_COMMITS:-100}"
-    CHANGELOG_MERGE_COMMITS="${CHANGELOG_MERGE_COMMITS:-false}"
-    REPOSITORY="${CHANGELOG_REPOSITORY:-}"
-    REPOSITORY_URL="${CHANGELOG_REPOSITORY_URL:-}"
+function version_documented_in_changelog {
+    local version="$1"
+
+    [[ -f ${CHANGELOG_FILE} ]] || return 1
+    grep -qE "^## \\[${version//./\\.}\\]" "${CHANGELOG_FILE}"
 }
 
 #######################################

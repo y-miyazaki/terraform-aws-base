@@ -16,7 +16,8 @@
 #
 # Design Rules:
 # - Emit facts only: duplication_block | oversized_unit (closed kinds)
-# - duplication_block compares consecutive non-comment, non-blank lines only
+# - duplication_block compares consecutive non-comment, non-blank lines only; one hint per file pair
+# - Binary files are not scanned; REFACTOR_MAX_HINTS caps each kind separately
 # - No lint/SAST smell scores
 # - Output structured JSON via shared lib/json.sh
 # - Exit 0 on success; fatal errors emit status=error JSON and exit 1
@@ -29,7 +30,7 @@
 #
 # Optional environment:
 #   REFACTOR_DUP_MIN_LINES          Minimum non-comment, non-empty lines for duplication_block (default: 8)
-#   REFACTOR_MAX_HINTS              Cap hints emitted per run (default: 20)
+#   REFACTOR_MAX_HINTS              Cap hints emitted per kind per run (default: 20)
 #   REFACTOR_OVERSIZED_FILE_LINES   File line threshold for oversized_unit (default: 400)
 #   REFACTOR_SCAN_GLOBS             Comma-separated globs to scan (default: empty = all tracked files)
 #######################################
@@ -58,6 +59,7 @@ REFACTOR_OVERSIZED_FILE_LINES="${REFACTOR_OVERSIZED_FILE_LINES:-400}"
 REFACTOR_SCAN_GLOBS="${REFACTOR_SCAN_GLOBS:-}"
 
 declare -a SCAN_FILES=()
+declare -A HINT_COUNT_BY_KIND=()
 declare -a HINTS_JSON=()
 
 #######################################
@@ -158,13 +160,16 @@ function parse_arguments {
 }
 
 #######################################
-# configure_detect_environment: Load domain env into globals and enter the repository root
+# append_hint_json: Append one hint object string to HINTS_JSON
 #
 # Globals:
-#   REFACTOR_* - Detect thresholds and scan globs
+#   HINTS_JSON, HINT_COUNT_BY_KIND, REFACTOR_MAX_HINTS (cap per kind, so one kind never crowds out another)
 #
 # Arguments:
-#   None
+#   $1 - kind
+#   $2 - path
+#   $3 - detail
+#   $4 - lines (number)
 #
 # Outputs:
 #   None
@@ -173,110 +178,25 @@ function parse_arguments {
 #   None
 #
 # Usage:
-#   configure_detect_environment
+#   append_hint_json "oversized_unit" "scripts/foo.sh" "file lines=450" 450
 #
 #######################################
-function configure_detect_environment {
-    local repo_root
-    repo_root="$(git rev-parse --show-toplevel 2> /dev/null || true)"
-    if [[ -n ${repo_root} ]]; then
-        cd "${repo_root}" || return 1
+function append_hint_json {
+    local kind="$1"
+    local path="$2"
+    local detail="$3"
+    local lines="$4"
+
+    if [[ ${HINT_COUNT_BY_KIND[${kind}]:-0} -ge ${REFACTOR_MAX_HINTS} ]]; then
+        return 0
     fi
+
+    HINT_COUNT_BY_KIND[${kind}]=$((${HINT_COUNT_BY_KIND[${kind}]:-0} + 1))
+    HINTS_JSON+=("$(json_object kind "${kind}" path "${path}" detail "${detail}" lines "$(json_number "${lines}")")")
 }
 
 #######################################
-# is_pruned_path: Return whether a path must be excluded from scan
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - Repository-relative file path
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 when pruned, 1 when allowed
-#
-# Usage:
-#   if is_pruned_path "${path}"; then continue; fi
-#
-#######################################
-function is_pruned_path {
-    local path="$1"
-    case "${path}" in
-        .git/* | */.git/* | node_modules/* | */node_modules/* | apm_modules/* | */apm_modules/*)
-            return 0
-            ;;
-        docs/report/* | */docs/report/*)
-            return 0
-            ;;
-        .agents/* | .claude/* | .codex/* | .cursor/* | .kiro/* | .vscode/*)
-            return 0
-            ;;
-        # Same intent as the loop platform denylist (DEFAULT_EXECUTE_DENYLIST in
-        # .github/actions/lib/loop/edit_paths.sh); this skill script is distributed
-        # on its own and cannot source that library, so keep the two lists aligned by hand.
-        .env* | */.env* | credentials* | */credentials* | secrets* | */secrets* | *.key | *.p12 | *.pem | *.pfx | id_dsa* | */id_dsa* | id_ecdsa* | */id_ecdsa* | id_ed25519* | */id_ed25519* | id_rsa* | */id_rsa*)
-            return 0
-            ;;
-        *.lock | *.lock.* | *-lock.json | *.sum)
-            return 0
-            ;;
-    esac
-    return 1
-}
-
-#######################################
-# has_scan_globs: Test whether a scan glob filter is configured
-#
-# Globals:
-#   REFACTOR_SCAN_GLOBS - Comma-separated glob list
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 when at least one non-blank glob is configured, 1 otherwise
-#
-# Usage:
-#   has_scan_globs || return 0
-#
-#######################################
-function has_scan_globs {
-    [[ -n "$(trim_whitespace "${REFACTOR_SCAN_GLOBS//,/ }")" ]]
-}
-
-#######################################
-# path_matches_scan_globs: Test path against the REFACTOR_SCAN_GLOBS paths and globs (repo_path_in_scope)
-#
-# Globals:
-#   REFACTOR_SCAN_GLOBS - Comma-separated glob list
-#
-# Arguments:
-#   $1 - Repository-relative file path
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 when matched or when no glob is configured, 1 otherwise
-#
-# Usage:
-#   path_matches_scan_globs "${path}" && collect
-#
-#######################################
-function path_matches_scan_globs {
-    has_scan_globs || return 0
-    repo_path_in_scope "${REFACTOR_SCAN_GLOBS}" "$1"
-}
-
-#######################################
-# append_scan_file: Add a unique scan candidate path
+# append_scan_file: Add a unique, non-empty text file as a scan candidate (binary files are skipped)
 #
 # Globals:
 #   SCAN_FILES - Output file list
@@ -304,54 +224,14 @@ function append_scan_file {
     path_matches_scan_globs "${path}" || return 0
     repo_path_in_scope "${PATH_SCOPE}" "${path}" || return 0
     [[ -f ${path} ]] || return 0
+    # grep -I treats a binary file (NUL byte) as no match; an empty file has nothing to scan either.
+    # LC_ALL=C keeps a legacy-encoded text file (invalid UTF-8) in the scan: only NUL bytes mean binary.
+    LC_ALL=C grep -qI -- . "${path}" || return 0
 
     for existing in "${SCAN_FILES[@]}"; do
         [[ ${existing} == "${path}" ]] && return 0
     done
     SCAN_FILES+=("${path}")
-}
-
-#######################################
-# collect_scan_files_from_globs: Populate SCAN_FILES via globstar expansion
-#
-# Globals:
-#   SCAN_FILES, REFACTOR_SCAN_GLOBS
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-# Usage:
-#   collect_scan_files_from_globs
-#
-#######################################
-function collect_scan_files_from_globs {
-    local glob_part match
-    local -a globs=()
-
-    if ! has_scan_globs; then
-        mapfile -t globs < <(git ls-files 2> /dev/null || true)
-        for match in "${globs[@]}"; do
-            append_scan_file "${match}"
-        done
-        return 0
-    fi
-    IFS=',' read -ra globs <<< "${REFACTOR_SCAN_GLOBS}"
-    shopt -s globstar nullglob
-    for glob_part in "${globs[@]}"; do
-        glob_part="$(trim_whitespace "${glob_part}")"
-        [[ -z ${glob_part} ]] && continue
-        for match in ${glob_part}; do
-            match="${match#./}"
-            append_scan_file "${match}"
-        done
-    done
-    shopt -u globstar nullglob
 }
 
 #######################################
@@ -409,16 +289,13 @@ function collect_scan_files {
 }
 
 #######################################
-# append_hint_json: Append one hint object string to HINTS_JSON
+# collect_scan_files_from_globs: Populate SCAN_FILES via globstar expansion
 #
 # Globals:
-#   HINTS_JSON, REFACTOR_MAX_HINTS
+#   SCAN_FILES, REFACTOR_SCAN_GLOBS
 #
 # Arguments:
-#   $1 - kind
-#   $2 - path
-#   $3 - detail
-#   $4 - lines (number)
+#   None
 #
 # Outputs:
 #   None
@@ -427,24 +304,169 @@ function collect_scan_files {
 #   None
 #
 # Usage:
-#   append_hint_json "oversized_unit" "scripts/foo.sh" "file lines=450" 450
+#   collect_scan_files_from_globs
 #
 #######################################
-function append_hint_json {
-    local kind="$1"
-    local path="$2"
-    local detail="$3"
-    local lines="$4"
+function collect_scan_files_from_globs {
+    local glob_part match
+    local -a globs=()
 
-    if [[ ${#HINTS_JSON[@]} -ge ${REFACTOR_MAX_HINTS} ]]; then
+    if ! has_scan_globs; then
+        mapfile -t globs < <(git ls-files 2> /dev/null || true)
+        for match in "${globs[@]}"; do
+            append_scan_file "${match}"
+        done
         return 0
     fi
-
-    HINTS_JSON+=("$(json_object kind "${kind}" path "${path}" detail "${detail}" lines "$(json_number "${lines}")")")
+    IFS=',' read -ra globs <<< "${REFACTOR_SCAN_GLOBS}"
+    shopt -s globstar nullglob
+    for glob_part in "${globs[@]}"; do
+        glob_part="$(trim_whitespace "${glob_part}")"
+        [[ -z ${glob_part} ]] && continue
+        for match in ${glob_part}; do
+            match="${match#./}"
+            append_scan_file "${match}"
+        done
+    done
+    shopt -u globstar nullglob
 }
 
 #######################################
-# find_duplication_blocks: Emit duplication_block hints across scan set
+# configure_detect_environment: Load domain env into globals and enter the repository root
+#
+# Globals:
+#   REFACTOR_* - Detect thresholds and scan globs
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+# Usage:
+#   configure_detect_environment
+#
+#######################################
+function configure_detect_environment {
+    local repo_root
+    repo_root="$(git rev-parse --show-toplevel 2> /dev/null || true)"
+    if [[ -n ${repo_root} ]]; then
+        cd "${repo_root}" || return 1
+    fi
+}
+
+#######################################
+# emit_error_json: Print error envelope JSON and exit 1
+#
+# Globals:
+#   SCOPE, SINCE_REF
+#
+# Arguments:
+#   $1 - Error message
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   Exits with code 1 after emitting error JSON
+#
+# Usage:
+#   emit_error_json "reason"
+#
+#######################################
+function emit_error_json {
+    local message="$1"
+
+    if ! command -v jq &> /dev/null; then
+        json_emit_minimal_error "${message}"
+        exit 1
+    fi
+
+    json_object \
+        status "error" \
+        scope "${SCOPE}" \
+        since "${SINCE_REF}" \
+        commit_range "" \
+        skip "true" \
+        message "${message}" \
+        hints "[]"
+    exit 1
+}
+
+#######################################
+# emit_ok_json: Print success envelope JSON
+#
+# Globals:
+#   HINTS_JSON, SCOPE, SINCE_REF, COMMIT_RANGE
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+# Usage:
+#   emit_ok_json
+#
+#######################################
+function emit_ok_json {
+    local skip="true"
+
+    if [[ ${#HINTS_JSON[@]} -gt 0 ]]; then
+        skip="false"
+    fi
+
+    json_object \
+        status "ok" \
+        scope "${SCOPE}" \
+        since "${SINCE_REF}" \
+        commit_range "${COMMIT_RANGE}" \
+        skip "${skip}" \
+        hints "$(json_array "${HINTS_JSON[@]}")"
+}
+
+#######################################
+# ensure_dependencies: Fail with detect error JSON when tools are missing
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $@ - Required tools/commands
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None (calls emit_error_json on missing dependencies)
+#
+# Usage:
+#   ensure_dependencies bash git jq
+#
+#######################################
+function ensure_dependencies {
+    local -a missing_tools=()
+    local tool
+
+    while IFS= read -r tool; do
+        if [[ -n ${tool} ]]; then
+            missing_tools+=("${tool}")
+        fi
+    done < <(validate_dependencies "$@" || true)
+
+    if [[ ${#missing_tools[@]} -gt 0 ]]; then
+        emit_error_json "Missing required tools: ${missing_tools[*]}. Please install them and ensure they are in PATH."
+    fi
+}
+
+#######################################
+# find_duplication_blocks: Emit one duplication_block hint per file pair across scan set
 #
 # Globals:
 #   SCAN_FILES, REFACTOR_DUP_MIN_LINES, HINTS_JSON
@@ -525,9 +547,11 @@ function find_duplication_blocks {
     ' "${SCAN_FILES[@]}" > "${index_file}" || true
 
     if [[ -s ${index_file} ]]; then
-        local first_loc second_loc block_lines rest
-        local first_path first_start first_end second_path second_start second_end detail
-        while IFS=$'\t' read -r first_loc second_loc block_lines; do
+        local first_loc second_loc rest pair
+        local first_path first_start first_end second_path second_start second_end
+        local -A pair_first_start=() pair_first_end=() pair_second_start=() pair_second_end=() pair_extra=()
+        local -a pair_order=()
+        while IFS=$'\t' read -r first_loc second_loc _; do
             [[ -z ${first_loc} ]] && continue
             first_path="${first_loc%%:*}"
             rest="${first_loc#*:}"
@@ -537,9 +561,35 @@ function find_duplication_blocks {
             rest="${second_loc#*:}"
             second_start="${rest%%:*}"
             second_end="${rest#*:}"
-            detail="lines ${first_start}-${first_end} duplicate ${second_path}:${second_start}-${second_end}"
-            append_hint_json "duplication_block" "${first_path}" "${detail}" "${block_lines}"
+            pair="${first_path}"$'\t'"${second_path}"
+            if [[ -z ${pair_first_start[${pair}]:-} ]]; then
+                pair_order+=("${pair}")
+                pair_first_start[${pair}]="${first_start}"
+                pair_first_end[${pair}]="${first_end}"
+                pair_second_start[${pair}]="${second_start}"
+                pair_second_end[${pair}]="${second_end}"
+                pair_extra[${pair}]=0
+            elif ((first_start <= pair_first_end[${pair}] + 1 && first_end >= pair_first_start[${pair}] - 1)); then
+                # One hint per file pair: sliding windows of one shared region widen its span
+                ((first_start < pair_first_start[${pair}])) && pair_first_start[${pair}]="${first_start}"
+                ((first_end > pair_first_end[${pair}])) && pair_first_end[${pair}]="${first_end}"
+                ((second_start < pair_second_start[${pair}])) && pair_second_start[${pair}]="${second_start}"
+                ((second_end > pair_second_end[${pair}])) && pair_second_end[${pair}]="${second_end}"
+            else
+                # A separate region of the same pair is counted, not merged into one misleading span
+                pair_extra[${pair}]=$((pair_extra[${pair}] + 1))
+            fi
         done < "${index_file}"
+        local suffix
+        for pair in "${pair_order[@]}"; do
+            first_path="${pair%%$'\t'*}"
+            second_path="${pair#*$'\t'}"
+            suffix=""
+            ((pair_extra[${pair}] > 0)) && suffix=" (more shared windows in ${pair_extra[${pair}]} other places)"
+            append_hint_json "duplication_block" "${first_path}" \
+                "lines ${pair_first_start[${pair}]}-${pair_first_end[${pair}]} duplicate ${second_path}:${pair_second_start[${pair}]}-${pair_second_end[${pair}]}${suffix}" \
+                "$((pair_first_end[${pair}] - pair_first_start[${pair}] + 1))"
+        done
     fi
 
     rm -rf "${tmp_dir}"
@@ -577,6 +627,97 @@ function find_oversized_units {
 }
 
 #######################################
+# has_scan_globs: Test whether a scan glob filter is configured
+#
+# Globals:
+#   REFACTOR_SCAN_GLOBS - Comma-separated glob list
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when at least one non-blank glob is configured, 1 otherwise
+#
+# Usage:
+#   has_scan_globs || return 0
+#
+#######################################
+function has_scan_globs {
+    [[ -n "$(trim_whitespace "${REFACTOR_SCAN_GLOBS//,/ }")" ]]
+}
+
+#######################################
+# is_pruned_path: Return whether a path must be excluded from scan
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - Repository-relative file path
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when pruned, 1 when allowed
+#
+# Usage:
+#   if is_pruned_path "${path}"; then continue; fi
+#
+#######################################
+function is_pruned_path {
+    local path="$1"
+    case "${path}" in
+        .git/* | */.git/* | node_modules/* | */node_modules/* | apm_modules/* | */apm_modules/*)
+            return 0
+            ;;
+        docs/report/* | */docs/report/*)
+            return 0
+            ;;
+        .agents/* | .claude/* | .codex/* | .cursor/* | .kiro/* | .vscode/*)
+            return 0
+            ;;
+        # Same intent as the loop platform denylist (DEFAULT_EXECUTE_DENYLIST in
+        # .github/actions/lib/loop/edit_paths.sh); this skill script is distributed
+        # on its own and cannot source that library, so keep the two lists aligned by hand.
+        .env* | */.env* | credentials* | */credentials* | secrets* | */secrets* | *.key | *.p12 | *.pem | *.pfx | id_dsa* | */id_dsa* | id_ecdsa* | */id_ecdsa* | id_ed25519* | */id_ed25519* | id_rsa* | */id_rsa*)
+            return 0
+            ;;
+        *.lock | *.lock.* | *-lock.json | *.sum)
+            return 0
+            ;;
+    esac
+    return 1
+}
+
+#######################################
+# path_matches_scan_globs: Test path against the REFACTOR_SCAN_GLOBS paths and globs (repo_path_in_scope)
+#
+# Globals:
+#   REFACTOR_SCAN_GLOBS - Comma-separated glob list
+#
+# Arguments:
+#   $1 - Repository-relative file path
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when matched or when no glob is configured, 1 otherwise
+#
+# Usage:
+#   path_matches_scan_globs "${path}" && collect
+#
+#######################################
+function path_matches_scan_globs {
+    has_scan_globs || return 0
+    repo_path_in_scope "${REFACTOR_SCAN_GLOBS}" "$1"
+}
+
+#######################################
 # trim_whitespace: Remove leading and trailing whitespace
 #
 # Globals:
@@ -600,113 +741,6 @@ function trim_whitespace {
     value="${value#"${value%%[![:space:]]*}"}"
     value="${value%"${value##*[![:space:]]}"}"
     printf '%s' "${value}"
-}
-
-#######################################
-# emit_error_json: Print error envelope JSON and exit 1
-#
-# Globals:
-#   SCOPE, SINCE_REF
-#
-# Arguments:
-#   $1 - Error message
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   Exits with code 1 after emitting error JSON
-#
-# Usage:
-#   emit_error_json "reason"
-#
-#######################################
-function emit_error_json {
-    local message="$1"
-
-    if ! command -v jq &> /dev/null; then
-        json_emit_minimal_error "${message}"
-        exit 1
-    fi
-
-    json_object \
-        status "error" \
-        scope "${SCOPE}" \
-        since "${SINCE_REF}" \
-        commit_range "" \
-        skip "true" \
-        message "${message}" \
-        hints "[]"
-    exit 1
-}
-
-#######################################
-# ensure_dependencies: Fail with detect error JSON when tools are missing
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $@ - Required tools/commands
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None (calls emit_error_json on missing dependencies)
-#
-# Usage:
-#   ensure_dependencies bash git jq
-#
-#######################################
-function ensure_dependencies {
-    local -a missing_tools=()
-    local tool
-
-    while IFS= read -r tool; do
-        if [[ -n ${tool} ]]; then
-            missing_tools+=("${tool}")
-        fi
-    done < <(validate_dependencies "$@" || true)
-
-    if [[ ${#missing_tools[@]} -gt 0 ]]; then
-        emit_error_json "Missing required tools: ${missing_tools[*]}. Please install them and ensure they are in PATH."
-    fi
-}
-
-#######################################
-# emit_ok_json: Print success envelope JSON
-#
-# Globals:
-#   HINTS_JSON, SCOPE, SINCE_REF, COMMIT_RANGE
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-# Usage:
-#   emit_ok_json
-#
-#######################################
-function emit_ok_json {
-    local skip="true"
-
-    if [[ ${#HINTS_JSON[@]} -gt 0 ]]; then
-        skip="false"
-    fi
-
-    json_object \
-        status "ok" \
-        scope "${SCOPE}" \
-        since "${SINCE_REF}" \
-        commit_range "${COMMIT_RANGE}" \
-        skip "${skip}" \
-        hints "$(json_array "${HINTS_JSON[@]}")"
 }
 
 #######################################

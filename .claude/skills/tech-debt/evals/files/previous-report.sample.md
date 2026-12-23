@@ -2,9 +2,9 @@
 
 ## High-Priority
 
-| Path                       | Category     | Kind         | Evidence          | Recommendation    |
-| -------------------------- | ------------ | ------------ | ----------------- | ----------------- |
-| evals/files/noise.go.txt:2 | code_quality | todo_comment | TODO: maybe later | Remove or clarify |
+| ID     | Category     | Locations                  | Kind         | Evidence          | Effort | Recommendation    | Delegate |
+| ------ | ------------ | -------------------------- | ------------ | ----------------- | ------ | ----------------- | -------- |
+| TD-001 | code_quality | evals/files/noise.go.txt:2 | todo_comment | TODO: maybe later | S      | Remove or clarify | self     |
 
 ## Resolved Since Previous
 

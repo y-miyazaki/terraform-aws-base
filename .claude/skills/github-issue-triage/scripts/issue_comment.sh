@@ -119,175 +119,6 @@ EOF
 }
 
 #######################################
-# get_repository_from_git: Auto-detect repository from origin
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   owner/repo to stdout when detected
-#
-# Returns:
-#   0 on success, 1 otherwise
-#
-# Usage:
-#   REPOSITORY="$(get_repository_from_git)"
-#
-#######################################
-function get_repository_from_git {
-    if ! git remote get-url origin &> /dev/null; then
-        return 1
-    fi
-
-    local remote_url
-    remote_url=$(git remote get-url origin)
-
-    if [[ $remote_url =~ github\.com[:/]([^/]+)/(.+?)(.git)?$ ]]; then
-        echo "${BASH_REMATCH[1]}/${BASH_REMATCH[2]%.git}"
-    else
-        return 1
-    fi
-}
-
-#######################################
-# body_with_marker: Write comment body with skill marker to a temp file
-#
-# Globals:
-#   COMMENT_FILE - Source markdown path
-#   COMMENT_MARKER - HTML comment marker
-#
-# Arguments:
-#   $1 - Destination path
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   body_with_marker "${marked_body}"
-#
-#######################################
-function body_with_marker {
-    local dest="$1"
-    local body
-    body="$(cat "${COMMENT_FILE}")"
-    if [[ ${body} == *"${COMMENT_MARKER}"* ]]; then
-        printf '%s\n' "${body}" > "${dest}"
-    else
-        printf '%s\n\n%s\n' "${COMMENT_MARKER}" "${body}" > "${dest}"
-    fi
-}
-
-#######################################
-# latest_marked_comment_id: Return REST id of the latest marked comment
-#
-# Globals:
-#   REPOSITORY - owner/repo
-#   ISSUE_NUMBER - Issue number
-#   COMMENT_MARKER - HTML comment marker
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   Comment id to stdout, or empty when none
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   comment_id="$(latest_marked_comment_id)"
-#
-#######################################
-function latest_marked_comment_id {
-    gh api --paginate "repos/${REPOSITORY}/issues/${ISSUE_NUMBER}/comments" \
-        | jq -s --arg marker "${COMMENT_MARKER}" -r '
-            add
-            | map(select(.body | contains($marker)))
-            | sort_by(.created_at)
-            | (.[-1].id // empty)
-        '
-}
-
-#######################################
-# create_comment: Post a new Issue comment
-#
-# Globals:
-#   ISSUE_NUMBER - Issue number
-#   REPOSITORY - owner/repo
-#   DRY_RUN - true skips the write
-#
-# Arguments:
-#   $1 - Body file path (already includes marker)
-#
-# Outputs:
-#   Result JSON to stdout
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   create_comment "${marked_body}"
-#
-#######################################
-function create_comment {
-    local body_file="$1"
-    if [[ ${DRY_RUN} == "true" ]]; then
-        log "INFO" "Would create issue comment on #${ISSUE_NUMBER}"
-    else
-        gh issue comment "${ISSUE_NUMBER}" \
-            --repo "${REPOSITORY}" \
-            --body-file "${body_file}" || error_exit "Failed to create issue comment"
-    fi
-    jq -n --argjson issue_number "${ISSUE_NUMBER}" '{action: "create", issue_number: $issue_number}'
-}
-
-#######################################
-# correct_comment: PATCH the latest marked bot comment
-#
-# Globals:
-#   ISSUE_NUMBER - Issue number
-#   REPOSITORY - owner/repo
-#   DRY_RUN - true skips the write
-#
-# Arguments:
-#   $1 - Body file path (already includes marker)
-#
-# Outputs:
-#   Result JSON to stdout
-#
-# Returns:
-#   0 on success; exits non-zero when no marked comment exists
-#
-# Usage:
-#   correct_comment "${marked_body}"
-#
-#######################################
-function correct_comment {
-    local body_file="$1"
-    local comment_id body payload
-    comment_id="$(latest_marked_comment_id)"
-    if [[ -z ${comment_id} || ${comment_id} == "null" ]]; then
-        error_exit "No github-issue-triage marker comment to correct on #${ISSUE_NUMBER}"
-    fi
-    body="$(cat "${body_file}")"
-    payload="$(jq -n --arg body "${body}" '{body: $body}')"
-    if [[ ${DRY_RUN} == "true" ]]; then
-        log "INFO" "Would update issue comment ${comment_id} on #${ISSUE_NUMBER}"
-    else
-        gh api --method PATCH "repos/${REPOSITORY}/issues/comments/${comment_id}" \
-            --input - <<< "${payload}" || error_exit "Failed to update issue comment ${comment_id}"
-    fi
-    jq -n --argjson issue_number "${ISSUE_NUMBER}" --argjson comment_id "${comment_id}" \
-        '{action: "update", issue_number: $issue_number, comment_id: $comment_id}'
-}
-
-#######################################
 # parse_arguments: Parse command line
 #
 # Globals:
@@ -357,6 +188,175 @@ function parse_arguments {
     if [[ ! -f ${COMMENT_FILE} ]]; then
         error_exit "Comment file not found: ${COMMENT_FILE}"
     fi
+}
+
+#######################################
+# body_with_marker: Write comment body with skill marker to a temp file
+#
+# Globals:
+#   COMMENT_FILE - Source markdown path
+#   COMMENT_MARKER - HTML comment marker
+#
+# Arguments:
+#   $1 - Destination path
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   body_with_marker "${marked_body}"
+#
+#######################################
+function body_with_marker {
+    local dest="$1"
+    local body
+    body="$(cat "${COMMENT_FILE}")"
+    if [[ ${body} == *"${COMMENT_MARKER}"* ]]; then
+        printf '%s\n' "${body}" > "${dest}"
+    else
+        printf '%s\n\n%s\n' "${COMMENT_MARKER}" "${body}" > "${dest}"
+    fi
+}
+
+#######################################
+# correct_comment: PATCH the latest marked bot comment
+#
+# Globals:
+#   ISSUE_NUMBER - Issue number
+#   REPOSITORY - owner/repo
+#   DRY_RUN - true skips the write
+#
+# Arguments:
+#   $1 - Body file path (already includes marker)
+#
+# Outputs:
+#   Result JSON to stdout
+#
+# Returns:
+#   0 on success; exits non-zero when no marked comment exists
+#
+# Usage:
+#   correct_comment "${marked_body}"
+#
+#######################################
+function correct_comment {
+    local body_file="$1"
+    local comment_id body payload
+    comment_id="$(latest_marked_comment_id)"
+    if [[ -z ${comment_id} || ${comment_id} == "null" ]]; then
+        error_exit "No github-issue-triage marker comment to correct on #${ISSUE_NUMBER}"
+    fi
+    body="$(cat "${body_file}")"
+    payload="$(jq -n --arg body "${body}" '{body: $body}')"
+    if [[ ${DRY_RUN} == "true" ]]; then
+        log "INFO" "Would update issue comment ${comment_id} on #${ISSUE_NUMBER}"
+    else
+        gh api --method PATCH "repos/${REPOSITORY}/issues/comments/${comment_id}" \
+            --input - <<< "${payload}" || error_exit "Failed to update issue comment ${comment_id}"
+    fi
+    jq -n --argjson issue_number "${ISSUE_NUMBER}" --argjson comment_id "${comment_id}" \
+        '{action: "update", issue_number: $issue_number, comment_id: $comment_id}'
+}
+
+#######################################
+# create_comment: Post a new Issue comment
+#
+# Globals:
+#   ISSUE_NUMBER - Issue number
+#   REPOSITORY - owner/repo
+#   DRY_RUN - true skips the write
+#
+# Arguments:
+#   $1 - Body file path (already includes marker)
+#
+# Outputs:
+#   Result JSON to stdout
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   create_comment "${marked_body}"
+#
+#######################################
+function create_comment {
+    local body_file="$1"
+    if [[ ${DRY_RUN} == "true" ]]; then
+        log "INFO" "Would create issue comment on #${ISSUE_NUMBER}"
+    else
+        gh issue comment "${ISSUE_NUMBER}" \
+            --repo "${REPOSITORY}" \
+            --body-file "${body_file}" || error_exit "Failed to create issue comment"
+    fi
+    jq -n --argjson issue_number "${ISSUE_NUMBER}" '{action: "create", issue_number: $issue_number}'
+}
+
+#######################################
+# get_repository_from_git: Auto-detect repository from origin
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   owner/repo to stdout when detected
+#
+# Returns:
+#   0 on success, 1 otherwise
+#
+# Usage:
+#   REPOSITORY="$(get_repository_from_git)"
+#
+#######################################
+function get_repository_from_git {
+    if ! git remote get-url origin &> /dev/null; then
+        return 1
+    fi
+
+    local remote_url
+    remote_url=$(git remote get-url origin)
+
+    if [[ $remote_url =~ github\.com[:/]([^/]+)/(.+?)(.git)?$ ]]; then
+        echo "${BASH_REMATCH[1]}/${BASH_REMATCH[2]%.git}"
+    else
+        return 1
+    fi
+}
+
+#######################################
+# latest_marked_comment_id: Return REST id of the latest marked comment
+#
+# Globals:
+#   REPOSITORY - owner/repo
+#   ISSUE_NUMBER - Issue number
+#   COMMENT_MARKER - HTML comment marker
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   Comment id to stdout, or empty when none
+#
+# Returns:
+#   0 on success
+#
+# Usage:
+#   comment_id="$(latest_marked_comment_id)"
+#
+#######################################
+function latest_marked_comment_id {
+    gh api --paginate "repos/${REPOSITORY}/issues/${ISSUE_NUMBER}/comments" \
+        | jq -s --arg marker "${COMMENT_MARKER}" -r '
+            add
+            | map(select(.body | contains($marker)))
+            | sort_by(.created_at)
+            | (.[-1].id // empty)
+        '
 }
 
 #######################################

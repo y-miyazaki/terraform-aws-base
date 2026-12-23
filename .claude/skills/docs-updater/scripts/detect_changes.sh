@@ -170,6 +170,53 @@ function parse_arguments {
 }
 
 #######################################
+# append_docs_for_hook_path: Collect docs for interactive/hook discovery
+#
+# Root markdown, docs tree, nested README files, and site config.
+#
+# Globals:
+#   AFFECTED_DOCS - Output array of candidate document paths
+#   DOCS_UPDATER_DOCS_ROOT - Documentation tree root
+#   DOCS_UPDATER_SITE_CONFIG - Site navigation config path
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+# Usage:
+#   append_docs_for_hook_path
+#
+#######################################
+function append_docs_for_hook_path {
+    local doc_file
+    local -a find_args
+
+    while IFS= read -r doc_file; do
+        append_unique_doc "${doc_file}"
+    done < <(find . -maxdepth 1 -name '*.md' -type f -print 2> /dev/null | sed 's|^\./||' | repo_filter_paths)
+
+    if [[ -d ${DOCS_UPDATER_DOCS_ROOT} ]]; then
+        while IFS= read -r doc_file; do
+            append_unique_doc "${doc_file}"
+        done < <(find "${DOCS_UPDATER_DOCS_ROOT}" -name '*.md' -type f -print 2> /dev/null | repo_filter_paths || true)
+    fi
+
+    find_args=(. -mindepth 2)
+    repo_append_find_prune_args find_args "${DOCS_UPDATER_DOCS_ROOT}"
+    find_args+=(-name 'README.md' -type f -print)
+    while IFS= read -r doc_file; do
+        append_unique_doc "${doc_file}"
+    done < <(find "${find_args[@]}" 2> /dev/null | sed 's|^\./||' | repo_filter_paths || true)
+
+    append_unique_doc "${DOCS_UPDATER_SITE_CONFIG}"
+}
+
+#######################################
 # append_docs_from_extra_files: Add configured non-markdown documentation files
 #
 # Append paths from DOCS_UPDATER_EXTRA_FILES when each file exists.
@@ -313,14 +360,11 @@ function append_unique_doc {
 }
 
 #######################################
-# append_docs_for_hook_path: Collect docs for interactive/hook discovery
-#
-# Root markdown, docs tree, nested README files, and site config.
+# apply_path_scope: Drop candidate docs that are outside PATH_SCOPE
 #
 # Globals:
-#   AFFECTED_DOCS - Output array of candidate document paths
-#   DOCS_UPDATER_DOCS_ROOT - Documentation tree root
-#   DOCS_UPDATER_SITE_CONFIG - Site navigation config path
+#   PATH_SCOPE - Comma-separated paths or globs (empty = keep all)
+#   AFFECTED_DOCS - Candidate document paths (filtered in place)
 #
 # Arguments:
 #   None
@@ -329,66 +373,23 @@ function append_unique_doc {
 #   None
 #
 # Returns:
-#   None
+#   0 always
 #
 # Usage:
-#   append_docs_for_hook_path
+#   apply_path_scope
 #
 #######################################
-function append_docs_for_hook_path {
-    local doc_file
-    local -a find_args
+function apply_path_scope {
+    local doc
+    local -a docs=(${AFFECTED_DOCS[@]+"${AFFECTED_DOCS[@]}"})
 
-    while IFS= read -r doc_file; do
-        append_unique_doc "${doc_file}"
-    done < <(find . -maxdepth 1 -name '*.md' -type f -print 2> /dev/null | sed 's|^\./||' | repo_filter_paths)
-
-    if [[ -d ${DOCS_UPDATER_DOCS_ROOT} ]]; then
-        while IFS= read -r doc_file; do
-            append_unique_doc "${doc_file}"
-        done < <(find "${DOCS_UPDATER_DOCS_ROOT}" -name '*.md' -type f -print 2> /dev/null | repo_filter_paths || true)
-    fi
-
-    find_args=(. -mindepth 2)
-    repo_append_find_prune_args find_args "${DOCS_UPDATER_DOCS_ROOT}"
-    find_args+=(-name 'README.md' -type f -print)
-    while IFS= read -r doc_file; do
-        append_unique_doc "${doc_file}"
-    done < <(find "${find_args[@]}" 2> /dev/null | sed 's|^\./||' | repo_filter_paths || true)
-
-    append_unique_doc "${DOCS_UPDATER_SITE_CONFIG}"
-}
-
-#######################################
-# collect_all_candidate_docs: Enumerate candidate docs for --scope all
-#
-# Globals:
-#   AFFECTED_DOCS - Output array of candidate document paths
-#   DOCS_UPDATER_DOC_GLOBS - Comma-separated glob patterns (caller env)
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-# Usage:
-#   collect_all_candidate_docs
-#
-#######################################
-function collect_all_candidate_docs {
+    [[ -z ${PATH_SCOPE} ]] && return 0
     AFFECTED_DOCS=()
-    if [[ -n ${DOCS_UPDATER_DOC_GLOBS:-} ]]; then
-        append_docs_from_globs "${DOCS_UPDATER_DOC_GLOBS}"
-        append_docs_from_extra_files
-    else
-        append_docs_from_find
-        append_docs_from_extra_files
-        append_unique_doc "${DOCS_UPDATER_SITE_CONFIG}"
-    fi
+    for doc in ${docs[@]+"${docs[@]}"}; do
+        if repo_path_in_scope "${PATH_SCOPE}" "${doc}"; then
+            AFFECTED_DOCS+=("${doc}")
+        fi
+    done
 }
 
 #######################################
@@ -475,6 +476,38 @@ function collect_affected_docs {
 }
 
 #######################################
+# collect_all_candidate_docs: Enumerate candidate docs for --scope all
+#
+# Globals:
+#   AFFECTED_DOCS - Output array of candidate document paths
+#   DOCS_UPDATER_DOC_GLOBS - Comma-separated glob patterns (caller env)
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+# Usage:
+#   collect_all_candidate_docs
+#
+#######################################
+function collect_all_candidate_docs {
+    AFFECTED_DOCS=()
+    if [[ -n ${DOCS_UPDATER_DOC_GLOBS:-} ]]; then
+        append_docs_from_globs "${DOCS_UPDATER_DOC_GLOBS}"
+        append_docs_from_extra_files
+    else
+        append_docs_from_find
+        append_docs_from_extra_files
+        append_unique_doc "${DOCS_UPDATER_SITE_CONFIG}"
+    fi
+}
+
+#######################################
 # collect_changes: Collect changed files from git
 #
 # Globals:
@@ -547,6 +580,71 @@ function collect_changes {
 }
 
 #######################################
+# configure_detect_environment: Normalize domain env into globals once at startup
+#
+# Globals:
+#   DOCS_UPDATER_DOCS_ROOT - Documentation tree root
+#   DOCS_UPDATER_SITE_CONFIG - Site navigation config path
+#   DOCS_UPDATER_DOC_GLOBS - Comma-separated glob patterns for candidate doc discovery
+#   DOCS_UPDATER_EXTRA_FILES - Comma-separated non-markdown documentation config paths
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+# Usage:
+#   configure_detect_environment
+#
+#######################################
+function configure_detect_environment {
+    DOCS_UPDATER_DOCS_ROOT="${DOCS_UPDATER_DOCS_ROOT:-docs}"
+    DOCS_UPDATER_DOCS_ROOT="${DOCS_UPDATER_DOCS_ROOT#./}"
+    DOCS_UPDATER_SITE_CONFIG="${DOCS_UPDATER_SITE_CONFIG:-mkdocs.yml}"
+    DOCS_UPDATER_SITE_CONFIG="${DOCS_UPDATER_SITE_CONFIG#./}"
+    DOCS_UPDATER_DOC_GLOBS="${DOCS_UPDATER_DOC_GLOBS:-}"
+    DOCS_UPDATER_EXTRA_FILES="${DOCS_UPDATER_EXTRA_FILES:-}"
+}
+
+#######################################
+# ensure_dependencies: Fail with detect error JSON when tools are missing
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $@ - Required tools/commands
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None (calls output_error on missing dependencies)
+#
+# Usage:
+#   ensure_dependencies bash git jq
+#
+#######################################
+function ensure_dependencies {
+    local -a missing_tools=()
+    local tool
+
+    while IFS= read -r tool; do
+        if [[ -n ${tool} ]]; then
+            missing_tools+=("${tool}")
+        fi
+    done < <(validate_dependencies "$@" || true)
+
+    if [[ ${#missing_tools[@]} -gt 0 ]]; then
+        output_error "Missing required tools: ${missing_tools[*]}. Please install them and ensure they are in PATH."
+    fi
+}
+
+#######################################
 # output_error: Print structured JSON error and exit
 #
 # Globals:
@@ -587,40 +685,6 @@ function output_error {
         affected_docs "[]" \
         message "${message}"
     exit 1
-}
-
-#######################################
-# ensure_dependencies: Fail with detect error JSON when tools are missing
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $@ - Required tools/commands
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None (calls output_error on missing dependencies)
-#
-# Usage:
-#   ensure_dependencies bash git jq
-#
-#######################################
-function ensure_dependencies {
-    local -a missing_tools=()
-    local tool
-
-    while IFS= read -r tool; do
-        if [[ -n ${tool} ]]; then
-            missing_tools+=("${tool}")
-        fi
-    done < <(validate_dependencies "$@" || true)
-
-    if [[ ${#missing_tools[@]} -gt 0 ]]; then
-        output_error "Missing required tools: ${missing_tools[*]}. Please install them and ensure they are in PATH."
-    fi
 }
 
 #######################################
@@ -690,70 +754,6 @@ function trim_whitespace {
     value="${value#"${value%%[![:space:]]*}"}"
     value="${value%"${value##*[![:space:]]}"}"
     printf '%s' "${value}"
-}
-
-#######################################
-# configure_detect_environment: Normalize domain env into globals once at startup
-#
-# Globals:
-#   DOCS_UPDATER_DOCS_ROOT - Documentation tree root
-#   DOCS_UPDATER_SITE_CONFIG - Site navigation config path
-#   DOCS_UPDATER_DOC_GLOBS - Comma-separated glob patterns for candidate doc discovery
-#   DOCS_UPDATER_EXTRA_FILES - Comma-separated non-markdown documentation config paths
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-# Usage:
-#   configure_detect_environment
-#
-#######################################
-function configure_detect_environment {
-    DOCS_UPDATER_DOCS_ROOT="${DOCS_UPDATER_DOCS_ROOT:-docs}"
-    DOCS_UPDATER_DOCS_ROOT="${DOCS_UPDATER_DOCS_ROOT#./}"
-    DOCS_UPDATER_SITE_CONFIG="${DOCS_UPDATER_SITE_CONFIG:-mkdocs.yml}"
-    DOCS_UPDATER_SITE_CONFIG="${DOCS_UPDATER_SITE_CONFIG#./}"
-    DOCS_UPDATER_DOC_GLOBS="${DOCS_UPDATER_DOC_GLOBS:-}"
-    DOCS_UPDATER_EXTRA_FILES="${DOCS_UPDATER_EXTRA_FILES:-}"
-}
-
-#######################################
-# apply_path_scope: Drop candidate docs that are outside PATH_SCOPE
-#
-# Globals:
-#   PATH_SCOPE - Comma-separated paths or globs (empty = keep all)
-#   AFFECTED_DOCS - Candidate document paths (filtered in place)
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 always
-#
-# Usage:
-#   apply_path_scope
-#
-#######################################
-function apply_path_scope {
-    local doc
-    local -a docs=(${AFFECTED_DOCS[@]+"${AFFECTED_DOCS[@]}"})
-
-    [[ -z ${PATH_SCOPE} ]] && return 0
-    AFFECTED_DOCS=()
-    for doc in ${docs[@]+"${docs[@]}"}; do
-        if repo_path_in_scope "${PATH_SCOPE}" "${doc}"; then
-            AFFECTED_DOCS+=("${doc}")
-        fi
-    done
 }
 
 #######################################

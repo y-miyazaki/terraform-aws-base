@@ -51,7 +51,7 @@ from __future__ import annotations
 
 import argparse
 import collections
-import os
+import contextlib
 import re
 import sys
 import tempfile
@@ -67,9 +67,7 @@ FIXED_ORDER_KEYS = {  # blocks whose leading arguments have a fixed order in the
 }
 LIFECYCLE = "lifecycle"
 
-BLOCK_RE = re.compile(
-    r'^((resource|data|module|output|variable)\s+"[^"]+"(\s+"[^"]+")?|locals)\s*\{\s*(#.*|//.*)?$'
-)
+BLOCK_RE = re.compile(r'^((resource|data|module|output|variable)\s+"[^"]+"(\s+"[^"]+")?|locals)\s*\{\s*(#.*|//.*)?$')
 ATTR_RE = re.compile(r"^\s*([A-Za-z_][\w-]*)\s*=(?!=)")
 NESTED_RE = re.compile(r'^\s*([A-Za-z_][\w-]*)(\s+("[^"]*"|[\w-]+))*\s*\{')
 HEREDOC_RE = re.compile(r"<<-?\s*([A-Za-z_]\w*)\s*$")
@@ -169,9 +167,7 @@ def line_depths(lines: list[str]) -> list[int]:
     return depths
 
 
-def split_items(
-    lines: list[str], depths: list[int], indexes: list[int]
-) -> tuple[list[Item], list[str], bool] | None:
+def split_items(lines: list[str], depths: list[int], indexes: list[int]) -> tuple[list[Item], list[str], bool] | None:
     """Split a block body into items.
 
     Returns (items, trailing_comments, has_section_comment) or None when the body
@@ -197,7 +193,7 @@ def split_items(
                 has_section_comment = True
             pending.append(line)
             continue
-        if stripped.startswith("#") or stripped.startswith("//") or stripped.startswith("/*"):
+        if stripped.startswith(("#", "//", "/*")):
             pending.append(line)
             continue
 
@@ -306,9 +302,7 @@ def reorder_body(
     return out, "changed"
 
 
-def process_text(
-    text: str, meta_keys: bool = False, alphabetical: bool = False
-) -> tuple[str, list[str], list[str]]:
+def process_text(text: str, meta_keys: bool = False, alphabetical: bool = False) -> tuple[str, list[str], list[str]]:
     """Rewrite text. Returns (new_text, changed_block_headers, skipped_descriptions)."""
     lines = text.split("\n")
     depths = line_depths(lines)
@@ -366,9 +360,9 @@ def collect_files(paths: list[str]) -> list[Path]:
     for raw in paths:
         path = Path(raw)
         if path.is_dir():
-            for found in sorted(path.rglob("*.tf")):
-                if not EXCLUDED_DIRS.intersection(found.relative_to(path).parts):
-                    files.append(found)
+            files.extend(
+                found for found in sorted(path.rglob("*.tf")) if not EXCLUDED_DIRS.intersection(found.relative_to(path).parts)
+            )
         elif path.suffix == ".tf" and path.is_file():
             files.append(path)
         else:
@@ -382,20 +376,19 @@ def write_atomically(path: Path, text: str) -> None:
     The text goes to a temporary file in the same directory (same filesystem, so the
     final ``os.replace`` is atomic) and the original file mode is carried over.
     """
-    directory = path.parent if str(path.parent) else Path(".")
-    handle = tempfile.NamedTemporaryFile(
+    directory = path.parent if str(path.parent) else Path()
+    handle = tempfile.NamedTemporaryFile(  # noqa: SIM115 - closed by `with handle` below; delete=False keeps it for the replace
         "w", encoding="utf-8", newline="", dir=directory, prefix=f".{path.name}.", delete=False
     )
     try:
         with handle:
             handle.write(text)
-        os.chmod(handle.name, path.stat().st_mode & 0o7777)
-        os.replace(handle.name, path)
+        temp = Path(handle.name)
+        temp.chmod(path.stat().st_mode & 0o7777)
+        temp.replace(path)
     except BaseException:
-        try:
-            os.unlink(handle.name)
-        except OSError:
-            pass
+        with contextlib.suppress(OSError):
+            Path(handle.name).unlink()
         raise
 
 
@@ -421,7 +414,7 @@ def main(argv: list[str] | None = None) -> int:
     errors = 0
     for path in collect_files(args.paths):
         try:
-            with open(path, encoding="utf-8", newline="") as handle:
+            with path.open(encoding="utf-8", newline="") as handle:
                 original = handle.read()
         except (OSError, UnicodeDecodeError) as exc:
             print(f"ERROR: cannot read {path}: {exc}", file=sys.stderr)

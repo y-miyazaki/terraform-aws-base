@@ -81,127 +81,54 @@ Output contains:
   - Parsed template sections (Overview, Changes, Type of Change)
 EOF
 }
-
 #######################################
-# get_repository_from_git: Auto-detect repository
+# parse_arguments: Parse command line
 #
 # Globals:
 #   None
 #
 # Arguments:
-#   None
+#   $@ - Command line arguments
 #
 # Outputs:
-#   owner/repo to stdout when detected
+#   None
 #
 # Returns:
-#   0 on success, 1 otherwise
+#   None
 #
 #######################################
-function get_repository_from_git {
-    if ! git remote get-url origin &> /dev/null; then
-        return 1
+function parse_arguments {
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -h | --help)
+                show_usage
+                exit 0
+                ;;
+            --repo)
+                REPOSITORY="$2"
+                shift 2
+                ;;
+            --format)
+                OUTPUT_FORMAT="$2"
+                if [[ $OUTPUT_FORMAT != "json" ]]; then
+                    error_exit "Unsupported format: $OUTPUT_FORMAT (supported: json)"
+                fi
+                shift 2
+                ;;
+            *)
+                if [[ -z $PR_NUMBER ]] && [[ $1 =~ ^[1-9][0-9]*$ ]]; then
+                    PR_NUMBER="$1"
+                else
+                    error_exit "Invalid argument: $1"
+                fi
+                shift
+                ;;
+        esac
+    done
+
+    if [[ -z $PR_NUMBER ]]; then
+        error_exit "PR_NUMBER is required"
     fi
-
-    local remote_url
-    remote_url=$(git remote get-url origin)
-
-    if [[ $remote_url =~ github\.com[:/]([^/]+)/(.+?)(.git)?$ ]]; then
-        echo "${BASH_REMATCH[1]}/${BASH_REMATCH[2]%.git}"
-    else
-        return 1
-    fi
-}
-
-#######################################
-# fetch_pr_metadata: Fetch PR info via gh
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-#######################################
-function fetch_pr_metadata {
-    log "INFO" "Fetching PR #$PR_NUMBER metadata from $REPOSITORY"
-
-    gh pr view "$PR_NUMBER" --repo "$REPOSITORY" \
-        --json title,body,additions,deletions,baseRefName,headRefName,state \
-        --jq '.'
-}
-
-#######################################
-# fetch_pr_files_paginated: Fetch all PR files via GitHub API pagination
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-#######################################
-function fetch_pr_files_paginated {
-    log "INFO" "Fetching all files for PR #$PR_NUMBER via paginated API"
-
-    gh api --paginate \
-        -H "Accept: application/vnd.github+json" \
-        "repos/$REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" \
-        | jq -s 'add | map({path: .filename, additions: .additions, deletions: .deletions})'
-}
-
-#######################################
-# parse_template_sections: Extract template sections
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-#######################################
-function parse_template_sections {
-    local pr_body="$1"
-    local overview=""
-    local changes=""
-    local type_of_change=""
-
-    # Extract sections using regex patterns
-    overview=$(echo "$pr_body" \
-        | sed -n '/^#\+ Overview\|^#\+ Summary\|^#\+ Description/,/^#\+ [^#]/p' \
-        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | head -20 || echo "")
-
-    changes=$(echo "$pr_body" \
-        | sed -n '/^#\+ Changes\|^#\+ What Changed/,/^#\+ [^#]/p' \
-        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' || echo "")
-
-    type_of_change=$(echo "$pr_body" \
-        | sed -n '/^#\+ Type of Change/,/^#\+ [^#]/p' \
-        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' || echo "")
-
-    jq -n \
-        --arg overview "$overview" \
-        --arg changes "$changes" \
-        --arg type_of_change "$type_of_change" \
-        '{overview: $overview, changes: $changes, type_of_change: $type_of_change}'
 }
 
 #######################################
@@ -251,14 +178,14 @@ function classify_files {
 }
 
 #######################################
-# parse_arguments: Parse command line
+# fetch_pr_files_paginated: Fetch all PR files via GitHub API pagination
 #
 # Globals:
 #   None
 #
 # Arguments:
-#   $@ - Command line arguments
-
+#   None
+#
 # Outputs:
 #   None
 #
@@ -266,38 +193,110 @@ function classify_files {
 #   None
 #
 #######################################
-function parse_arguments {
-    while [[ $# -gt 0 ]]; do
-        case "$1" in
-            -h | --help)
-                show_usage
-                exit 0
-                ;;
-            --repo)
-                REPOSITORY="$2"
-                shift 2
-                ;;
-            --format)
-                OUTPUT_FORMAT="$2"
-                if [[ $OUTPUT_FORMAT != "json" ]]; then
-                    error_exit "Unsupported format: $OUTPUT_FORMAT (supported: json)"
-                fi
-                shift 2
-                ;;
-            *)
-                if [[ -z $PR_NUMBER ]] && [[ $1 =~ ^[1-9][0-9]*$ ]]; then
-                    PR_NUMBER="$1"
-                else
-                    error_exit "Invalid argument: $1"
-                fi
-                shift
-                ;;
-        esac
-    done
+function fetch_pr_files_paginated {
+    log "INFO" "Fetching all files for PR #$PR_NUMBER via paginated API"
 
-    if [[ -z $PR_NUMBER ]]; then
-        error_exit "PR_NUMBER is required"
+    gh api --paginate \
+        -H "Accept: application/vnd.github+json" \
+        "repos/$REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" \
+        | jq -s 'add | map({path: .filename, additions: .additions, deletions: .deletions})'
+}
+
+#######################################
+# fetch_pr_metadata: Fetch PR info via gh
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+#######################################
+function fetch_pr_metadata {
+    log "INFO" "Fetching PR #$PR_NUMBER metadata from $REPOSITORY"
+
+    gh pr view "$PR_NUMBER" --repo "$REPOSITORY" \
+        --json title,body,additions,deletions,baseRefName,headRefName,state \
+        --jq '.'
+}
+
+#######################################
+# get_repository_from_git: Auto-detect repository
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   owner/repo to stdout when detected
+#
+# Returns:
+#   0 on success, 1 otherwise
+#
+#######################################
+function get_repository_from_git {
+    if ! git remote get-url origin &> /dev/null; then
+        return 1
     fi
+
+    local remote_url
+    remote_url=$(git remote get-url origin)
+
+    if [[ $remote_url =~ github\.com[:/]([^/]+)/(.+?)(.git)?$ ]]; then
+        echo "${BASH_REMATCH[1]}/${BASH_REMATCH[2]%.git}"
+    else
+        return 1
+    fi
+}
+
+#######################################
+# parse_template_sections: Extract template sections
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+#######################################
+function parse_template_sections {
+    local pr_body="$1"
+    local overview=""
+    local changes=""
+    local type_of_change=""
+
+    # Extract sections using regex patterns
+    overview=$(echo "$pr_body" \
+        | sed -n '/^#\+ Overview\|^#\+ Summary\|^#\+ Description/,/^#\+ [^#]/p' \
+        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' | head -20 || echo "")
+
+    changes=$(echo "$pr_body" \
+        | sed -n '/^#\+ Changes\|^#\+ What Changed/,/^#\+ [^#]/p' \
+        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' || echo "")
+
+    type_of_change=$(echo "$pr_body" \
+        | sed -n '/^#\+ Type of Change/,/^#\+ [^#]/p' \
+        | sed '1d;$d' | grep -v '^<!--' | sed '/^$/d' || echo "")
+
+    jq -n \
+        --arg overview "$overview" \
+        --arg changes "$changes" \
+        --arg type_of_change "$type_of_change" \
+        '{overview: $overview, changes: $changes, type_of_change: $type_of_change}'
 }
 
 #######################################

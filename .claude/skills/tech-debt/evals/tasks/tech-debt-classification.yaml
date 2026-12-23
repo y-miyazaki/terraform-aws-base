@@ -10,7 +10,7 @@ inputs:
     Use tech-debt with agent_edit_allowed true. Classify injected signals with Category from
     category-debt-taxonomy.md. Write agent_report_file with Critical/High-Priority/Watch sections.
     Emit apply PR shape with ### Changes (agent_report_file path) and ## Verification. Put vague
-    TODO noise in persisted Noise section only — not in PR Candidates. Do not edit
+    TODO noise in persisted Dismissed section only — not in PR Candidates. Do not edit
     application source. Emit ## Overview and ## Summary per common-output-format.md.
   context:
     commit_range: eval0001..eval0002

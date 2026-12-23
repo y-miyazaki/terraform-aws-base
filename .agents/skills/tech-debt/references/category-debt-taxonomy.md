@@ -12,20 +12,21 @@ Rules below map to public standards — do not invent private taxonomies.
 | Software qualities + severity | [SonarQube — Clean Code / software qualities](https://docs.sonarsource.com/sonarqube-server/latest/core-concepts/clean-code/introduction/) | severity scale; quality **labels** only — not an input source; do not import Sonar/linter results |
 | Dependency versioning         | [Semantic Versioning](https://semver.org/)                                                                                                 | `dependency_version`                                                                              |
 | Documentation form            | [Diátaxis](https://diataxis.fr/)                                                                                                           | `documentation`                                                                                   |
+| Hotspots (churn as interest)  | [CodeScene — Hotspots](https://codescene.io/docs/guides/technical/hotspots.html)                                                           | reading churn `hotspots[]`                                                                        |
 
 ## Categories
 
 Assign exactly one primary `category` per finding:
 
-| Category             | Include when                                                                                                                                                                                                      | Exclude / send elsewhere                                                      |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `code_quality`       | Maintainability debt from detect facts (markers, churn hotspots) plus ±30-line context — duplicated logic, brittle structure, actionable marker text (Google Complexity/Naming; Sonar Maintainability **labels**) | Linter/SAST metric restatement; one-off style nits without evidence → `noise` |
-| `test_gap`           | Missing or weak tests for changed/critical paths (Google Tests)                                                                                                                                                   | Flaky CI infrastructure repair → ci-sweeper                                   |
-| `architecture`       | Wrong boundary, premature abstraction, deliberate shortcut that blocks change (Google Design; Fowler deliberate debt)                                                                                             | Local tidy-ups without design impact → `code_quality`                         |
-| `dependency_version` | Version lock, version promiscuity, EOL / unsupported major, pin drift that blocks safe upgrades (SemVer)                                                                                                          | Security CVE remediation PRs → security-advisory / human                      |
-| `documentation`      | Wrong Diátaxis form, stale paths, missing required docs type, broken cross-refs                                                                                                                                   | Doc-only drift repair → docs-updater when that skill owns doc sync            |
-| `security`           | Authz gaps, secret-handling smells, unsafe defaults (Sonar Security) — **report only**                                                                                                                            | Exploit writing, credential rotation, production incident response            |
-| `operational`        | Fragile scripts, missing runbooks, non-reproducible tooling, tracked build artifacts (`tracked_artifact`) that bloat history and block review                                                                     | Routine changelog / CI repair → changelog or ci-sweeper                       |
+| Category             | Include when                                                                                                                                                                                                      | Exclude / send elsewhere                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `code_quality`       | Maintainability debt from detect facts (markers, churn hotspots) plus ±30-line context — duplicated logic, brittle structure, actionable marker text (Google Complexity/Naming; Sonar Maintainability **labels**) | Linter/SAST metric restatement; one-off style nits without evidence → Dismissed |
+| `test_gap`           | Missing or weak tests for changed/critical paths (Google Tests)                                                                                                                                                   | Flaky CI infrastructure repair → ci-sweeper                                     |
+| `architecture`       | Wrong boundary, premature abstraction, deliberate shortcut that blocks change (Google Design; Fowler deliberate debt)                                                                                             | Local tidy-ups without design impact → `code_quality`                           |
+| `dependency_version` | Version lock, version promiscuity, EOL / unsupported major, pin drift that blocks safe upgrades (SemVer)                                                                                                          | Security CVE remediation PRs → security-advisory / human                        |
+| `documentation`      | Wrong Diátaxis form, stale paths, missing required docs type, broken cross-refs                                                                                                                                   | Doc-only drift repair → docs-updater when that skill owns doc sync              |
+| `security`           | Authz gaps, secret-handling smells, unsafe defaults (Sonar Security) — **report only**                                                                                                                            | Exploit writing, credential rotation, production incident response              |
+| `operational`        | Fragile scripts, missing runbooks, non-reproducible tooling, tracked build artifacts (`tracked_artifact`) that bloat history and block review                                                                     | Routine changelog / CI repair → changelog or ci-sweeper                         |
 
 ## Severity
 
@@ -36,7 +37,19 @@ Align with Sonar software-quality severity names; map into report sections:
 | Blocker          | Critical       | Likely severe unintended consequences (crash, data loss, auth bypass) if left unpaid |
 | High             | High-Priority  | High impact; clear remediation path; fix soon                                        |
 | Medium / Low     | Watch          | Real debt but weak urgency, needs human judgment, or incomplete evidence             |
-| Info             | Noise / Ignore | No expected application impact; marker noise; duplicate                              |
+| Info             | Dismissed      | Not debt: fixture or example text, placeholder, automated churn                      |
+
+## Hotspots
+
+Churn is the interest rate, not the debt: a file that changes often makes any debt in it expensive. For each `hotspots[]` entry, read the file and classify what you find there:
+
+| What the file shows                                                                                                                     | Classification                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| A cost in the code: mixed responsibilities in a large file, logic duplicated across three or more sites, no tests for a high-churn path | `code_quality`, `architecture`, or `test_gap` finding citing it |
+| Source with no such cost found (churn alone is not debt)                                                                                | Dismissed                                                       |
+| Lockfile, generated or vendored file, or churn from uniform automated updates (version or pin bumps across many files)                  | Dismissed                                                       |
+
+Why: churn alone ranks bot-updated lockfiles and workflow pins first, which says nothing about cost; the debt is where churn meets code that is hard to change.
 
 ## Nature (optional, Fowler quadrant)
 
@@ -83,4 +96,4 @@ Prefer categories backed by core detect sensors (`dependency_version`, `document
 5. Boundary / system-shape issue → `architecture`
 6. Local maintainability/complexity/naming → `code_quality`
 7. Tooling/runbook fragility → `operational`
-8. Else → Watch or Noise per severity rules
+8. Else → Watch or Dismissed per severity rules

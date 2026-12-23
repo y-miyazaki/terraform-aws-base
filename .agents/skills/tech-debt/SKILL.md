@@ -12,7 +12,7 @@ argument-hint: "[paths, globs, or signals] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
-  version: "2.2.3"
+  version: "2.3.0"
 ---
 
 **UTILITY SKILL** — technical debt survey and closed-set apply, not structural refactor.

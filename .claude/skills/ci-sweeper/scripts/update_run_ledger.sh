@@ -227,41 +227,6 @@ function should_skip_ledger_update {
 }
 
 #######################################
-# validate_ledger_file: Ensure ledger path stays inside the repository
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - Ledger file path (repository-relative)
-#
-# Outputs:
-#   Warns to stderr when invalid
-#
-# Returns:
-#   Exits 0 when invalid (soft-fail)
-#
-#######################################
-function validate_ledger_file {
-    local path="$1"
-    local repo_root resolved
-    if [[ -z ${path} ]]; then
-        log "WARN" "CI_SWEEPER_LEDGER_FILE must not be empty"
-        exit 0
-    fi
-    if [[ ${path} == /* ]]; then
-        log "WARN" "CI_SWEEPER_LEDGER_FILE must be a repository-relative path (got: ${path})"
-        exit 0
-    fi
-    repo_root="$(git rev-parse --show-toplevel 2> /dev/null || pwd)"
-    resolved="$(realpath -m "${repo_root}/${path}")"
-    if [[ ${resolved} != "${repo_root}" && ${resolved} != "${repo_root}"/* ]]; then
-        log "WARN" "CI_SWEEPER_LEDGER_FILE must stay under the repository root (got: ${path})"
-        exit 0
-    fi
-}
-
-#######################################
 # update_ledger: Merge run outcome into the ledger file
 #
 # Globals:
@@ -306,6 +271,41 @@ function update_ledger {
     if ! printf '%s\n' "${updated}" > "${LEDGER_FILE}"; then
         log "WARN" "Failed to write ledger file: ${LEDGER_FILE}"
         return 1
+    fi
+}
+
+#######################################
+# validate_ledger_file: Ensure ledger path stays inside the repository
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - Ledger file path (repository-relative)
+#
+# Outputs:
+#   Warns to stderr when invalid
+#
+# Returns:
+#   Exits 0 when invalid (soft-fail)
+#
+#######################################
+function validate_ledger_file {
+    local path="$1"
+    local repo_root resolved
+    if [[ -z ${path} ]]; then
+        log "WARN" "CI_SWEEPER_LEDGER_FILE must not be empty"
+        exit 0
+    fi
+    if [[ ${path} == /* ]]; then
+        log "WARN" "CI_SWEEPER_LEDGER_FILE must be a repository-relative path (got: ${path})"
+        exit 0
+    fi
+    repo_root="$(git rev-parse --show-toplevel 2> /dev/null || pwd)"
+    resolved="$(realpath -m "${repo_root}/${path}")"
+    if [[ ${resolved} != "${repo_root}" && ${resolved} != "${repo_root}"/* ]]; then
+        log "WARN" "CI_SWEEPER_LEDGER_FILE must stay under the repository root (got: ${path})"
+        exit 0
     fi
 }
 

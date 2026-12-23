@@ -390,10 +390,13 @@ function install_extension {
 # Description:
 #   Writes /etc/profile.d/mise-shims.sh so login shells that do not source .bashrc (for example
 #   zsh) see the shims. Cursor hooks inherit PATH from remoteEnv in devcontainer.json, not from
-#   profile.d.
+#   profile.d. The real node directory goes before the shims because prek resolves the node shim
+#   symlink and runs the mise binary itself, which fails as node. installs/node/latest is the newest
+#   installed node, which matches the mise.toml pin only while no newer node is installed (prune
+#   drops versions no config references); remoteEnv is static JSON and cannot name the pin.
 #
 # Globals:
-#   HOME      - Home directory holding the mise shims
+#   HOME      - Home directory holding the mise shims and installs
 #   REPO_ROOT - Repository root holding mise.toml
 #
 # Arguments:
@@ -407,6 +410,7 @@ function install_extension {
 #######################################
 function install_mise {
     local mise_shims="${HOME}/.local/share/mise/shims"
+    local mise_node="${HOME}/.local/share/mise/installs/node/latest/bin"
     command -v mise > /dev/null 2>&1 || return 0
     [[ -f ${REPO_ROOT}/mise.toml ]] || return 0
     (
@@ -418,7 +422,7 @@ function install_mise {
         if [[ -d ${mise_shims} ]]; then
             printf '%s\n' \
                 '# mise shims on PATH (devcontainer; see .devcontainer/devcontainer.json remoteEnv)' \
-                "export PATH=\"${mise_shims}:\$PATH\"" \
+                "export PATH=\"${mise_node}:${mise_shims}:\$PATH\"" \
                 | sudo tee /etc/profile.d/mise-shims.sh > /dev/null
             sudo chmod 644 /etc/profile.d/mise-shims.sh
         fi
@@ -430,7 +434,9 @@ function install_mise {
 #
 # Description:
 #   prek (pre-commit compatible) runs hooks with "language_version: system" (see .pre-commit-config.yaml), so a node
-#   must resolve outside the repository directory too, and prek fails without uv on PATH. The global
+#   must resolve outside the repository directory too, and prek fails without uv on PATH. prek
+#   cannot run node through the mise shim, so PATH also lists installs/node/latest/bin ahead of the
+#   shims (see install_mise and remoteEnv in devcontainer.json). The global
 #   versions are the ones mise.toml pins (read with "mise current <tool>"), never a wildcard.
 #   MISE_LOCKED=0 lets mise write the global entry, which mise.lock does not cover.
 #

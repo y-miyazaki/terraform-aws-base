@@ -31,6 +31,125 @@ if [[ ! -t 0 ]]; then
 fi
 
 #######################################
+# blocked_state_file: Resolve the per-session, per-hook file that stores the blocked state
+#
+# Globals:
+#   HOOK_STDIN_DATA - hook event JSON (session_id / conversation_id / sessionId / conversationId)
+#   TMPDIR          - optional base directory (default /tmp)
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   State file path to stdout
+#
+# Returns:
+#   0 always
+#
+#######################################
+function blocked_state_file {
+    local session name
+    session=$(printf '%s' "${HOOK_STDIN_DATA:-}" | jq -r '.session_id // .conversation_id // .sessionId // .conversationId // empty' 2> /dev/null || true)
+    session=$(printf '%s' "${session:-nosession}" | tr -c 'A-Za-z0-9_-' '_')
+    name=$(basename "${BASH_SOURCE[0]}" .sh)
+    printf '%s/hook-state-%s/%s__%s\n' "${TMPDIR:-/tmp}" "$(id -u)" "${session:0:64}" "$name"
+}
+
+#######################################
+# clear_blocked_state: Forget the blocked state (hash and session counts) after a passing run
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 always
+#
+#######################################
+function clear_blocked_state {
+    rm -f "$(blocked_state_file)" 2> /dev/null || true
+}
+#######################################
+# collapse_reason_for_cursor_display: Flatten multiline hook reasons for Cursor stop UI
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - reason text
+#
+# Outputs:
+#   Single-line reason on stdout
+#
+# Returns:
+#   None
+#
+#######################################
+function collapse_reason_for_cursor_display {
+    local text="$1"
+    printf '%s' "$text" | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g;s/^[[:space:]]*//;s/[[:space:]]*$//'
+}
+
+#######################################
+# compute_state_hash: Hash the working-tree change state (tracked diff + untracked content)
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   Hex digest to stdout (empty when no hash command is available)
+#
+# Returns:
+#   0 always
+#
+#######################################
+function compute_state_hash {
+    local -a hasher
+    if command -v sha256sum > /dev/null 2>&1; then
+        hasher=(sha256sum)
+    elif command -v shasum > /dev/null 2>&1; then
+        hasher=(shasum -a 256)
+    else
+        return 0
+    fi
+
+    {
+        git diff HEAD 2> /dev/null || true
+        git ls-files --others --exclude-standard -z 2> /dev/null | xargs -0 -r "${hasher[@]}" 2> /dev/null || true
+    } | "${hasher[@]}" | cut -d' ' -f1
+}
+
+#######################################
+# emit_json_with_reason: Build hook JSON via stdin (avoids ARG_MAX)
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - reason text
+#   $2 - jq filter using . for the reason value
+#
+# Outputs:
+#   JSON object to stdout
+#
+# Returns:
+#   None
+#######################################
+function emit_json_with_reason {
+    local text="$1"
+    local jq_filter="$2"
+    truncate_reason_text "$text" | jq -Rs "$jq_filter"
+}
+
+#######################################
 # get_changed_files: Collect changed GitHub Actions inputs from git
 #
 # Description:
@@ -73,70 +192,169 @@ function get_changed_files {
 }
 
 #######################################
-# truncate_reason_text: Cap reason size for agent responses
+# has_zizmor_reportable_findings: Detect actionable zizmor output
+#
+# Description:
+#   Returns success when zizmor exited non-zero or printed unsuppressed
+#   diagnostics. zizmor may exit 0 while still printing help/error/warning
+#   lines (e.g. low severity), matching pre-commit display behavior.
 #
 # Globals:
-#   REASON_TRUNCATE_CHARS - optional max characters (default 32768)
+#   None
 #
 # Arguments:
-#   $1 - text to truncate (printed to stdout)
+#   $1 - result: Captured zizmor stdout/stderr
+#   $2 - exit_code: zizmor exit code
 #
 # Outputs:
-#   Truncated text to stdout
+#   None
 #
 # Returns:
-#   None
+#   0 when findings should be reported, 1 otherwise
+#
+# Usage:
+#   has_zizmor_reportable_findings "$result" "$exit_code"
+#
 #######################################
-function truncate_reason_text {
-    local text="$1"
-    local max_chars="${REASON_TRUNCATE_CHARS:-32768}"
-    if ((${#text} > max_chars)); then
-        printf '%s\n...[truncated]' "${text:0:max_chars}"
-    else
-        printf '%s' "$text"
+function has_zizmor_reportable_findings {
+    local result="$1"
+    local exit_code="$2"
+
+    if ((exit_code != 0)); then
+        return 0
     fi
-}
-#######################################
-# collapse_reason_for_cursor_display: Flatten multiline hook reasons for Cursor stop UI
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - reason text
-#
-# Outputs:
-#   Single-line reason on stdout
-#
-# Returns:
-#   None
-#
-#######################################
-function collapse_reason_for_cursor_display {
-    local text="$1"
-    printf '%s' "$text" | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g;s/^[[:space:]]*//;s/[[:space:]]*$//'
+
+    if grep -qE '^(help|error|warning)\[' <<< "$result"; then
+        return 0
+    fi
+
+    return 1
 }
 
 #######################################
-# emit_json_with_reason: Build hook JSON via stdin (avoids ARG_MAX)
+# is_blocked_state: Decide from the saved state whether the hook should let the agent stop
+#
+# Description:
+#   One shared decision, controlled by variables the hook sets in main (all optional):
+#   the same state reported HOOK_BLOCK_LIMIT times, or the session reported HOOK_SESSION_LIMIT
+#   times in total. stop_hook_active is not consulted: a changed state is asked about again.
+#   After the session limit the hook no longer runs its check unless it clears the state earlier
+#   (a hook with a cheap clean-tree test, such as review_gate.sh, does).
+#
+# Globals:
+#   HOOK_BLOCK_LIMIT - max reports per unchanged state (default 2)
+#   HOOK_SESSION_LIMIT - max reports per session across changing states (default 0 = unlimited)
+#   HOOK_STATE_HASH - state hash captured at hook start
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when the hook should pass (limit reached), 1 when it should report
+#
+#######################################
+function is_blocked_state {
+    local current="${HOOK_STATE_HASH:-}"
+    [[ -n $current ]] || return 1
+
+    local limit="${HOOK_BLOCK_LIMIT:-2}" session_limit="${HOOK_SESSION_LIMIT:-0}"
+    [[ $limit =~ ^[0-9]+$ ]] || limit=2
+    [[ $session_limit =~ ^[0-9]+$ ]] || session_limit=0
+
+    local file saved="" count=0 total=0
+    file=$(blocked_state_file)
+    [[ -f $file ]] || return 1
+    read -r saved count total < "$file" || true
+    [[ ${count:-0} =~ ^[0-9]+$ ]] || count=0
+    [[ ${total:-0} =~ ^[0-9]+$ ]] || total=0
+    if ((session_limit > 0 && total >= session_limit)); then
+        return 0
+    fi
+    [[ $saved == "$current" ]] || return 1
+    ((count >= limit))
+}
+
+#######################################
+# is_zizmor_online_audit_failure: Detect GitHub API connectivity failures
+#
+# Description:
+#   Returns success when zizmor failed before producing findings because an
+#   online audit could not reach the GitHub API (for example impostor-commit).
 #
 # Globals:
 #   None
 #
 # Arguments:
-#   $1 - reason text
-#   $2 - jq filter using . for the reason value
+#   $1 - result: Captured zizmor stdout/stderr
 #
 # Outputs:
-#   JSON object to stdout
+#   None
 #
 # Returns:
-#   None
+#   0 when the failure looks like an online-audit connectivity issue, 1 otherwise
+#
+# Usage:
+#   is_zizmor_online_audit_failure "$result"
+#
 #######################################
-function emit_json_with_reason {
-    local text="$1"
-    local jq_filter="$2"
-    truncate_reason_text "$text" | jq -Rs "$jq_filter"
+function is_zizmor_online_audit_failure {
+    local result="$1"
+
+    if ! grep -q 'fatal: no audit was performed' <<< "$result"; then
+        return 1
+    fi
+
+    if grep -qE 'request error while accessing GitHub API|couldn' <<< "$result"\''t list tags for|tcp connect error|Connection timed out|client error \(Connect\)'; then
+        return 0
+    fi
+
+    return 1
+}
+
+#######################################
+# record_blocked_state: Count one more report for the post-run state
+#
+# Description:
+#   Re-hashes after the tool ran so auto-fixes made by the tool itself are included.
+#   The per-state count restarts at 1 when the state differs from the stored one;
+#   the session total keeps counting until clear_blocked_state.
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 always
+#
+#######################################
+function record_blocked_state {
+    local hash file saved="" count=0 total=0
+    hash=$(compute_state_hash)
+    [[ -n $hash ]] || return 0
+    file=$(blocked_state_file)
+    if [[ -f $file ]]; then
+        read -r saved count total < "$file" || true
+    fi
+    [[ ${count:-0} =~ ^[0-9]+$ ]] || count=0
+    [[ ${total:-0} =~ ^[0-9]+$ ]] || total=0
+    if [[ $saved == "$hash" ]]; then
+        count=$((count + 1))
+    else
+        count=1
+    fi
+    total=$((total + 1))
+    {
+        mkdir -p "$(dirname "$file")" \
+            && printf '%s %s %s\n' "$hash" "$count" "$total" > "$file"
+    } 2> /dev/null || true
 }
 
 #######################################
@@ -308,246 +526,28 @@ function report_failure {
 }
 
 #######################################
-# is_zizmor_online_audit_failure: Detect GitHub API connectivity failures
-#
-# Description:
-#   Returns success when zizmor failed before producing findings because an
-#   online audit could not reach the GitHub API (for example impostor-commit).
+# truncate_reason_text: Cap reason size for agent responses
 #
 # Globals:
-#   None
+#   REASON_TRUNCATE_CHARS - optional max characters (default 32768)
 #
 # Arguments:
-#   $1 - result: Captured zizmor stdout/stderr
+#   $1 - text to truncate (printed to stdout)
 #
 # Outputs:
-#   None
+#   Truncated text to stdout
 #
 # Returns:
-#   0 when the failure looks like an online-audit connectivity issue, 1 otherwise
-#
-# Usage:
-#   is_zizmor_online_audit_failure "$result"
-#
-#######################################
-function is_zizmor_online_audit_failure {
-    local result="$1"
-
-    if ! grep -q 'fatal: no audit was performed' <<< "$result"; then
-        return 1
-    fi
-
-    if grep -qE 'request error while accessing GitHub API|couldn' <<< "$result"\''t list tags for|tcp connect error|Connection timed out|client error \(Connect\)'; then
-        return 0
-    fi
-
-    return 1
-}
-
-#######################################
-# has_zizmor_reportable_findings: Detect actionable zizmor output
-#
-# Description:
-#   Returns success when zizmor exited non-zero or printed unsuppressed
-#   diagnostics. zizmor may exit 0 while still printing help/error/warning
-#   lines (e.g. low severity), matching pre-commit display behavior.
-#
-# Globals:
 #   None
-#
-# Arguments:
-#   $1 - result: Captured zizmor stdout/stderr
-#   $2 - exit_code: zizmor exit code
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 when findings should be reported, 1 otherwise
-#
-# Usage:
-#   has_zizmor_reportable_findings "$result" "$exit_code"
-#
 #######################################
-function has_zizmor_reportable_findings {
-    local result="$1"
-    local exit_code="$2"
-
-    if ((exit_code != 0)); then
-        return 0
-    fi
-
-    if grep -qE '^(help|error|warning)\[' <<< "$result"; then
-        return 0
-    fi
-
-    return 1
-}
-
-#######################################
-# blocked_state_file: Resolve the per-session, per-hook file that stores the blocked state
-#
-# Globals:
-#   HOOK_STDIN_DATA - hook event JSON (session_id / conversation_id / sessionId / conversationId)
-#   TMPDIR          - optional base directory (default /tmp)
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   State file path to stdout
-#
-# Returns:
-#   0 always
-#
-#######################################
-function blocked_state_file {
-    local session name
-    session=$(printf '%s' "${HOOK_STDIN_DATA:-}" | jq -r '.session_id // .conversation_id // .sessionId // .conversationId // empty' 2> /dev/null || true)
-    session=$(printf '%s' "${session:-nosession}" | tr -c 'A-Za-z0-9_-' '_')
-    name=$(basename "${BASH_SOURCE[0]}" .sh)
-    printf '%s/hook-state-%s/%s__%s\n' "${TMPDIR:-/tmp}" "$(id -u)" "${session:0:64}" "$name"
-}
-
-#######################################
-# clear_blocked_state: Forget the blocked state (hash and session counts) after a passing run
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 always
-#
-#######################################
-function clear_blocked_state {
-    rm -f "$(blocked_state_file)" 2> /dev/null || true
-}
-
-#######################################
-# compute_state_hash: Hash the working-tree change state (tracked diff + untracked content)
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   Hex digest to stdout (empty when no hash command is available)
-#
-# Returns:
-#   0 always
-#
-#######################################
-function compute_state_hash {
-    local -a hasher
-    if command -v sha256sum > /dev/null 2>&1; then
-        hasher=(sha256sum)
-    elif command -v shasum > /dev/null 2>&1; then
-        hasher=(shasum -a 256)
+function truncate_reason_text {
+    local text="$1"
+    local max_chars="${REASON_TRUNCATE_CHARS:-32768}"
+    if ((${#text} > max_chars)); then
+        printf '%s\n...[truncated]' "${text:0:max_chars}"
     else
-        return 0
+        printf '%s' "$text"
     fi
-
-    {
-        git diff HEAD 2> /dev/null || true
-        git ls-files --others --exclude-standard -z 2> /dev/null | xargs -0 -r "${hasher[@]}" 2> /dev/null || true
-    } | "${hasher[@]}" | cut -d' ' -f1
-}
-
-#######################################
-# is_blocked_state: Decide from the saved state whether the hook should let the agent stop
-#
-# Description:
-#   One shared decision, controlled by variables the hook sets in main (all optional):
-#   the same state reported HOOK_BLOCK_LIMIT times, or the session reported HOOK_SESSION_LIMIT
-#   times in total. stop_hook_active is not consulted: a changed state is asked about again.
-#   After the session limit the hook no longer runs its check unless it clears the state earlier
-#   (a hook with a cheap clean-tree test, such as review_gate.sh, does).
-#
-# Globals:
-#   HOOK_BLOCK_LIMIT - max reports per unchanged state (default 2)
-#   HOOK_SESSION_LIMIT - max reports per session across changing states (default 0 = unlimited)
-#   HOOK_STATE_HASH - state hash captured at hook start
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 when the hook should pass (limit reached), 1 when it should report
-#
-#######################################
-function is_blocked_state {
-    local current="${HOOK_STATE_HASH:-}"
-    [[ -n $current ]] || return 1
-
-    local limit="${HOOK_BLOCK_LIMIT:-2}" session_limit="${HOOK_SESSION_LIMIT:-0}"
-    [[ $limit =~ ^[0-9]+$ ]] || limit=2
-    [[ $session_limit =~ ^[0-9]+$ ]] || session_limit=0
-
-    local file saved="" count=0 total=0
-    file=$(blocked_state_file)
-    [[ -f $file ]] || return 1
-    read -r saved count total < "$file" || true
-    [[ ${count:-0} =~ ^[0-9]+$ ]] || count=0
-    [[ ${total:-0} =~ ^[0-9]+$ ]] || total=0
-    if ((session_limit > 0 && total >= session_limit)); then
-        return 0
-    fi
-    [[ $saved == "$current" ]] || return 1
-    ((count >= limit))
-}
-
-#######################################
-# record_blocked_state: Count one more report for the post-run state
-#
-# Description:
-#   Re-hashes after the tool ran so auto-fixes made by the tool itself are included.
-#   The per-state count restarts at 1 when the state differs from the stored one;
-#   the session total keeps counting until clear_blocked_state.
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 always
-#
-#######################################
-function record_blocked_state {
-    local hash file saved="" count=0 total=0
-    hash=$(compute_state_hash)
-    [[ -n $hash ]] || return 0
-    file=$(blocked_state_file)
-    if [[ -f $file ]]; then
-        read -r saved count total < "$file" || true
-    fi
-    [[ ${count:-0} =~ ^[0-9]+$ ]] || count=0
-    [[ ${total:-0} =~ ^[0-9]+$ ]] || total=0
-    if [[ $saved == "$hash" ]]; then
-        count=$((count + 1))
-    else
-        count=1
-    fi
-    total=$((total + 1))
-    {
-        mkdir -p "$(dirname "$file")" \
-            && printf '%s %s %s\n' "$hash" "$count" "$total" > "$file"
-    } 2> /dev/null || true
 }
 
 #######################################

@@ -184,6 +184,164 @@ function parse_arguments {
 source "${SCRIPT_DIR}/detect_tech_debt_sensors.sh"
 
 #######################################
+# append_report_search_dirs_from_csv: Append unique repository-relative dirs from CSV
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - Name reference to output directory array
+#   $2 - Comma-separated repository-relative directory paths
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+# Usage:
+#   local -a dirs=()
+#   append_report_search_dirs_from_csv dirs "${csv}"
+#
+#######################################
+function append_report_search_dirs_from_csv {
+    local -n _dirs=$1
+    local csv="$2"
+    local item trimmed dir existing seen=0
+
+    [[ -z ${csv} ]] && return 0
+    while IFS= read -r item || [[ -n ${item} ]]; do
+        trimmed="${item#"${item%%[![:space:]]*}"}"
+        trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
+        [[ -z ${trimmed} ]] && continue
+        dir="${trimmed#./}"
+        seen=0
+        for existing in "${_dirs[@]}"; do
+            if [[ ${existing} == "${dir}" ]]; then
+                seen=1
+                break
+            fi
+        done
+        [[ ${seen} -eq 1 ]] && continue
+        _dirs+=("${dir}")
+    done < <(printf '%s' "${csv}" | tr ',' '\n')
+}
+
+#######################################
+# apply_path_scope: Drop signals and hotspots whose path is outside PATH_SCOPE
+#
+# Globals:
+#   PATH_SCOPE - Comma-separated paths or globs (empty = keep all)
+#   SIGNALS_JSON - Detected signal objects (filtered in place)
+#   HOTSPOTS_JSON - Detected hotspot objects (filtered in place)
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 always
+#
+# Usage:
+#   apply_path_scope
+#
+#######################################
+function apply_path_scope {
+    local entry path
+    local -a signals=(${SIGNALS_JSON[@]+"${SIGNALS_JSON[@]}"})
+    local -a hotspots=(${HOTSPOTS_JSON[@]+"${HOTSPOTS_JSON[@]}"})
+
+    [[ -z ${PATH_SCOPE} ]] && return 0
+    SIGNALS_JSON=()
+    HOTSPOTS_JSON=()
+    for entry in ${signals[@]+"${signals[@]}"}; do
+        path="$(jq -r '.path // ""' <<< "${entry}")"
+        if repo_path_in_scope "${PATH_SCOPE}" "${path}"; then
+            SIGNALS_JSON+=("${entry}")
+        fi
+    done
+    for entry in ${hotspots[@]+"${hotspots[@]}"}; do
+        path="$(jq -r '.path // ""' <<< "${entry}")"
+        if repo_path_in_scope "${PATH_SCOPE}" "${path}"; then
+            HOTSPOTS_JSON+=("${entry}")
+        fi
+    done
+}
+
+#######################################
+# configure_detect_environment: Normalize domain env into globals once at startup
+#
+# Globals:
+#   TECH_DEBT_DIR - Report output directory
+#   TECH_DEBT_DATE_FORMAT - UTC strftime for report basename
+#   TECH_DEBT_FILE_EXTENSION - Report filename extension including dot
+#   TECH_DEBT_LEGACY_SEARCH_DIRS - Comma-separated prior-report search roots
+#   TECH_DEBT_PREVIOUS_GLOB - Glob for prior report files under search dirs
+#   REPO_PATHS_EXTRA_PRUNES - Set when unset to parent of TECH_DEBT_DIR
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+# Usage:
+#   configure_detect_environment
+#
+#######################################
+function configure_detect_environment {
+    TECH_DEBT_DIR="${TECH_DEBT_DIR:-docs/report/tech-debt}"
+    TECH_DEBT_DIR="${TECH_DEBT_DIR#./}"
+    TECH_DEBT_DATE_FORMAT="${TECH_DEBT_DATE_FORMAT:-%Y-%m-%d}"
+    TECH_DEBT_FILE_EXTENSION="${TECH_DEBT_FILE_EXTENSION:-.md}"
+    TECH_DEBT_LEGACY_SEARCH_DIRS="${TECH_DEBT_LEGACY_SEARCH_DIRS:-docs/report/tech-debt}"
+    TECH_DEBT_PREVIOUS_GLOB="${TECH_DEBT_PREVIOUS_GLOB:-????-??-??.md}"
+
+    if [[ -z ${REPO_PATHS_EXTRA_PRUNES:-} ]]; then
+        REPO_PATHS_EXTRA_PRUNES="$(dirname "${TECH_DEBT_DIR}")"
+    fi
+}
+
+#######################################
+# ensure_dependencies: Fail with detect error JSON when tools are missing
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $@ - Required tools/commands
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None (calls output_error on missing dependencies)
+#
+# Usage:
+#   ensure_dependencies bash git jq
+#
+#######################################
+function ensure_dependencies {
+    local -a missing_tools=()
+    local tool
+
+    while IFS= read -r tool; do
+        if [[ -n ${tool} ]]; then
+            missing_tools+=("${tool}")
+        fi
+    done < <(validate_dependencies "$@" || true)
+
+    if [[ ${#missing_tools[@]} -gt 0 ]]; then
+        output_error "Missing required tools: ${missing_tools[*]}. Please install them and ensure they are in PATH."
+    fi
+}
+
+#######################################
 # output_error: Print structured JSON error and exit
 #
 # Globals:
@@ -231,41 +389,6 @@ function output_error {
         message "${message}"
     exit 1
 }
-
-#######################################
-# ensure_dependencies: Fail with detect error JSON when tools are missing
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $@ - Required tools/commands
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None (calls output_error on missing dependencies)
-#
-# Usage:
-#   ensure_dependencies bash git jq
-#
-#######################################
-function ensure_dependencies {
-    local -a missing_tools=()
-    local tool
-
-    while IFS= read -r tool; do
-        if [[ -n ${tool} ]]; then
-            missing_tools+=("${tool}")
-        fi
-    done < <(validate_dependencies "$@" || true)
-
-    if [[ ${#missing_tools[@]} -gt 0 ]]; then
-        output_error "Missing required tools: ${missing_tools[*]}. Please install them and ensure they are in PATH."
-    fi
-}
-
 #######################################
 # output_json: Print structured JSON result using lib/json.sh helpers
 #
@@ -314,86 +437,6 @@ function output_json {
         previous_report "${PREVIOUS_REPORT}"
 }
 
-#######################################
-# configure_detect_environment: Normalize domain env into globals once at startup
-#
-# Globals:
-#   TECH_DEBT_DIR - Report output directory
-#   TECH_DEBT_DATE_FORMAT - UTC strftime for report basename
-#   TECH_DEBT_FILE_EXTENSION - Report filename extension including dot
-#   TECH_DEBT_LEGACY_SEARCH_DIRS - Comma-separated prior-report search roots
-#   TECH_DEBT_PREVIOUS_GLOB - Glob for prior report files under search dirs
-#   REPO_PATHS_EXTRA_PRUNES - Set when unset to parent of TECH_DEBT_DIR
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-# Usage:
-#   configure_detect_environment
-#
-#######################################
-function configure_detect_environment {
-    TECH_DEBT_DIR="${TECH_DEBT_DIR:-docs/report/tech-debt}"
-    TECH_DEBT_DIR="${TECH_DEBT_DIR#./}"
-    TECH_DEBT_DATE_FORMAT="${TECH_DEBT_DATE_FORMAT:-%Y-%m-%d}"
-    TECH_DEBT_FILE_EXTENSION="${TECH_DEBT_FILE_EXTENSION:-.md}"
-    TECH_DEBT_LEGACY_SEARCH_DIRS="${TECH_DEBT_LEGACY_SEARCH_DIRS:-docs/report/tech-debt}"
-    TECH_DEBT_PREVIOUS_GLOB="${TECH_DEBT_PREVIOUS_GLOB:-????-??-??.md}"
-
-    if [[ -z ${REPO_PATHS_EXTRA_PRUNES:-} ]]; then
-        REPO_PATHS_EXTRA_PRUNES="$(dirname "${TECH_DEBT_DIR}")"
-    fi
-}
-
-#######################################
-# append_report_search_dirs_from_csv: Append unique repository-relative dirs from CSV
-#
-# Globals:
-#   None
-#
-# Arguments:
-#   $1 - Name reference to output directory array
-#   $2 - Comma-separated repository-relative directory paths
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-# Usage:
-#   local -a dirs=()
-#   append_report_search_dirs_from_csv dirs "${csv}"
-#
-#######################################
-function append_report_search_dirs_from_csv {
-    local -n _dirs=$1
-    local csv="$2"
-    local item trimmed dir existing seen=0
-
-    [[ -z ${csv} ]] && return 0
-    while IFS= read -r item || [[ -n ${item} ]]; do
-        trimmed="${item#"${item%%[![:space:]]*}"}"
-        trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
-        [[ -z ${trimmed} ]] && continue
-        dir="${trimmed#./}"
-        seen=0
-        for existing in "${_dirs[@]}"; do
-            if [[ ${existing} == "${dir}" ]]; then
-                seen=1
-                break
-            fi
-        done
-        [[ ${seen} -eq 1 ]] && continue
-        _dirs+=("${dir}")
-    done < <(printf '%s' "${csv}" | tr ',' '\n')
-}
 #######################################
 # resolve_previous_report: Set PREVIOUS_REPORT to latest dated report before today
 #
@@ -466,49 +509,6 @@ function resolve_previous_report {
 #######################################
 function resolve_report_file {
     REPORT_FILE="${TECH_DEBT_DIR}/$(date -u +"${TECH_DEBT_DATE_FORMAT}")${TECH_DEBT_FILE_EXTENSION}"
-}
-
-#######################################
-# apply_path_scope: Drop signals and hotspots whose path is outside PATH_SCOPE
-#
-# Globals:
-#   PATH_SCOPE - Comma-separated paths or globs (empty = keep all)
-#   SIGNALS_JSON - Detected signal objects (filtered in place)
-#   HOTSPOTS_JSON - Detected hotspot objects (filtered in place)
-#
-# Arguments:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 always
-#
-# Usage:
-#   apply_path_scope
-#
-#######################################
-function apply_path_scope {
-    local entry path
-    local -a signals=(${SIGNALS_JSON[@]+"${SIGNALS_JSON[@]}"})
-    local -a hotspots=(${HOTSPOTS_JSON[@]+"${HOTSPOTS_JSON[@]}"})
-
-    [[ -z ${PATH_SCOPE} ]] && return 0
-    SIGNALS_JSON=()
-    HOTSPOTS_JSON=()
-    for entry in ${signals[@]+"${signals[@]}"}; do
-        path="$(jq -r '.path // ""' <<< "${entry}")"
-        if repo_path_in_scope "${PATH_SCOPE}" "${path}"; then
-            SIGNALS_JSON+=("${entry}")
-        fi
-    done
-    for entry in ${hotspots[@]+"${hotspots[@]}"}; do
-        path="$(jq -r '.path // ""' <<< "${entry}")"
-        if repo_path_in_scope "${PATH_SCOPE}" "${path}"; then
-            HOTSPOTS_JSON+=("${entry}")
-        fi
-    done
 }
 
 #######################################
