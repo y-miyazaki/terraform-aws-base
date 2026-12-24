@@ -33,8 +33,6 @@
 ## Global / Base (G)
 
 - G-01 (MUST): No secrets hardcoded in Terraform code
-- G-02 (SHOULD): Version-constrain external modules
-- G-03 (SHOULD): Constrain providers with lower and upper version bounds
 - G-04 (MUST): Do not drive for_each/count with post-apply unknown values
 - G-05 (MUST): Prefer for_each over count for keyed instances
 
@@ -119,4 +117,4 @@
 
 - VERS-01 (MUST): required_version matches project standard range
 - VERS-02 (MUST): Provider versions use >= lower, < upper form
-- VERS-03 (SHOULD): Pin external modules (avoid mutable SHA/pseudo versions)
+- VERS-03 (SHOULD): Pin external modules to an immutable version

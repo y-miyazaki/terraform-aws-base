@@ -60,7 +60,7 @@ Then, in `## Issues` and `## Checks (Failed/Deferred Only)`, prefix each entry w
 
 - [common-checklist.md](references/common-checklist.md) (always read)
 - [common-output-format.md](references/common-output-format.md) (always read)
-- [common-troubleshooting.md](references/common-troubleshooting.md) (read when a check fails)
+- [common-troubleshooting.md](references/common-troubleshooting.md) (read on failure)
 - [category-global.md](references/category-global.md) (always read)
 - [category-testing.md](references/category-testing.md) (always read)
 - [category-quality.md](references/category-quality.md) (always read)

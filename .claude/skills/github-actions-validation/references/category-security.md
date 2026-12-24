@@ -109,13 +109,13 @@ jobs:
 After applying fixes, rerun the standard validation script:
 
 ```bash
-bash scripts/validate.sh
+bash <skill-dir>/scripts/validate.sh
 ```
 
 For targeted checks:
 
 ```bash
-bash scripts/validate.sh <paths>
+bash <skill-dir>/scripts/validate.sh <paths>
 ```
 
 ## Escalation Rule

@@ -37,7 +37,7 @@ permissions:
 
 jobs:
   markdown-ci:
-    uses: y-miyazaki/config/.github/workflows/ci-markdown.yaml@40c0990f23434118585624c5833ffff20a19a1d5 # v1.12.28
+    uses: y-miyazaki/config/.github/workflows/ci-markdown.yaml@04a0393187300956755713d4723758ed1e78f3ed # v1.12.29
 
     permissions:
       contents: read

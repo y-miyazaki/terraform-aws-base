@@ -55,7 +55,7 @@ PR body rules:
 - **Summary content to omit:** `**Outcome:**` one-liners, `### Suggested next action`, top-level `## Changes`, `### Validation` inside Summary (use `## Verification`)
 - Reconcile `### Changes` and `### Skipped` with `git diff --name-only` before synthesis
 
-The caller extracts Overview and Summary from the agent report for PR body composition.
+The caller extracts Overview, Summary, and Verification (when present) from the agent report for PR body composition.
 
 ## Session metrics (checker / logs)
 

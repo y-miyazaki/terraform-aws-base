@@ -8,7 +8,7 @@ description: >-
   write agent_report_file and apply closed-set fixes when the request asks for
   changes to be made (for example fix, apply, or update) or automation sets
   agent_edit_allowed in Constraints. Do not apply structural refactors.
-argument-hint: "[paths, globs, or signals] [survey|apply]"
+argument-hint: "[paths or globs] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -19,10 +19,10 @@ metadata:
 
 ## Input
 
-| Argument                   | Required | Values                                      | Default                                                        |
-| -------------------------- | -------- | ------------------------------------------- | -------------------------------------------------------------- |
-| `paths, globs, or signals` | no       | one or more paths or globs, or signal names | full sensor pass                                               |
-| `survey\|apply`            | no       | `survey` or `apply`                         | `survey`; `apply` when the request asks for changes (Workflow) |
+| Argument         | Required | Values                     | Default                                                        |
+| ---------------- | -------- | -------------------------- | -------------------------------------------------------------- |
+| `paths or globs` | no       | one or more paths or globs | full sensor pass                                               |
+| `survey\|apply`  | no       | `survey` or `apply`        | `survey`; `apply` when the request asks for changes (Workflow) |
 
 Constraints for the interactive path: `## Constraints` or [category-scope.md](references/category-scope.md).
 

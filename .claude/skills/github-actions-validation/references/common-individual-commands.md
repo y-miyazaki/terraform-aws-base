@@ -8,12 +8,12 @@
 
 ```bash
 # Check tracked workflow and action YAML (example paths)
-python3 scripts/lib/yaml_map_order.py check \
+python3 <skill-dir>/scripts/lib/yaml_map_order.py check \
   .github/workflows/ci.yml \
   .github/actions/example/action.yml
 
-# Rewrite unsorted map blocks in place
-python3 scripts/lib/yaml_map_order.py fix \
+# Rewrites files: only when the user asks for fixes
+python3 <skill-dir>/scripts/lib/yaml_map_order.py fix \
   .github/workflows/ci.yml
 ```
 
@@ -33,7 +33,7 @@ actionlint .github/workflows/*.{yml,yaml}
 # Check specific workflow
 actionlint .github/workflows/ci.yml
 
-# Check with shellcheck integration
+# Disable the shellcheck integration (on by default when shellcheck is installed)
 actionlint -shellcheck= .github/workflows/*.yml
 ```
 

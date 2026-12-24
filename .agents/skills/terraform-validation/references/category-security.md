@@ -40,13 +40,13 @@ Use this guide when the trivy step (`trivy fs`) reports security findings. The s
 After applying fixes, rerun validation with the standard script:
 
 ```bash
-bash scripts/validate.sh
+bash <skill-dir>/scripts/validate.sh
 ```
 
 For faster feedback on specific directories:
 
 ```bash
-bash scripts/validate.sh <terraform-dir-1> <terraform-dir-2>
+bash <skill-dir>/scripts/validate.sh <terraform-dir-1> <terraform-dir-2>
 ```
 
 ## Escalation Rule

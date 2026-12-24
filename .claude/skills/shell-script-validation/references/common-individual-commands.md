@@ -2,7 +2,7 @@
 
 ## For Debugging Only
 
-Always prefer: `bash scripts/validate.sh`
+Always prefer: `bash <skill-dir>/scripts/validate.sh` (run from the repository root)
 
 ## Commands
 

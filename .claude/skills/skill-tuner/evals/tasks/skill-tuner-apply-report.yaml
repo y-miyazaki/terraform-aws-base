@@ -8,7 +8,7 @@ tags:
 inputs:
   prompt: >-
     Use skill-tuner in apply mode on <skill dir> with fixtures in <fixtures dir>.
-    Return ## Overview, ## Metrics, ## Rounds, ## Holdout, ## Limits, and ## Diff. Do not commit.
+    Return ## Conclusion, ## Proposals, ## Metrics, ## Rounds, ## Holdout, ## Findings, ## Limits, and ## Diff. Do not commit.
   context:
     target: SKILL.md
 expected:

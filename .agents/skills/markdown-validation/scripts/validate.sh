@@ -6,7 +6,7 @@
 #   options:
 #     -h, --help       Display this help message
 #     -v, --verbose    Show markdownlint-cli2 output
-#     -q, --quiet      Suppress non-error output
+#     -q, --quiet      Suppress non-error output (cannot be combined with -v)
 #     -f, --fix        Apply markdownlint-cli2 fixes in place (read-only by default)
 #         --changed-only Validate only Markdown files with uncommitted git changes
 #   arguments:
@@ -15,7 +15,7 @@
 #
 # Output:
 # - Human-readable validation results (terminal output)
-# - JSON format output for machine parsing
+# - Final VALIDATION_RESULT block on stderr (also with --quiet): one CHECK line per check
 #
 # Design Rules:
 # - Validate markdown syntax with markdownlint-cli2
@@ -87,7 +87,7 @@ Description:
 Options:
     -h, --help       Display this help message
     -v, --verbose    Show markdownlint-cli2 output
-    -q, --quiet      Suppress non-error output
+    -q, --quiet      Suppress non-error output (cannot be combined with -v)
     -f, --fix        Apply markdownlint-cli2 fixes in place (read-only by default)
         --changed-only  Validate only Markdown files with uncommitted git changes
                         (staged, unstaged, untracked); paths narrow the set
@@ -99,6 +99,9 @@ Arguments:
 Validation Checks:
     - Markdown syntax (markdownlint-cli2)
     - Markdown links (markdown-link-check)
+
+Output:
+    A final VALIDATION_RESULT block on stderr, also printed with --quiet
 
 Examples:
   ./validate.sh
@@ -159,6 +162,10 @@ function parse_arguments {
         esac
         shift
     done
+
+    if [[ $QUIET == "true" && $VERBOSE == "true" ]]; then
+        error_exit "--quiet and --verbose cannot be combined"
+    fi
 
     if [[ ${#target_paths[@]} -eq 0 ]]; then
         target_paths=(".")
@@ -263,76 +270,6 @@ function collect_markdown_files {
 }
 
 #######################################
-# print_json_results: Function implementation
-#
-# Globals:
-#   check_names - Parallel validation result names
-#   check_statuses - Parallel validation statuses
-#   check_details - Parallel validation details
-#
-# Arguments:
-#   $1 - Overall status string
-#
-# Outputs:
-#   JSON validation summary to stdout
-#
-# Returns:
-#   None
-#
-#######################################
-function print_json_results {
-    local overall_status="$1"
-    local i
-
-    echo
-    echo "#--------------------------------------------------------------"
-    echo "# JSON Output"
-    echo "#--------------------------------------------------------------"
-    echo "{"
-    echo '  "validation_results": ['
-
-    for i in "${!check_names[@]}"; do
-        local comma=""
-        if [[ ${i} -lt $((${#check_names[@]} - 1)) ]]; then
-            comma=","
-        fi
-
-        printf '    {"check": "%s", "status": "%s", "detail": "%s"}%s\n' \
-            "${check_names[${i}]//\"/\\\"}" \
-            "${check_statuses[${i}]//\"/\\\"}" \
-            "${check_details[${i}]//\"/\\\"}" \
-            "${comma}"
-    done
-
-    echo "  ],"
-    echo "  \"overall_status\": \"${overall_status}\""
-    echo "}"
-}
-
-#######################################
-# print_json_results: Print machine-readable JSON output
-#
-# Description:
-#   Prints validation results in JSON format
-#
-# Arguments:
-#   $1 - Overall status (PASS/FAIL)
-#
-# Globals:
-#   None
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   None
-#
-# Usage:
-#   print_json_results "PASS"
-#
-#######################################
-
-#######################################
 # say: Print a non-error status line unless --quiet
 #
 # Description:
@@ -383,13 +320,13 @@ function validate_markdown_files {
     collect_markdown_files
 
     if ! command -v markdownlint-cli2 > /dev/null 2>&1; then
-        check_names+=("Markdown Syntax")
+        check_names+=("markdownlint_cli2")
         check_statuses+=("SKIP")
         check_details+=("markdownlint-cli2 not installed")
         say "⊘ Markdown syntax validation skipped (markdownlint-cli2 not found)"
     else
         if [[ ${#markdown_files[@]} -eq 0 ]]; then
-            check_names+=("Markdown Syntax")
+            check_names+=("markdownlint_cli2")
             check_statuses+=("SKIP")
             check_details+=("no Markdown files found")
             say "⊘ Markdown syntax validation skipped (no .md files found)"
@@ -403,12 +340,12 @@ function validate_markdown_files {
                 if [[ ${VERBOSE} == true ]]; then
                     echo "${lint_output}"
                 fi
-                check_names+=("Markdown Syntax")
+                check_names+=("markdownlint_cli2")
                 check_statuses+=("PASS")
                 check_details+=("${#markdown_files[@]} files")
                 say "✓ Markdown files pass markdownlint-cli2"
             else
-                check_names+=("Markdown Syntax")
+                check_names+=("markdownlint_cli2")
                 check_statuses+=("FAIL")
                 check_details+=("markdownlint-cli2 validation failed")
                 if [[ ${VERBOSE} == true ]]; then
@@ -420,13 +357,13 @@ function validate_markdown_files {
     fi
 
     if ! command -v markdown-link-check > /dev/null 2>&1; then
-        check_names+=("Markdown Links")
+        check_names+=("markdown_link_check")
         check_statuses+=("SKIP")
         check_details+=("markdown-link-check not installed")
         say "⊘ Markdown link validation skipped (markdown-link-check not found)"
     else
         if [[ ${#markdown_files[@]} -eq 0 ]]; then
-            check_names+=("Markdown Links")
+            check_names+=("markdown_link_check")
             check_statuses+=("SKIP")
             check_details+=("no Markdown files found")
             say "⊘ Markdown link validation skipped (no .md files found)"
@@ -450,7 +387,7 @@ function validate_markdown_files {
             done
 
             if [[ ${link_failed} == true ]]; then
-                check_names+=("Markdown Links")
+                check_names+=("markdown_link_check")
                 check_statuses+=("FAIL")
                 if [[ -n ${failing_output} ]]; then
                     failing_output="${failing_output//$'\n'/ }"
@@ -460,7 +397,7 @@ function validate_markdown_files {
                 fi
                 echo "✗ Some Markdown links are broken"
             else
-                check_names+=("Markdown Links")
+                check_names+=("markdown_link_check")
                 check_statuses+=("PASS")
                 check_details+=("${#markdown_files[@]} files")
                 say "✓ Markdown links are valid"
@@ -473,7 +410,7 @@ function validate_markdown_files {
 # main: Run validation checks
 #
 # Description:
-#   Parses arguments, executes all checks, prints summary and JSON output
+#   Parses arguments, executes all checks, prints the VALIDATION_RESULT block
 #
 # Globals:
 #   None
@@ -495,23 +432,20 @@ function main {
     trap cleanup EXIT
 
     parse_arguments "$@"
+    local start_time=${SECONDS}
 
     validate_markdown_files
 
-    local overall_status="PASS"
-    local status
-    for status in "${check_statuses[@]}"; do
-        if [[ ${status} == "FAIL" ]]; then
-            overall_status="FAIL"
-            break
-        fi
+    local specs=()
+    local i detail
+    for i in "${!check_names[@]}"; do
+        # The result block is line-based with quoted details
+        detail="${check_details[${i}]//[$'\n\r\t']/ }"
+        detail="${detail//\"/\'}"
+        detail="${detail//|//}"
+        specs+=("${check_names[${i}]}=${check_statuses[${i}]}|${detail}")
     done
-
-    if [[ ${QUIET} != true || ${overall_status} == "FAIL" ]]; then
-        print_json_results "${overall_status}"
-    fi
-
-    if [[ ${overall_status} == "FAIL" ]]; then
+    if ! print_validation_result markdown "$((SECONDS - start_time))" "${specs[@]}"; then
         exit 1
     fi
 

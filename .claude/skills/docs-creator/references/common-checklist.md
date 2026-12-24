@@ -57,25 +57,25 @@ Directory layout follows [Diataxis](https://diataxis.fr/).
 
 _Learning-oriented walkthroughs._
 
-- [filename.md](tutorials/filename.md) - One-line description
+- [<Title>](tutorials/filename.md) - One-line description
 
 ## How-To
 
 _Task-oriented guides for specific goals._
 
-- [filename.md](how-to/filename.md) - One-line description
+- [<Title>](how-to/filename.md) - One-line description
 
 ## Reference
 
 _Information-oriented technical descriptions._
 
-- [filename.md](reference/filename.md) - One-line description
+- [<Title>](reference/filename.md) - One-line description
 
 ## Explanation
 
 _Understanding-oriented discussion of concepts and decisions._
 
-- [filename.md](explanation/filename.md) - One-line description
+- [<Title>](explanation/filename.md) - One-line description
 ```
 
 Rules:

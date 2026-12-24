@@ -56,6 +56,8 @@ IS_SCOPED=false
 SKIP_TESTS=false
 # When true, validate only packages with uncommitted git changes to .go files
 CHANGED_ONLY=false
+# Set when govulncheck is not installed; the result then reports it as SKIP
+GOVULNCHECK_MISSING=false
 
 # Flags for individual checks
 LINT_FAILED=0
@@ -1040,6 +1042,7 @@ function run_security_checks {
             SECURITY_FAILED=1
         fi
     else
+        GOVULNCHECK_MISSING=true
         log "WARN" "govulncheck not installed, skipping vulnerability check"
         log "INFO" "Install with: go install golang.org/x/vuln/cmd/govulncheck@latest"
     fi
@@ -1215,13 +1218,18 @@ function main {
             fi
         fi
     fi
+    local vuln_status
+    vuln_status="$(check_status "$SECURITY_FAILED")"
+    if [[ $GOVULNCHECK_MISSING == "true" ]]; then
+        vuln_status="SKIP|not installed"
+    fi
     print_validation_result go "$elapsed" \
         "go_build=$(check_status "$GO_BUILD_FAILED")" \
         "golangci_lint=$(check_status "$LINT_FAILED")${lint_detail}" \
         "go_test=${test_status}${test_detail}" \
         "go_test_race=${race_status}" \
         "go_test_cover=${cover_status}${cover_detail}" \
-        "govulncheck=$(check_status "$SECURITY_FAILED")" || true
+        "govulncheck=${vuln_status}" || true
 
     exit $EXIT_CODE
 }

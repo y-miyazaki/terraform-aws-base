@@ -33,7 +33,7 @@ Structured PR output:
 
 ## Execution Scope
 
-- **Always use `scripts/pr_body.sh` or `scripts/pr_fetch.sh`** to read and write the PR body. Do not run other `gh` commands, except read-only `gh pr view` for verification (Step 6).
+- **Always use `scripts/pr_body.sh` or `scripts/pr_fetch.sh`** to read and write the PR body. Do not run other `gh` commands, except read-only `gh pr view` for verification (Step 6) and the read-only diagnostics listed in [common-troubleshooting.md](references/common-troubleshooting.md) and the command references.
 - `pr_body.sh` is deterministic and idempotent.
 
 ### USE FOR:

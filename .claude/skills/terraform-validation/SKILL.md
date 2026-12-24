@@ -3,7 +3,7 @@ name: terraform-validation
 description: >-
   Validate Terraform syntax, linting, and security with terraform fmt/validate, tflint, and trivy.
   Use when committing Terraform changes, running CI validation, or checking IaC security issues.
-argument-hint: "[paths or globs] [--fix] [--changed-only] [--quiet|--verbose] [--check-order] [--generate-docs]"
+argument-hint: "[paths or globs] [--fix] [--changed-only] [--quiet|--verbose] [--check-order] [--order-alphabetical] [--order-meta-keys] [--generate-docs]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
@@ -12,15 +12,15 @@ metadata:
 
 ## Input
 
-| Argument         | Required | Values                                                                                                           | Default                                |
-| ---------------- | -------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `paths or globs` | No       | Directories or `.tf` files (a file selects its directory); shell globs expand before the script runs             | The caller's current working directory |
-| `--fix`          | No       | Flag                                                                                                             | Off (read-only)                        |
-| `--changed-only` | No       | Flag                                                                                                             | Off                                    |
-| `--quiet`        | No       | Flag; stdout carries only the `VALIDATION_RESULT` block (errors stay on stderr); not combinable with `--verbose` | Off                                    |
-| `--verbose`      | No       | Flag                                                                                                             | Off                                    |
+| Argument         | Required | Values                                                                                                                                                      | Default                                |
+| ---------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `paths or globs` | No       | Directories or `.tf` files (a file selects its directory); shell globs expand before the script runs                                                        | The caller's current working directory |
+| `--fix`          | No       | Flag                                                                                                                                                        | Off (read-only)                        |
+| `--changed-only` | No       | Flag                                                                                                                                                        | Off                                    |
+| `--quiet`        | No       | Suppress non-error output (stdout is discarded); errors and the final `VALIDATION_RESULT` block (stderr) are still printed; not combinable with `--verbose` | Off                                    |
+| `--verbose`      | No       | Flag                                                                                                                                                        | Off                                    |
 
-- Validation script (required): `scripts/validate.sh` (path relative to the terraform-validation skill directory); pass an explicit path when the working directory is not the project
+- Validation script (required): `<skill-dir>/scripts/validate.sh`, run with the repository root as the working directory; pass an explicit path when the working directory is not the project
 - `--fix` (optional): rewrites formatting with `terraform fmt` (and argument order with `--check-order`)
 - `--changed-only` (optional): validate only the modules (nearest directory with `.tf` files, scanned recursively; `terraform init`/`validate` still run only where `main.tf` exists) of `.tf`/`.tfvars`/`.hcl` files with uncommitted git changes (staged, unstaged, untracked); path arguments narrow the set; a module at the current directory means the whole tree; exits 0 with nothing checked when none changed
 - `--check-order` (optional): run the argument order check (ORD-01) on top-level arguments of `resource`, `data`, `module`, `output`, and `variable` blocks; requires `python3` and the bundled `check_attr_order.py` helper next to `validate.sh`
@@ -38,7 +38,7 @@ Structured results in the script's order: tflint, terraform validate, terraform 
 - **Always use `scripts/validate.sh`** for comprehensive validation. Do not run individual commands.
 - Script runs all checks in deterministic order and continues after a failing tool (no fail-fast).
 - The trivy step runs `trivy fs` with trivy's default scanners (vulnerabilities and secrets) unless the repository configures trivy (for example a `trivy.yaml` that enables `misconfig`), and its findings do not fail the step. Report trivy findings as evidence for the reviewer; do not treat a passing trivy step as proof that no misconfigurations exist.
-- **File changes:** `--fix` rewrites formatting (and argument order with `--check-order`); `--generate-docs` writes `README.md` files. Do not modify files otherwise.
+- **File changes:** `--fix` rewrites formatting (and argument order with `--check-order`); `--generate-docs` writes `README.md` files. In every run, `terraform init` also creates `.terraform/` and may write `.terraform.lock.hcl`. Do not modify files otherwise.
 - Individual commands are for debugging only (see [references/common-individual-commands.md](references/common-individual-commands.md)).
 
 ### USE FOR:
@@ -58,31 +58,31 @@ Structured results in the script's order: tflint, terraform validate, terraform 
 - [common-checklist.md](references/common-checklist.md) (always read)
 - [common-output-format.md](references/common-output-format.md) (always read)
 - [common-troubleshooting.md](references/common-troubleshooting.md) (read on failure)
-- [common-individual-commands.md](references/common-individual-commands.md) (read on failure)
-- [category-security.md](references/category-security.md) (read on failure)
+- [common-individual-commands.md](references/common-individual-commands.md) (read on debugging)
+- [category-security.md](references/category-security.md) (read when trivy reports findings)
 
 ## Workflow
 
-1. Run `bash scripts/validate.sh`.
-2. For scoped runs, pass one or more target directories: `bash scripts/validate.sh <terraform-dir>`.
+1. From the repository root, run `bash <skill-dir>/scripts/validate.sh`.
+2. For scoped runs, pass one or more target directories: `bash <skill-dir>/scripts/validate.sh <terraform-dir>`.
 3. Use `--fix` for formatting corrections and `--verbose` for diagnostics.
 4. Retry at most 2 times after fixes; if checks still fail, return blocking findings and stop.
 
 ### Error Handling
 
-| Condition                                                                                                                         | Severity    | Action                                                                                                                                  |
-| --------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/validate.sh` missing                                                                                                     | Fatal       | Stop; report missing script                                                                                                             |
-| No `.tf` files under target path                                                                                                  | Info        | Report no reviewable Terraform; stop                                                                                                    |
-| Required binary missing (`terraform`, `tflint`, `trivy`; `python3` with `--check-order`; `terraform-docs` with `--generate-docs`) | Fatal       | Stop; report the missing binary; set `Status: ❌ FAIL`                                                                                  |
-| `--check-order` fails with `can't open file ... check_attr_order.py`                                                              | Recoverable | Report argument order as `⊘ Skipped` (helper missing from this installation), not as an ORD-01 violation; leave ORD-01 to manual review |
-| Single tool fails, others succeed                                                                                                 | Recoverable | Report every tool; mark the failed tool ❌ Fail with exit status                                                                        |
-| All tools fail                                                                                                                    | Fatal       | Set `Status: ❌ FAIL` with per-tool stderr summaries in `## Error Details`                                                              |
-| `common-checklist.md` unavailable                                                                                                 | Fatal       | Stop; report missing dependency                                                                                                         |
-| `common-output-format.md` unavailable                                                                                             | Recoverable | Note missing file; emit `## Summary`, `## Tool Results`, and `## Error Details` only                                                    |
+| Condition                                                                                                                         | Severity    | Action                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/validate.sh` missing                                                                                                     | Fatal       | Stop; report missing script                                                                                                  |
+| No `.tf` files under target path                                                                                                  | Info        | Report no reviewable Terraform; stop                                                                                         |
+| Required binary missing (`terraform`, `tflint`, `trivy`; `python3` with `--check-order`; `terraform-docs` with `--generate-docs`) | Fatal       | Stop; report the missing binary; set `Status: ❌ FAIL`                                                                       |
+| `--check-order` fails with `can't open file ... check_attr_order.py`                                                              | Fatal       | Broken skill installation (the helper is bundled): report argument order ❌ Fail with that cause, not as an ORD-01 violation |
+| Single tool fails, others succeed                                                                                                 | Recoverable | Report every tool; mark the failed tool ❌ Fail with exit status                                                             |
+| All tools fail                                                                                                                    | Fatal       | Set `Status: ❌ FAIL` with per-tool stderr summaries in `## Error Details`                                                   |
+| `common-checklist.md` unavailable                                                                                                 | Fatal       | Stop; report missing dependency                                                                                              |
+| `common-output-format.md` unavailable                                                                                             | Recoverable | Note missing file; emit `## Summary`, `## Tool Results`, and `## Error Details` only                                         |
 
 ### Examples
 
 - Prompt: `Validate Terraform fmt, validate, tflint, and trivy`
-- Command: `bash scripts/validate.sh`
+- Command (from the repository root): `bash <skill-dir>/scripts/validate.sh`
 - Result: Structured report per [references/common-output-format.md](references/common-output-format.md). Additional invocations: [common-individual-commands.md](references/common-individual-commands.md) (read on debugging).

@@ -89,7 +89,7 @@ Forbidden for apply (always — not automation-only): cross-package redesign, Go
 
 - Explore the target area; emit a deepening proposal in the session report
 - Include: problem, candidate slices, phased plan, risks, suggested verification
-- Outcome `proposal` — no cross-boundary apply; no multi-file redesign in one run
+- Outcome `proposal` (automation Session Metrics only; interactive: state it in Overview) — no cross-boundary apply; no multi-file redesign in one run
 
 **Phase B (after explicit user approval of one slice):**
 

@@ -84,14 +84,16 @@ Survey runs internally first; final output uses the **apply** shape. **Do not em
 
 ### Apply — section rules
 
-| Section          | Rule                                                               |
-| ---------------- | ------------------------------------------------------------------ |
-| Overview         | State candidates found and how many were applied (or why none)     |
-| `### Changes`    | **Required** when `git diff` is non-empty; one row per applied fix |
-| `### Deferred`   | Watch rows from survey plus apply-phase failures; omit when empty  |
-| `### Candidates` | **MUST NOT** appear in final apply output                          |
-| `### Watch`      | **MUST NOT** appear — fold watch items into **Deferred**           |
-| Verification     | **Required** when Phase B ran; list checks the agent already ran   |
+- Verification `Result`: `pass` = the check ran and passed; `fail` = it ran and failed; `skip` = not run here because the caller or request says so; `blocked` = could not run (tool or input missing). State the reason in the Check cell for `skip` and `blocked`.
+
+  | Section          | Rule                                                               |
+  | ---------------- | ------------------------------------------------------------------ |
+  | Overview         | State candidates found and how many were applied (or why none)     |
+  | `### Changes`    | **Required** when `git diff` is non-empty; one row per applied fix |
+  | `### Deferred`   | Watch rows from survey plus apply-phase failures; omit when empty  |
+  | `### Candidates` | **MUST NOT** appear in final apply output                          |
+  | `### Watch`      | **MUST NOT** appear — fold watch items into **Deferred**           |
+  | Verification     | **Required** when Phase B ran; list checks the agent already ran   |
 
 ### Apply — consistency
 

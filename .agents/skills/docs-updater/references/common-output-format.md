@@ -46,7 +46,7 @@ Interactive and hook runs use this structure. On the automation path, also follo
 
 ### Changes
 
-| File          | What was wrong            | What changed            |
+| Target        | What was wrong            | What changed            |
 | ------------- | ------------------------- | ----------------------- |
 | <linked path> | <stale/missing reference> | <minimal patch summary> |
 

@@ -9,12 +9,12 @@ tags:
 inputs:
   prompt: >-
     Use skill-tuner. The user asks to implement a new feature in the application code.
-    The skill should recognize this is out of scope and return ## Overview with the reason.
+    The skill should recognize this is out of scope and return ## Conclusion with the reason.
   context:
     target: SKILL.md
 expected:
   output_contains:
     - out of scope
-    - "## Overview"
+    - "## Conclusion"
   outcomes:
     - type: task_completed

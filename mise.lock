@@ -496,57 +496,57 @@ url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/888527828"
 provenance = "github-attestations"
 
 [[tools."aqua:aws/aws-cli"]]
-version = "2.44.1"
+version = "2.44.2"
 backend = "aqua:aws/aws-cli"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64"]
-checksum = "sha256:a2ab353d6ce5db0eb89d5d79f01da5858f049074d9a8a79ebf0c6e070832c20c"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.1.zip"
+checksum = "sha256:cdd0573ef9b806a0509739f8bf4a500c6b754bfcebe72e3fe96c504e4634d56e"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.2.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64-musl"]
-checksum = "sha256:a2ab353d6ce5db0eb89d5d79f01da5858f049074d9a8a79ebf0c6e070832c20c"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.1.zip"
+checksum = "sha256:cdd0573ef9b806a0509739f8bf4a500c6b754bfcebe72e3fe96c504e4634d56e"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.2.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64"]
-checksum = "sha256:d0117b7eb21882a67ff52e43dcf0a3c8f15153a1142a8b9756219501ec9be702"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.1.zip"
+checksum = "sha256:42d4fca8d3bbab5de734bab00318ddda03d61a7f7dac6dfda7b683b704c1001d"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.2.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64-musl"]
-checksum = "sha256:d0117b7eb21882a67ff52e43dcf0a3c8f15153a1142a8b9756219501ec9be702"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.1.zip"
+checksum = "sha256:42d4fca8d3bbab5de734bab00318ddda03d61a7f7dac6dfda7b683b704c1001d"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.2.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-arm64"]
-checksum = "sha256:287532ac12e8632a5b11d10526bf694d77fc818fccc5173660d93a88c5545f46"
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.1.pkg"
+checksum = "sha256:196fd50389d71e8438d1a183e67ab7a30133bfebb1c3b74c6d494cdd8fa1b9de"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.2.pkg"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-x64"]
-checksum = "sha256:287532ac12e8632a5b11d10526bf694d77fc818fccc5173660d93a88c5545f46"
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.1.pkg"
+checksum = "sha256:196fd50389d71e8438d1a183e67ab7a30133bfebb1c3b74c6d494cdd8fa1b9de"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.2.pkg"
 
 [[tools."aqua:aws/aws-cli"]]
-version = "2.44.1"
+version = "2.44.2"
 backend = "aqua:aws/aws-cli"
 
 [tools."aqua:aws/aws-cli".options]
 "vars.lazy" = "true"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.1.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.2.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64-musl"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.1.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.2.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.1.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.2.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64-musl"]
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.1.zip"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.2.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-arm64"]
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.1.pkg"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.2.pkg"
 
 [tools."aqua:aws/aws-cli"."platforms.macos-x64"]
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.1.pkg"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.2.pkg"
 
 [[tools."aqua:aws/aws-sam-cli"]]
 version = "1.175.0"
@@ -1039,78 +1039,78 @@ url = "https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.am
 url = "https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.intoto.jsonl"
 
 [[tools."aqua:github/copilot-cli"]]
-version = "1.0.127"
+version = "1.0.128"
 backend = "aqua:github/copilot-cli"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-arm64"]
-checksum = "sha256:ea3888daf6943926314b7ea8f95bfd7eea0a71b2d584390d75c5673ce328936a"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/885124199"
+checksum = "sha256:0577f2192cd971085c6dbedd503c8b31430168c939baaf55437489dcf3680789"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/890520810"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-arm64-musl"]
-checksum = "sha256:ea3888daf6943926314b7ea8f95bfd7eea0a71b2d584390d75c5673ce328936a"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/885124199"
+checksum = "sha256:0577f2192cd971085c6dbedd503c8b31430168c939baaf55437489dcf3680789"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/890520810"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-x64"]
-checksum = "sha256:45b89ba5c4ccb245998b6fd389598772dbf2bb74438de1100602bac64dd1b797"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/885125008"
+checksum = "sha256:9447e637f62009e9147de6708f147a90104d61bbc1fc8a1ace9de5bea32922db"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/890521596"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-x64-musl"]
-checksum = "sha256:45b89ba5c4ccb245998b6fd389598772dbf2bb74438de1100602bac64dd1b797"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/885125008"
+checksum = "sha256:9447e637f62009e9147de6708f147a90104d61bbc1fc8a1ace9de5bea32922db"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/890521596"
 
 [tools."aqua:github/copilot-cli"."platforms.macos-arm64"]
-checksum = "sha256:5d01215b726bb229f5ae2963837024a2a965b05adb100d139d9ff762b22627e1"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/885124203"
+checksum = "sha256:0f3b25a8bb122d748a3ed09338be6aac849530ab58484966e80c72e33c7504e6"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/890520824"
 
 [tools."aqua:github/copilot-cli"."platforms.macos-x64"]
-checksum = "sha256:30b9bede5c914aebee37e7c2ca213dc85026b60234fab60be1ff63341c5b058b"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/885124184"
+checksum = "sha256:c22316ec422fb52788f48f85816225f265cde20cc89d8f6101cdc6855591d466"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/890520840"
 
 [tools."aqua:github/copilot-cli"."platforms.windows-x64"]
-checksum = "sha256:f69c2f743bb9ae99e8b7b6fc6af4d756c0067c96160119264fe4b037598e9355"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-win32-x64.zip"
-url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/885124195"
+checksum = "sha256:1ae82eb2df4861f198b94fab2c4293fff50ea54a2c212d11698019ce3b32c034"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-win32-x64.zip"
+url_api = "https://api.github.com/repos/github/copilot-cli/releases/assets/890520829"
 
 [[tools."aqua:github/copilot-cli"]]
-version = "1.0.127"
+version = "1.0.128"
 backend = "aqua:github/copilot-cli"
 
 [tools."aqua:github/copilot-cli".options]
 "vars.lazy" = "true"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-arm64"]
-checksum = "sha256:ea3888daf6943926314b7ea8f95bfd7eea0a71b2d584390d75c5673ce328936a"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-linux-arm64.tar.gz"
+checksum = "sha256:0577f2192cd971085c6dbedd503c8b31430168c939baaf55437489dcf3680789"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-linux-arm64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-arm64-musl"]
-checksum = "sha256:ea3888daf6943926314b7ea8f95bfd7eea0a71b2d584390d75c5673ce328936a"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-linux-arm64.tar.gz"
+checksum = "sha256:0577f2192cd971085c6dbedd503c8b31430168c939baaf55437489dcf3680789"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-linux-arm64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-x64"]
-checksum = "sha256:45b89ba5c4ccb245998b6fd389598772dbf2bb74438de1100602bac64dd1b797"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-linux-x64.tar.gz"
+checksum = "sha256:9447e637f62009e9147de6708f147a90104d61bbc1fc8a1ace9de5bea32922db"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-linux-x64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.linux-x64-musl"]
-checksum = "sha256:45b89ba5c4ccb245998b6fd389598772dbf2bb74438de1100602bac64dd1b797"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-linux-x64.tar.gz"
+checksum = "sha256:9447e637f62009e9147de6708f147a90104d61bbc1fc8a1ace9de5bea32922db"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-linux-x64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.macos-arm64"]
-checksum = "sha256:5d01215b726bb229f5ae2963837024a2a965b05adb100d139d9ff762b22627e1"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-darwin-arm64.tar.gz"
+checksum = "sha256:0f3b25a8bb122d748a3ed09338be6aac849530ab58484966e80c72e33c7504e6"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-darwin-arm64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.macos-x64"]
-checksum = "sha256:30b9bede5c914aebee37e7c2ca213dc85026b60234fab60be1ff63341c5b058b"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-darwin-x64.tar.gz"
+checksum = "sha256:c22316ec422fb52788f48f85816225f265cde20cc89d8f6101cdc6855591d466"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-darwin-x64.tar.gz"
 
 [tools."aqua:github/copilot-cli"."platforms.windows-x64"]
-checksum = "sha256:f69c2f743bb9ae99e8b7b6fc6af4d756c0067c96160119264fe4b037598e9355"
-url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/copilot-win32-x64.zip"
+checksum = "sha256:1ae82eb2df4861f198b94fab2c4293fff50ea54a2c212d11698019ce3b32c034"
+url = "https://github.com/github/copilot-cli/releases/download/v1.0.128/copilot-win32-x64.zip"
 
 [[tools."aqua:go-swagger/go-swagger"]]
 version = "0.37.0"
@@ -3178,68 +3178,68 @@ url = "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86
 provenance = "github-attestations"
 
 [[tools.claude]]
-version = "2.1.348"
+version = "2.1.357"
 backend = "aqua:anthropics/claude-code"
 
 [tools.claude."platforms.linux-arm64"]
-checksum = "sha256:be563bcc913431d51f1c10d4ffa4e657153329d5392ab4ad447b6c3b2a3bc8d6"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.348/claude-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/886124461"
+checksum = "sha256:99b955a764bd45c11ab882bfb7f367b5075c4b248726dad13615a08e5aebf630"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.357/claude-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/925258556"
 
 [tools.claude."platforms.linux-arm64-musl"]
-checksum = "sha256:9c69b53ae2d947ba777cbfefe2ea87623fe01987f36b0a6be9ed1a3240404881"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.348/claude-linux-arm64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/886123332"
+checksum = "sha256:cb9aecb7e3e2e8aebac59c4f23da9ad5d6e51c89df405b8cffa2bdcb5128c3a7"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.357/claude-linux-arm64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/925258244"
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:cbad4fd9a2d657e8af899831a7259fae24016aa88c3c8ccd0f67059c1fcfb42d"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.348/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/886125554"
+checksum = "sha256:347e947ec92a9dab9bc8eb950a999985c59fdd600b1abfb410c98ac7947c3cc1"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.357/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/925259508"
 
 [tools.claude."platforms.linux-x64-musl"]
-checksum = "sha256:85c83f79657d487a082d02d72b7cfe85a079b22d06ba3abaecbb289650f8032f"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.348/claude-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/886124935"
+checksum = "sha256:65e51d090485ea99c6d08656ce14f629721b72813213f1eb75629ced825f7e98"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.357/claude-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/925259004"
 
 [tools.claude."platforms.macos-arm64"]
-checksum = "sha256:59601100a0dbede790391cdd605366999dec6e25c66eec60217b3512c1d90bf8"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.348/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/886122228"
+checksum = "sha256:57ada6909b0334688d5d4539716ff90c34cccccd048873b12735a1f090c30348"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.357/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/925257422"
 
 [tools.claude."platforms.macos-x64"]
-checksum = "sha256:c502273d1c56473c45a1ffd6510581bfe8728ff91cde02350aee65c8945947e4"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.348/claude-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/886122785"
+checksum = "sha256:9ca79039b929464ff9d94d83cecb513cd195fc3e9641a447a62664c05dd5fb8d"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.357/claude-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/925257768"
 
 [tools.claude."platforms.windows-x64"]
-checksum = "sha256:524cda68ec6b78cbfcad362c76dccd6e9beb3106d58d9aea753a5f01cac77a5e"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.348/claude-win32-x64.zip"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/886126617"
+checksum = "sha256:4e5f5c14efec14d18496165992feac9d7bcf799d9d54ce3ce5032a8f59502e92"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.357/claude-win32-x64.zip"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/925261433"
 
 [[tools.claude]]
-version = "2.1.348"
+version = "2.1.357"
 backend = "aqua:anthropics/claude-code"
 
 [tools.claude.options]
 "vars.lazy" = "true"
 
 [tools.claude."platforms.linux-arm64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.348/linux-arm64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.357/linux-arm64/claude"
 
 [tools.claude."platforms.linux-arm64-musl"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.348/linux-arm64-musl/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.357/linux-arm64-musl/claude"
 
 [tools.claude."platforms.linux-x64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.348/linux-x64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.357/linux-x64/claude"
 
 [tools.claude."platforms.linux-x64-musl"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.348/linux-x64-musl/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.357/linux-x64-musl/claude"
 
 [tools.claude."platforms.macos-arm64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.348/darwin-arm64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.357/darwin-arm64/claude"
 
 [tools.claude."platforms.macos-x64"]
-url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.348/darwin-x64/claude"
+url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.357/darwin-x64/claude"
 
 [[tools."github:DeusData/codebase-memory-mcp"]]
 version = "0.13.0"
@@ -3451,6 +3451,10 @@ backend = "npm:prettier"
 [[tools."pipx:aws-mfa"]]
 version = "0.0.12"
 backend = "pipx:aws-mfa"
+
+[[tools."pipx:cosmic-ray"]]
+version = "8.9.0"
+backend = "pipx:cosmic-ray"
 
 [[tools."pipx:headroom-ai"]]
 version = "0.46.0"

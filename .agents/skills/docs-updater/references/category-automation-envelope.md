@@ -49,13 +49,13 @@ PR body rules:
 
 - Top-level `## Overview`, `## Summary`, and `## Verification` (apply only) — match the apply/survey templates in `assets/`
 - Under Summary use `### Changes` or `### Candidates`; use `### Deferred` for apply deferrals; use `### Watch` for survey-only rows
-- **Overview contract:** trigger → substance → action; write enough detail for a reviewer without opening the diff; name finding types and affected doc paths; omit Target, and boilerplate
+- **Overview contract:** trigger → substance → action; write enough detail for a reviewer without opening the diff; name finding types and affected doc paths; omit Target and boilerplate
 - **Links:** At synthesis, read [category-pr-body-links.md](category-pr-body-links.md).
 - **List vs table:** one item → bullet list; two or more rows or multiple columns → markdown table; omit empty `###` headings
 - **Summary content to omit:** `**Outcome:**` one-liners, `### Suggested next action`, top-level `## Changes`, `### Validation` inside Summary (use `## Verification`)
 - Reconcile `### Changes` and `### Deferred` with `git diff --name-only` before synthesis — a path MUST NOT appear in both; every path in `git diff` MUST appear in **Changes**; revert edits to deferred paths before synthesis
 
-The caller extracts Overview and Summary from the agent report for PR body composition.
+The caller extracts Overview, Summary, and Verification (when present) from the agent report for PR body composition.
 
 ## Session metrics (checker / logs)
 

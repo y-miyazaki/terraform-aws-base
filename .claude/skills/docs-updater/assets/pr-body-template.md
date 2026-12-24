@@ -30,13 +30,13 @@ Rules:
 
 ### Changes
 
-| File          | What was wrong  | What changed             |
+| Target        | What was wrong  | What changed             |
 | ------------- | --------------- | ------------------------ |
 | <linked path> | <from findings> | <minimal change summary> |
 
 ### Deferred
 
-| File          | Why deferred            |
+| Target        | Why deferred            |
 | ------------- | ----------------------- |
 | <linked path> | <plain-language reason> |
 

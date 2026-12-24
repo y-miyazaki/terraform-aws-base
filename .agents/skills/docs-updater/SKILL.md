@@ -106,7 +106,7 @@ When detect JSON and `## Constraints` are present: follow [category-automation-e
 | Affected doc file missing                                                      | Recoverable | Skip file; note in report; continue other candidates                                          |
 | Exceeds the UV-04 scope gate, or a new top-level document or section is needed | Recoverable | Stop for file; report handed off to a documentation authoring workflow or manual review       |
 | Path outside skill or caller scope                                             | Recoverable | Skip file; note in report; do not edit                                                        |
-| Statement cannot be verified against a source                                  | Recoverable | Do not patch; list under Watch                                                                |
+| Statement cannot be verified against a source                                  | Recoverable | Do not patch; list under Watch (survey) or `### Deferred` (apply)                             |
 | `mkdocs.yml` missing                                                           | Recoverable | Skip nav update; continue other patches                                                       |
 | Edit requested but `## Constraints` set `agent_edit_allowed: false`            | Info        | Survey only; note that the caller Constraints disallow edits                                  |
 | Automation `agent_edit_target` mismatch                                        | Recoverable | Survey only per [category-automation-envelope.md](references/category-automation-envelope.md) |

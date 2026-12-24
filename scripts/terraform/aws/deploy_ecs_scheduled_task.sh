@@ -24,6 +24,8 @@
 #   - Rule 5: Script-level diff checking limits to ECS configs/templates only.
 #             For script deployment tracking across multiple services/tasks, use
 #             CI/CD workflow which detects scripts/ changes via git diff
+#   - Rule 6: Removed EventBridge rules are deleted (-prune) only when the ecschedule config
+#             sets a trackingId. Set one that is unique per task directory
 #
 # Output:
 # - Task definition registration and EventBridge rule status to stdout
@@ -209,6 +211,8 @@ function parse_arguments {
 #######################################
 function apply_scheduled_task {
     local tmp_config="$1"
+    local prune
+    prune=$(get_prune_option "$tmp_config")
 
     # Task definition diff: empty stdout = no changes
     local td_changed=false td_diff actual_td_diff
@@ -236,7 +240,7 @@ function apply_scheduled_task {
     # Empty output = no changes; non-empty output = changes detected
     # Filter out log messages to get actual diff content
     local schedule_changed=false schedule_diff actual_schedule_diff
-    if schedule_diff=$(ecschedule -conf "$tmp_config" diff -all -u 2>&1); then
+    if schedule_diff=$(ecschedule -conf "$tmp_config" diff -all ${prune:+"$prune"} -u 2>&1); then
         actual_schedule_diff=$(echo "$schedule_diff" | grep -v "^\[" | grep -v "^20[0-9][0-9]" | grep -v "^\s*$" || true)
         if [[ -n $actual_schedule_diff ]]; then
             schedule_changed=true
@@ -270,7 +274,7 @@ function apply_scheduled_task {
     # Step 3: Apply EventBridge rules via ecschedule if changed
     if [[ $schedule_changed == "true" ]]; then
         echo_section "Applying EventBridge rules (ecschedule apply)"
-        ecschedule -conf "$tmp_config" apply -all -prune
+        ecschedule -conf "$tmp_config" apply -all ${prune:+"$prune"}
         log "INFO" "Apply completed"
     fi
 }
@@ -302,6 +306,8 @@ function apply_scheduled_task {
 #######################################
 function diff_scheduled_task {
     local tmp_config="$1"
+    local prune
+    prune=$(get_prune_option "$tmp_config")
 
     echo_section "Task definition diff (ecspresso)"
     ecspresso diff \
@@ -313,9 +319,43 @@ function diff_scheduled_task {
         || log "INFO" "(task definition not yet registered)"
 
     echo_section "EventBridge rules diff (ecschedule)"
-    ecschedule -conf "$tmp_config" diff -all
+    ecschedule -conf "$tmp_config" diff -all ${prune:+"$prune"}
 
     log "INFO" "Diff completed"
+}
+
+#######################################
+# get_prune_option: Decide whether ecschedule may delete rules missing from the config
+#
+# Description:
+#   Without a trackingId, ecschedule falls back to the cluster name, so -prune would also
+#   delete the rules of every other task directory on the same cluster
+#
+# Globals:
+#   SCHEDULED_TASK_NAME - Scheduled task name shown in the warning
+#
+# Arguments:
+#   $1 - Path to the rendered ecschedule JSON config (temp file)
+#
+# Outputs:
+#   STDOUT: -prune when the config sets a trackingId, otherwise nothing
+#   STDERR: a warning when the config has no trackingId
+#
+# Returns:
+#   0 on success, non-zero when the config is not valid JSON
+#
+# Usage:
+#   prune=$(get_prune_option "$tmp_config")
+#
+#######################################
+function get_prune_option {
+    local tracking_id
+    tracking_id=$(jq -r '.trackingId // empty' "$1") || return 1
+    if [[ -n $tracking_id ]]; then
+        echo "-prune"
+    else
+        log "WARN" "${SCHEDULED_TASK_NAME}: the ecschedule config has no trackingId, so removed rules are not detected or deleted. Set a trackingId that is unique per directory."
+    fi
 }
 
 #######################################

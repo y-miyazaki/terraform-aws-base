@@ -60,7 +60,7 @@ Documentation that is wrong is worse than documentation that is missing. For eve
 
 - [ ] Each statement, table row, example, and command the change touches was re-read against the current source (code, config, script, or the file it names) — not only its path
 - [ ] A fix states the source location it was checked against (file and line) in the report evidence
-- [ ] A statement that cannot be checked (no source, ambiguous source) is reported under Watch, not patched
+- [ ] A statement that cannot be checked (no source, ambiguous source) is reported under Watch (survey) or `### Deferred` (apply), not patched
 - **PASS** if every patched or kept statement in the impact map matches the source it describes
 
 ### UV-08: No Orphaned References
@@ -77,10 +77,10 @@ Documentation that is wrong is worse than documentation that is missing. For eve
 
 ## Rationalizations to Reject
 
-| Rationalization                                      | Why it is wrong                                                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| "The change is small, so docs probably need no edit" | One changed signature or default changes the contract for every reader; map it regardless of diff size |
-| "I fixed the main reference, the rest can wait"      | Orphaned mentions mislead readers and agents; UV-08 requires the full search                           |
-| "I will write what I think the code does"            | UV-07 requires reading the source; an unverified statement goes to Watch                               |
-| "The doc style is inconsistent, I will tidy it too"  | This skill restores accuracy only; style changes belong to a separate authoring change                 |
-| "Verifying every doc is too costly"                  | Cost is not a reason to skip; delegate the reading (see [common-impact-map.md](common-impact-map.md))  |
+| Rationalization                                      | Why it is wrong                                                                                             |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| "The change is small, so docs probably need no edit" | One changed signature or default changes the contract for every reader; map it regardless of diff size      |
+| "I fixed the main reference, the rest can wait"      | Orphaned mentions mislead readers and agents; UV-08 requires the full search                                |
+| "I will write what I think the code does"            | UV-07 requires reading the source; an unverified statement goes to Watch (survey) or `### Deferred` (apply) |
+| "The doc style is inconsistent, I will tidy it too"  | This skill restores accuracy only; style changes belong to a separate authoring change                      |
+| "Verifying every doc is too costly"                  | Cost is not a reason to skip; delegate the reading (see [common-impact-map.md](common-impact-map.md))       |

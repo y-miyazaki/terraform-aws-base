@@ -68,6 +68,14 @@ Overall Quality: <High | Medium | Low>
 - Checklist-mapped findings go in `## Issues` with ItemIDs.
 - Findings that do not map to any checklist ItemID go in `## Expert Assessment` as numbered judgment items (no ItemID). Do not bury them in free-text prose after Issues. The exceptions are the cause entry for a `failed` or `skipped` Status and the Q-09 token-budget advisory, which stays an ItemID-less `## Issues` entry and is not counted as a failed or deferred check (see Rules).
 
+### Status definitions
+
+| Status   | When to use                                                                                                 |
+| -------- | ----------------------------------------------------------------------------------------------------------- |
+| Failed   | Check evaluated and issue confirmed with concrete evidence (file + line or missing element)                 |
+| Deferred | Check cannot be evaluated because a prerequisite is missing (for example, its category file is unavailable) |
+| Passed   | Check evaluated and no issue found (counted in summary only)                                                |
+
 ### Expert Assessment
 
 - Include `## Expert Assessment` after `## Issues` whenever `Status` is `completed`.

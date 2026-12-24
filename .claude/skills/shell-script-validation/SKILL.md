@@ -1,7 +1,8 @@
 ---
 name: shell-script-validation
 description: >-
-  Validate shell scripts with bash -n and shellcheck for syntax safety and maintainability checks.
+  Validate shell scripts with bash -n and shellcheck for syntax safety and maintainability checks,
+  and run Bats suites by default.
   Does not enforce Bats suite pairing (TEST-00) — companion stem `bats` covers pairing rules.
   Use when committing script changes, running CI validation, or debugging shellcheck findings in PRs.
 argument-hint: "[paths or globs] [--fix] [--changed-only] [--skip-tests] [--quiet|--verbose] [--tests PATH] [--check-function-docs]"
@@ -13,21 +14,21 @@ metadata:
 
 ## Input
 
-| Argument         | Required    | Values                                                          | Default                                           |
-| ---------------- | ----------- | --------------------------------------------------------------- | ------------------------------------------------- |
-| `paths or globs` | Recommended | Files or directories; shell globs expand before the script runs | The script's computed root (see below)            |
-| `--fix`          | No          | Flag (`-f`)                                                     | Off; pass it only when the request asks for fixes |
-| `--changed-only` | No          | Flag                                                            | Off                                               |
-| `--skip-tests`   | No          | Flag                                                            | Off (Bats suites run)                             |
-| `--quiet`        | No          | Flag (`-q`); suppresses non-error output                        | Off                                               |
-| `--verbose`      | No          | Flag (`-v`)                                                     | On in this skill's default flags                  |
+| Argument         | Required    | Values                                                                                                                                             | Default                                           |
+| ---------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `paths or globs` | Recommended | Files or directories; shell globs expand before the script runs                                                                                    | The script's computed root (see below)            |
+| `--fix`          | No          | Flag (`-f`)                                                                                                                                        | Off; pass it only when the request asks for fixes |
+| `--changed-only` | No          | Flag                                                                                                                                               | Off                                               |
+| `--skip-tests`   | No          | Flag                                                                                                                                               | Off (Bats suites run)                             |
+| `--quiet`        | No          | Flag (`-q`). Suppress non-error output; errors and the final `VALIDATION_RESULT` block (stderr) are still printed; not combinable with `--verbose` | Off                                               |
+| `--verbose`      | No          | Flag (`-v`)                                                                                                                                        | On in this skill's default flags                  |
 
-- Paths: pass explicit target paths. Without a target, the script searches from a root it computes relative to its own install location (three levels above `scripts/`); in an installed skill copy that is the agent root directory (for example `.claude/`), not the repository root. Relative target and `--tests` paths resolve against that same root, so pass absolute paths
-- Validation script (required): `scripts/validate.sh`
-- Default flags: `-v --check-function-docs`
+- Paths: pass explicit target paths. Without a target, the script searches from a root it computes relative to its own install location (three levels above `scripts/`); in an installed skill copy that is the agent root directory (for example `.claude/`), not the repository root. A relative target or `--tests` path resolves against that root, and against the repository root of the current directory when it exists only there
+- Validation script (required): `<skill-dir>/scripts/validate.sh`, run with the repository root as the working directory
+- Default flags: `-v --check-function-docs`; with `--quiet`, leave out `-v` (the script rejects both together)
 - `-f` (optional, default off): rewrites script formatting with `shfmt` in place and, with `--check-function-docs`, reorders function doc sections with `scripts/fix_function_doc_order.sh` when it is present — review the diff before continuing
 - `--check-function-docs` (default on in this skill; off in the script unless passed): omit only when targets intentionally skip Google function header sections and function order checks
-- `--tests PATH` (optional, repeatable): limit the Bats suites the script runs to PATH (directory or `.bats` file); pass an absolute path
+- `--tests PATH` (optional, repeatable): limit the Bats suites the script runs to PATH (directory or `.bats` file). Without it, only `<root>/test/bats` runs when it exists, otherwise every `.bats` file under the root
 - `--skip-tests` (optional): skip Bats execution; use when the repository has no Bats suites or `bats` is not installed
 - `--changed-only` (optional): validate only shell scripts (`.sh`, or executable files with a shell shebang) with uncommitted git changes (staged, unstaged, untracked); positional paths narrow the set; without `--tests`, runs the Bats suites that mirror those scripts under the Bats root (`<root>/<script path>.bats`; default root `test/bats`, override with the `BATS_MIRROR_ROOT` environment variable) plus changed `.bats` files
 
@@ -43,8 +44,8 @@ Structured results for bash -n and shellcheck (syntax and lint), plus Bats suite
 - Script runs checks in fixed order.
 - Individual commands are for debugging only (see [references/common-individual-commands.md](references/common-individual-commands.md)).
 - The script continues after a failing check (no fail-fast) and reports every script.
-- **Bats:** Unless `--skip-tests` is passed, the script also discovers and runs Bats suites (every `.bats` file under its computed root — see Input — or only those under `--tests PATH`) and requires `bats` or `bats-core`. By default only failing tests and the summary line are printed; use `-v` for the full pass/fail listing.
-- **File changes:** `-f` rewrites files in place (`shfmt` formatting, plus function doc section order with `--check-function-docs`). Do not modify files otherwise.
+- **Bats:** Unless `--skip-tests` is passed, the script also discovers and runs Bats suites (`<root>/test/bats` when it exists, otherwise every `.bats` file under the computed root — see Input — or only those under `--tests PATH`) and requires `bats` or `bats-core`. By default only failing tests and the summary line are printed; use `-v` for the full pass/fail listing.
+- **File changes:** `-f` rewrites files in place (`shfmt` formatting, plus function doc section order with `--check-function-docs`) and runs `chmod +x` on scripts. Do not modify files otherwise.
 
 ### USE FOR:
 
@@ -65,12 +66,12 @@ Structured results for bash -n and shellcheck (syntax and lint), plus Bats suite
 - [common-checklist.md](references/common-checklist.md) (always read)
 - [common-output-format.md](references/common-output-format.md) (always read)
 - [common-troubleshooting.md](references/common-troubleshooting.md) (read on failure)
-- [common-individual-commands.md](references/common-individual-commands.md) (read on failure)
+- [common-individual-commands.md](references/common-individual-commands.md) (read on debugging)
 - [category-standards.md](references/category-standards.md) (read on failure)
 
 ## Workflow
 
-1. Run `bash scripts/validate.sh -v --check-function-docs <absolute target path>` (file or directory under review). Add `--tests <absolute path>` to scope Bats to the suites paired with the target, or `--skip-tests` when the repository has no Bats suites.
+1. From the repository root, run `bash <skill-dir>/scripts/validate.sh -v --check-function-docs <target path>` (file or directory under review). When `--quiet` is requested, pass `-q` in place of `-v`. Add `--tests <path>` to scope Bats to the suites paired with the target, or `--skip-tests` when the repository has no Bats suites.
 2. When the request asks for fixes, add `-f` to the command and review its diffs (formatting and function doc section order) before continuing.
 3. If checks fail, fix reported issues and rerun the same command.
 4. Retry at most 2 times after fixes; if checks still fail, return blocking findings and stop.
@@ -91,5 +92,5 @@ Structured results for bash -n and shellcheck (syntax and lint), plus Bats suite
 ### Examples
 
 - Prompt: `Validate shell scripts (syntax, shellcheck, optional function docs)`
-- Command: `bash scripts/validate.sh -v --check-function-docs`
+- Command (from the repository root): `bash <skill-dir>/scripts/validate.sh -v --check-function-docs`
 - Result: Structured report per [references/common-output-format.md](references/common-output-format.md). Additional invocations: [common-individual-commands.md](references/common-individual-commands.md) (read on debugging).

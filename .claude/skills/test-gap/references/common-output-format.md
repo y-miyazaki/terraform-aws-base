@@ -63,3 +63,5 @@ Several targets: Overview states the scope, the candidates found, and the number
 Required Seams is keyed by seam, not by target, and is omitted when empty: a production change that blocks several targets (for example an untestable entry point or a client constructor shared by packages) appears once, with every blocked target in one row; each blocked target's `### Deferred` row says `see Required Seams`. Suggest the change only — never make it.
 
 Apply rules: omit empty `###` headings. Report `## Verification` results per HON-01 in [common-checklist.md](common-checklist.md).
+
+- Verification `Result`: `pass` = the check ran and passed; `fail` = it ran and failed; `skip` = not run here because the caller or request says so; `blocked` = could not run (tool or input missing). State the reason in the Check cell for `skip` and `blocked`.

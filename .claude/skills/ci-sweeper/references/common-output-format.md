@@ -63,6 +63,7 @@ No file edits. **Do not emit `### Changes`, `### Deferred`, or `## Verification`
 
 ### Apply rules
 
+- Verification `Result`: `pass` = the check ran and passed; `fail` = it ran and failed; `skip` = not run here because the caller or request says so; `blocked` = could not run (tool or input missing). State the reason in the Check cell for `skip` and `blocked`.
 - **MUST NOT** include `### Candidates` or `### Watch` in final output
 - Watch-class failures ([CLASS-01](common-checklist.md#class-01-failure-type-routing)) and deferred regressions go under `### Deferred`
 - Reconcile `### Changes` and `### Deferred` with `git diff --name-only` before synthesis
@@ -87,4 +88,4 @@ On the automation path, append `## Session Metrics` per [category-automation-env
 
 ## Rules
 
-- Pick one shape per run — survey or apply — per `agent_edit_allowed` (SKILL.md Workflow).
+- Pick one shape per run — survey or apply — per `agent_edit_allowed` (SKILL.md Workflow) When edits are allowed, the survey shape is still used on an `agent_edit_target` mismatch and when every failure is Watch-class (`### Watch`).

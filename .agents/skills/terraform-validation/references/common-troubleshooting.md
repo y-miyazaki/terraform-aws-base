@@ -4,7 +4,7 @@
 
 **Issue**: Code not formatted
 
-**Fix**: `bash scripts/validate.sh --fix`
+**Fix**: `bash <skill-dir>/scripts/validate.sh --fix`
 
 ## terraform validate Failures
 

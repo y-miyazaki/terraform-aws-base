@@ -88,11 +88,12 @@ Every rule is mandatory.
 
 ## Completion (state in the final response when files were changed or state-changing commands were run)
 
-Omit a part that has nothing to say.
+Omit a part that has nothing to say, except Remaining.
 
 1. **Outcome:** One line: what changed and how it meets the request. The diff and tool results already show the rest.
 2. **Verification:** What was verified (behavior/tests), deferred, or unavailable — lint/format re-runs are not required proof. State any exception taken from Tests with its reason. For bug/anti-pattern fixes, state the sibling-pattern search performed and its result (none found, or list found instances and their disposition).
 3. **Risks:** Assumptions made, residual risks, and off-scope findings or suggestions (siblings, simplifications, review findings, alternatives). The agent that talks to the user gives each an R ID per Item References; delegated and non-interactive runs list them without IDs.
+4. **Remaining:** Always state it: "none", or every item of the request that is not done or waits on the user, each with its text and, where IDs are assigned, its ID. Why: otherwise the user has to ask whether everything is finished.
 
 Do not mention automatic processes (checks, formatters, syncs, generators) or their pending, unsynced, or uncommitted output in any message; omit them entirely. Report one only when it failed and the user must act. State only what the user cannot see from the tool results.
 

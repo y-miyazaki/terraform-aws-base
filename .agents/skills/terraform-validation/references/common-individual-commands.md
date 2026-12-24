@@ -2,7 +2,7 @@
 
 ## For Debugging Only
 
-Always prefer: `bash scripts/validate.sh`
+Always prefer: `bash <skill-dir>/scripts/validate.sh` (run from the repository root)
 
 ## Commands
 
@@ -12,14 +12,14 @@ Always prefer: `bash scripts/validate.sh`
 # Check formatting
 terraform fmt -check
 
-# Auto-format
+# Rewrites files: only when the user asks for fixes
 terraform fmt -recursive
 ```
 
 ### terraform validate
 
 ```bash
-terraform init
+terraform init -backend=false
 terraform validate
 ```
 

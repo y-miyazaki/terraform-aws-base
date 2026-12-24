@@ -60,7 +60,7 @@ Unlike other loop entry skills, the Interactive default is **not** survey-only: 
 ## Workflow
 
 1. Automation: parse detect JSON per [category-input-schema.md](references/category-input-schema.md) (`result.issue_number`, title, body, labels, event). Interactive: resolve the Issue from the user's URL or number with `gh issue view`; use its current labels as the FSM input state.
-2. Automation: skip silently if detect already skipped (bot / policy). Interactive: if the Issue carries `triage:failed`, report that a human must remove it first and stop.
+2. Automation: if detect already skipped (bot / policy), post no comment and apply no label; note the skip in the session report. Interactive: if the Issue carries `triage:failed`, report that a human must remove it first and stop.
 3. Load allowlist from `scripts/labels.json`. Direct run only: ensure missing allowlisted labels exist before apply (`gh label create` only for catalog entries). Message run: do not create labels.
 4. Classify when confident; if low confidence → keep/apply `needs-triage` only and ask clarifying questions on the Issue (**no question self-censorship** — see [category-prompt-rules.md](references/category-prompt-rules.md)).
 5. Pick the FSM event per [category-fsm.md](references/category-fsm.md) § Choosing the event (`reopened` → `opened`; a human reply while `triage:needs-info` → re-classify, then `mark_ready` or `mark_needs_info`) and compute the transition. Direct run: apply them via `gh issue edit` / `gh api`. Message run: do not run `gh issue edit` or any label write; write the transition (`label_fsm_next_state` output `{"add":[...],"remove":[...]}`) to `message_labels.json` in the message directory.

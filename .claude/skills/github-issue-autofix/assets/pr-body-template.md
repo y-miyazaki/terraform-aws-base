@@ -21,9 +21,9 @@ Rules:
 
 ### Changes
 
-| Area        | What was wrong | What changed                         |
-| ----------- | -------------- | ------------------------------------ |
-| `<package>` | <root cause>   | <linked path>: <minimal fix summary> |
+| Area   | What was wrong | What changed                         |
+| ------ | -------------- | ------------------------------------ |
+| <area> | <root cause>   | <linked path>: <minimal fix summary> |
 
 ### Deferred
 

@@ -14,9 +14,9 @@ Use the following report structure for validation output.
 
 ## Tool Results
 
-| Tool        | Status                        | Message                                    |
-| ----------- | ----------------------------- | ------------------------------------------ |
-| <tool-name> | ✅ Pass / ❌ Fail / ⊘ Skipped | OK / <brief error summary> / <skip reason> |
+| Tool        | Status                                     | Message                                    |
+| ----------- | ------------------------------------------ | ------------------------------------------ |
+| <tool-name> | ✅ Pass / ❌ Fail / ⊘ Skipped / ⚠️ Warning | OK / <brief error summary> / <skip reason> |
 
 ## Error Details
 
@@ -30,6 +30,7 @@ Use the following report structure for validation output.
 ## Rules
 
 - Run order of `scripts/validate.sh`: for each discovered script, shebang/permission checks → bash -n → shellcheck → function doc and function order checks (only with `--check-function-docs`); then the Bats suites (unless `--skip-tests`).
+- Read each check's status from the script's final block on stderr: one `VALIDATION_RESULT tool=shell-script status=<PASS|FAIL> elapsed=<seconds>s` line, then one `CHECK name=<scripts|bats> status=<PASS|FAIL|WARN|SKIP>` line per check with an optional `detail`. Map PASS → `✅ Pass`, FAIL → `❌ Fail`, SKIP → `⊘ Skipped` (the `detail` is the reason), WARN → `⚠️ Warning`, which does not make Status ❌ FAIL. The `scripts` check covers shebang, bash -n, shellcheck and the function checks; take the per-tool rows from the script output.
 - The script continues after a failing script or check (no fail-fast). Report every check that ran, then set the overall status from all of them.
 - Report a check that did not run as `⊘ Skipped` with the reason (for example function doc checks without `--check-function-docs`, or Bats with `--skip-tests`).
 - If a required binary (`shellcheck`, `shfmt`, or `bats`/`bats-core` when Bats runs) is missing, the script stops before any check: set Status ❌ FAIL and name the missing binary in `## Error Details`.
@@ -45,3 +46,4 @@ Use the following report structure for validation output.
 | ✅     | Pass    | Tool exited 0 (no issues found) |
 | ❌     | Fail    | Tool exited non-zero            |
 | ⊘      | Skipped | Tool did not run; state reason  |
+| ⚠️     | Warning | Non-blocking finding (`WARN`)   |

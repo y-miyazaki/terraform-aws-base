@@ -27,6 +27,10 @@ After the script checks, it runs the repository's Bats suites unless `--skip-tes
 - SC-04 (SHOULD): Conditional expressions use `[[ ]]` instead of `[ ]` where appropriate
 - SC-05 (SHOULD): Command substitution uses `$()` instead of backticks
 
+## Bats suites (BATS)
+
+- BATS-01 (SHOULD): Every Bats suite the script runs passes
+
 ## Project standards (STD)
 
 - STD-01 (SHOULD): When the script sources libraries or resolves relative paths, `SCRIPT_DIR` is set with `$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)` (no `export`, no `SC2034` when referenced)

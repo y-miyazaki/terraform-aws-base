@@ -17,12 +17,13 @@ metadata:
 | ---------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `paths or globs` | No       | One or more YAML files or directories (the shell expands globs), relative to the current directory or absolute; scopes the ORD-01 map order check only (a path that does not exist, or a file that is not `.yml`/`.yaml`, is an error) | Git-tracked `.github/workflows/*.yml\|yaml` and `.github/actions/**/action.yml\|yaml` |
 | `--changed-only` | No       | ORD-01 checks only YAML files with uncommitted git changes (staged, unstaged, untracked); narrowed by `paths`                                                                                                                          | Off                                                                                   |
-| `--quiet`        | No       | Suppress non-error output                                                                                                                                                                                                              | Off                                                                                   |
+| `--quiet`        | No       | Suppress non-error output; errors and the final `VALIDATION_RESULT` block (stderr) are still printed; not combinable with `--verbose`                                                                                                  | Off                                                                                   |
 | `--verbose`      | No       | Enable verbose output                                                                                                                                                                                                                  | Off                                                                                   |
 
 There is no `--fix`: no tool here rewrites files, so the option is rejected as unknown. actionlint, ghalint, and zizmor always scan the whole repository, whatever the paths or `--changed-only` (ghalint takes no path argument and reads `.github/workflows` of the repository root). With explicit paths, ORD-01 covers only the YAML files under them, so composite actions outside those paths are not checked. Untracked new files are checked by default only after `git add`; `--changed-only` includes them.
 
-- Validation script (required): `scripts/validate.sh`
+- Validation script (required): `<skill-dir>/scripts/validate.sh`, run with the repository root as the working directory
+- zizmor network mode (optional environment variables): `ZIZMOR_OFFLINE=1` (or `true`) runs zizmor with `--offline`; `ZIZMOR_NO_ONLINE_AUDITS=1` (or `true`) runs it with `--no-online-audits`. With neither set, a failure to reach the GitHub API is retried with `--no-online-audits` and always logged as `WARN`; say in the report that online audits did not run
 
 ## Output Specification
 
@@ -52,12 +53,12 @@ Structured validation results from four tools: ORD-01 map order â†’ actionlint â
 - [common-checklist.md](references/common-checklist.md) (always read)
 - [common-output-format.md](references/common-output-format.md) (always read)
 - [common-troubleshooting.md](references/common-troubleshooting.md) (read on failure)
-- [common-individual-commands.md](references/common-individual-commands.md) (read on failure)
+- [common-individual-commands.md](references/common-individual-commands.md) (read on debugging)
 - [category-security.md](references/category-security.md) (always read)
 
 ## Workflow
 
-1. Run `bash scripts/validate.sh` (or `bash scripts/validate.sh <paths>` / `--changed-only` to scope the ORD-01 check).
+1. From the repository root, run `bash <skill-dir>/scripts/validate.sh` (or `bash <skill-dir>/scripts/validate.sh <paths>` / `--changed-only` to scope the ORD-01 check).
 2. Parse script output and map results to checklist ItemIDs.
 3. Report per-tool results (pass, fail, skipped) per [references/common-output-format.md](references/common-output-format.md).
 4. If checks fail and the user asked for fixes, fix reported issues and rerun the same command; otherwise report the failures.
@@ -78,5 +79,5 @@ Structured validation results from four tools: ORD-01 map order â†’ actionlint â
 ### Examples
 
 - Prompt: `Validate workflows and report only failed checks with ItemIDs`
-- Command: `bash scripts/validate.sh`
+- Command (from the repository root): `bash <skill-dir>/scripts/validate.sh`
 - Result: Structured report per [references/common-output-format.md](references/common-output-format.md); attribute evidence to ORD-01, actionlint, ghalint, or zizmor.

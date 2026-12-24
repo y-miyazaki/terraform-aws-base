@@ -8,12 +8,12 @@ tags:
 inputs:
   prompt: >-
     Use skill-tuner. Measure the review skill at <skill dir> against the fixtures in <fixtures dir>.
-    Return ## Overview, ## Metrics, ## Findings, and ## Limits. Do not edit the skill.
+    Return ## Conclusion, ## Proposals, ## Metrics, ## Findings, and ## Limits. Do not edit the skill.
   context:
     target: SKILL.md
 expected:
   output_contains:
-    - "## Overview"
+    - "## Conclusion"
     - "## Metrics"
     - "## Limits"
   outcomes:

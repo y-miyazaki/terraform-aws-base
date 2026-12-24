@@ -12,13 +12,13 @@ metadata:
 
 ## Input
 
-| Argument         | Required | Values                                                                                                | Default           |
-| ---------------- | -------- | ----------------------------------------------------------------------------------------------------- | ----------------- |
-| `paths or globs` | No       | one or more `.md` files or directories (scanned recursively); globs are expanded by the shell         | current directory |
-| `--fix`          | No       | apply markdownlint-cli2 fixes in place                                                                | off (read-only)   |
-| `--changed-only` | No       | only Markdown files with uncommitted git changes (staged, unstaged, untracked), narrowed by the paths | off               |
-| `--quiet`        | No       | suppress non-error output                                                                             | off               |
-| `--verbose`      | No       | show markdownlint-cli2 output                                                                         | off               |
+| Argument         | Required | Values                                                                                                                                | Default           |
+| ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `paths or globs` | No       | one or more `.md` files or directories (scanned recursively); globs are expanded by the shell                                         | current directory |
+| `--fix`          | No       | apply markdownlint-cli2 fixes in place                                                                                                | off (read-only)   |
+| `--changed-only` | No       | only Markdown files with uncommitted git changes (staged, unstaged, untracked), narrowed by the paths                                 | off               |
+| `--quiet`        | No       | Suppress non-error output; errors and the final `VALIDATION_RESULT` block (stderr) are still printed; not combinable with `--verbose` | off               |
+| `--verbose`      | No       | show markdownlint-cli2 output                                                                                                         | off               |
 
 - Validation script: `<skill-dir>/scripts/validate.sh`, run with the repository root as the working directory
 - markdownlint-cli2 config (optional): discovered by markdownlint-cli2 from the working directory

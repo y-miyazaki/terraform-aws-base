@@ -41,7 +41,7 @@ gh auth status
 gh auth login --scopes repo:write,read:issue
 
 # Verify repo:write scope is included
-gh auth status --show-token
+gh auth status
 ```
 
 ---
@@ -68,20 +68,7 @@ GraphQL error: Access Denied
 
 **Symptom**: Script times out or produces an extremely long PR body
 
-**Best Practice**:
-
-1. For large refactoring PRs: Summarize by directory/module instead of per-file
-2. Example changes section:
-
-```markdown
-### Refactoring (15 modules affected)
-
-**cmd/** - Updated command-line argument parsing
-**pkg/auth/** - Consolidated authentication logic into new package
-**pkg/utils/** - Moved shared utilities from multiple files
-
-[See PR diff for detailed file-by-file changes]
-```
+**Behavior**: above 30 changed files, `pr_body.sh` writes a summarized `## Changes` list. Keep it as generated; do not rewrite it by hand. Put a per-module summary in `## Overview` (full-body mode) when reviewers need one.
 
 ---
 

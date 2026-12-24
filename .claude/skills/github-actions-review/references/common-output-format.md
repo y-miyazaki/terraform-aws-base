@@ -25,6 +25,8 @@ Use the following report structure for review and validation output.
    - Problem: <specific issue>
    - Impact: <scope and severity>
    - Recommendation: <specific fix>
+   - Siblings: <other locations with the same pattern, or "none found">
+   - Unverified: <assumption that could not be confirmed against a primary source or the live environment; omit when none>
 
 ## Expert Assessment
 
@@ -67,6 +69,14 @@ Overall Quality: <High | Medium | Low>
 - Assign only ItemIDs that exist in `common-checklist.md`. Do not repurpose an existing ItemID for an unrelated finding.
 - Checklist-mapped findings go in `## Issues` with ItemIDs.
 - Findings that do not map to any checklist ItemID go in `## Expert Assessment` as numbered judgment items (no ItemID). Do not bury them in free-text prose after Issues. The one exception is the cause entry for a `failed` or `skipped` Status (see Rules).
+
+### Status definitions
+
+| Status   | When to use                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------- |
+| Failed   | Finding is confirmed from source code with concrete evidence (file + line)                        |
+| Deferred | Check cannot be evaluated — file too large to fully analyze, or ambiguous without runtime context |
+| Passed   | Check evaluated and no issue found (counted in summary only)                                      |
 
 ### Expert Assessment
 

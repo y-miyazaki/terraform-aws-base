@@ -20,6 +20,7 @@
 
 marketplace anthropics/claude-plugins-official
 marketplace DietrichGebert/ponytail#4b36f09c2754e7663f93afe1ee8b79b684e59356 # v5.4.0
+marketplace JuliusBrussee/caveman#35c0b3066f039a5e49f07faec2585270da15e37f # v5.1.0
 marketplace mattpocock/skills#d1478fcb140db0b93c0c8df17bcfd311844749d0 # v1.3.2
 marketplace mksglu/context-mode#f9dbfa1430fac336c2435644bc531ac283476d59 # v2.2.20
 
@@ -28,3 +29,4 @@ plugin mattpocock-skills@mattpocock
 plugin superpowers@claude-plugins-official
 plugin context-mode@context-mode
 plugin ponytail@ponytail
+plugin caveman@caveman

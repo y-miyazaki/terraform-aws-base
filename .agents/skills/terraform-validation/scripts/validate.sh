@@ -210,13 +210,15 @@ function parse_arguments {
         exec 1> /dev/null
     fi
 
+    # A typo must not pass by checking nothing
+    local target_dir
+    for target_dir in ${TARGET_DIRS[@]+"${TARGET_DIRS[@]}"}; do
+        if [[ ! -d $target_dir ]]; then
+            error_exit "Target directory does not exist: $target_dir"
+        fi
+    done
+
     if [[ $CHANGED_ONLY == "true" ]]; then
-        local target_dir
-        for target_dir in ${TARGET_DIRS[@]+"${TARGET_DIRS[@]}"}; do
-            if [[ ! -d $target_dir ]]; then
-                error_exit "Target directory does not exist: $target_dir"
-            fi
-        done
         local -a changed_files=()
         # The scope list is expanded before mapfile truncates changed_files
         mapfile -t changed_files < <(REPO_PATHS_INCLUDE_DELETED=true repo_emit_changed_paths '\.(tf|tfvars|hcl)$' ${TARGET_DIRS[@]+"${TARGET_DIRS[@]}"})

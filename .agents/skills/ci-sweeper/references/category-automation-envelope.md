@@ -43,7 +43,7 @@ Use [common-output-format.md](common-output-format.md) for report shape. At synt
 | `false`              | `assets/pr-body-template-survey.md` |
 | `true`               | `assets/pr-body-template.md`        |
 
-When `agent_edit_allowed: true` but the run emits survey shape (`agent_edit_target` mismatch), use `assets/pr-body-template-survey.md` at synthesis.
+When `agent_edit_allowed: true` but the run emits survey shape (`agent_edit_target` mismatch, or every failure is Watch-class), use `assets/pr-body-template-survey.md` at synthesis.
 
 PR body rules:
 
@@ -55,7 +55,7 @@ PR body rules:
 - **Summary content to omit:** `**Outcome:**` one-liners, `### Suggested next action`, top-level `## Changes`, `### Validation` inside Summary (use `## Verification`)
 - Reconcile `### Changes` and `### Deferred` with `git diff --name-only` before synthesis — a path MUST NOT appear in both; every path in `git diff` MUST appear in **Changes**; revert edits to deferred paths before synthesis
 
-The caller extracts Overview and Summary from the agent report for PR body composition.
+The caller extracts Overview, Summary, and Verification (when present) from the agent report for PR body composition.
 
 ## Session metrics (checker / logs)
 

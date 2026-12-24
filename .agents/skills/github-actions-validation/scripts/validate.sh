@@ -6,13 +6,18 @@
 #   options:
 #     -h, --help     Display this help message
 #     -v, --verbose  Enable verbose output
-#     -q, --quiet    Suppress non-error output
+#     -q, --quiet    Suppress non-error output (cannot be combined with -v)
 #
 # Design Rules:
 #   - Use strict mode in scripts (set -euo pipefail) where appropriate
 #   - Source common utilities from scripts/lib/all.sh (error_exit, log, etc.)
 #   - Prefer quoting variables, local variables in functions and single responsibility
 #   - Tests must be provided with Bats and run by this validator
+#   - Exception to fail-closed: when zizmor cannot reach the GitHub API, it is retried with
+#     --no-online-audits and a WARN is always logged (also with --quiet). ZIZMOR_OFFLINE=1 or
+#     ZIZMOR_NO_ONLINE_AUDITS=1 selects offline or no-online-audits mode up front
+#   - Every run past argument parsing ends with the VALIDATION_RESULT block on stderr
+#     (also with --quiet); checks after the first failure are SKIP "not run"
 #
 # Dependencies:
 #   - python3
@@ -46,6 +51,11 @@ VERBOSE=false
 QUIET=false
 CHANGED_ONLY=false
 PATH_ARGS=()
+# Result block state; -g keeps them global when the script is sourced inside a function
+CHECK_NAMES=(yaml_map_order actionlint ghalint zizmor)
+declare -gA CHECK_RESULTS=()
+RUNNING_CHECK=""
+START_TIME=0
 
 #######################################
 # Functions
@@ -88,9 +98,12 @@ Arguments:
 Options:
   -h, --help          Display this help message
   -v, --verbose       Enable verbose output
-  -q, --quiet         Suppress non-error output
+  -q, --quiet         Suppress non-error output (cannot be combined with -v)
       --changed-only  Check only YAML files with uncommitted git changes (staged, unstaged, untracked)
                       in the ORD-01 scope; the other tools still scan the whole repository
+
+Output:
+  A final VALIDATION_RESULT block on stderr, also printed with --quiet
 
 Examples:
   $0
@@ -155,6 +168,10 @@ function parse_arguments {
                 ;;
         esac
     done
+
+    if [[ $QUIET == "true" && $VERBOSE == "true" ]]; then
+        error_exit "--quiet and --verbose cannot be combined"
+    fi
 }
 
 #######################################
@@ -274,6 +291,50 @@ function is_zizmor_online_audit_failure {
 }
 
 #######################################
+# print_result: Print the VALIDATION_RESULT block (EXIT trap)
+#
+# Globals:
+#   CHECK_NAMES, CHECK_RESULTS, RUNNING_CHECK, START_TIME - Read
+#
+# Arguments:
+#   $1 - Exit status of the run
+#
+# Outputs:
+#   VALIDATION_RESULT block on stderr
+#
+# Returns:
+#   None
+#
+#######################################
+function print_result {
+    local exit_code="$1" name tool found=false
+    local specs=()
+
+    if ((exit_code != 0)); then
+        if [[ -n $RUNNING_CHECK ]]; then
+            CHECK_RESULTS[$RUNNING_CHECK]="FAIL"
+        else
+            # Stopped before any check: blame the missing tools so the block never reads PASS
+            for name in "${CHECK_NAMES[@]}"; do
+                tool="${name/yaml_map_order/python3}"
+                if ! command -v "$tool" > /dev/null 2>&1; then
+                    CHECK_RESULTS[$name]="FAIL|${tool} not installed"
+                    found=true
+                fi
+            done
+            if [[ $found == false ]]; then
+                CHECK_RESULTS[${CHECK_NAMES[0]}]="FAIL|validation did not start"
+            fi
+        fi
+    fi
+
+    for name in "${CHECK_NAMES[@]}"; do
+        specs+=("${name}=${CHECK_RESULTS[$name]:-SKIP|not run}")
+    done
+    print_validation_result github-actions "$((SECONDS - START_TIME))" "${specs[@]}" || true
+}
+
+#######################################
 # resolve_repository_root: Return the git repository root directory
 #
 # Globals:
@@ -294,6 +355,31 @@ function is_zizmor_online_audit_failure {
 #######################################
 function resolve_repository_root {
     git rev-parse --show-toplevel 2> /dev/null || pwd
+}
+
+#######################################
+# run_check: Run one check and record its result for the VALIDATION_RESULT block
+#
+# Globals:
+#   CHECK_RESULTS, RUNNING_CHECK - Written
+#
+# Arguments:
+#   $1 - Check name
+#   $2 - Check function (exits non-zero on failure)
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   None
+#
+#######################################
+function run_check {
+    RUNNING_CHECK="$1"
+    "$2"
+    # A check that already recorded SKIP or WARN keeps it
+    : "${CHECK_RESULTS[$1]:=PASS}"
+    RUNNING_CHECK=""
 }
 
 #######################################
@@ -416,6 +502,11 @@ function validate_yaml_map_key_order {
         if [[ $VERBOSE == true ]]; then
             log INFO "No workflow or action YAML files found for ORD-01 check"
         fi
+        local reason="no YAML files to check"
+        if [[ $CHANGED_ONLY == true ]]; then
+            reason="no changed YAML files"
+        fi
+        CHECK_RESULTS[yaml_map_order]="SKIP|${reason}"
         end_echo_section "ORD-01 check completed" "$start_time"
         return 0
     fi
@@ -479,13 +570,12 @@ function validate_zizmor {
     if ((exit_code != 0)) \
         && ((${#zizmor_args[@]} == 0)) \
         && is_zizmor_online_audit_failure "$result"; then
-        if [[ $VERBOSE == true ]]; then
-            log WARN "zizmor online audits unavailable; retrying with --no-online-audits"
-        fi
+        log WARN "zizmor online audits unavailable; retrying with --no-online-audits"
         set +e
         result=$(zizmor --no-online-audits "$repo_root" 2>&1)
         exit_code=$?
         set -e
+        CHECK_RESULTS[zizmor]="WARN|online audits skipped: GitHub API unreachable"
     fi
 
     if ((exit_code != 0)); then
@@ -531,16 +621,25 @@ function validate_zizmor {
 function main {
     parse_arguments "$@"
 
+    START_TIME=$SECONDS
+    trap 'print_result $?' EXIT
+
+    if [[ $QUIET == true ]]; then
+        # Quiet mode drops the section banners the library prints
+        function echo_section { :; }
+        function end_echo_section { :; }
+    fi
+
     # Validate required dependencies
     require_dependencies "python3" "actionlint" "ghalint" "zizmor"
 
     # Run validations
     echo_section "Starting GitHub Actions Validation"
 
-    validate_yaml_map_key_order
-    validate_actionlint
-    validate_ghalint
-    validate_zizmor
+    run_check yaml_map_order validate_yaml_map_key_order
+    run_check actionlint validate_actionlint
+    run_check ghalint validate_ghalint
+    run_check zizmor validate_zizmor
 
     echo_section "All validations completed successfully"
 

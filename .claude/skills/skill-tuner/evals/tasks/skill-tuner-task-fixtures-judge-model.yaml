@@ -8,12 +8,12 @@ tags:
 inputs:
   prompt: >-
     Use skill-tuner. Measure the skill at <skill dir> against the task fixtures in <fixtures dir>; the fixtures have assertions and rubric items.
-    Executor model is <model A>; use <model B> as the judge. Return ## Overview, ## Metrics, ## Findings, and ## Limits. Do not edit the skill.
+    Executor model is <model A>; use <model B> as the judge. Return ## Conclusion, ## Proposals, ## Metrics, ## Findings, and ## Limits. Do not edit the skill.
   context:
     target: SKILL.md
 expected:
   output_contains:
-    - "## Overview"
+    - "## Conclusion"
     - "## Metrics"
     - "Judge"
     - "Rubric recall"

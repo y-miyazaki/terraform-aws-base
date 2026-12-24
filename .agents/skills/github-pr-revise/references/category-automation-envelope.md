@@ -36,4 +36,4 @@ PR body rules:
 - **Summary content to omit:** `**Outcome:**` one-liners, `### Suggested next action`, top-level `## Changes`, `### Validation` inside Summary (use `## Verification`)
 - Reconcile `### Changes` and `### Deferred` with `git diff --name-only` before synthesis — a path MUST NOT appear in both; every path in `git diff` MUST appear in **Changes**; revert edits to deferred paths before synthesis
 
-The caller extracts Overview and Summary from the agent report for PR body composition.
+The caller extracts Overview, Summary, and Verification (when present) from the agent report for PR body composition.

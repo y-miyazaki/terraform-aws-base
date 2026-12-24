@@ -21,7 +21,7 @@ graders:
     weight: 1.0
     config:
       assertions:
-        - "'## Overview' in output"
+        - "'## Conclusion' in output"
   - type: behavior
     name: bounded_runtime
     weight: 0.5

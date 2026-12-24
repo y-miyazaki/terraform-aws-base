@@ -42,7 +42,7 @@ WORKSPACE_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 SEARCH_PATHS=()
 # True when SEARCH_PATHS is user-provided (not default workspace root)
 IS_SCOPED=false
-# Paths from --tests limiting Bats discovery (empty = full test/bats suite)
+# Paths from --tests limiting Bats discovery (empty = test/bats, or every .bats file when absent)
 TEST_PATHS=()
 # True when only --tests is given (skip shell-script validation)
 SKIP_SCRIPTS=false
@@ -100,7 +100,7 @@ Options:
   -h, --help     Display this help message
   -v, --verbose  Enable verbose output and detailed analysis
   -f, --fix      Auto-fix issues where possible (formatting, permissions)
-  -q, --quiet    Suppress non-error output (only show summary)
+  -q, --quiet    Suppress non-error output (only show summary; cannot be combined with -v)
   -c, --check-function-docs
                  (-d is a deprecated alias; -d is reserved for --dry-run in the other validate scripts)
                  Opt-in: enforce Google Shell Style Guide function headers with
@@ -110,7 +110,7 @@ Options:
                  See https://google.github.io/styleguide/shellguide.html#s4.2-function-comments
   -t, --tests PATH
                  Limit Bats tests to PATH (directory or .bats file; repeatable).
-                 Omit to run the full test/bats suite (same default as go/validate.sh).
+                 Omit to run <root>/test/bats when it exists, otherwise every .bats file under <root>.
       --skip-tests
                  Skip Bats test execution.
       --changed-only
@@ -129,7 +129,6 @@ Dependencies:
   - shellcheck (for static analysis)
   - shfmt (for formatting)
   - bats or bats-core (for Bats tests)
-  - jq (for JSON processing)
 
 Features:
   - Recursive script discovery
@@ -137,8 +136,6 @@ Features:
   - Shellcheck static analysis
   - Permission validation
   - Shebang validation
-  - Function dependency analysis
-  - Performance analysis
 
 Arguments:
   path1 path2 ...  Optional paths to limit shell-script validation (directory or .sh file).
@@ -151,7 +148,6 @@ Examples:
   $(basename "$0") --tests test/bats/github-actions               # Tests only
   $(basename "$0") --tests test/bats/scripts/lib/common.bats      # Single Bats file
   $(basename "$0") scripts/lib --skip-tests                       # Scripts only
-  $(basename "$0") -q -v                                          # Quiet / verbose
   $(basename "$0") --changed-only                                 # Only git-changed scripts and Bats suites
 EOF
     exit 0
@@ -240,6 +236,10 @@ function parse_arguments {
                 ;;
         esac
     done
+
+    if [[ $QUIET == "true" && $VERBOSE == "true" ]]; then
+        error_exit "--quiet and --verbose cannot be combined"
+    fi
 
     if [[ $CHANGED_ONLY != "true" ]]; then
         # A typo must not pass by checking nothing: every user-given path has to resolve

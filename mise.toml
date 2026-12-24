@@ -46,15 +46,15 @@ python = "3.14.6" # pinned: onnxruntime (pipx:headroom-ai dependency) has no cp3
 
 # AI agent tools
 "github:microsoft/apm" = { version = "v1.0.0", lazy = true, lazy_bins = ["apm"] }                                 # agent package manager
-claude = { version = "2.1.348", lazy = true, lazy_bins = ["claude"] }                                              # Claude Code CLI
+claude = { version = "2.1.357", lazy = true, lazy_bins = ["claude"] }                                              # Claude Code CLI
 "github:DeusData/codebase-memory-mcp" = { version = "v0.13.0", lazy = true, lazy_bins = ["codebase-memory-mcp"] } # codebase memory MCP server
 "aqua:betterleaks/betterleaks" = { version = "2.0.3", lazy = true, lazy_bins = ["betterleaks"] }                  # secret scanner
-"aqua:github/copilot-cli" = { version = "1.0.127", lazy = true, lazy_bins = ["copilot"] }                           # GitHub Copilot CLI
+"aqua:github/copilot-cli" = { version = "1.0.128", lazy = true, lazy_bins = ["copilot"] }                           # GitHub Copilot CLI
 "pipx:headroom-ai" = { version = "0.46.0", extras = "proxy,mcp,bedrock", depends = ["python"], lazy = true, lazy_bins = ["headroom", "headroom-cache-ttl"] }
 "github:microsoft/waza" = { version = "v0.42.5", lazy = true, lazy_bins = ["waza"] }                              # agent skill evaluator
 
 # AWS related tools
-"aqua:aws/aws-cli" = { version = "2.44.1", lazy = true, lazy_bins = ["aws", "aws_completer"] }                     # AWS CLI
+"aqua:aws/aws-cli" = { version = "2.44.2", lazy = true, lazy_bins = ["aws", "aws_completer"] }                     # AWS CLI
 "aqua:aws/aws-sam-cli" = { version = "1.175.0", lazy = true, lazy_bins = ["sam"] }                                 # SAM CLI tool
 "npm:awsp" = { version = "0.2.0", depends = [
   "node",
@@ -92,6 +92,11 @@ claude = { version = "2.1.348", lazy = true, lazy_bins = ["claude"] }           
 "aqua:swaggo/swag" = { version = "1.16.6", lazy = true, lazy_bins = ["swag"] }                                     # API documentation generator
 "aqua:go-swagger/go-swagger" = { version = "0.37.0", lazy = true, lazy_bins = ["swagger"] }                        # API documentation generator (swagger)
 
+# Python related tools
+"pipx:cosmic-ray" = { version = "8.9.0", depends = ["python"], lazy = true, lazy_bins = ["cosmic-ray", "cr-rate", "cr-report", "cr-filter-git"] } # Python mutation testing
+"pipx:pytest" = { version = "9.2.0", depends = ["python"], lazy = true, lazy_bins = ["pytest"] }                               # Python test runner
+"aqua:astral-sh/ruff" = { version = "0.17.7", lazy = true, lazy_bins = ["ruff"] } # Python linter and formatter
+
 # Lint / Formatter tools
 "npm:cspell" = { version = "10.7.0", depends = [
   "node",
@@ -105,8 +110,6 @@ claude = { version = "2.1.348", lazy = true, lazy_bins = ["claude"] }           
 "npm:prettier" = { version = "3.10.3", depends = [
   "node",
 ], install_env = { PNPM_CONFIG_IGNORE_SCRIPTS = "true" }, lazy = true, lazy_bins = ["prettier"] } # Code formatter
-"aqua:astral-sh/ruff" = { version = "0.17.7", lazy = true, lazy_bins = ["ruff"] } # Python linter and formatter
-"pipx:pytest" = { version = "9.2.0", depends = ["python"], lazy = true, lazy_bins = ["pytest"] }                               # Python test runner
 
 # Shell / test tools (moved from env/common/Dockerfile apt packages)
 "aqua:bats-core/bats-core" = { version = "1.14.0", lazy = true, lazy_bins = ["bats"] }                             # Bats shell test runner

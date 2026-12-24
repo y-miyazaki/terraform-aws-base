@@ -12,7 +12,7 @@ Gate IDs are for agent self-check and Deferred/Watch reasons. Candidate identity
 
 ### INTENT-02: Architecture path gates
 
-- [ ] Architecture without user-approved slice → Phase A proposal only; Outcome `proposal`; no apply
+- [ ] Architecture without user-approved slice → Phase A proposal only; Outcome `proposal` (automation Session Metrics only; interactive: state it in Overview); no apply
 - [ ] Architecture Phase B → user names **one** approved slice, applied under the O2 cap ([category-contract.md](category-contract.md) O3)
 - **PASS** if architecture never skips proposal → approve → one slice
 
@@ -23,7 +23,7 @@ Gate IDs are for agent self-check and Deferred/Watch reasons. Candidate identity
 - [ ] Phase A runs **before** any file edit when `agent_edit_allowed` is `true`; sole phase when `agent_edit_allowed` is `false` or when architecture lacks `approved_slice`
 - [ ] Discover candidates in scope — automation: every `hints[]` entry; interactive structural: run optional detect for the resolved universe then Agent-complement (user paths/symbols always read); architecture Phase B: **only** the `approved_slice`
 - [ ] Prefer structure-driven evidence (duplication, oversized unit, user-named symbol) — not lint/SAST smell scores
-- [ ] Zero structural candidates → Outcome `no-op`; stop (architecture proposal is not a no-op)
+- [ ] Zero structural candidates → Outcome `no-op` (automation Session Metrics only; interactive: state it in Overview); stop (architecture proposal is not a no-op)
 - **PASS** if every in-scope hint/path/slice was considered
 
 ### SURVEY-02: Apply vs watch marking

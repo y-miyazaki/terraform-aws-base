@@ -152,7 +152,7 @@ scripts/pr_body.sh <PR#> --repo owner/repo --dry-run
 scripts/pr_body.sh <PR#> --repo owner/repo --verbose
 
 # Apply a fully AI-completed PR body file
-scripts/pr_body.sh <PR#> --repo owner/repo --body-file /tmp/completed_pr_body.md
+scripts/pr_body.sh <PR#> --repo owner/repo --body-file <TEMP_FILE>
 
 # Auto-detect repo from git remote (no --repo needed)
 scripts/pr_body.sh <PR#>

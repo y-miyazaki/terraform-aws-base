@@ -20,9 +20,9 @@ Rules:
 
 ### Changes
 
-| Area        | Feedback addressed | What changed                         |
-| ----------- | ------------------ | ------------------------------------ |
-| `<package>` | <review point>     | <linked path>: <minimal fix summary> |
+| Area   | Feedback addressed | What changed                         |
+| ------ | ------------------ | ------------------------------------ |
+| <area> | <review point>     | <linked path>: <minimal fix summary> |
 
 ### Deferred
 

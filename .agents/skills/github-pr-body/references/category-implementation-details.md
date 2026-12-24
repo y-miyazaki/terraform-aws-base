@@ -85,17 +85,7 @@ The script uses **idempotent template reconstruction** without markers:
 
 ## File Classification
 
-### Supported Categories
-
-Files are classified into one of 6 categories based on name patterns:
-
-| Category | Pattern                                          | Examples                                   |
-| -------- | ------------------------------------------------ | ------------------------------------------ |
-| Config   | `*.yml`, `*.yaml`, `*.tf`, `Dockerfile`, `*.hcl` | `deployment.yaml`, `main.tf`, `Dockerfile` |
-| Docs     | `*.md`, `*.rst`, `docs/`                         | `README.md`, `CHANGELOG.md`                |
-| Feature  | Application code (not test/config/docs)          | `src/app.js`, `pkg/service.go`             |
-| Test     | `_test.go`, `test_*.py`, `*.test.js`             | `handler_test.go`, `test_utils.py`         |
-| Other    | Everything else                                  | `LICENSE`, `.gitignore`                    |
+Classification rules and their order are defined in [category-template-mapping.md](category-template-mapping.md) § Change Categorization by File Type.
 
 ### Statistics Tracking
 

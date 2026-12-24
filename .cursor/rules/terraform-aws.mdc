@@ -23,6 +23,6 @@ globs: **/*.tf, **/*.tfvars, **/*.hcl
 - AWS-06 (SHOULD): IAM policies follow least privilege; document the reason for each `*`
 - AWS-07 (SHOULD): SNS/SQS resource policies include `SourceArn`/`SourceAccount` Condition guards
 - AWS-08 (SHOULD): Enable CloudTrail and access logging for sensitive resources
-- AWS-09 (SHOULD): S3 backend uses encryption, versioning, and a lock table; no embedded credentials
+- AWS-09 (SHOULD): S3 backend uses encryption, bucket versioning, and S3 native locking (`use_lockfile = true`, Terraform >= 1.11), not a DynamoDB lock table (deprecated); no embedded credentials
 - AWS-10 (MUST): Read secrets from Secrets Manager or SSM Parameter Store via data sources; never hardcode
 - AWS-11 (SHOULD): Select the region per resource with the `region` argument set from a variable (e.g. `region = var.region`) instead of provider aliases (`provider = aws.xxx`); requires AWS provider >= 6.0. Resources that are not region-aware keep the provider-level region

@@ -16,10 +16,10 @@ paths:
 
 ### Rule application (`globs` / `paths`)
 
-| Pattern                       | Use when                                                           | Result                                                                         |
-| ----------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `**/*.sh,**/*.bats` (default) | Test rules must apply while editing **production** `.sh` files too | Suite pairing and conventions inject on script edits (G-05 companion coverage) |
-| `**/*.bats` only              | Test rules should inject **only** when a suite file is open        | Pairing obligation is easy to miss when changing `foo.sh`                      |
+| Pattern                       | Use when                                                           | Result                                                                    |
+| ----------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `**/*.sh,**/*.bats` (default) | Test rules must apply while editing **production** `.sh` files too | Suite pairing and conventions inject on script edits (companion coverage) |
+| `**/*.bats` only              | Test rules should inject **only** when a suite file is open        | Pairing obligation is easy to miss when changing `foo.sh`                 |
 
 ## Standards
 
@@ -102,7 +102,7 @@ Prefer [bats-support](https://github.com/bats-core/bats-support) and [bats-asser
 - BDES-01 (SHOULD): Test pure functions after `setup()` sources the script; test CLI flows via `run bash "${SCRIPT}" …`
 - BDES-02 (MUST): Assert CLI exit status and output with Bats `run` and `$status` / `$output` (or bats-assert equivalents)
 - BDES-03 (MUST): Wrap cwd-changing integration commands in `run bash -c 'cd … && …'` or an equivalent helper — never bare `cd` immediately before `run`
-- BDES-04 (SHOULD): Order `@test` blocks a-z by description after `setup`/`teardown` (see shell-script-review TEST-01)
+- BDES-04 (SHOULD): Order `@test` blocks a-z by description after `setup`/`teardown`
 - BDES-05 (SHOULD): Source the target script once in `setup()` without redundant `source` inside individual tests
 - BDES-06 (MUST): Do not let a result depend on what is installed on the machine — mock every external CLI the target calls, or `skip` with a reason when a real tool is required; the suite must pass on a runner that has only Bats and the system tools
 
@@ -115,10 +115,7 @@ Prefer [bats-support](https://github.com/bats-core/bats-support) and [bats-asser
 
 - TAP-01 (MUST): Bare `cd` immediately before `run` — `run` executes in a subshell that resets cwd
 - TAP-02 (SHOULD): Mixing relative script paths in integration tests without a repository root helper
-- TAP-03 (MUST): Inconsistent headers — always use the full repo-relative path under test and a `# Use cases:` block
-- TAP-04 (MUST): Omitting `# Use cases:` or leaving it empty when adding or expanding a suite
 - TAP-05 (MUST): Real secrets or live tokens in fixtures — use placeholders and assert redaction behavior
-- TAP-06 (SHOULD): Skipping `teardown()` when `setup()` writes temp files or directories
 - TAP-07 (SHOULD): Mandating `test/bats/` when the repository uses a different bats root — discover and match existing layout
 - TAP-08 (MUST): A test that passes only because a tool, version or service is installed locally (for example through a version manager) while CI installs fewer — mock it or `skip` (see BDES-06)
 

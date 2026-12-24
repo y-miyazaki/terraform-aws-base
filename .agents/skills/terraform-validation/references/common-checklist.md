@@ -12,7 +12,7 @@
 
 `terraform`, `tflint`, and `trivy` are required (`python3` with `--check-order`; `terraform-docs` with `--generate-docs`); the script stops before any check when one is missing.
 
-The argument order check calls a `check_attr_order.py` helper next to `validate.sh`. This skill does not bundle it: when the repository does not provide it, the step fails with `can't open file`. Report that as `⊘ Skipped` (helper not bundled), not as an ORD-01 failure, and leave ORD-01 to manual review.
+The argument order check calls the `check_attr_order.py` helper bundled next to `validate.sh`. A `can't open file` failure means the skill installation is broken: report the step as `❌ Fail` with that cause, not as an ORD-01 violation.
 
 ## terraform fmt (FMT)
 

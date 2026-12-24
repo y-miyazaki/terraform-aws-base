@@ -27,7 +27,9 @@ Rules:
 
 | Target               | Category   | Evidence            | Suggested approach         | Delegate | Priority              |
 | -------------------- | ---------- | ------------------- | -------------------------- | -------- | --------------------- |
-| <linked path>:<line> | <category> | <snippet or metric> | <plain-language direction> | <skill>  | high \| medium \| low |
+| <linked path>:<line> | <category> | <snippet or metric> | <plain-language direction> | <value>  | high \| medium \| low |
+
+<!-- Delegate values: self = closed-set apply candidate; refactor = structural; docs-updater = doc drift; human = security or judgment; — = report-only -->
 
 ### Watch
 

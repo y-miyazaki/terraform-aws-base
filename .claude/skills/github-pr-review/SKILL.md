@@ -5,8 +5,8 @@ description: >-
   for a later step to post. Use in conversation when the user gives a PR URL or
   number and asks for a review. Also the L2 loop entry skill on newly opened
   PRs when detect JSON is supplied. Interactive default is survey only; write
-  the report file when the request asks for changes to be made (for example
-  fix, apply, or update) or automation sets agent_edit_allowed in Constraints.
+  the report file when the request asks to write or produce it (or apply) or
+  automation sets agent_edit_allowed in Constraints.
   Findings need a verbatim rule or criteria
   quote from the base commit, or a concrete bug in the diff. Never posts,
   approves, or edits source files; do not use to fix a PR (github-pr-revise).
@@ -21,10 +21,10 @@ metadata:
 
 ## Input
 
-| Argument           | Required | Values                                                                             | Default                                                                  |
-| ------------------ | -------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `PR number or URL` | yes      | PR number or URL; a bare number resolves the repository from the working directory | —                                                                        |
-| `survey\|apply`    | no       | `survey` or `apply`                                                                | `survey`; `apply` when the request asks for changes (Workflow edit gate) |
+| Argument           | Required | Values                                                                             | Default                                                                                          |
+| ------------------ | -------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `PR number or URL` | yes      | PR number or URL; a bare number resolves the repository from the working directory | —                                                                                                |
+| `survey\|apply`    | no       | `survey` or `apply`                                                                | `survey`; `apply` when the request asks to write or produce the report file (Workflow edit gate) |
 
 - **Automation:** detect JSON from `detect_pr_review.sh` with `result.pr_number`, `result.base_sha`, `result.head_sha`, `result.changed_files`, `result.report_path`, and `result.handoff_key`. Read `agent_edit_allowed` / `agent_edit_target` / `response_language` from `## Constraints`.
 - **Interactive:** there is no detect JSON. Resolve SHAs with read-only `gh pr view <n> --json baseRefOid,headRefOid` (base = `baseRefOid`, head = `headRefOid`). Default: present findings in chat and write no file; when the user asks for a report file, write it to the path the user names.
@@ -63,12 +63,12 @@ Report file schema and rendering: [common-output-format.md](references/common-ou
 
 Resolve **agent_edit_allowed** before writing anything:
 
-| Source                                                                                                          | `agent_edit_allowed`                                                                                                                         |
-| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Interactive — default: the request asks to look, check, triage, or survey, or only names the skill              | `false` — survey only; write no file                                                                                                         |
-| Interactive — the request asks for changes to be made (for example fix, apply, 修正して, 適用して, update, add) | `true` — write the report file                                                                                                               |
-| Interactive — follow-up after a survey asking to apply                                                          | `true`                                                                                                                                       |
-| Automation — `## Constraints`                                                                                   | `agent_edit_allowed: true` or `agent_edit_allowed: false` from [category-automation-envelope.md](references/category-automation-envelope.md) |
+| Source                                                                                                                            | `agent_edit_allowed`                                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Interactive — default: the request asks to look, check, triage, or survey, or only names the skill                                | `false` — survey only; write no file                                                                                                         |
+| Interactive — the request asks to write or produce the report file (for example apply, write, save, 適用して, レポートを出力して) | `true` — write the report file                                                                                                               |
+| Interactive — follow-up after a survey asking to apply                                                                            | `true`                                                                                                                                       |
+| Automation — `## Constraints`                                                                                                     | `agent_edit_allowed: true` or `agent_edit_allowed: false` from [category-automation-envelope.md](references/category-automation-envelope.md) |
 
 When intent is unclear, survey and offer to apply — edits are harder to undo than a report.
 
@@ -85,12 +85,12 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 
 ### Error Handling
 
-| Condition                                  | Severity    | Action                                                                  |
-| ------------------------------------------ | ----------- | ----------------------------------------------------------------------- |
-| Detect `status: error`                     | Fatal       | Stop; write no report                                                   |
-| Detect `skip: true`                        | Info        | Report skip reason; write no report                                     |
-| `agent_edit_allowed: false`                | Info        | Survey only; write no file                                              |
-| `agent_edit_target` not `report`           | Recoverable | Survey only; note expected `agent_edit_target: report`                  |
-| PR intent cannot be read (body, Issue)     | Recoverable | Record `none` in `premises`; keep only findings that stand on their own |
-| Quote cannot be found verbatim at base     | Recoverable | Drop the finding; do not paraphrase                                     |
-| User asks to fix or implement the feedback | Info        | Do not edit files; point to `github-pr-revise` and stop                 |
+| Condition                                              | Severity    | Action                                                                  |
+| ------------------------------------------------------ | ----------- | ----------------------------------------------------------------------- |
+| Detect `status: error`                                 | Fatal       | Stop; write no report                                                   |
+| Detect `skip: true`                                    | Info        | Report skip reason; write no report                                     |
+| `agent_edit_allowed: false`                            | Info        | Survey only; write no file                                              |
+| `agent_edit_target` not `report`                       | Recoverable | Survey only; note expected `agent_edit_target: report`                  |
+| PR intent cannot be read (body, Issue)                 | Recoverable | Record `none` in `premises`; keep only findings that stand on their own |
+| Quote cannot be found verbatim at base                 | Recoverable | Drop the finding; do not paraphrase                                     |
+| User asks to fix the PR code or implement the feedback | Info        | Write no file; point to `github-pr-revise` and stop                     |

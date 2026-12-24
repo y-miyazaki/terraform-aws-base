@@ -77,7 +77,7 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 2. On the automation path, read [category-automation-envelope.md](references/category-automation-envelope.md) for Constraints and PR templates.
 3. IF `agent_edit_allowed` is `false` → emit survey shape; load `assets/pr-body-template-survey.md` at synthesis when on automation path; stop.
 4. ELSE IF `agent_edit_allowed` is `true` AND `agent_edit_target` is not `fix` → emit survey shape; note expected `agent_edit_target: fix`; stop.
-5. ELSE IF `agent_edit_allowed` is `true` AND `agent_edit_target` is `fix` → read the Issue body and comments, the code and tests it points to, and the repository instructions nearest to those files; then implement the minimal fix for Issue `#N` on the worktree.
+5. ELSE IF `agent_edit_allowed` is `true` AND `agent_edit_target` is `fix` → read the Issue body and comments, the code and tests it points to, and the repository instructions nearest to those files; then implement the minimal fix for Issue `#N` on the worktree. Edit only paths matching `Allowed paths` when supplied, and never paths that appear to hold secrets (environment files, credential stores, private keys) even when no list is set.
 6. At synthesis, load the apply PR template; ensure body includes `Fixes #<N>` (interactive: the body is written for a PR the user asks you to open, or reported in chat).
 
 ### Error Handling
@@ -90,4 +90,5 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 | Interactive: an open or draft PR already closes the Issue | Info        | Report it as a skip with the PR number; do not open another PR  |
 | `agent_edit_allowed: false`                               | Info        | Survey only; do not edit files                                  |
 | `agent_edit_target` not `fix` when edits expected         | Recoverable | Survey only; note mismatch in Overview                          |
+| Path outside allowlist                                    | Recoverable | Defer; do not edit                                              |
 | Validation tooling missing after edits                    | Recoverable | Defer in report; do not claim passing checks                    |
