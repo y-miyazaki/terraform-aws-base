@@ -238,6 +238,10 @@ function has_zizmor_reportable_findings {
 #   One shared decision, controlled by variables the hook sets in main (all optional):
 #   the same state reported HOOK_BLOCK_LIMIT times, or the session reported HOOK_SESSION_LIMIT
 #   times in total. stop_hook_active is not consulted: a changed state is asked about again.
+#   While subagents or workflows run (background_tasks of the Claude Code Stop event) the hook also passes and
+#   records nothing: the tree is still being edited, and the stop after they finish checks it.
+#   Background shells and teammates do not count: a dev server or an idle teammate would silence
+#   the hook for the whole session.
 #   After the session limit the hook no longer runs its check unless it clears the state earlier
 #   (a hook with a cheap clean-tree test, such as review_gate.sh, does).
 #
@@ -245,6 +249,7 @@ function has_zizmor_reportable_findings {
 #   HOOK_BLOCK_LIMIT - max reports per unchanged state (default 2)
 #   HOOK_SESSION_LIMIT - max reports per session across changing states (default 0 = unlimited)
 #   HOOK_STATE_HASH - state hash captured at hook start
+#   HOOK_STDIN_DATA - hook event JSON (background_tasks)
 #
 # Arguments:
 #   None
@@ -253,10 +258,14 @@ function has_zizmor_reportable_findings {
 #   None
 #
 # Returns:
-#   0 when the hook should pass (limit reached), 1 when it should report
+#   0 when the hook should pass (limit reached or agents running), 1 when it should report
 #
 #######################################
 function is_blocked_state {
+    if printf '%s' "${HOOK_STDIN_DATA:-}" | jq -e 'any(.background_tasks[]?; (.type == "subagent" or .type == "workflow") and .status == "running")' > /dev/null 2>&1; then
+        return 0
+    fi
+
     local current="${HOOK_STATE_HASH:-}"
     [[ -n $current ]] || return 1
 

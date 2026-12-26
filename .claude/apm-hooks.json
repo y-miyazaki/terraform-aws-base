@@ -12,6 +12,17 @@
       "_apm_source": "y-miyazaki/config/.apm/packages/common-hooks-claude"
     },
     {
+      "matcher": "Skill",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/common-hooks-claude/scripts/review_gate.sh\"",
+          "timeout": 15
+        }
+      ],
+      "_apm_source": "y-miyazaki/config/.apm/packages/common-hooks-claude"
+    },
+    {
       "matcher": "Edit|Write",
       "hooks": [
         {
@@ -133,6 +144,19 @@
         }
       ],
       "_apm_source": "y-miyazaki/config/.apm/packages/terraform-hooks-claude"
+    }
+  ],
+  "UserPromptExpansion": [
+    {
+      "matcher": "*",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/common-hooks-claude/scripts/review_gate.sh\"",
+          "timeout": 15
+        }
+      ],
+      "_apm_source": "y-miyazaki/config/.apm/packages/common-hooks-claude"
     }
   ],
   "UserPromptSubmit": [

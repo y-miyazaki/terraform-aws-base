@@ -13,10 +13,15 @@
 #     the ignore list only trims the file list of the message), saved per session when the
 #     gate asks for a review. A different hash than the saved one asks for a review; the same hash
 #     means the state was already reported, so the gate passes (HOOK_BLOCK_LIMIT, default 1 here).
+#   - A launched review records the state it reviews (Claude Code: PostToolUse on Skill, and
+#     UserPromptExpansion for a typed command), so the gate stays silent until the tree changes again.
+#     Only the launch is seen, not the result. Not recorded, so the request below applies: a review
+#     limited to a target (path, PR), one with --fix, and a review subagent (its scope is unknown).
 #   - The block reason lets the agent decide: it finishes without a second review when the diff was
 #     already reviewed in the session (for example by an automatic review tool), and it picks the review
 #     depth and, without REVIEW_GATE_MODEL, a reviewer model different from the session's.
-#   - Review requests per session are bounded (REVIEW_GATE_MAX_PROMPTS) so review -> fix -> review ends.
+#   - Unanswered review requests per session are bounded (REVIEW_GATE_MAX_PROMPTS). A recorded review
+#     resets the count, so a long session keeps being checked.
 #   - The agent is detected from the event JSON (detect_agent) only to pick the default review command.
 #   - Fail open: any error, a missing jq/git or REVIEW_GATE_DISABLED=1
 #     exits 0 without blocking, so a broken hook never traps the agent.
@@ -24,7 +29,7 @@
 #
 # Environment:
 #   REVIEW_GATE_DISABLED   - 1 disables the gate
-#   REVIEW_GATE_MAX_PROMPTS - review requests per session (default 3)
+#   REVIEW_GATE_MAX_PROMPTS - review requests without a recorded review in between (default 3)
 #   REVIEW_GATE_COMMAND    - review command named in the block reason (default per agent: /code-review for
 #                            Claude Code, /review for Copilot CLI and Cursor)
 #   REVIEW_GATE_MODEL      - model the review must use, named in the block reason (default empty: the
@@ -264,6 +269,10 @@ function get_review_files {
 #   One shared decision, controlled by variables the hook sets in main (all optional):
 #   the same state reported HOOK_BLOCK_LIMIT times, or the session reported HOOK_SESSION_LIMIT
 #   times in total. stop_hook_active is not consulted: a changed state is asked about again.
+#   While subagents or workflows run (background_tasks of the Claude Code Stop event) the hook also passes and
+#   records nothing: the tree is still being edited, and the stop after they finish checks it.
+#   Background shells and teammates do not count: a dev server or an idle teammate would silence
+#   the hook for the whole session.
 #   After the session limit the hook no longer runs its check unless it clears the state earlier
 #   (a hook with a cheap clean-tree test, such as review_gate.sh, does).
 #
@@ -271,6 +280,7 @@ function get_review_files {
 #   HOOK_BLOCK_LIMIT - max reports per unchanged state (default 2)
 #   HOOK_SESSION_LIMIT - max reports per session across changing states (default 0 = unlimited)
 #   HOOK_STATE_HASH - state hash captured at hook start
+#   HOOK_STDIN_DATA - hook event JSON (background_tasks)
 #
 # Arguments:
 #   None
@@ -279,10 +289,14 @@ function get_review_files {
 #   None
 #
 # Returns:
-#   0 when the hook should pass (limit reached), 1 when it should report
+#   0 when the hook should pass (limit reached or agents running), 1 when it should report
 #
 #######################################
 function is_blocked_state {
+    if printf '%s' "${HOOK_STDIN_DATA:-}" | jq -e 'any(.background_tasks[]?; (.type == "subagent" or .type == "workflow") and .status == "running")' > /dev/null 2>&1; then
+        return 0
+    fi
+
     local current="${HOOK_STATE_HASH:-}"
     [[ -n $current ]] || return 1
 
@@ -301,6 +315,38 @@ function is_blocked_state {
     fi
     [[ $saved == "$current" ]] || return 1
     ((count >= limit))
+}
+
+#######################################
+# is_full_diff_review: Tell whether the hook event launched a review of the whole diff
+#
+# Globals:
+#   HOOK_STDIN_DATA - hook event JSON
+#   REVIEW_COMMAND - review command of the agent (set_review_options)
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 when a review of the whole diff was launched, 1 otherwise
+#
+#######################################
+function is_full_diff_review {
+    local name args command="${REVIEW_COMMAND#/}"
+    name=$(printf '%s' "$HOOK_STDIN_DATA" | jq -r '.tool_input.skill // .command_name // ""')
+    # A plugin prefix (plugin:skill) does not matter on either side
+    name="${name##*:}"
+    [[ -n $name ]] || return 1
+    [[ $name == "code-review" || $name == "${command##*:}" ]] || return 1
+
+    # What is left after the effort level and the flags is a target: only a part was reviewed.
+    # --fix stays too: its edits may already be in the tree when the event fires
+    args=$(printf '%s' "$HOOK_STDIN_DATA" | jq -r '.tool_input.args // .command_args // ""
+        | gsub("--max-findings\\s+\\S+|--(?!fix)\\S+|\\b(low|medium|high|xhigh|max)\\b|\\s"; "")')
+    [[ -z $args ]]
 }
 
 #######################################
@@ -343,6 +389,33 @@ function record_blocked_state {
     {
         mkdir -p "$(dirname "$file")" \
             && printf '%s %s %s\n' "$hash" "$count" "$total" > "$file"
+    } 2> /dev/null || true
+}
+
+#######################################
+# record_review: Save the current working-tree state as reviewed and reset the session count
+#
+# Globals:
+#   HOOK_BLOCK_LIMIT - reports per unchanged state (written as the count, so the state passes)
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   None
+#
+# Returns:
+#   0 always
+#
+#######################################
+function record_review {
+    local hash file
+    hash=$(compute_state_hash)
+    [[ -n $hash ]] || return 0
+    file=$(blocked_state_file)
+    {
+        mkdir -p "$(dirname "$file")" \
+            && printf '%s %s 0\n' "$hash" "${HOOK_BLOCK_LIMIT:-1}" > "$file"
     } 2> /dev/null || true
 }
 
@@ -572,7 +645,7 @@ function truncate_reason_text {
 # Globals:
 #   HOOK_STDIN_DATA - hook event JSON
 #   REVIEW_GATE_DISABLED - 1 disables the gate
-#   REVIEW_GATE_MAX_PROMPTS - review requests per session (default 3)
+#   REVIEW_GATE_MAX_PROMPTS - review requests without a recorded review in between (default 3)
 #
 # Arguments:
 #   None
@@ -591,6 +664,17 @@ function main {
     command -v git > /dev/null 2>&1 || exit 0
     git rev-parse --is-inside-work-tree > /dev/null 2>&1 || exit 0
     [[ -n $HOOK_STDIN_DATA ]] || exit 0
+
+    set_review_options "$(detect_agent)"
+    case "$(printf '%s' "$HOOK_STDIN_DATA" | jq -r '.hook_event_name // empty')" in
+        PostToolUse | UserPromptExpansion)
+            if is_full_diff_review; then
+                record_review
+            fi
+            exit 0
+            ;;
+        *) ;;
+    esac
 
     local files=()
     mapfile -t files < <(get_review_files)
@@ -613,7 +697,6 @@ function main {
         exit 0
     fi
 
-    set_review_options "$(detect_agent)"
     local model_note=" Prefer a reviewer on a different model than this session's (for example a review subagent) when one is available; you choose the model."
     [[ -z $REVIEW_MODEL ]] || model_note=" Run the review with the model ${REVIEW_MODEL} (use the agent's model option for the review command or its subagent)."
     model_note+=" You also choose the review depth: light for a small follow-up to a diff already reviewed in this session, deeper for new logic or risky changes."

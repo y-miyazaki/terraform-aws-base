@@ -170,7 +170,7 @@ repos:
   # For Renovate
   # --------------------------------------------------------------
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 5f2bfca163897ea09f43d9ac234177565611b398 # frozen: 45.38.0 # pragma: allowlist secret
+    rev: 134058375afd3296875a2df6cc86506077aea493 # frozen: 45.39.2 # pragma: allowlist secret
     hooks:
       - id: renovate-config-validator
         # The hook default only matches renovate.json(c|5) / .renovaterc; also cover shared presets under renovate/.
@@ -197,7 +197,7 @@ repos:
   # For SQL
   # --------------------------------------------------------------
   # - repo: https://github.com/sqlfluff/sqlfluff
-  #   rev: b623d891afe88ca7866fed41c57175db8f027867 # frozen: 4.6.0 # pragma: allowlist secret
+  #   rev: 5e6c6e8b3ad21f038c1b5c6233f09b55a990140b # frozen: 4.6.1 # pragma: allowlist secret
   #   hooks:
   #     - id: sqlfluff-lint
   #       args: [--dialect, mysql]

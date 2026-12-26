@@ -2,6 +2,7 @@
 #######################################
 # Description:
 #   Devcontainer postStartCommand: refresh state that goes stale between container starts.
+#   - Reinstall the git hooks: a host-side install can overwrite them through the shared .git
 #   - Index the repository with codebase-memory-mcp and enable auto-index
 #
 # Usage:
@@ -79,8 +80,8 @@ function show_usage {
 Usage: post_start.sh [-h|--help]
 
 Description:
-    Devcontainer postStartCommand. Re-indexes the repository with codebase-memory-mcp
-    on every container start. Best effort.
+    Devcontainer postStartCommand. Reinstalls the git hooks and re-indexes the repository
+    with codebase-memory-mcp on every container start. Best effort.
 
 Environment:
     CONTAINER_WORKSPACE_FOLDER  Workspace folder (default: /workspace)
@@ -114,6 +115,7 @@ function main {
     # shellcheck disable=SC2034 # read by the step functions in lib/init_steps.sh
     REPO_ROOT="$(resolve_repo_root)"
 
+    install_pre_commit
     index_codebase_memory
 }
 

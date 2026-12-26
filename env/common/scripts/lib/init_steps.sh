@@ -486,8 +486,8 @@ function install_pre_commit {
     [[ -f ${REPO_ROOT}/.pre-commit-config.yaml ]] || return 0
     (
         cd "${REPO_ROOT}" || exit
-        prek install
-        prek install --hook-type commit-msg
+        prek install \
+            && prek install --hook-type commit-msg
     ) || echo "[warn] prek install failed" >&2
 }
 
