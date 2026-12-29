@@ -306,7 +306,7 @@ resource "aws_iam_role_policy_attachment" "lambda_vpc" {
 module "lambda_jit_access" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.3"
+  version = "8.13.4"
 
   region = local.region
 
