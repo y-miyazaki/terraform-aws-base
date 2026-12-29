@@ -40,6 +40,7 @@ Edit `terraform.dev.tfbackend`:
 bucket  = "your-state-bucket-name"
 key     = "terraform.base.tfstate"
 region  = "ap-northeast-1"
+use_lockfile = true
 ```
 
 The bucket name must match the S3 bucket created during [Initial Setup (Common)](../how-to/initial-setup.md).
@@ -54,7 +55,7 @@ cp terraform.example.tfvars terraform.dev.tfvars
 
 Open the file and search for `CUSTOMIZE` comments — these mark values that require environment-specific changes. Key settings:
 
-- `region` — target AWS region
+- `region` — primary region and target regions (`region.primary`, `region.targets`)
 - `cloudwatch_log_group` — log group retention and configuration
 - `support_iam_role_principal_arns` — ARNs allowed to assume support roles
 - `subscriber_email_addresses` — notification recipients

@@ -50,3 +50,33 @@ module "lambda_vpc" {
 
   tags = var.tags
 }
+
+#--------------------------------------------------------------
+# Security group for Lambda functions in the dedicated VPC
+#--------------------------------------------------------------
+# The default security group of the VPC is kept closed (no rules), so the Lambda
+# functions need their own egress-only group to reach AWS APIs and Slack.
+# Egress stays open: the functions call AWS APIs and external endpoints (Slack).
+# trivy:ignore:AWS-0104
+resource "aws_security_group" "lambda_vpc" {
+  for_each = { for k, r in local.monitor_regions : k => r if var.common_lambda.vpc.is_enabled && var.common_lambda.vpc.create_vpc }
+
+  region      = each.value
+  description = "Egress-only security group for Lambda functions"
+  name_prefix = "${var.name_prefix}lambda-vpc-sg-"
+  tags        = merge(var.tags, { Name = "${var.name_prefix}lambda-vpc-sg" })
+  vpc_id      = module.lambda_vpc[each.key].vpc_id
+
+  egress {
+    description = "Allow outbound all"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    #tfsec:ignore:AWS009
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}

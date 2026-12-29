@@ -43,7 +43,7 @@ _Understanding-oriented discussion of concepts and decisions._
 - [Architecture Overview](explanation/architecture.md) - AWS Organization structure, multi-account design, and Terraform directory layout
 - [Design Document — Terraform Modules and Root Configurations](explanation/design.md) - Module-level structural conventions, variable design patterns, and naming rules
 - [Design Decisions](explanation/design-decisions.md) - Key design decisions, rejected alternatives, and rationale for major patterns
-- [Security Hub Migration](explanation/security-hub-migration.md) - Proposed (not implemented) policy for migrating to unified Security Hub
+- [Security Hub (unified) Migration Policy](explanation/security-hub-migration.md) - Policy for adding the unified Security Hub on top of Security Hub CSPM (proposed, not implemented)
 
 ## Report
 

@@ -28,10 +28,11 @@ Configuration for the **Management (Root) account** — the top-level account th
 
 ## Required Settings
 
-| Variable (tfvars path)                                                 | Description                       | Example                                                |
-| ---------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------ |
-| `region.primary` / `region.targets`                                    | Primary region and target regions | `"ap-northeast-1"` / `["ap-northeast-1", "us-east-1"]` |
-| `budgets.aws_budgets_budget.notification[].subscriber_email_addresses` | Email(s) for budget notifications | `["admin@example.com"]`                                |
+| Variable (tfvars path)                                                 | Description                                       | Example                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------- |
+| `region.primary`                                                       | Primary AWS region                                | `"ap-northeast-1"`                |
+| `region.targets`                                                       | All regions where regional resources are deployed | `["ap-northeast-1", "us-east-1"]` |
+| `budgets.aws_budgets_budget.notification[].subscriber_email_addresses` | Email(s) for budget notifications                 | `["admin@example.com"]`           |
 
 ## Optional Settings
 
@@ -53,6 +54,7 @@ Same centralized pattern as other stacks. See [Base Terraform Configuration Guid
 | Service Name                 | Description                | Recommended |
 | ---------------------------- | -------------------------- | ----------- |
 | `budgets`                    | Budget alerts Lambda logs  | 7 days      |
+| `jit_access`                 | JIT access Lambda logs     | 14 days     |
 | `security_cloudtrail`        | CloudTrail security events | 90 days     |
 | `common_lambda_vpc_flow_log` | VPC Flow Logs processing   | 7 days      |
 
@@ -191,11 +193,11 @@ jit_access = {
   }
   slack = {
     approver_channel_id = "CXXXXXXXXXX"
+    # bot_token is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
+    # signing_secret is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
     user_mappings       = {}
     workflow_enabled    = false # true creates /workflow/request; the secret is jit_access.workflow_secret in the SOPS file
   }
-  # bot_token is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
-  # signing_secret is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
 }
 ```
 
@@ -242,18 +244,18 @@ Manages Identity Center groups, users, permission sets and account assignments w
 
 ## Validation Checklist
 
-| Category   | Check                                               |
-| ---------- | --------------------------------------------------- |
-| Slack      | OAuth token valid, default channel set              |
-| Budget     | `limit_amount` appropriate for account spend        |
-| Budget     | At least one subscriber email configured            |
-| CloudTrail | Metric filters configured for critical events       |
-| GitHub     | OIDC repositories listed, admin policy disabled     |
-| KMS        | Key rotation enabled, deletion window set           |
-| JIT Access | `bot_token` and `signing_secret` in SOPS            |
-| JIT Access | `approver_channel_id` correct                       |
-| JIT Access | At least one profile with valid permission set name |
-| JIT Access | Lambda zip exists at expected path                  |
+| Category   | Check                                              |
+| ---------- | -------------------------------------------------- |
+| Slack      | OAuth token valid, default channel set             |
+| Budget     | `limit_amount` appropriate for account spend       |
+| Budget     | At least one subscriber email configured           |
+| CloudTrail | Metric filters configured for critical events      |
+| GitHub     | OIDC repositories listed, admin policy disabled    |
+| KMS        | Key rotation enabled, deletion window set          |
+| JIT Access | `bot_token` and `signing_secret` in SOPS           |
+| JIT Access | `approver_channel_id` correct                      |
+| JIT Access | At least one profile with valid Permission Set ARN |
+| JIT Access | Lambda zip exists at expected path                 |
 
 ## Related Documents
 

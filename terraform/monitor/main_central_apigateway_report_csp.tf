@@ -32,7 +32,7 @@ module "aws_api_gateway_report_csp" {
     LOGGER_FORMATTER = "json"
     LOGGER_LEVEL     = "warn"
     LOGGER_OUT       = "stdout"
-    # Override SLACK_* with priority: override > defaults
+    # Override SLACK_CHANNEL_ID with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.apigateway_report_csp.channel_id, null), var.slack.channel_id)
   }, local.slack_secret_environment["primary"])
   # Current effective stage settings (API Gateway defaults); passed explicitly because the module defaults are now safer.

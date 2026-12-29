@@ -85,9 +85,9 @@ These controls are from CIS v1.2/v1.4 Section 4. They were removed from CIS v3.0
 
 Reference: [Security Hub controls for AWS Config](https://docs.aws.amazon.com/securityhub/latest/userguide/config-controls.html)
 
-| Control ID | CIS v5.0 | Description                                                                         | Scope | Status | Module / Configuration               | Notes                                                |
-| ---------- | -------- | ----------------------------------------------------------------------------------- | ----- | ------ | ------------------------------------ | ---------------------------------------------------- |
-| Config.1   | 3.9      | AWS Config should be enabled and use the service-linked role for resource recording | Base  | ✅     | `modules/aws/security/config/create` | Config recorder in every region in `region.targets`. |
+| Control ID | CIS v5.0 | Description                                                                         | Scope | Status | Module / Configuration               | Notes                                          |
+| ---------- | -------- | ----------------------------------------------------------------------------------- | ----- | ------ | ------------------------------------ | ---------------------------------------------- |
+| Config.1   | 3.9      | AWS Config should be enabled and use the service-linked role for resource recording | Base  | ✅     | `modules/aws/security/config/create` | Config recorder in primary region + us-east-1. |
 
 ## EC2 Controls
 
@@ -186,37 +186,37 @@ Reference: [Security Hub controls for AWS KMS](https://docs.aws.amazon.com/secur
 
 Reference: [Security Hub controls for Amazon RDS](https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html)
 
-| Control ID | CIS v5.0 | Description                                                                                             | Scope    | Status | Module / Configuration | Notes                                          |
-| ---------- | -------- | ------------------------------------------------------------------------------------------------------- | -------- | ------ | ---------------------- | ---------------------------------------------- |
-| RDS.1      | —        | RDS snapshot should be private                                                                          | Workload | —      | —                      | Per-snapshot configuration.                    |
-| RDS.2      | 2.2.3    | RDS DB Instances should prohibit public access                                                          | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.3      | 2.2.1    | RDS DB instances should have encryption at-rest enabled                                                 | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.4      | —        | RDS cluster snapshots and database snapshots should be encrypted at rest                                | Workload | —      | —                      | Per-snapshot configuration.                    |
-| RDS.5      | 2.2.4    | RDS DB instances should be configured with multiple Availability Zones                                  | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.6      | —        | Enhanced monitoring should be configured for RDS DB instances                                           | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.7      | —        | RDS clusters should have deletion protection enabled                                                    | Workload | —      | —                      | Per-cluster configuration.                     |
-| RDS.8      | —        | RDS DB instances should have deletion protection enabled                                                | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.9      | —        | RDS DB instances should publish logs to CloudWatch Logs                                                 | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.10     | —        | IAM authentication should be configured for RDS instances                                               | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.11     | —        | RDS instances should have automatic backups enabled                                                     | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.12     | —        | IAM authentication should be configured for RDS clusters                                                | Workload | —      | —                      | Per-cluster configuration.                     |
-| RDS.13     | 2.2.2    | RDS automatic minor version upgrades should be enabled                                                  | Base     | ✅     | Config rules           | `RDS_AUTOMATIC_MINOR_VERSION_UPGRADE_ENABLED`. |
-| RDS.14     | —        | Amazon Aurora clusters should have backtracking enabled                                                 | Workload | —      | —                      | Per-cluster configuration.                     |
-| RDS.15     | 2.2.4    | RDS DB clusters should be configured for multiple Availability Zones                                    | Workload | —      | —                      | Per-cluster configuration.                     |
-| RDS.16     | —        | RDS DB clusters should be configured to copy tags to snapshots                                          | Workload | —      | —                      | Per-cluster configuration.                     |
-| RDS.17     | —        | RDS DB instances should be configured to copy tags to snapshots                                         | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.18     | —        | RDS instances should be deployed in a VPC                                                               | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.19     | —        | RDS event notifications subscriptions should be configured for critical cluster events                  | Workload | —      | —                      | Per-subscription configuration.                |
-| RDS.20     | —        | RDS event notifications subscriptions should be configured for critical database instance events        | Workload | —      | —                      | Per-subscription configuration.                |
-| RDS.21     | —        | RDS event notifications subscriptions should be configured for critical database parameter group events | Workload | —      | —                      | Per-subscription configuration.                |
-| RDS.22     | —        | RDS event notifications subscriptions should be configured for critical database security group events  | Workload | —      | —                      | Per-subscription configuration.                |
-| RDS.23     | —        | RDS instances should not use a database engine default port                                             | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.24     | —        | RDS Database clusters should use a custom administrator username                                        | Workload | —      | —                      | Per-cluster configuration.                     |
-| RDS.25     | —        | RDS database instances should use a custom administrator username                                       | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.26     | —        | RDS DB instances should be covered by a backup plan                                                     | Workload | —      | —                      | Per-instance configuration.                    |
-| RDS.27     | —        | RDS DB clusters should be encrypted at rest                                                             | Workload | —      | —                      | Per-cluster configuration.                     |
-| RDS.34     | —        | Aurora MySQL DB clusters should publish audit logs to CloudWatch Logs                                   | Workload | —      | —                      | Per-cluster configuration.                     |
-| RDS.35     | —        | RDS DB clusters should have automatic minor version upgrade enabled                                     | Workload | —      | —                      | Per-cluster configuration.                     |
+| Control ID | CIS v5.0 | Description                                                                                             | Scope    | Status | Module / Configuration | Notes                                                                  |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------- | -------- | ------ | ---------------------- | ---------------------------------------------------------------------- |
+| RDS.1      | —        | RDS snapshot should be private                                                                          | Workload | —      | —                      | Per-snapshot configuration.                                            |
+| RDS.2      | 2.2.3    | RDS DB Instances should prohibit public access                                                          | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.3      | 2.2.1    | RDS DB instances should have encryption at-rest enabled                                                 | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.4      | —        | RDS cluster snapshots and database snapshots should be encrypted at rest                                | Workload | —      | —                      | Per-snapshot configuration.                                            |
+| RDS.5      | 2.2.4    | RDS DB instances should be configured with multiple Availability Zones                                  | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.6      | —        | Enhanced monitoring should be configured for RDS DB instances                                           | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.7      | —        | RDS clusters should have deletion protection enabled                                                    | Workload | —      | —                      | Per-cluster configuration.                                             |
+| RDS.8      | —        | RDS DB instances should have deletion protection enabled                                                | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.9      | —        | RDS DB instances should publish logs to CloudWatch Logs                                                 | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.10     | —        | IAM authentication should be configured for RDS instances                                               | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.11     | —        | RDS instances should have automatic backups enabled                                                     | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.12     | —        | IAM authentication should be configured for RDS clusters                                                | Workload | —      | —                      | Per-cluster configuration.                                             |
+| RDS.13     | 2.2.2    | RDS automatic minor version upgrades should be enabled                                                  | Base     | ❌     | —                      | `security/config/rule/rds` has the rule, but no stack uses the module. |
+| RDS.14     | —        | Amazon Aurora clusters should have backtracking enabled                                                 | Workload | —      | —                      | Per-cluster configuration.                                             |
+| RDS.15     | 2.2.4    | RDS DB clusters should be configured for multiple Availability Zones                                    | Workload | —      | —                      | Per-cluster configuration.                                             |
+| RDS.16     | —        | RDS DB clusters should be configured to copy tags to snapshots                                          | Workload | —      | —                      | Per-cluster configuration.                                             |
+| RDS.17     | —        | RDS DB instances should be configured to copy tags to snapshots                                         | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.18     | —        | RDS instances should be deployed in a VPC                                                               | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.19     | —        | RDS event notifications subscriptions should be configured for critical cluster events                  | Workload | —      | —                      | Per-subscription configuration.                                        |
+| RDS.20     | —        | RDS event notifications subscriptions should be configured for critical database instance events        | Workload | —      | —                      | Per-subscription configuration.                                        |
+| RDS.21     | —        | RDS event notifications subscriptions should be configured for critical database parameter group events | Workload | —      | —                      | Per-subscription configuration.                                        |
+| RDS.22     | —        | RDS event notifications subscriptions should be configured for critical database security group events  | Workload | —      | —                      | Per-subscription configuration.                                        |
+| RDS.23     | —        | RDS instances should not use a database engine default port                                             | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.24     | —        | RDS Database clusters should use a custom administrator username                                        | Workload | —      | —                      | Per-cluster configuration.                                             |
+| RDS.25     | —        | RDS database instances should use a custom administrator username                                       | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.26     | —        | RDS DB instances should be covered by a backup plan                                                     | Workload | —      | —                      | Per-instance configuration.                                            |
+| RDS.27     | —        | RDS DB clusters should be encrypted at rest                                                             | Workload | —      | —                      | Per-cluster configuration.                                             |
+| RDS.34     | —        | Aurora MySQL DB clusters should publish audit logs to CloudWatch Logs                                   | Workload | —      | —                      | Per-cluster configuration.                                             |
+| RDS.35     | —        | RDS DB clusters should have automatic minor version upgrade enabled                                     | Workload | —      | —                      | Per-cluster configuration.                                             |
 
 ## S3 Controls
 
@@ -263,18 +263,18 @@ Reference: [Security Hub controls for Amazon S3](https://docs.aws.amazon.com/sec
 
 ## Coverage Summary (Base Scope Only)
 
-| Section    | ✅     | ⚠️    | ❌    |
-| ---------- | ------ | ----- | ----- |
-| Account    | 1      | 0     | 1     |
-| CloudTrail | 6      | 0     | 0     |
-| CloudWatch | 13     | 1     | 0     |
-| Config     | 1      | 0     | 0     |
-| EC2        | 4      | 1     | 0     |
-| IAM        | 12     | 4     | 0     |
-| RDS        | 1      | 0     | 0     |
-| S3         | 4      | 0     | 0     |
-| Other CIS  | 1      | 3     | 0     |
-| **Total**  | **43** | **9** | **1** |
+| Section    | ✅     | ⚠️     | ❌    |
+| ---------- | ------ | ------ | ----- |
+| Account    | 1      | 0      | 1     |
+| CloudTrail | 6      | 0      | 0     |
+| CloudWatch | 13     | 1      | 0     |
+| Config     | 1      | 0      | 0     |
+| EC2        | 4      | 1      | 0     |
+| IAM        | 11     | 5      | 0     |
+| RDS        | 0      | 0      | 1     |
+| S3         | 4      | 0      | 0     |
+| Other CIS  | 1      | 3      | 0     |
+| **Total**  | **41** | **10** | **2** |
 
 > **Note**: This summary counts only Base scope controls. Workload and Manual items are excluded because they are not this repository's responsibility.
 

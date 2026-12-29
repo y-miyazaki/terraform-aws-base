@@ -29,7 +29,7 @@ locals {
   # Lambda VPC settings by monitor region key. Empty when the Lambda VPC is disabled.
   # Uses the VPC created by module.lambda_vpc (create_vpc = true) or var.common_lambda.vpc.exists (create_vpc = false).
   lambda_vpc_security_group_ids = {
-    for k, r in local.monitor_regions : k => var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? [module.lambda_vpc[k].default_security_group_id] : [var.common_lambda.vpc.exists[r].security_group_id] : []
+    for k, r in local.monitor_regions : k => var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? [aws_security_group.lambda_vpc[k].id] : [var.common_lambda.vpc.exists[r].security_group_id] : []
   }
   lambda_vpc_subnet_ids = {
     for k, r in local.monitor_regions : k => var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? module.lambda_vpc[k].private_subnets : var.common_lambda.vpc.exists[r].private_subnets : []

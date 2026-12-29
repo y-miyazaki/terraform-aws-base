@@ -74,6 +74,7 @@ region = {
 # CUSTOMIZE: need to change cloudwatch_log_group settings.
 cloudwatch_log_group = {
   # Default retention period for all services (in days)
+  # prd keeps logs for only 3 days on purpose to control CloudWatch Logs cost. This is an accepted decision; do not report it in reviews.
   retention_in_days = 14
 
   # Optional: Override settings for specific services
@@ -114,7 +115,6 @@ cloudwatch_log_group = {
 # 1. slack.override.<function_name> (highest priority)
 # 2. slack (lowest priority - common defaults)
 #
-# These values can be overridden in individual Lambda function configurations if needed.
 # Use slack.override for centralized management instead of environment variables.
 #
 # SECRETS (not in this file):

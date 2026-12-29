@@ -11,20 +11,10 @@ This directory contains development and validation instructions for Lambda-orien
 
 To address vulnerabilities reported by `npm audit` (including `fast-xml-parser`), the following controls are applied:
 
-- Pin AWS SDK clients to explicit versions.
-- Force a patched parser version with `overrides`.
+- Pin AWS SDK clients (`@aws-sdk/*`) to explicit versions.
+- Force a patched parser version (`fast-xml-parser`) with `overrides`.
 
-### Pinned Dependencies
-
-- `s3_notification_s3_object_created_for_athena`
-  - `@aws-sdk/client-s3`: `3.1195.0`
-- `kinesis_data_firehose_cloudwatch_logs_processor`
-  - `@aws-sdk/client-firehose`: `3.1195.0`
-  - `@aws-sdk/client-kinesis`: `3.1195.0`
-
-### Override
-
-- `fast-xml-parser`: `5.12.1`
+The pinned versions are defined in each project's `package.json`.
 
 ## Validation Steps
 

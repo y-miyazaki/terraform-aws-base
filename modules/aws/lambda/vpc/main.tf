@@ -43,11 +43,11 @@ resource "aws_route_table_association" "this" {
 # Security Group
 #--------------------------------------------------------------
 # No ingress rules: Lambda functions in a VPC do not accept inbound connections. Egress stays open because the functions call AWS APIs and external endpoints (restricting it needs caller-specific destinations).
-# tfsec:ignore:aws-ec2-no-public-egress-sgr
+# trivy:ignore:AWS-0104
 resource "aws_security_group" "this" {
   region      = local.region
   description = "Allow inbound/outbound traffic"
-  name        = var.aws_security_group.name
+  name_prefix = "${var.aws_security_group.name}-"
   tags        = merge(var.tags, { Name = var.aws_security_group.name })
   vpc_id      = var.aws_subnet[0].vpc_id
 

@@ -29,11 +29,12 @@ Configuration for the **Audit account** in an AWS Control Tower landing zone. Th
 
 ## Required Settings
 
-| Variable (tfvars path)                   | Description                              | Example                                                |
-| ---------------------------------------- | ---------------------------------------- | ------------------------------------------------------ |
-| `region.primary` / `region.targets`      | Primary region and target regions        | `"ap-northeast-1"` / `["ap-northeast-1", "us-east-1"]` |
-| `security_notification.slack_channel_id` | Slack channel for security notifications | `"C0XXXXXXXXX"`                                        |
-| `security_notification.slack_team_id`    | Slack workspace ID                       | `"xxxxxxxxxxx"`                                        |
+| Variable (tfvars path)                   | Description                                       | Example                           |
+| ---------------------------------------- | ------------------------------------------------- | --------------------------------- |
+| `region.primary`                         | Primary AWS region                                | `"ap-northeast-1"`                |
+| `region.targets`                         | All regions where regional resources are deployed | `["ap-northeast-1", "us-east-1"]` |
+| `security_notification.slack_channel_id` | Slack channel for security notifications          | `"C0XXXXXXXXX"`                   |
+| `security_notification.slack_team_id`    | Slack workspace ID                                | `"xxxxxxxxxxx"`                   |
 
 ## Optional Settings
 
@@ -97,7 +98,6 @@ Same centralized pattern as other stacks. See [Base Terraform Configuration Guid
 ```hcl
 cloudwatch_log_group = {
   retention_in_days = 14
-  kms_key_id       = null
   override = {}
 }
 ```
@@ -122,7 +122,6 @@ oidc_github = {
 
 ```hcl
 securityhub_organization = {
-  is_enabled                    = true
   is_enabled_finding_aggregator = false
   configuration_policy = {
     service_enabled = true
@@ -145,7 +144,6 @@ Enables threat detection features across all member accounts.
 
 ```hcl
 guardduty_organization = {
-  is_enabled                       = true
   auto_enable_organization_members = "ALL"
   features = {
     AI_PROTECTION          = { auto_enable = "ALL" }
@@ -179,8 +177,6 @@ inspector2_organization = {
 
 ```hcl
 macie_organization = {
-  is_enabled                   = true
-  auto_enable                  = true
   status                       = "ENABLED"
   finding_publishing_frequency = "FIFTEEN_MINUTES"
   classification_jobs          = []

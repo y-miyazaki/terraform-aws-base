@@ -113,7 +113,6 @@ variable "slack" {
       }))
     }))
   })
-  #   sensitive = true
 }
 
 variable "kms" {
@@ -203,7 +202,7 @@ variable "metric_resource_ecs_container_insights" {
 
 variable "metric_resource_elasticache" {
   type        = any
-  description = "(Required) CloudWatch event(ElastiCache) resources on AWS"
+  description = "(Required) CloudWatch metric resource(ElastiCache) resources on AWS"
 }
 
 variable "metric_resource_elb" {
@@ -213,12 +212,12 @@ variable "metric_resource_elb" {
 
 variable "metric_resource_eventbridge_scheduler" {
   type        = any
-  description = "(Required) CloudWatch event(EventBridge Scheduler) resources on AWS"
+  description = "(Required) CloudWatch metric resource(EventBridge Scheduler) resources on AWS"
 }
 
 variable "metric_resource_lambda" {
   type        = any
-  description = "(Required) CloudWatch event(Lambda) resources on AWS"
+  description = "(Required) CloudWatch metric resource(Lambda) resources on AWS"
 }
 
 variable "metric_resource_nat_gateway" {
@@ -233,22 +232,22 @@ variable "metric_resource_rds_cluster" {
 
 variable "metric_resource_redshift" {
   type        = any
-  description = "(Required) CloudWatch event(Redshift) resources on AWS"
+  description = "(Required) CloudWatch metric resource(Redshift) resources on AWS"
 }
 
 variable "metric_resource_ses" {
   type        = any
-  description = "(Required) CloudWatch event(SES) resources on AWS"
+  description = "(Required) CloudWatch metric resource(SES) resources on AWS"
 }
 
 variable "metric_resource_sns" {
   type        = any
-  description = "(Required) CloudWatch event(SNS) resources on AWS"
+  description = "(Required) CloudWatch metric resource(SNS) resources on AWS"
 }
 
 variable "metric_resource_sqs" {
   type        = any
-  description = "(Required) CloudWatch event(SQS) resources on AWS"
+  description = "(Required) CloudWatch metric resource(SQS) resources on AWS"
 }
 
 variable "cloudwatch_event_ec2" {

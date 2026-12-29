@@ -11,9 +11,14 @@
 
 ## サポートするスケジュールタイプ
 
+呼び出し側がフィルタリングに使うキー名を`primary_key`で指定する。
+
 - `ecs_service`: ECSサービスのstart/stop
-- `rds_cluster`: RDSクラスターのstart/stop
-- `ec2_instance`: EC2インスタンスのstart/stop
+- `task_definition`: ECSスケジュールタスク（EventBridgeルール）のenable/disable
+- `db_cluster_identifier`: RDSクラスターのstart/stop
+- `instance_id`: EC2インスタンスのstart/stop
+- `job_queue`: Batchジョブキューのenable/disable
+- `cluster_identifier`: Redshiftクラスターのpause/resume
 
 ## 使用例
 
@@ -23,11 +28,11 @@ module "scheduler_helper" {
 
   is_enabled                  = var.is_enabled
   create_auto_schedules       = var.create_auto_schedules
-  source_schedules            = local.source_schedules
-  primary_key                 = "ecs_service" # key used for filtering
+  source_schedules            = local.auto_discovered_schedules # 外部スクリプトの結果は呼び出し側で解析する
   auto_schedules_include_list = var.auto_schedules_include_list
   auto_schedules_exclude_list = var.auto_schedules_exclude_list
   manual_schedules            = var.schedules
+  primary_key                 = "ecs_service"
   schedule_expression_start   = var.schedule_expression_start
   schedule_expression_stop    = var.schedule_expression_stop
 }
@@ -39,17 +44,17 @@ locals {
 
 ## 入力変数
 
-| 変数名                        | 型           | 説明                            |
-| ----------------------------- | ------------ | ------------------------------- |
-| `is_enabled`                  | bool         | モジュール全体の有効/無効フラグ |
-| `create_auto_schedules`       | bool         | auto-discoveryを使用するか      |
-| `source_schedules` | map(any) | フィルタリング対象のスケジュール |
-| `primary_key` | string | フィルタリングに使うキー名（必須） |
-| `auto_schedules_include_list` | list(string) | 含めるパターンリスト            |
-| `auto_schedules_exclude_list` | list(string) | 除外するパターンリスト          |
-| `manual_schedules` | map(any) | 手動定義のスケジュール |
-| `schedule_expression_start` | string | start の既定スケジュール式 |
-| `schedule_expression_stop` | string | stop の既定スケジュール式 |
+| 変数名                        | 型           | 説明                               |
+| ----------------------------- | ------------ | ---------------------------------- |
+| `is_enabled`                  | bool         | モジュール全体の有効/無効フラグ    |
+| `create_auto_schedules`       | bool         | auto-discoveryを使用するか         |
+| `source_schedules`            | map(any)     | 呼び出し側で解析済みのスケジュール |
+| `auto_schedules_include_list` | list(string) | 含めるパターンリスト               |
+| `auto_schedules_exclude_list` | list(string) | 除外するパターンリスト             |
+| `manual_schedules`            | map(any)     | 手動定義のスケジュール             |
+| `schedule_expression_start`   | string       | start式の既定値（省略時に適用）    |
+| `schedule_expression_stop`    | string       | stop式の既定値（省略時に適用）     |
+| `primary_key`                 | string       | フィルタリングに使うキー名（必須） |
 
 ## 出力
 
@@ -64,16 +69,15 @@ locals {
 ```
 ┌─────────────────────────────────────┐
 │  eventbridge/{service}/main.tf      │
-│  - data.external.list (script実行)  │
+│  - リソースの検出と解析             │
 └──────────────┬──────────────────────┘
-               │ auto_discovered_data
+               │ source_schedules
                ▼
 ┌─────────────────────────────────────┐
 │  _internal/eventbridge_scheduler_   │
 │  helper                              │
-│  - schedule_type判定                 │
-│  - 解析ロジック選択                  │
-│  - フィルタリング実行                │
+│  - primary_keyでフィルタリング実行   │
+│  - start/stop式の既定値を補完        │
 └──────────────┬──────────────────────┘
                │ schedules
                ▼

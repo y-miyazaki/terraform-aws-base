@@ -7,12 +7,12 @@
 locals {
   eventbridge_role = {
     aws_iam_role = {
-      name        = format("%s%s", var.name_prefix, "eventbridge-audit-role")
+      name        = format("%s%s", var.name_prefix, "eventbridge-root-role")
       description = "IAM role for EventBridge."
       path        = "/"
     }
     aws_iam_policy = {
-      name        = format("%s%s", var.name_prefix, "eventbridge-audit-policy")
+      name        = format("%s%s", var.name_prefix, "eventbridge-root-policy")
       description = "IAM policy for EventBridge."
       path        = "/"
       policy = jsonencode({

@@ -260,7 +260,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_4" {
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = [aws_sns_topic.this[0].arn]
-  alarm_description         = "[CloudWatch.4] Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to CloudWatch Logs and establishing corresponding metric filters and alarms. It is recommended that a metric filter and alarm be established changes made to Identity and Access Management (IAM) policies."
+  alarm_description         = "[CloudWatch.4] Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to CloudWatch Logs and establishing corresponding metric filters and alarms. It is recommended that a metric filter and alarm be established for changes made to Identity and Access Management (IAM) policies."
   alarm_name                = "${var.cloudwatch_name_prefix}cloudwatch-4-iam-policy"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
   evaluation_periods        = 1
@@ -536,7 +536,7 @@ resource "aws_cloudwatch_metric_alarm" "cloudwatch_10" {
   region                    = local.region
   actions_enabled           = true
   alarm_actions             = [aws_sns_topic.this[0].arn]
-  alarm_description         = "[CloudWatch.10] Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to CloudWatch Logs and establishing corresponding metric filters and alarms. Security Groups are a stateful packet filter that controls ingress and egress traffic within a VPC. It is recommended that a metric filter and alarm be established changes to Security Groups."
+  alarm_description         = "[CloudWatch.10] Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to CloudWatch Logs and establishing corresponding metric filters and alarms. Security Groups are a stateful packet filter that controls ingress and egress traffic within a VPC. It is recommended that a metric filter and alarm be established for changes to Security Groups."
   alarm_name                = "${var.cloudwatch_name_prefix}cloudwatch-10-security-group"
   comparison_operator       = "GreaterThanOrEqualToThreshold"
   evaluation_periods        = 1

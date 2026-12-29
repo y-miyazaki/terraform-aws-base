@@ -32,10 +32,11 @@ Each feature is toggled on/off via `terraform.example.tfvars`. The directory is 
    cd terraform-aws-base
    ```
 
-2. Copy and edit tfvars:
+2. Copy and edit tfvars and the backend file:
 
    ```bash
    cp terraform/base/terraform.example.tfvars terraform/base/terraform.tfvars
+   cp terraform/base/terraform.example.tfbackend terraform/base/terraform.tfbackend
    ```
 
    Search for `CUSTOMIZE` comments to find environment-specific settings.
@@ -46,7 +47,7 @@ Each feature is toggled on/off via `terraform.example.tfvars`. The directory is 
 5. Apply:
 
    ```bash
-   terraform -chdir=terraform/base init
+   terraform -chdir=terraform/base init -backend-config=terraform.tfbackend
    terraform -chdir=terraform/base plan
    terraform -chdir=terraform/base apply
    ```
@@ -84,7 +85,7 @@ For detailed descriptions and Slack notification examples, see [Features: Base](
 | Macie                  | Sensitive data discovery in S3                      | [Docs](https://docs.aws.amazon.com/macie/latest/user/)                                                 |
 | S3 Public Access Block | Account-level S3 Block Public Access settings       | [Docs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html)  |
 | Security Hub           | Centralized security posture and compliance         | [Docs](https://docs.aws.amazon.com/securityhub/latest/userguide/)                                      |
-| SSM Automation         | Automated remediation of security findings          | [Docs](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html)   |
+| SSM Automation         | Automation log destination and public sharing block | [Docs](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html)   |
 
 Related: [Security Hub Controls Compliance Matrix](https://y-miyazaki.github.io/terraform-aws-base/reference/security-hub-controls/) · [Security Coverage](https://y-miyazaki.github.io/terraform-aws-base/reference/security-coverage/)
 
@@ -129,9 +130,9 @@ For detailed descriptions, see [Features: Monitor](https://y-miyazaki.github.io/
 | Service                | Metrics Monitored                            | Reference                                                                                                                |
 | ---------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | API Gateway            | 4xx/5xx errors, latency                      | [Docs](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-metrics-and-dimensions.html)             |
-| CloudFront             | Error rate, requests                         | [Docs](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/monitoring-using-cloudwatch.html)              |
+| CloudFront             | Error rate, cache hit rate, origin latency   | [Docs](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/monitoring-using-cloudwatch.html)              |
 | EC2                    | CPU, status checks, disk                     | [Docs](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html)                         |
-| ECS Container Insights | CPU, memory, running tasks                   | [Docs](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html)                            |
+| ECS Container Insights | CPU, memory, network, storage                | [Docs](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html)                            |
 | ElastiCache            | CPU, memory, connections                     | [Docs](https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/CacheMetrics.html)                                    |
 | ELB (ALB)              | 5xx errors, latency, unhealthy targets       | [Docs](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html)        |
 | EventBridge Scheduler  | Invocations, failures, throttles             | [Docs](https://docs.aws.amazon.com/scheduler/latest/UserGuide/monitoring-overview.html)                                  |
@@ -157,16 +158,16 @@ CloudWatch Logs metric filters detect patterns and notify via Lambda → Slack.
 
 ### Monitoring: Events
 
-EC2 events are notified via Lambda → Slack. For the other services, EventBridge Scheduler starts and stops resources on a schedule.
+EventBridge rules monitor service state changes and notify via Lambda → Slack.
 
-| Event Source       | Events Monitored                            |
-| ------------------ | ------------------------------------------- |
-| Batch              | Scheduled enable and disable of job queues  |
-| EC2                | Spot interruption, rebalance recommendation |
-| ECS Scheduled Task | Scheduled enable and disable of task rules  |
-| ECS Service        | Scheduled start and stop                    |
-| RDS Cluster        | Scheduled start and stop                    |
-| Redshift           | Scheduled pause and resume                  |
+| Event Source       | Events Monitored                                                      |
+| ------------------ | --------------------------------------------------------------------- |
+| Batch              | Not monitored; scheduled disable/enable by EventBridge Scheduler only |
+| EC2                | Spot interruption, rebalance recommendation                           |
+| ECS Scheduled Task | Not monitored; scheduled disable/enable by EventBridge Scheduler only |
+| ECS Service        | Not monitored; scheduled stop/start by EventBridge Scheduler only     |
+| RDS Cluster        | Not monitored; scheduled stop/start by EventBridge Scheduler only     |
+| Redshift           | Not monitored; scheduled pause/resume by EventBridge Scheduler only   |
 
 ### Monitoring: Athena
 

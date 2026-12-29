@@ -83,7 +83,7 @@ For security service coverage, see [AWS Security Services Coverage](./security-c
 
 ### SSM Automation
 
-Configures AWS Systems Manager Automation documents for automated remediation of security findings. This enables automatic response to specific security issues detected by Config rules and Security Hub.
+Sends AWS Systems Manager Automation script logs to CloudWatch Logs and blocks public sharing of SSM documents at the account level. (Security Hub: SSM.6, SSM.7)
 
 ## Other
 

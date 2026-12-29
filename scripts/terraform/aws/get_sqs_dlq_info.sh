@@ -267,8 +267,11 @@ function process_dlq_information {
         fi
     done
 
-    # Return the unique DLQs as a newline-separated string
-    printf '%s\n' "${dlqs[@]}"
+    # Return the unique DLQs as a newline-separated string.
+    # An empty array must print nothing: a bare newline would be read back as one empty queue name.
+    if [[ ${#dlqs[@]} -gt 0 ]]; then
+        printf '%s\n' "${dlqs[@]}"
+    fi
 }
 
 #######################################

@@ -1,6 +1,7 @@
+#--------------------------------------------------------------
 # Terraform Provider Configuration
-# AWS Provider v6+ supports region attribute on resources
 # All resources MUST explicitly set region; this provider is a safety fallback only.
+#--------------------------------------------------------------
 
 terraform {
   # Terraform CLI constraint: EOL not published for open-source releases; check before upgrading: https://github.com/hashicorp/terraform/releases

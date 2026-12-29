@@ -6,7 +6,7 @@ data "external" "scheduler_list" {
   # Always run if module is enabled, as we need discovery to resolve rule names from Cluster/Task
   count = var.is_enabled ? 1 : 0
 
-  program = ["bash", "${path.module}/scripts/list.sh"]
+  program = ["bash", "${path.module}/scripts/list.sh", local.region]
 }
 
 #--------------------------------------------------------------

@@ -116,11 +116,12 @@ const loadUrl = async function (
             const statusText = response.statusText();
 
             const logResponseString = `Response from url: ${sanitizedUrl}  Status: ${status}  Status Text: ${statusText}`;
+            log.info(logResponseString);
 
             //If the response status code is not a 2xx success code
-            if (response.status() < 200 || response.status() > 299) {
+            if (status < 200 || status > 299) {
                 throw new Error(
-                    `Failed to load url: ${sanitizedUrl} ${response.status()} ${response.statusText()}`,
+                    `Failed to load url: ${sanitizedUrl} ${status} ${statusText}`,
                 );
             }
         } else {

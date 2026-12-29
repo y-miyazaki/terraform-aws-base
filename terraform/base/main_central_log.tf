@@ -98,8 +98,7 @@ module "aws_s3_policy_redshift_log" {
 }
 
 #--------------------------------------------------------------
-# Provides a S3 bucket policy for Redshift.
-# Policy for log.
+# Combined bucket policy for the log bucket (AWS Config and Redshift statements).
 #--------------------------------------------------------------
 data "aws_iam_policy_document" "s3_log_combined" {
   source_policy_documents = compact([

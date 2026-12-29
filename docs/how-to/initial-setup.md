@@ -4,13 +4,13 @@ Common prerequisites before running any Terraform stack (`base`, `management/aud
 
 ## Prerequisites
 
-| Step | Action                                     | Notes                                                                                                                |
-| ---- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| 1    | Remove root account access key             | Security requirement — do this via AWS Console                                                                       |
-| 2    | Create IAM user/group for Terraform        | Create group (e.g., `deploy`) with `AdministratorAccess`, add user (e.g., `terraform`) with programmatic access only |
-| 3    | Create S3 bucket for Terraform state       | See [script usage](#create-state-bucket) below                                                                       |
-| 4    | Copy and rename `terraform.example.tfvars` | Search for `CUSTOMIZE` comments to identify required changes                                                         |
-| 5    | Run `terraform init && terraform apply`    | May need a second `apply` if conflicts occur                                                                         |
+| Step | Action                                                                       | Notes                                                                                                                                                                    |
+| ---- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | Remove root account access key                                               | Security requirement — do this via AWS Console                                                                                                                           |
+| 2    | Create IAM user/group for Terraform                                          | Create group (e.g., `deploy`) with `AdministratorAccess`, add user (e.g., `terraform`) with programmatic access only                                                     |
+| 3    | Create S3 bucket for Terraform state                                         | See [script usage](#create-state-bucket) below                                                                                                                           |
+| 4    | Copy and rename `terraform.example.tfvars` and `terraform.example.tfbackend` | To `terraform.{env}.tfvars` and `terraform.{env}.tfbackend`. Search for `CUSTOMIZE` comments to identify required changes; set the state bucket name in the backend file |
+| 5    | Run `terraform init` and `terraform apply`                                   | See [Run Terraform](#run-terraform) below. May need a second `apply` if conflicts occur                                                                                  |
 
 ## Create State Bucket
 
@@ -30,7 +30,7 @@ Set `AWS_PROFILE` (or other AWS credentials) in your environment, then use the p
 
 ```bash
 ./scripts/terraform/aws/init_state.sh -r ap-northeast-1 -b base-terraform-state- -s
-# Output: bucket_name: base-terraform-state-xxxxxxxxxx
+# Output: Bucket name:    base-terraform-state-xxxxxxxxxx
 ```
 
 ## Prepare Secrets
@@ -40,8 +40,8 @@ Secrets are kept encrypted with SOPS, not in tfvars. Before the first `plan`, cr
 ## Run Terraform
 
 ```bash
-terraform -chdir=terraform/{stack} init
-terraform -chdir=terraform/{stack} apply -var-file=terraform.tfvars
+terraform -chdir=terraform/{stack} init -backend-config=terraform.{env}.tfbackend
+terraform -chdir=terraform/{stack} apply -var-file=terraform.{env}.tfvars
 ```
 
 > **Note:** The first `apply` may fail due to eventual consistency or dependency ordering. Run it again if this occurs.

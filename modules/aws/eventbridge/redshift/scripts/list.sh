@@ -2,9 +2,8 @@
 #######################################
 # Description: List Redshift cluster identifiers as a JSON object
 #
-# Usage: ./list.sh [options]
-#   options:
-#   -h, --help    Display this help message
+# Usage: ./list.sh [region]
+#   region: (Optional) AWS region
 #
 # Output:
 # - JSON object with "list" key (comma-separated cluster identifiers)
@@ -36,9 +35,12 @@ set -euo pipefail
 #######################################
 function show_usage {
     cat << EOF
-Usage: $(basename "$0") [options]
+Usage: $(basename "$0") [region]
 
 Description: List Redshift cluster identifiers as a JSON object.
+
+Arguments:
+  region        (Optional) AWS region
 
 Options:
   -h, --help    Display this help message
@@ -69,17 +71,14 @@ EOF
 #######################################
 function main {
     # Parse arguments
-    while [[ $# -gt 0 ]]; do
-        case $1 in
-            -h | --help)
-                show_usage
-                ;;
-            *)
-                echo "Unknown option: $1" >&2
-                show_usage
-                ;;
-        esac
-    done
+    local region="${1:-}" # Optional region parameter
+
+    # Parse arguments
+    case "$region" in
+        -h | --help)
+            show_usage
+            ;;
+    esac
 
     # Validate dependencies
     if ! command -v aws > /dev/null 2>&1; then
@@ -91,17 +90,20 @@ function main {
         exit 1
     fi
 
-    # Get Redshift cluster identifiers
-    mapfile -t list < <(aws redshift describe-clusters | jq -r '.Clusters[].ClusterIdentifier')
+    # Build AWS CLI command
+    local -a aws_cmd=(aws redshift describe-clusters --query 'Clusters[].ClusterIdentifier' --output json)
 
-    # Output as JSON
-    if [[ ${#list[@]} -eq 0 ]]; then
-        jq -n --arg list "" '{list: $list}'
-        exit 0
+    # Add region if provided
+    if [[ -n $region ]]; then
+        aws_cmd+=(--region "$region")
     fi
 
-    joined=$(printf '%s\n' "${list[@]}" | jq -R . | jq -s -r 'join(",")')
-    jq -n --arg list "$joined" '{list: $list}'
+    # Assign before use so that an AWS API error fails the script (an empty list would delete the schedules)
+    local list
+    list=$("${aws_cmd[@]}")
+
+    # Output as JSON - all values must be strings for Terraform external data source
+    echo "$list" | jq '{list: join(",")}'
 }
 
 # Only call main if script is executed directly

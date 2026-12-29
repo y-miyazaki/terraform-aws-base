@@ -36,13 +36,13 @@ Reference: [Using Amazon CloudWatch metrics](https://docs.aws.amazon.com/AmazonC
 
 ## CloudWatch Events (EventBridge)
 
-EventBridge rules monitor AWS service state changes and send notifications to Slack.
+EventBridge rules monitor EC2 events and send notifications to Slack. EventBridge Scheduler stops and starts the other services below.
 
 Reference: [What Is Amazon EventBridge?](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html)
 
 ### Batch
 
-AWS Batch job queues are disabled and enabled on a schedule by EventBridge Scheduler.
+AWS Batch job queues are disabled and enabled on a schedule by EventBridge Scheduler (`eventbridge.batch`). Job state changes are not monitored.
 
 ### EC2
 
@@ -53,19 +53,19 @@ The following events are monitored:
 
 ### ECS Scheduled Task
 
-The EventBridge rules of ECS scheduled tasks are disabled and enabled on a schedule by EventBridge Scheduler.
+The EventBridge rules of ECS scheduled tasks are disabled and enabled on a schedule by EventBridge Scheduler (`eventbridge.ecs_scheduled_task`). Task execution status is not monitored.
 
 ### ECS Service
 
-ECS services are stopped and started on a schedule by EventBridge Scheduler.
+ECS services are stopped and started on a schedule by EventBridge Scheduler (`eventbridge.ecs_service`). Service events are not monitored.
 
 ### RDS Cluster
 
-RDS Aurora clusters are stopped and started on a schedule by EventBridge Scheduler.
+RDS Aurora clusters are stopped and started on a schedule by EventBridge Scheduler (`eventbridge.rds_cluster`). Cluster events are not monitored.
 
 ### Redshift
 
-Redshift clusters are paused and resumed on a schedule by EventBridge Scheduler.
+Redshift clusters are paused and resumed on a schedule by EventBridge Scheduler (`eventbridge.redshift`). Cluster events are not monitored.
 
 ## Athena
 
@@ -159,7 +159,7 @@ The native GitHub integration is read-only, so Issue and PR creation needs the G
 | Linear skill (Linear Issue + Draft PR)                                                                     | `terraform/monitor/devops_agent/skills/linear-issue-draft-pr/`                                                                                                                                                                                                                                     |
 | Custom agents using the skills                                                                             | `terraform/monitor/devops_agent/agents/github_issue_pr_agent.md`, `terraform/monitor/devops_agent/agents/linear_issue_pr_agent.md`                                                                                                                                                                 |
 | Follow-up skill and agent (scheduled)                                                                      | `terraform/monitor/devops_agent/skills/github-issue-pr-followup/`, `terraform/monitor/devops_agent/agents/github_issue_pr_followup_agent.md`; Linear: `terraform/monitor/devops_agent/skills/linear-issue-pr-followup/`, `terraform/monitor/devops_agent/agents/linear_issue_pr_followup_agent.md` |
-| Example configuration                                                                                      | `terraform.example.tfvars`; `terraform.dev.tfvars` enables the skills only. The MCP registration, `mcp_servers`, and custom agents stay commented out until the `service_id` is available.                                                                                                         |
+| Example configuration                                                                                      | `terraform.example.tfvars` (the MCP registration, `mcp_servers`, skills, and custom agents are commented out; enable them when the `service_id` is available)                                                                                                                                      |
 
 #### Skill directory layout
 
@@ -178,7 +178,7 @@ devops_agent/skills/<skill-name>/
 
 To suppress future investigations of one alarm, comment on its `devops-agent` Issue. The follow-up skill records the decision in the memory `monitors-<alarm-name>` of the custom memory store `suppressions`, with `## Suppression: ACTIVE`.
 
-- Custom agents can write only to the custom stores attached to them; the managed `directives` and `monitors` stores are read-only for them. Create the store with `memory_stores` and attach it to the follow-up agent with `custom_agents[*].memory_stores` (`terraform.prd.tfvars` sets both). Without them, the follow-up agent saves nothing and reports `memory write unavailable: suppressions`.
+- Custom agents can write only to the custom stores attached to them; the managed `directives` and `monitors` stores are read-only for them. Create the store with `memory_stores` and attach it to the follow-up agent with `custom_agents[*].memory_stores` (`terraform.example.tfvars` has a commented example of both). Without them, the follow-up agent saves nothing and reports `memory write unavailable: suppressions`.
 - A human can also record the same memory in the `directives` store with Chat. The investigation reads both stores.
 - Write the reason in the comment, for example 「magaseek 解約済みのため今後チェック不要」. To lift the suppression, comment 「監視再開して」.
 - On the next firing, the investigation reads the memory (rule in `devops_agent/agents_md/generic.md`) and stops early. It sends one Slack reply, creates no Issue, PR, or memory, and investigates further only when you ask in that investigation.
@@ -234,7 +234,7 @@ Issue and PR URLs are the full `html_url` returned by the tools (never only `#12
 
 The full lifecycle (creation, re-firing, human comments, close, reopen) and the role split are specified in [DevOps Agent Issue Lifecycle Specification](devops-agent-lifecycle.md).
 
-The generic webhook does not deliver Issue or PR comments, so the custom agent `github_issue_pr_followup_agent` runs on a schedule trigger (dev: hourly on weekdays 09:00-19:00 JST). It handles only open Issues and PRs with the label `devops-agent`:
+The generic webhook does not deliver Issue or PR comments, so the custom agent `github_issue_pr_followup_agent` runs on a schedule trigger (example in `terraform.example.tfvars`: hourly on weekdays 09:00-19:00 JST). It handles only open Issues and PRs with the label `devops-agent`:
 
 - It finds human comments newer than the `answered_until` value in the Meta table of its own latest answer (bot comments, including its own investigation comments, are never evidence for a decision and never move that baseline), answers them in one comment per item, re-checks the incident read-only when needed, and updates the Issue or PR text.
 - It commits only to the head branch (`feature/devops-agent/**`) of an open Draft PR, and only for a small change of the same kind as the original fix.
@@ -258,9 +258,9 @@ The Linear skill records the Issue in Linear instead of GitHub. The PR is still 
 1. Register the Linear MCP server (endpoint `https://mcp.linear.app/mcp`). It accepts OAuth, or an API key / token sent as `Authorization: Bearer <token>`. Register it like the GitHub MCP server or in the console (Capability Providers), and set the returned service ID in `devops_agent.primary.mcp_server_registrations.<name>.service_id`. Never put the credential in tfvars or the Terraform state.
 2. Allowlist only the needed tools in `agent_spaces.<name>.mcp_servers`: `list_teams`, `list_issues`, `get_issue`, `save_issue`, `list_comments`, `save_comment`, `list_issue_labels`, `save_issue_label`, `list_issue_statuses`.
 3. Set the Linear team in tfvars: `agent_spaces.<name>.linear = { team = "<team name or key>" }`. When it is set, Terraform appends a `## Linear` section (`Linear team: <team>`, and the rule to create Issues only in that team) to the GENERIC AGENTS.md of the Agent Space; `devops_agent/agents_md/generic.md` is not edited, and a GENERIC AGENTS.md is created when `agents_md` has none. The agent checks the team with `list_teams`, and when it does not exist it creates nothing, never uses another team, and reports `Failed`. `null` (the default) adds nothing.
-4. Attach the skills `linear-issue-draft-pr` and `linear-issue-pr-followup` and the custom agents `linear_issue_pr_agent` and `linear_issue_pr_followup_agent`. The follow-up agent runs on a schedule trigger, handles only open Linear Issues of the configured team with the label `devops-agent` and the PRs linked from them, answers unanswered human comments with `save_comment` (footer `-- devops-agent`), and closes an Issue only on an explicit human instruction or when its PR is merged.
+4. Attach the skills `linear-issue-draft-pr` and `linear-issue-pr-followup` and the custom agents `linear_issue_pr_agent` and `linear_issue_pr_followup_agent`. The follow-up agent runs on a schedule trigger, handles only open Linear Issues of the configured team with the label `devops-agent` and the PRs linked from them, answers unanswered human comments with `save_comment` (footer: see [Bot footer](#bot-footer)), and closes an Issue only on an explicit human instruction or when its PR is merged.
 
-The `linear` block, the registration, `mcp_servers`, `skills`, and `custom_agents` examples are in `terraform.example.tfvars` (commented out in every environment until the `service_id` is available).
+The `linear` block, the registration, `mcp_servers`, `skills`, and `custom_agents` examples are in `terraform.example.tfvars` (commented out; copy them to the environment tfvars when the `service_id` is available).
 
 Not verified in this repository: the tool names with the prefix `LinearMcpServer_` in the custom agent `tools` list, whether the AWS DevOps Agent can complete the Linear OAuth flow (use an API key or token when it cannot), and which Linear permission is required to create a label with `save_issue_label`.
 
@@ -272,7 +272,7 @@ The native Slack integration cannot reply to a specific existing message, and th
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Terraform  | `terraform/monitor/main_central_lambda_devops_agent_mcp_slack_reply.tf` (Lambda function URL with IAM authentication) and `main_central_iam_lambda_devops_agent_mcp_slack_reply.tf` (dedicated IAM role) |
 | Lambda zip | `lambda/outputs/go_mcp_slack_reply.zip`                                                                                                                                                                  |
-| Setting    | `devops_agent.primary.mcp_slack_reply` (`is_enabled`, `memory_size`, `timeout`); `terraform.dev.tfvars` enables it                                                                                       |
+| Setting    | `devops_agent.primary.mcp_slack_reply` (`is_enabled`, `memory_size`, `timeout`); disabled by default                                                                                                     |
 | Tool       | `slack_reply_to_thread` (`channel_id`, `thread_ts`, `text`); it cannot post a new message to a channel                                                                                                   |
 
 The dedicated IAM role is separate from the Agent Space roles. It trusts the DevOps Agent service (`aws:SourceAccount` and `aws:SourceArn` conditions) and can only invoke this function URL, so the agent's AWS access does not extend to other functions.

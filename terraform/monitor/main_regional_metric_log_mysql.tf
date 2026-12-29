@@ -1,5 +1,5 @@
 #--------------------------------------------------------------
-# For mysql Log
+# For MySQL Log
 #--------------------------------------------------------------
 #--------------------------------------------------------------
 # Provides a CloudWatch Log Metric Filter And Alarm resource.
@@ -19,7 +19,6 @@ module "aws_cloudwatch_alarm_log_mysql_query" {
   aws_cloudwatch_metric_alarm       = each.value.aws_cloudwatch_metric_alarm
   create_auto_log_group_names       = false
   # In the case of logs, even if the alarm has been recovered, it is not considered OK.
-  #   ok_actions                        = each.value.is_enabled ? [module.aws_sns_subscription_lambda_log[each.key].arn] : []
   log_group_names    = each.value.log_group_names
   log_group_override = try(each.value.log_group_override, {})
   name_prefix        = var.name_prefix

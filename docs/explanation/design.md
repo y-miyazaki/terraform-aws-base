@@ -18,7 +18,8 @@ terraform/<layer>/
 ├── locals.tf                     # Derived values and flag computation
 ├── variables.tf                  # All input variable declarations
 ├── terraform.<env>.tfvars        # Environment-specific variable values
-└── terraform.<env>.tfbackend     # Environment-specific S3 backend config
+├── terraform.<env>.tfbackend     # Environment-specific S3 backend config
+└── .tflint.hcl                   # TFLint configuration
 ```
 
 **File naming rule**: One `main_<service>.tf` file per logical service group. File prefixes: `main_regional_*` (multi-region), `main_central_*` (single location), `main_common_*` (data sources).
@@ -117,12 +118,12 @@ variable "cloudwatch_log_group" {
 
 ### Common Variables Across Root Modules
 
-| Variable        | Type                         | Description                                                                |
-| --------------- | ---------------------------- | -------------------------------------------------------------------------- |
-| `name_prefix`   | `string`                     | Short prefix applied to all resource names (e.g., `"myco-dev"`)            |
-| `region`        | `object({primary, targets})` | Primary region and target regions                                          |
-| `tags`          | `map(any)`                   | Tags applied to all resources via provider `default_tags`                  |
-| `control_tower` | `object`                     | Control Tower enablement and per-service managed-service flags (base only) |
+| Variable        | Type                                                 | Description                                                                              |
+| --------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `name_prefix`   | `string`                                             | Short prefix applied to all resource names, with a trailing hyphen (e.g., `"myco-dev-"`) |
+| `region`        | `object({primary = string, targets = list(string)})` | Primary region and target regions (e.g., `"ap-northeast-1"`)                             |
+| `tags`          | `map(any)`                                           | Tags applied to all resources via provider `default_tags`                                |
+| `control_tower` | `object`                                             | Control Tower enablement and per-service managed-service flags (`terraform/base` only)   |
 
 ## Naming Conventions
 
@@ -131,10 +132,10 @@ variable "cloudwatch_log_group" {
 All resource names use `name_prefix` as a prefix to namespace resources per environment:
 
 ```hcl
-name = "${var.name_prefix}-guardduty-detector"
+name = "${var.name_prefix}guardduty-detector"
 ```
 
-Recommended `name_prefix` format: `<org>-<env>` (e.g., `acme-dev`, `acme-prd`).
+Recommended `name_prefix` format: `<org>-<env>-` (e.g., `acme-dev-`, `acme-prd-`).
 
 ### Terraform State Keys
 
@@ -146,6 +147,8 @@ S3 state keys follow the pattern `terraform.<layer>.tfstate`:
 | `terraform/management/audit/` | `terraform.audit.tfstate`   |
 | `terraform/management/root/`  | `terraform.root.tfstate`    |
 | `terraform/monitor/`          | `terraform.monitor.tfstate` |
+
+The existing monitor environments use `terraform-monitor.tfstate` (see `terraform/monitor/terraform.<env>.tfbackend`). Do not rename the key: Terraform would no longer find the existing state.
 
 ### Module Source Paths
 
@@ -169,6 +172,7 @@ Each root module uses an S3 backend configured via a per-environment `.tfbackend
 bucket  = "base-terraform-state-example"
 key     = "terraform.base.tfstate"
 region  = "ap-northeast-1"
+use_lockfile = true
 ```
 
 Initialize with an environment-specific backend:

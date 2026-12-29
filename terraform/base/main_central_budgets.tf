@@ -66,7 +66,7 @@ resource "aws_scheduler_schedule" "budgets" {
 module "lambda_function_budgets" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.4"
+  version = "8.13.3"
 
   create = var.budgets.is_enabled
   region = local.region_global
@@ -96,11 +96,11 @@ module "lambda_function_budgets" {
   description                                 = "This program sends the result of Budgets to Slack."
   environment_variables = merge({
     LOGGER_FORMATTER = "json"
-    LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
+    LOGGER_OUT       = "stdout"
     }, var.budgets.aws_lambda_function.environment, {
     MONTHLY_TARGET_COST = var.budgets.aws_budgets_budget.limit_amount
-    # Override SLACK_* with priority: override > defaults
+    # Override SLACK_CHANNEL_ID with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.budgets.channel_id, null), var.slack.channel_id)
   }, local.slack_secret_environment[local.region_global])
   function_name                 = "${var.name_prefix}cloudwatch-schedule-budgets-to-slack"

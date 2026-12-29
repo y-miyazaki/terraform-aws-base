@@ -30,14 +30,14 @@ module "ssm_automation" {
 
 ## Inputs
 
-| Name              | Description                            | Type       | Default                               | Required |
-| ----------------- | -------------------------------------- | ---------- | ------------------------------------- | :------: |
-| is_enabled        | Enable/disable SSM Automation settings | `bool`     | `true`                                |    no    |
-| cloudwatch_log_group_name | Name of the CloudWatch Log Group | `string` | `"/aws/ssm/automation/executeScript"` | no |
-| region | AWS region for SSM Service Settings | `string` | `null` | no |
-| cloudwatch_log_group_retention_in_days | Log retention period in days | `number` | `14` | no |
-| cloudwatch_log_group_kms_key_id | KMS key ARN for log encryption | `string` | `null` | no |
-| tags              | Resource tags                          | `map(any)` | `null`                                |    no    |
+| Name                                   | Description                            | Type       | Default                               | Required |
+| -------------------------------------- | -------------------------------------- | ---------- | ------------------------------------- | :------: |
+| region                                 | AWS region for SSM service settings    | `string`   | `null`                                |    no    |
+| is_enabled                             | Enable/disable SSM Automation settings | `bool`     | `true`                                |    no    |
+| cloudwatch_log_group_name              | Name of the CloudWatch Log Group       | `string`   | `"/aws/ssm/automation/executeScript"` |    no    |
+| cloudwatch_log_group_retention_in_days | Log retention period in days           | `number`   | `14`                                  |    no    |
+| cloudwatch_log_group_kms_key_id        | KMS key ARN for log encryption         | `string`   | `null`                                |    no    |
+| tags                                   | Resource tags                          | `map(any)` | `null`                                |    no    |
 
 ## Outputs
 

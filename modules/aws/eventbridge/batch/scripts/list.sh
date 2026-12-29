@@ -2,9 +2,8 @@
 #######################################
 # Description: List AWS Batch job queues as JSON
 #
-# Usage: ./list.sh [options]
-#   options:
-#     -h, --help    Display this help message
+# Usage: ./list.sh [region]
+#   region: (Optional) AWS region
 #
 # Output:
 # - JSON object with "list_job_queue" key (comma-separated job queue names)
@@ -36,9 +35,12 @@ set -euo pipefail
 #######################################
 function show_usage {
     cat << EOF
-Usage: $(basename "$0") [options]
+Usage: $(basename "$0") [region]
 
 Description: List AWS Batch job queues as JSON.
+
+Arguments:
+  region        (Optional) AWS region
 
 Options:
   -h, --help    Display this help message
@@ -64,17 +66,14 @@ EOF
 #
 #######################################
 function main {
-    while [[ $# -gt 0 ]]; do
-        case $1 in
-            -h | --help)
-                show_usage
-                ;;
-            *)
-                echo "Unknown option: $1" >&2
-                show_usage
-                ;;
-        esac
-    done
+    local region="${1:-}" # Optional region parameter
+
+    # Parse arguments
+    case "$region" in
+        -h | --help)
+            show_usage
+            ;;
+    esac
 
     if ! command -v aws > /dev/null 2>&1; then
         echo "ERROR: aws CLI is required" >&2
@@ -85,18 +84,20 @@ function main {
         exit 1
     fi
 
-    # List all AWS Batch job queues
-    mapfile -t job_queues < <(aws batch describe-job-queues --query 'jobQueues[].jobQueueName' --output text | tr '\t' '\n')
+    # Build AWS CLI command
+    local -a aws_cmd=(aws batch describe-job-queues --query 'jobQueues[].jobQueueName' --output json)
 
-    # Output as JSON with comma-separated list
-    if [[ ${#job_queues[@]} -eq 0 ]]; then
-        echo '{"list_job_queue": ""}'
-        exit 0
+    # Add region if provided
+    if [[ -n $region ]]; then
+        aws_cmd+=(--region "$region")
     fi
 
-    joined=$(printf '%s\n' "${job_queues[@]}" | jq -R . | jq -s -r 'join(",")')
+    # Assign before use so that an AWS API error fails the script (an empty list would delete the schedules)
+    local list
+    list=$("${aws_cmd[@]}")
 
-    jq -n --arg list "$joined" '{list_job_queue: $list}'
+    # Output as JSON - all values must be strings for Terraform external data source
+    echo "$list" | jq '{list_job_queue: join(",")}'
 }
 
 # Only call main if script is executed directly

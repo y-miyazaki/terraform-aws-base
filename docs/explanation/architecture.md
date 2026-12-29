@@ -7,7 +7,7 @@ This document describes the AWS Organization structure, multi-account design, Te
 Multi-account AWS Organization with delegated administration for security services. The typical account structure is:
 
 - **Root account** — Organization management, billing
-- **Audit account** — Delegated admin for security services (SecurityHub, GuardDuty, Access Analyzer, Inspector2)
+- **Audit account** — Delegated admin for security services (SecurityHub, GuardDuty, Access Analyzer, Inspector2, Macie)
 - **Workload accounts** — Per-environment (dev/stg/prd) or per-project
 - **Log Archive account** — Centralized log storage
 
@@ -37,7 +37,7 @@ aws organizations list-delegated-services-for-account --account-id <AUDIT_ACCOUN
 terraform/
 ├── base/                    # Per-account baseline (security, IAM, VPC, KMS)
 ├── management/
-│   ├── audit/               # Delegated admin: SecurityHub, GuardDuty, Access Analyzer, Inspector2
+│   ├── audit/               # Delegated admin: SecurityHub, GuardDuty, Access Analyzer, Inspector2, Macie
 │   └── root/                # Org root: CloudTrail, Budgets, Lambda VPC
 └── monitor/                 # CloudWatch metrics, logs, EventBridge, Athena
 ```

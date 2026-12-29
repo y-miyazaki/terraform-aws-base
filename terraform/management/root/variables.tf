@@ -70,8 +70,7 @@ variable "slack" {
 
     Priority order (higher priority overrides lower):
     1. var.slack.override.<function_name> (highest priority)
-    2. var.<function_name>.aws_lambda_function.environment.SLACK_* (middle priority)
-    3. var.slack (lowest priority - common defaults)
+    2. var.slack (lowest priority - common defaults)
 
     The common bot token (oauth_access_token) is not a variable; it is read from sops/root.enc.yaml.
 
@@ -96,7 +95,6 @@ variable "slack" {
       }))
     }))
   })
-  #   sensitive = true
 }
 
 variable "kms" {

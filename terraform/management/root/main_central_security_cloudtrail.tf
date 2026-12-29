@@ -67,7 +67,7 @@ module "aws_cloudwatch_alarm_cloudtrail" {
 module "lambda_function_cloudtrail" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.4"
+  version = "8.13.3"
 
   create = var.security_cloudtrail.is_enabled
   region = var.region.primary
@@ -97,9 +97,9 @@ module "lambda_function_cloudtrail" {
   description                                 = "This program sends the result of CloudTrail to Slack."
   environment_variables = merge({
     LOGGER_FORMATTER = "json"
-    LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
-    # Override SLACK_* with priority: override > defaults
+    LOGGER_OUT       = "stdout"
+    # Override SLACK_CHANNEL_ID with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.security_cloudtrail.channel_id, null), var.slack.channel_id)
   }, local.slack_secret_environment)
   function_name                 = "${var.name_prefix}cloudwatch-alarm-cloudtrail-to-sns-to-slack"
@@ -121,8 +121,8 @@ module "lambda_function_cloudtrail" {
   tags                   = var.tags
   timeout                = 300
   tracing_mode           = "PassThrough"
-  vpc_security_group_ids = var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? [module.lambda_vpc.default_security_group_id] : [var.common_lambda.vpc.exists.security_group_id] : []
-  vpc_subnet_ids         = var.common_lambda.vpc.is_enabled ? var.common_lambda.vpc.create_vpc ? module.lambda_vpc.private_subnets : var.common_lambda.vpc.exists.private_subnets : []
+  vpc_security_group_ids = local.lambda_vpc_security_group_ids
+  vpc_subnet_ids         = local.lambda_vpc_subnet_ids
 
   depends_on = [
     module.lambda_vpc

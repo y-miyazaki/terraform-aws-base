@@ -18,7 +18,7 @@ Several modules use `data "external"` with shell scripts to check existing AWS r
 
 ### GuardDuty Detector Check
 
-GuardDuty uses `data "aws_guardduty_detector"` to detect existing detectors rather than external scripts, since the AWS provider supports this natively.
+The `guardduty_organization` module looks up an existing detector with `data "aws_guardduty_detector"` rather than an external script, since the AWS provider supports this natively. The per-account `guardduty` module does not check for an existing detector.
 
 ## KMS Key Policy — CloudTrail Pattern
 
@@ -58,11 +58,11 @@ Priority order:
 
 ## S3 Bucket Naming Convention
 
-Log buckets follow: `{name_prefix}{bucket}-{account_id}`.
+Receive buckets follow: `{env}-recieve-{account_id}` (note: "recieve" is a known typo of "receive", kept for backward compatibility).
 
 ## Terraform State Management
 
-- Each root module has its own S3 backend with DynamoDB locking
+- Each root module has its own S3 backend with S3 native state locking (`use_lockfile = true`)
 - Backend config in `terraform.{env}.tfbackend` files
 - State files are per-directory, not per-workspace (workspaces are not used)
 
@@ -103,16 +103,16 @@ Each Member Account (via base/ terraform):
 EC2 Instance Metadata Service v2 is enforced at the account level via `aws_ec2_instance_metadata_defaults`. This sets `http_tokens = "required"` so all new EC2 instances default to IMDSv2 without needing per-instance configuration.
 
 - Security Hub: EC2.8
-- Applied to every region in `region.targets`
+- Applied per-region (default region + us-east-1)
 - Existing instances are not affected; only new launches
 
 ## ECR Basic Scan Type
 
-ECR account setting `BASIC_SCAN_TYPE_VERSION` is set to `AWS_NATIVE` to use AWS's native scanning technology. This is an account-level setting applied once per region in `region.targets`.
+ECR account setting `BASIC_SCAN_TYPE_VERSION` is set to `AWS_NATIVE` to use AWS's native scanning technology. This is an account-level setting applied once per account (not per-region).
 
 ## Default Security Group — Lambda VPC
 
-Lambda VPC modules use `manage_default_security_group = true` with empty ingress/egress rules. This ensures the default security group created by AWS has no rules, complying with Security Hub EC2.2. Lambda functions use a dedicated security group instead.
+Lambda VPC modules use `manage_default_security_group = true` with empty ingress/egress rules. This ensures the default security group created by AWS has no rules, complying with Security Hub EC2.2. When `common_lambda.vpc.create_vpc = true`, Lambda functions do not use this default security group; they use a dedicated one (`aws_security_group.lambda_vpc`). With `create_vpc = false`, they use `common_lambda.vpc.exists`.
 
 ## Scope Boundaries — What This Repository Does NOT Manage
 

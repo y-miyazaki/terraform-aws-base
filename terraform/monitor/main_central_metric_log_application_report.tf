@@ -33,7 +33,7 @@ resource "aws_scheduler_schedule" "application_errors" {
 module "lambda_function_application_errors" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.4"
+  version = "8.13.3"
 
   create = var.metric_log_application_report.is_enabled
   region = var.region.primary
@@ -65,9 +65,10 @@ module "lambda_function_application_errors" {
     LOGGER_FORMATTER = "json"
     LOGGER_LEVEL     = "warn"
     LOGGER_OUT       = "stdout"
-    # Override SLACK_* with priority: override > defaults
+    }, local.slack_secret_environment["primary"], var.metric_log_application_report.aws_lambda_function.environment, {
+    # Override SLACK_CHANNEL_ID with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.metric_log_application.channel_id, null), var.slack.channel_id)
-  }, local.slack_secret_environment["primary"], var.metric_log_application_report.aws_lambda_function.environment)
+  })
   function_name                 = "${var.name_prefix}cloudwatch-schedule-errors-report-to-slack"
   handler                       = "cloudwatch_schedule_errors_to_slack"
   lambda_role                   = module.aws_iam_role_lambda.arn

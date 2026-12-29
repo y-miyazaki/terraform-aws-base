@@ -236,6 +236,11 @@ function build_lambda_functions {
     local file_count
     file_count=$(echo "$files" | wc -l)
 
+    # bin/ and the zip file are named after the directory alone, so equal names would overwrite each other
+    local file duplicates
+    duplicates=$(for file in $files; do basename "$(dirname "$file")"; done | sort | uniq -d | paste -sd ' ' -)
+    [[ -z $duplicates ]] || error_exit "Duplicate function directory names: ${duplicates}"
+
     echo_section "Building Lambda functions"
     log "INFO" "Target: $DIR -> $BINDIR ($ARCH)"
     if [[ $PARALLEL == "true" ]]; then
@@ -413,7 +418,7 @@ function main {
     parse_arguments "$@"
 
     # Validate dependencies
-    require_dependencies "go"
+    require_dependencies "go" "zip"
 
     # Validate Go environment
     validate_go_environment

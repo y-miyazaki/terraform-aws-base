@@ -114,8 +114,7 @@ variable "slack" {
 
     Priority order (higher priority overrides lower):
     1. var.slack.override.<function_name> (highest priority)
-    2. var.<function_name>.aws_lambda_function.environment.SLACK_* (middle priority)
-    3. var.slack (lowest priority - common defaults)
+    2. var.slack (lowest priority - common defaults)
 
     The common bot token (oauth_access_token) is not a variable; it is read from sops/<env>.enc.yaml.
 
@@ -158,7 +157,6 @@ variable "slack" {
       }))
     }))
   })
-  #   sensitive = true
 }
 
 variable "kms" {
@@ -182,7 +180,7 @@ variable "budgets" {
 }
 
 variable "compute_optimizer" {
-  description = "(Required) AWS AWS Compute Optimizer settings for resource right-sizing recommendations and notification."
+  description = "(Required) AWS Compute Optimizer settings for resource right-sizing recommendations and notification."
   type = object({
     is_enabled = bool
   })

@@ -37,7 +37,7 @@ locals {
   kms_key_arns = { for region in var.region.targets : region => try(module.kms_key[region].key_arn, null) }
   kms_key_ids  = { for region in var.region.targets : region => try(module.kms_key[region].key_id, null) }
   lambda_vpc_security_group_ids = {
-    for region, is_vpc in local.is_lambda_vpc_region : region => is_vpc ? var.common_lambda.vpc.create_vpc ? [module.lambda_vpc.default_security_group_id] : [var.common_lambda.vpc.exists.security_group_id] : []
+    for region, is_vpc in local.is_lambda_vpc_region : region => is_vpc ? var.common_lambda.vpc.create_vpc ? aws_security_group.lambda_vpc[*].id : [var.common_lambda.vpc.exists.security_group_id] : []
   }
   lambda_vpc_subnet_ids = {
     for region, is_vpc in local.is_lambda_vpc_region : region => is_vpc ? var.common_lambda.vpc.create_vpc ? module.lambda_vpc.private_subnets : var.common_lambda.vpc.exists.private_subnets : []

@@ -1,5 +1,5 @@
 #--------------------------------------------------------------
-# Create EC2 Instance Stop & Start Scheduler (Example)
+# Create EC2 Instance Stop & Start Scheduler
 #--------------------------------------------------------------
 module "eventbridge_ec2" {
   source = "../../modules/aws/eventbridge/ec2"

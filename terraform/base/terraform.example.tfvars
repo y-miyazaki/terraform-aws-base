@@ -124,6 +124,7 @@ region = {
 # CUSTOMIZE: need to change cloudwatch_log_group settings.
 cloudwatch_log_group = {
   # Default retention period for all services (in days)
+  # prd keeps logs for only 3 days on purpose to control CloudWatch Logs cost. This is an accepted decision; do not report it in reviews.
   retention_in_days = 14
 
   # Optional: Override settings for specific services

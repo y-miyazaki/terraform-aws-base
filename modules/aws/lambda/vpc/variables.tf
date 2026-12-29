@@ -31,7 +31,7 @@ variable "aws_route_table_association" {
 variable "aws_security_group" {
   type = object(
     {
-      # The name of the security group. If omitted, Terraform will assign a random, unique name.
+      # The name prefix of the security group. Terraform appends a unique suffix.
       name = string
     }
   )

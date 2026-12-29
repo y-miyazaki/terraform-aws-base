@@ -4,29 +4,29 @@ This document catalogs all reusable Terraform modules under `modules/aws/`, incl
 
 ## Security Modules
 
-| Module                   | Path                              | Used by                | Purpose                                              |
-| ------------------------ | --------------------------------- | ---------------------- | ---------------------------------------------------- |
-| access_analyzer          | security/access_analyzer          | base, management/audit | IAM Access Analyzer (ORGANIZATION/ACCOUNT type)      |
-| guardduty                | security/guardduty                | base                   | GuardDuty detector per-account                       |
-| guardduty_organization   | security/guardduty_organization   | management/audit       | GuardDuty organization configuration                 |
-| macie                    | security/macie                    | base                   | Macie account-level enablement                       |
-| macie_organization       | security/macie_organization       | management/audit       | Macie organization configuration                     |
-| securityhub              | security/securityhub              | base                   | Security Hub per-account                             |
-| securityhub_organization | security/securityhub_organization | management/audit       | Security Hub organization config + policy            |
-| inspector2_organization  | security/inspector2_organization  | management/audit       | Inspector2 organization enablement                   |
-| inspector2               | security/inspector2               | base                   | Inspector2 per-account enablement                    |
-| config/create            | security/config/create            | base                   | AWS Config recorder and delivery                     |
-| config/rule              | security/config/rule              | base                   | AWS Config rules (for example S3)                    |
-| config/ssm_automation    | security/config/ssm_automation    | base                   | AWS Config remediation via SSM Automation            |
-| cloudtrail/cloudtrail    | security/cloudtrail/cloudtrail    | base                   | Organization CloudTrail                              |
-| cloudtrail/controltower  | security/cloudtrail/controltower  | management/root        | Alarms on the Control Tower organization trail       |
-| iam                      | security/iam                      | base                   | IAM password policy, account alias                   |
-| default_vpc              | security/default_vpc              | base                   | Default VPC hardening                                |
-| ebs                      | security/ebs                      | base                   | EBS default encryption, snapshot public access block |
-| ec2_metadata             | security/ec2_metadata             | base                   | IMDSv2 enforcement (account-level default)           |
-| ecr                      | security/ecr                      | base                   | ECR basic scan type (AWS native)                     |
-| ssm_automation           | security/ssm_automation           | base                   | SSM automation documents                             |
-| athena                   | security/athena                   | base                   | Athena workgroup for security queries                |
+| Module                   | Path                              | Used by                | Purpose                                                |
+| ------------------------ | --------------------------------- | ---------------------- | ------------------------------------------------------ |
+| access_analyzer          | security/access_analyzer          | base, management/audit | IAM Access Analyzer (ORGANIZATION/ACCOUNT type)        |
+| guardduty                | security/guardduty                | base                   | GuardDuty detector per-account                         |
+| guardduty_organization   | security/guardduty_organization   | management/audit       | GuardDuty organization configuration                   |
+| macie                    | security/macie                    | base                   | Macie account-level enablement                         |
+| macie_organization       | security/macie_organization       | management/audit       | Macie organization configuration                       |
+| securityhub              | security/securityhub              | base                   | Security Hub per-account                               |
+| securityhub_organization | security/securityhub_organization | management/audit       | Security Hub organization config + policy              |
+| inspector2_organization  | security/inspector2_organization  | management/audit       | Inspector2 organization enablement                     |
+| inspector2               | security/inspector2               | base                   | Inspector2 per-account enablement                      |
+| config/create            | security/config/create            | base                   | AWS Config recorder and delivery                       |
+| config/rule              | security/config/rule              | base                   | AWS Config rules (for example S3)                      |
+| config/ssm_automation    | security/config/ssm_automation    | —                      | IAM role for AWS Config remediation via SSM Automation |
+| cloudtrail/cloudtrail    | security/cloudtrail/cloudtrail    | base                   | Account CloudTrail (without Control Tower)             |
+| cloudtrail/controltower  | security/cloudtrail/controltower  | management/root        | Organization CloudTrail for Control Tower              |
+| iam                      | security/iam                      | base                   | IAM password policy, AWS Support role                  |
+| default_vpc              | security/default_vpc              | base                   | Default VPC hardening                                  |
+| ebs                      | security/ebs                      | base                   | EBS default encryption, snapshot public access block   |
+| ec2_metadata             | security/ec2_metadata             | base                   | IMDSv2 enforcement (account-level default)             |
+| ecr                      | security/ecr                      | base                   | ECR basic scan type (AWS native)                       |
+| ssm_automation           | security/ssm_automation           | base                   | SSM Automation log destination, public sharing block   |
+| athena                   | security/athena                   | base                   | Athena workgroup for security queries                  |
 
 ## Monitoring Modules
 
@@ -34,34 +34,34 @@ This document catalogs all reusable Terraform modules under `modules/aws/`, incl
 
 Each metric module creates CloudWatch alarms + SNS notification for a specific AWS service.
 
-| Module                 | Monitored Service                             |
-| ---------------------- | --------------------------------------------- |
-| ec2                    | EC2 instances (CPU, status checks, disk)      |
-| rds_cluster            | RDS Aurora clusters                           |
-| elb                    | ALB (5xx, latency, unhealthy targets)         |
-| lambda                 | Lambda (errors, duration, throttles)          |
-| nat_gateway            | NAT Gateway (bandwidth, packets, errors)      |
-| elasticache            | ElastiCache (CPU, memory, connections)        |
-| cloudfront             | CloudFront (error rate, requests)             |
-| api_gateway            | API Gateway (4xx, 5xx, latency)               |
-| ses                    | SES (bounce, complaint rates)                 |
-| synthetics_canary      | Synthetics Canary (success rate)              |
-| sqs                    | SQS (queue depth, age of oldest message)      |
-| sns                    | SNS (delivery failures)                       |
-| redshift               | Redshift (CPU, disk, connections)             |
-| ecs_container_insights | ECS Container Insights metrics                |
-| eventbridge_scheduler  | EventBridge Scheduler (invocations, failures) |
+| Module                 | Monitored Service                                       |
+| ---------------------- | ------------------------------------------------------- |
+| ec2                    | EC2 instances (CPU, status checks, disk)                |
+| rds_cluster            | RDS Aurora clusters                                     |
+| elb                    | ALB (5xx, latency, unhealthy targets)                   |
+| lambda                 | Lambda (errors, duration, throttles)                    |
+| nat_gateway            | NAT Gateway (bandwidth, packets, errors)                |
+| elasticache            | ElastiCache (CPU, memory, connections)                  |
+| cloudfront             | CloudFront (error rate, cache hit rate, origin latency) |
+| api_gateway            | API Gateway (4xx, 5xx, latency)                         |
+| ses                    | SES (bounce, complaint rates)                           |
+| synthetics_canary      | Synthetics Canary (success rate)                        |
+| sqs                    | SQS (queue depth, age of oldest message)                |
+| sns                    | SNS (delivery failures)                                 |
+| redshift               | Redshift (CPU, disk, connections)                       |
+| ecs_container_insights | ECS Container Insights (CPU, memory, network, storage)  |
+| eventbridge_scheduler  | EventBridge Scheduler (invocations, failures)           |
 
 ### EventBridge Modules (modules/aws/eventbridge/)
 
-| Module             | Purpose                                          |
-| ------------------ | ------------------------------------------------ |
-| ec2                | EC2 instance scheduled start/stop                |
-| ecs_scheduled_task | ECS scheduled task rule scheduled enable/disable |
-| ecs_service        | ECS service scheduled start/stop                 |
-| batch              | AWS Batch job queue scheduled enable/disable     |
-| redshift           | Redshift cluster scheduled pause/resume          |
-| rds_cluster        | RDS cluster scheduled start/stop                 |
+| Module             | Purpose                                      |
+| ------------------ | -------------------------------------------- |
+| ec2                | Scheduled EC2 instance stop/start            |
+| ecs_scheduled_task | Scheduled ECS scheduled task disable/enable  |
+| ecs_service        | Scheduled ECS service stop/start             |
+| batch              | Scheduled AWS Batch job queue disable/enable |
+| redshift           | Scheduled Redshift cluster pause/resume      |
+| rds_cluster        | Scheduled RDS cluster stop/start             |
 
 ### CloudWatch Modules (modules/aws/cloudwatch/)
 
@@ -85,7 +85,7 @@ Each metric module creates CloudWatch alarms + SNS notification for a specific A
 | iam/role/*                       | iam/role/*                                               | IAM roles (aws_support_app, chatbot, cloudtrail, cloudwatch, config, ec2, eks_alb_ingress_controller, eventbridge, flow_log, kinesis_firehose, lambda, monitoring_rds, s3)          |
 | iam/policy/create                | iam/policy/create                                        | IAM policy creation                                                                                                                                                                 |
 | iam/switch_role/*                | iam/switch_role/*                                        | Cross-account switch role (from, to)                                                                                                                                                |
-| budgets/create                   | budgets/create                                           | AWS Budgets with Slack notification                                                                                                                                                 |
+| budgets/create                   | budgets/create                                           | AWS Budgets cost or usage budget with notifications                                                                                                                                 |
 | lambda/vpc                       | lambda/vpc                                               | Lambda in VPC with ENI management                                                                                                                                                   |
 | chatbot/create                   | chatbot/create                                           | AWS Chatbot Slack integration                                                                                                                                                       |
 | chatbot/security/*               | chatbot/security/{access_analyzer,guardduty,securityhub} | Security event to Chatbot routing                                                                                                                                                   |

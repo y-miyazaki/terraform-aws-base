@@ -32,10 +32,12 @@ module "log_delivery" {
   s3_bucket_arn = "arn:aws:s3:::my-log-bucket"
 
   aws_kinesis_firehose_delivery_stream = {
-    buffering_size     = 128
-    buffering_interval = 900
-    prefix             = "Log/"
-    compression_format = "GZIP"
+    extended_s3_configuration = {
+      buffering_size     = 128
+      buffering_interval = 900
+      prefix             = "Log/"
+      compression_format = "GZIP"
+    }
     server_side_encryption = {
       enabled  = true
       key_type = "AWS_OWNED_CMK"
@@ -93,10 +95,12 @@ module "log_delivery_auto" {
   s3_bucket_arn = "arn:aws:s3:::my-log-bucket"
 
   aws_kinesis_firehose_delivery_stream = {
-    buffering_size     = 128
-    buffering_interval = 900
-    prefix             = "Log/"
-    compression_format = "GZIP"
+    extended_s3_configuration = {
+      buffering_size     = 128
+      buffering_interval = 900
+      prefix             = "Log/"
+      compression_format = "GZIP"
+    }
     server_side_encryption = {
       enabled  = true
       key_type = "AWS_OWNED_CMK"
@@ -143,10 +147,12 @@ module "log_delivery_with_processing" {
   lambda_processor_arn = "arn:aws:lambda:ap-northeast-1:123456789012:function:log-processor"
 
   aws_kinesis_firehose_delivery_stream = {
-    buffering_size                  = 128
-    buffering_interval              = 900
-    lambda_buffer_size_mb           = "0.256"
-    lambda_buffer_interval_seconds  = 900
+    extended_s3_configuration = {
+      buffering_size     = 128
+      buffering_interval = 900
+    }
+    lambda_buffer_size_mb          = "0.256"
+    lambda_buffer_interval_seconds = 900
   }
 
   # ... other required variables
@@ -169,6 +175,7 @@ module "log_delivery_encrypted" {
     server_side_encryption = {
       enabled  = true
       key_type = "CUSTOMER_MANAGED_CMK"
+      key_arn  = "arn:aws:kms:ap-northeast-1:123456789012:key/12345678-1234-1234-1234-123456789012"
     }
   }
 
@@ -178,16 +185,16 @@ module "log_delivery_encrypted" {
 
 ## Requirements
 
-| Name      | Version |
-| --------- | ------- |
-| terraform | >= 1.0  |
-| aws       | >= 4.0  |
+| Name      | Version           |
+| --------- | ----------------- |
+| terraform | >= 1.5.7          |
+| aws       | >= 6.0.0, < 7.0.0 |
 
 ## Providers
 
-| Name | Version |
-| ---- | ------- |
-| aws  | >= 4.0  |
+| Name | Version           |
+| ---- | ----------------- |
+| aws  | >= 6.0.0, < 7.0.0 |
 
 ## Modules
 
@@ -211,7 +218,7 @@ No direct resources are created by this module. All resources are managed by sub
 | aws_iam_role_kinesis_firehose        | IAM role configuration for Kinesis Firehose.                                                                                                                                                    | `any`          | n/a        |   yes    |
 | aws_kinesis_firehose_delivery_stream | Configuration for Kinesis Firehose delivery stream.                                                                                                                                             | `any`          | n/a        |   yes    |
 | name_prefix                          | Name prefix for all resources.                                                                                                                                                                  | `string`       | n/a        |   yes    |
-| region                               | AWS region.                                                                                                                                                                                     | `string`       | `null`     |    no    |
+| region                               | AWS region. Defaults to the provider region.                                                                                                                                                    | `string`       | `null`     |    no    |
 | s3_bucket_arn                        | ARN of the S3 bucket where logs will be delivered.                                                                                                                                              | `string`       | n/a        |   yes    |
 | auto_log_group_names_exclude_list    | If create_auto_log_group_names is set to true, a list of log group name will be automatically registered, but at that time, specify the log group name you want to exclude using partial match. | `list(string)` | `[]`       |    no    |
 | auto_log_group_names_include_list    | If create_auto_log_group_names is set to true and this list is not empty, only log group names matching any of these patterns (partial match) will be included.                                 | `list(string)` | `[]`       |    no    |
@@ -225,10 +232,10 @@ No direct resources are created by this module. All resources are managed by sub
 
 ## Outputs
 
-| Name                                   | Description                                        |
-| -------------------------------------- | -------------------------------------------------- |
-| iam_role_kinesis_firehose_arn          | ARN of the IAM role for Kinesis Firehose.          |
-| kinesis_firehose_delivery_stream_arns  | ARNs of the Kinesis Firehose delivery streams.     |
+| Name                                  | Description                                    |
+| ------------------------------------- | ---------------------------------------------- |
+| iam_role_kinesis_firehose_arn         | ARN of the IAM role for Kinesis Firehose.      |
+| kinesis_firehose_delivery_stream_arns | ARNs of the Kinesis Firehose delivery streams. |
 
 ## Notes
 

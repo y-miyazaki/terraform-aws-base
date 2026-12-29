@@ -36,7 +36,7 @@ module "lambda_function_guardduty" {
 
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.4"
+  version = "8.13.3"
 
   create = local.is_enabled_check_guardduty
   region = each.value
@@ -66,9 +66,9 @@ module "lambda_function_guardduty" {
   description                                 = "This program sends the result of GuardDuty to Slack."
   environment_variables = merge({
     LOGGER_FORMATTER = "json"
-    LOGGER_OUT       = "stdout"
     LOGGER_LEVEL     = "warn"
-    # Override SLACK_* with priority: override > defaults
+    LOGGER_OUT       = "stdout"
+    # Override SLACK_CHANNEL_ID with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.guardduty.channel_id, null), var.slack.channel_id)
   }, local.slack_secret_environment[each.value])
   function_name                 = "${var.name_prefix}cloudwatch-event-guardduty-to-slack"
@@ -92,4 +92,8 @@ module "lambda_function_guardduty" {
   tracing_mode           = "PassThrough"
   vpc_security_group_ids = local.lambda_vpc_security_group_ids[each.value]
   vpc_subnet_ids         = local.lambda_vpc_subnet_ids[each.value]
+
+  depends_on = [
+    module.lambda_vpc
+  ]
 }

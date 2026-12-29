@@ -241,6 +241,8 @@ function main {
     # Validate input arguments
     validate_arguments "$stage"
 
+    require_dependencies "make" "npm"
+
     echo_section "Deploying Lambda functions to $stage environment"
 
     # Install dependencies

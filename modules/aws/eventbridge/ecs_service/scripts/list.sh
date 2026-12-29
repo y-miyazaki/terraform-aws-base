@@ -2,9 +2,8 @@
 #######################################
 # Description: List ECS clusters and services with desired counts as JSON
 #
-# Usage: ./list.sh [options]
-#   options:
-#   -h, --help    Display this help message
+# Usage: ./list.sh [region]
+#   region: (Optional) AWS region
 #
 # Output:
 # - JSON object with "list_ecs_cluster", "list_ecs_service", "list_desired_count",
@@ -37,9 +36,12 @@ set -euo pipefail
 #######################################
 function show_usage {
     cat << EOF
-Usage: $(basename "$0") [options]
+Usage: $(basename "$0") [region]
 
 Description: List ECS clusters and services with desired counts as JSON.
+
+Arguments:
+  region        (Optional) AWS region
 
 Options:
   -h, --help    Display this help message
@@ -70,17 +72,14 @@ EOF
 #######################################
 function main {
     # Parse arguments
-    while [[ $# -gt 0 ]]; do
-        case $1 in
-            -h | --help)
-                show_usage
-                ;;
-            *)
-                echo "Unknown option: $1" >&2
-                show_usage
-                ;;
-        esac
-    done
+    local region="${1:-}" # Optional region parameter
+
+    # Parse arguments
+    case "$region" in
+        -h | --help)
+            show_usage
+            ;;
+    esac
 
     # Validate dependencies
     if ! command -v aws > /dev/null 2>&1; then
@@ -92,6 +91,12 @@ function main {
         exit 1
     fi
 
+    # Global options of every AWS CLI call
+    local -a region_args=(--no-cli-pager)
+    if [[ -n $region ]]; then
+        region_args+=(--region "$region")
+    fi
+
     # Initialize arrays
     list_ecs_cluster=()
     list_ecs_service=()
@@ -101,7 +106,9 @@ function main {
     list_autoscaling_max=()
 
     # List all ECS clusters
-    mapfile -t clusters < <(aws ecs list-clusters --query 'clusterArns[]' --output text | tr '\t' '\n')
+    # Assign before mapfile so that an AWS API error fails the script (a process substitution would hide it)
+    cluster_arns=$(aws ecs list-clusters "${region_args[@]}" --query 'clusterArns[]' --output text)
+    mapfile -t clusters < <(echo "$cluster_arns" | tr '\t' '\n')
 
     # Iterate through each cluster
     for cluster_arn in "${clusters[@]}"; do
@@ -112,7 +119,8 @@ function main {
         cluster_name=$(basename "$cluster_arn")
 
         # List services in this cluster
-        mapfile -t services < <(aws ecs list-services --cluster "$cluster_arn" --query 'serviceArns[]' --output text | tr '\t' '\n')
+        service_arns=$(aws ecs list-services "${region_args[@]}" --cluster "$cluster_arn" --query 'serviceArns[]' --output text)
+        mapfile -t services < <(echo "$service_arns" | tr '\t' '\n')
 
         # Iterate through each service
         for service_arn in "${services[@]}"; do
@@ -123,11 +131,11 @@ function main {
             service_name=$(basename "$service_arn")
 
             # Get desired count for this service
-            desired_count=$(aws ecs describe-services \
+            desired_count=$(aws ecs describe-services "${region_args[@]}" \
                 --cluster "$cluster_arn" \
                 --services "$service_arn" \
                 --query 'services[0].desiredCount' \
-                --output text 2> /dev/null || echo "1")
+                --output text)
 
             # Default to 1 if empty or None
             if [[ -z $desired_count || $desired_count == "None" ]]; then
@@ -136,12 +144,12 @@ function main {
 
             # Check if AutoScaling is configured for this service
             resource_id="service/${cluster_name}/${service_name}"
-            autoscaling_info=$(aws application-autoscaling describe-scalable-targets \
+            autoscaling_info=$(aws application-autoscaling describe-scalable-targets "${region_args[@]}" \
                 --service-namespace ecs \
                 --resource-ids "$resource_id" \
                 --scalable-dimension "ecs:service:DesiredCount" \
                 --query 'ScalableTargets[0].[MinCapacity,MaxCapacity]' \
-                --output text 2> /dev/null || echo "")
+                --output text)
 
             # Parse AutoScaling min/max capacity and set flag
             if [[ -n $autoscaling_info && $autoscaling_info != "None" ]]; then

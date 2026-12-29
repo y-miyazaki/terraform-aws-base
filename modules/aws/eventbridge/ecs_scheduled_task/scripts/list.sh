@@ -2,9 +2,8 @@
 #######################################
 # Description: List EventBridge rules targeting ECS tasks mapped by "ClusterName/TaskDefinitionFamily"
 #
-# Usage: ./list.sh [options]
-#   options:
-#     -h, --help    Display this help message
+# Usage: ./list.sh [region]
+#   region: (Optional) AWS region
 #
 # Output:
 # - JSON object where keys are "ClusterName/TaskDefinitionFamily" and values are comma-separated rule names
@@ -36,9 +35,12 @@ set -euo pipefail
 #######################################
 function show_usage {
     cat << EOF
-Usage: $(basename "$0") [options]
+Usage: $(basename "$0") [region]
 
 Description: List EventBridge rules targeting ECS tasks mapped by cluster and task definition.
+
+Arguments:
+  region        (Optional) AWS region
 
 Options:
   -h, --help    Display this help message
@@ -64,17 +66,14 @@ EOF
 #
 #######################################
 function main {
-    while [[ $# -gt 0 ]]; do
-        case $1 in
-            -h | --help)
-                show_usage
-                ;;
-            *)
-                echo "Unknown option: $1" >&2
-                show_usage
-                ;;
-        esac
-    done
+    local region="${1:-}" # Optional region parameter
+
+    # Parse arguments
+    case "$region" in
+        -h | --help)
+            show_usage
+            ;;
+    esac
 
     if ! command -v aws > /dev/null 2>&1; then
         echo "ERROR: aws CLI is required" >&2
@@ -85,9 +84,15 @@ function main {
         exit 1
     fi
 
+    # Global options of every AWS CLI call
+    local -a region_args=(--no-cli-pager)
+    if [[ -n $region ]]; then
+        region_args+=(--region "$region")
+    fi
+
     # Get all rule names regardless of state: rules disabled by the stop schedule must stay discoverable,
     # otherwise the start schedule that re-enables them would be removed on the next plan.
-    rules=$(aws events list-rules --query 'Rules[].Name' --output text 2> /dev/null || echo "")
+    rules=$(aws events list-rules "${region_args[@]}" --query 'Rules[].Name' --output text)
 
     if [[ -z $rules ]]; then
         echo '{}'
@@ -106,7 +111,7 @@ function main {
         # We look for targets that have EcsParameters and return: RoleArn(ClusterArn) + TaskDefinitionArn
         # Output format: ClusterArn|TaskDefinitionArn
         # shellcheck disable=SC2016
-        targets=$(aws events list-targets-by-rule --rule "$rule" \
+        targets=$(aws events list-targets-by-rule "${region_args[@]}" --rule "$rule" \
             --query 'Targets[?EcsParameters!=`null`].[Arn, EcsParameters.TaskDefinitionArn]' \
             --output text | tr '\t' '|')
 

@@ -151,11 +151,8 @@ function parse_arguments {
 #######################################
 function check_ec2_instances {
     echo_section "EC2 Instances"
-    if aws ec2 describe-instances --region "$AWS_REGION" --filters 'Name=vpc-id,Values='"$VPC_ID" | grep InstanceId; then
-        log "INFO" "EC2 instances found"
-    else
-        log "INFO" "No EC2 instances found"
-    fi
+    report_vpc_resources "InstanceId" "EC2 instances found" "No EC2 instances found" \
+        aws ec2 describe-instances --region "$AWS_REGION" --filters 'Name=vpc-id,Values='"$VPC_ID"
 }
 
 #######################################
@@ -183,11 +180,8 @@ function check_ec2_instances {
 #######################################
 function check_nat_gateways {
     echo_section "NAT Gateways"
-    if aws ec2 describe-nat-gateways --region "$AWS_REGION" --filter 'Name=vpc-id,Values='"$VPC_ID" | grep NatGatewayId; then
-        log "INFO" "NAT gateways found"
-    else
-        log "INFO" "No NAT gateways found"
-    fi
+    report_vpc_resources "NatGatewayId" "NAT gateways found" "No NAT gateways found" \
+        aws ec2 describe-nat-gateways --region "$AWS_REGION" --filter 'Name=vpc-id,Values='"$VPC_ID"
 }
 
 #######################################
@@ -215,11 +209,8 @@ function check_nat_gateways {
 #######################################
 function check_network_interfaces {
     echo_section "Network Interfaces"
-    if aws ec2 describe-network-interfaces --region "$AWS_REGION" --filters 'Name=vpc-id,Values='"$VPC_ID" | grep NetworkInterfaceId; then
-        log "INFO" "Network interfaces found"
-    else
-        log "INFO" "No network interfaces found"
-    fi
+    report_vpc_resources "NetworkInterfaceId" "Network interfaces found" "No network interfaces found" \
+        aws ec2 describe-network-interfaces --region "$AWS_REGION" --filters 'Name=vpc-id,Values='"$VPC_ID"
 }
 
 #######################################
@@ -247,11 +238,11 @@ function check_network_interfaces {
 #######################################
 function check_vpc_peering {
     echo_section "VPC Peering Connections"
-    if aws ec2 describe-vpc-peering-connections --region "$AWS_REGION" --filters 'Name=requester-vpc-info.vpc-id,Values='"$VPC_ID" | grep VpcPeeringConnectionId; then
-        log "INFO" "VPC peering connections found"
-    else
-        log "INFO" "No VPC peering connections found"
-    fi
+    # A VPC can be either side of a peering connection, and filters of one call are ANDed
+    report_vpc_resources "VpcPeeringConnectionId" "VPC peering connections found (requester)" "No VPC peering connections found (requester)" \
+        aws ec2 describe-vpc-peering-connections --region "$AWS_REGION" --filters 'Name=requester-vpc-info.vpc-id,Values='"$VPC_ID"
+    report_vpc_resources "VpcPeeringConnectionId" "VPC peering connections found (accepter)" "No VPC peering connections found (accepter)" \
+        aws ec2 describe-vpc-peering-connections --region "$AWS_REGION" --filters 'Name=accepter-vpc-info.vpc-id,Values='"$VPC_ID"
 }
 
 #######################################
@@ -279,10 +270,46 @@ function check_vpc_peering {
 #######################################
 function check_vpn_gateways {
     echo_section "VPN Gateways"
-    if aws ec2 describe-vpn-gateways --region "$AWS_REGION" --filters 'Name=attachment.vpc-id,Values='"$VPC_ID" | grep VpnGatewayId; then
-        log "INFO" "VPN gateways found"
+    report_vpc_resources "VpnGatewayId" "VPN gateways found" "No VPN gateways found" \
+        aws ec2 describe-vpn-gateways --region "$AWS_REGION" --filters 'Name=attachment.vpc-id,Values='"$VPC_ID"
+}
+
+#######################################
+# report_vpc_resources: Run one AWS query and report whether it found resources
+#
+# Description:
+#   A failed query (no permission, network error) stops the script, so it is
+#   never reported as "no resources found"
+#
+# Globals:
+#   None
+#
+# Arguments:
+#   $1 - Key that appears in the output when resources exist
+#   $2 - Message when found
+#   $3 - Message when not found
+#   $@ - AWS CLI command to run
+#
+# Outputs:
+#   STDOUT: matching lines of the query output
+#
+# Returns:
+#   0 on success; exits when the command fails
+#
+# Usage:
+#   report_vpc_resources "InstanceId" "found" "none" aws ec2 describe-instances
+#
+#######################################
+function report_vpc_resources {
+    local key="$1" found="$2" none="$3"
+    shift 3
+
+    local output
+    output=$("$@") || error_exit "AWS query failed: $*"
+    if grep "$key" <<< "$output"; then
+        log "INFO" "$found"
     else
-        log "INFO" "No VPN gateways found"
+        log "INFO" "$none"
     fi
 }
 

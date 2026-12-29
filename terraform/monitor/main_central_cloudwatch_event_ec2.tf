@@ -33,7 +33,7 @@ module "aws_cloudwatch_events_ec2" {
 module "lambda_function_cloudwatch_event_ec2" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.4"
+  version = "8.13.3"
 
   create = var.cloudwatch_event_ec2.is_enabled
   region = var.region.primary
@@ -65,9 +65,10 @@ module "lambda_function_cloudwatch_event_ec2" {
     LOGGER_FORMATTER = "json"
     LOGGER_LEVEL     = "warn"
     LOGGER_OUT       = "stdout"
-    # Override SLACK_* with priority: override > defaults
+    }, local.slack_secret_environment["primary"], var.cloudwatch_event_ec2.aws_lambda_function.environment, {
+    # Override SLACK_CHANNEL_ID with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.cloudwatch_event_ec2.channel_id, null), var.slack.channel_id)
-  }, local.slack_secret_environment["primary"], var.cloudwatch_event_ec2.aws_lambda_function.environment)
+  })
   function_name                 = "${var.name_prefix}cloudwatch-event-ec2-to-slack"
   handler                       = "cloudwatch_event_ec2_to_slack"
   lambda_role                   = module.aws_iam_role_lambda.arn

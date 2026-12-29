@@ -42,7 +42,7 @@ module "aws_lambda_create_lambda_metric" {
 
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.4"
+  version = "8.13.3"
 
   region = each.value
 
@@ -74,9 +74,10 @@ module "aws_lambda_create_lambda_metric" {
     LOGGER_FORMATTER    = "json"
     LOGGER_LEVEL        = "warn"
     LOGGER_OUT          = "stdout"
+    }, local.slack_secret_environment[each.key], local.devops_agent_webhook_locale_environment, local.devops_agent_webhook_secret_environment[each.key], var.common_lambda.metric.aws_lambda_function.environment, {
     # Override SLACK_CHANNEL_ID with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.common_lambda_metric.channel_id, null), var.slack.channel_id)
-  }, local.slack_secret_environment[each.key], local.devops_agent_webhook_locale_environment, local.devops_agent_webhook_secret_environment[each.key], var.common_lambda.metric.aws_lambda_function.environment)
+  })
   function_name                 = "${var.name_prefix}cloudwatch-alarm-metric-to-sns-to-slack"
   handler                       = "cloudwatch_alarm_to_sns_to_slack"
   lambda_role                   = module.aws_iam_role_lambda.arn
@@ -140,7 +141,7 @@ module "aws_lambda_create_lambda_log" {
 
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.4"
+  version = "8.13.3"
 
   region = each.value
 
@@ -171,9 +172,10 @@ module "aws_lambda_create_lambda_log" {
     LOGGER_FORMATTER = "json"
     LOGGER_LEVEL     = "warn"
     LOGGER_OUT       = "stdout"
+    }, local.slack_secret_environment[each.key], local.devops_agent_webhook_locale_environment, local.devops_agent_webhook_secret_environment[each.key], var.common_lambda.log.aws_lambda_function.environment, {
     # Override SLACK_CHANNEL_ID with priority: override > defaults
     SLACK_CHANNEL_ID = coalesce(try(var.slack.override.common_lambda_log.channel_id, null), var.slack.channel_id)
-  }, local.slack_secret_environment[each.key], local.devops_agent_webhook_locale_environment, local.devops_agent_webhook_secret_environment[each.key], var.common_lambda.log.aws_lambda_function.environment)
+  })
   function_name                 = "${var.name_prefix}cloudwatch-alarm-log-to-sns-to-slack"
   handler                       = "cloudwatch_alarm_to_sns_to_slack"
   lambda_role                   = module.aws_iam_role_lambda.arn

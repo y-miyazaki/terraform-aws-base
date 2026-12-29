@@ -34,20 +34,20 @@ Stacks are environment-specific (applied per-account with account-specific tfvar
 External dependencies:
 
 - Slack workspace with app configured (OAuthToken + ChannelID) for notifications
-- S3 bucket and DynamoDB table for Terraform state backend
+- S3 bucket for the Terraform state backend (S3 native locking, `use_lockfile = true`)
 - AWS Organizations with delegated admin configured for audit account
 
 ## Resource and Lifecycle Design
 
 Lifecycle-sensitive resources requiring extra care:
 
-| Resource                 | Risk                                          | Mitigation                                                    |
-| ------------------------ | --------------------------------------------- | ------------------------------------------------------------- |
-| KMS keys (CloudTrail)    | Deletion causes permanent data loss           | `prevent_destroy` lifecycle rule                              |
-| GuardDuty detector       | Recreation loses finding history              | Organization module reuses an existing detector (data source) |
-| Access Analyzer          | Organization analyzer conflicts with existing | Shell script idempotency check                                |
-| CloudTrail               | Recreation causes audit gap                   | Import existing resources                                     |
-| S3 buckets (log storage) | Deletion loses audit logs                     | Bucket policy + versioning                                    |
+| Resource                 | Risk                                          | Mitigation                                      |
+| ------------------------ | --------------------------------------------- | ----------------------------------------------- |
+| KMS keys (CloudTrail)    | Deletion causes permanent data loss           | `deletion_window_in_days` waiting period        |
+| GuardDuty detector       | Recreation loses finding history              | `control_tower.managed_services.guardduty` flag |
+| Access Analyzer          | Organization analyzer conflicts with existing | Shell script idempotency check                  |
+| CloudTrail               | Recreation causes audit gap                   | Import existing resources                       |
+| S3 buckets (log storage) | Deletion loses audit logs                     | Bucket policy + versioning                      |
 
 Destructive replacement risks:
 
@@ -98,12 +98,13 @@ terraform validate
 tflint --init
 tflint --recursive
 trivy config .
-betterleaks git
+git add <changed files> # betterleaks-system scans staged changes only; it is skipped when nothing is staged
+prek run betterleaks-system
 ```
 
 CI/CD validation flow:
 
-1. Pre-commit hooks: format, docs, lint, security scan
+1. Pre-commit hooks: format, validate, docs, lint
 2. PR pipeline: `terraform plan` with output review
 3. Apply requires explicit approval for production environments
 

@@ -12,7 +12,7 @@ Common issues and their resolutions for this Terraform baseline infrastructure r
 terraform init -backend-config=terraform.<env>.tfbackend
 ```
 
-Ensure the S3 bucket and DynamoDB table specified in the backend file exist before initialization.
+Ensure the S3 bucket specified in the backend file exists before initialization. State locking uses the S3 lock file (`use_lockfile = true`), so no DynamoDB table is needed.
 
 **Prevention**: Always use the environment-specific backend file. Never run `terraform init` without `-backend-config`.
 
@@ -31,7 +31,7 @@ terraform init -upgrade -backend-config=terraform.<env>.tfbackend
 
 ## GuardDuty Detector Already Exists
 
-**Cause**: A GuardDuty detector was created outside Terraform (e.g., via AWS Console or Control Tower). Creation fails because a detector already exists.
+**Cause**: A GuardDuty detector was created outside Terraform (e.g., via AWS Console or Control Tower). The `guardduty` module does not check for an existing detector, so creation fails.
 
 **Resolution**:
 
@@ -44,8 +44,10 @@ aws guardduty list-detectors --region <region>
 2. If the detector should be managed by Terraform, import it:
 
 ```sh
-terraform import 'module.guardduty["<region>"].aws_guardduty_detector.this[0]' <detector-id>
+terraform import -var-file=terraform.<env>.tfvars 'module.guardduty["<region>"].aws_guardduty_detector.this[0]' '<detector-id>@<region>'
 ```
+
+The `@<region>` suffix is required for regions other than `region.primary`; without it, the AWS provider looks for the detector in the provider region.
 
 3. If managed by Control Tower, set `control_tower.managed_services.guardduty = true` in tfvars.
 
@@ -91,18 +93,18 @@ terraform show plan.tfplan
 
 ## Lambda Function Deployment Package Not Found
 
-**Cause**: Lambda source code under `lambda/` or `nodejs/` has not been built/packaged before `terraform apply`.
+**Cause**: A Go zip is missing from `lambda/outputs/`, or `node`, `npm` or `python3` is missing where Terraform runs (Terraform builds the `nodejs/` packages during `apply`).
 
 **Resolution**:
 
 ```sh
-# Go: check that the zip exists in lambda/outputs/
-# Node.js: Terraform runs npm itself, so node, npm and python3 must be installed
+ls lambda/outputs/*.zip
+node --version && npm --version && python3 --version
 cd terraform/<layer>
 terraform apply -var-file=terraform.<env>.tfvars
 ```
 
-**Prevention**: Run build scripts before apply. CI/CD pipelines should include the build step.
+**Prevention**: Keep the zips in `lambda/outputs/` committed, and install `node`, `npm` and `python3` where Terraform runs. See `nodejs/README.md`.
 
 ## Multi-Region Resource Duplication When Region is us-east-1
 
@@ -119,7 +121,7 @@ If a global service (Scheduler/Lambda) is accidentally deployed to multiple regi
 **Resolution**:
 
 1. Verify the Slack app is installed in the workspace and added to the channel.
-2. Confirm `slack.channel_id` (audit: `security_notification.slack_channel_id`) in tfvars and `slack.oauth_access_token` in `terraform/<stack>/sops/<env>.enc.yaml` (`sops decrypt`; the output shows the secret) are correct.
+2. Confirm `slack_channel_id` in tfvars and `slack.oauth_access_token` in `terraform/<stack>/sops/<env>.enc.yaml` (`sops decrypt`; the output shows the secret) are correct.
 3. Check Lambda CloudWatch Logs for error messages:
 
 ```sh

@@ -107,7 +107,7 @@ A pending request can be approved only until its approval deadline. After the de
 ┌─────────────────────────┐
 │ API Gateway (REST)      │
 │  POST /slack/commands   │
-│  POST /slack/interactions│
+│ POST /slack/interactions│
 │  POST /workflow/request │
 │  + WAFv2 Web ACL (opt)  │
 └────────────┬────────────┘
@@ -205,7 +205,7 @@ In Terraform, a profile specifies `permission_set_name` (the Identity Center per
 | `IDENTITY_STORE_ID`    | Data source                | Identity Store ID                                                        |
 | `SLACK_SECRET_ARN`     | `var.slack.secret_arn`     | Secret with `bot_token`, `signing_secret` and optional `workflow_secret` |
 | `SSM_PARAMETER_PREFIX` | `var.ssm_parameter_prefix` | Default: `/jit-access`                                                   |
-| `TZ`                   | `var.timezone`             | Time zone                                                                |
+| `TZ`                   | `var.timezone`             | Default: `UTC`                                                           |
 
 ## Slack UX
 
@@ -339,7 +339,7 @@ as `jit_access.workflow_secret` in the SOPS file (`sops/root.enc.yaml`) and in t
 - 3-second rule: immediate `200` response, async processing via goroutine, result via `response_url`
 - Only listed approvers can perform Approve/Reject actions
 - Workflow Builder endpoint authenticated via shared secret header
-- Bot token and signing secret stored in Secrets Manager, sourced from SOPS
+- Bot token and signing secret kept in SOPS and written to Secrets Manager with write-only arguments; the Lambda function reads them at run time
 - API Gateway uses REST API (not HTTP API) to support WAFv2 Web ACL association
 - WAFv2 Web ACL association is optional (`waf_enabled` + `waf_web_acl_arn` variables)
 

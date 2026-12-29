@@ -151,8 +151,11 @@ function extract_unique_families {
         fi
     done
 
-    # Return the unique families as a space-separated string
-    printf '%s\n' "${unique_families[@]}"
+    # Return the unique families as a newline-separated string.
+    # An empty array must print nothing: a bare newline would be read back as one empty family name.
+    if [[ ${#unique_families[@]} -gt 0 ]]; then
+        printf '%s\n' "${unique_families[@]}"
+    fi
 }
 
 #######################################

@@ -85,13 +85,18 @@ function main {
         exit 1
     fi
 
+    if ! command -v jq > /dev/null 2>&1; then
+        echo "ERROR: jq is required" >&2
+        exit 1
+    fi
+
     # Read query input from Terraform external data source (JSON via stdin)
     local input
     input=$(cat)
     local region
-    region=$(echo "$input" | python3 -c "import sys,json; print(json.load(sys.stdin).get('region',''))" 2> /dev/null || echo "")
+    region=$(echo "$input" | jq -r '.region // ""')
     local analyzer_name
-    analyzer_name=$(echo "$input" | python3 -c "import sys,json; print(json.load(sys.stdin).get('analyzer_name',''))" 2> /dev/null || echo "")
+    analyzer_name=$(echo "$input" | jq -r '.analyzer_name // ""')
 
     # Build region flag if provided
     local region_flag=()

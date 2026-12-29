@@ -23,23 +23,23 @@ All monitoring resources are toggled via `is_enabled` flags in `terraform/monito
 
 ### Metric Alarms
 
-| Service                | Metrics Monitored                      | Notification |
-| ---------------------- | -------------------------------------- | ------------ |
-| EC2                    | CPU, status checks, disk               | SNS → Slack  |
-| RDS                    | CPU, connections, free storage         | SNS → Slack  |
-| ELB (ALB)              | 5xx errors, latency, unhealthy targets | SNS → Slack  |
-| Lambda                 | Errors, duration, throttles            | SNS → Slack  |
-| NAT Gateway            | Bandwidth, packets, errors             | SNS → Slack  |
-| ElastiCache            | CPU, memory, connections               | SNS → Slack  |
-| CloudFront             | Error rate, requests                   | SNS → Slack  |
-| API Gateway            | 4xx, 5xx, latency                      | SNS → Slack  |
-| SES                    | Bounce rate, complaint rate            | SNS → Slack  |
-| SQS                    | Queue depth, age of oldest message     | SNS → Slack  |
-| SNS                    | Delivery failures                      | SNS → Slack  |
-| Redshift               | CPU, disk, connections                 | SNS → Slack  |
-| ECS Container Insights | CPU utilization, memory, running tasks | SNS → Slack  |
-| EventBridge Scheduler  | Invocations, failures, throttles       | SNS → Slack  |
-| Synthetics Canary      | Success rate                           | SNS → Slack  |
+| Service                | Metrics Monitored                          | Notification |
+| ---------------------- | ------------------------------------------ | ------------ |
+| EC2                    | CPU, status checks, disk                   | SNS → Slack  |
+| RDS                    | CPU, connections, free storage             | SNS → Slack  |
+| ELB (ALB)              | 5xx errors, latency, unhealthy targets     | SNS → Slack  |
+| Lambda                 | Errors, duration, throttles                | SNS → Slack  |
+| NAT Gateway            | Bandwidth, packets, errors                 | SNS → Slack  |
+| ElastiCache            | CPU, memory, connections                   | SNS → Slack  |
+| CloudFront             | Error rate, cache hit rate, origin latency | SNS → Slack  |
+| API Gateway            | 4xx, 5xx, latency                          | SNS → Slack  |
+| SES                    | Bounce rate, complaint rate                | SNS → Slack  |
+| SQS                    | Queue depth, age of oldest message         | SNS → Slack  |
+| SNS                    | Delivery failures                          | SNS → Slack  |
+| Redshift               | CPU, disk, connections                     | SNS → Slack  |
+| ECS Container Insights | CPU, memory, network, storage              | SNS → Slack  |
+| EventBridge Scheduler  | Invocations, failures, throttles           | SNS → Slack  |
+| Synthetics Canary      | Success rate                               | SNS → Slack  |
 
 ### Log Filter Alarms
 
@@ -52,9 +52,14 @@ All monitoring resources are toggled via `is_enabled` flags in `terraform/monito
 
 ### EventBridge Events
 
-| Event Source | Events Monitored                            | Notification   |
-| ------------ | ------------------------------------------- | -------------- |
-| EC2          | Spot interruption, rebalance recommendation | Lambda → Slack |
+| Event Source  | Events Monitored                                                      | Notification   |
+| ------------- | --------------------------------------------------------------------- | -------------- |
+| EC2           | Spot interruption, rebalance recommendation                           | Lambda → Slack |
+| ECS Service   | Not monitored; scheduled stop/start by EventBridge Scheduler only     | —              |
+| ECS Scheduled | Not monitored; scheduled disable/enable by EventBridge Scheduler only | —              |
+| Batch         | Not monitored; scheduled disable/enable by EventBridge Scheduler only | —              |
+| RDS Cluster   | Not monitored; scheduled stop/start by EventBridge Scheduler only     | —              |
+| Redshift      | Not monitored; scheduled pause/resume by EventBridge Scheduler only   | —              |
 
 ## Architecture
 
@@ -121,31 +126,31 @@ Enable monitoring features in `terraform/monitor/terraform.example.tfvars`:
 ```hcl
 # Metric alarms
 metric_resource_ec2 = {
-  is_enabled = true
-  resources = [
+  is_enabled             = true
+  create_auto_dimensions = false
+  dimensions             = [
     {
-      name       = "web-server"
-      instance_id = "i-0123456789abcdef0"
+      "InstanceId" = "i-0123456789abcdef0"
     }
   ]
+  # ... other keys as in terraform.example.tfvars
 }
 
 # Log filters
 metric_log_application = {
-  is_enabled = true
-  log_groups = [
-    {
-      name           = "/app/web"
-      filter_pattern = "ERROR"
-    }
-  ]
+  is_enabled                  = true
+  create_auto_log_group_names = false
+  log_group_names             = ["/app/web"]
+  # ... other keys as in terraform.example.tfvars (the pattern is aws_cloudwatch_log_metric_filter.pattern)
 }
 
-# EventBridge Scheduler start/stop
+# EventBridge Scheduler (stop/start)
 eventbridge = {
   ecs_service = {
     is_enabled = true
+    # ... other keys as in terraform.example.tfvars
   }
+  # ... other services as in terraform.example.tfvars
 }
 ```
 

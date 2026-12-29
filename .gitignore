@@ -42,10 +42,17 @@ tmp
 .Python
 .venv
 __pycache__
+.ruff_cache
 
 # === Secrets / Credentials ===
 .env
 env/common/tmp/**
+# SOPS: keep plaintext out of Git; only encrypted files, the SOPS config and the example template are tracked
+**/sops/**/*.yaml
+**/sops/**/*.yml
+!**/sops/**/*.enc.yaml
+!**/sops/**/.sops.yaml
+!**/sops/**/example.yaml
 
 # === Terraform ===
 *.tfbackend
@@ -53,7 +60,6 @@ env/common/tmp/**
 !terraform.dev.tfbackend
 !terraform.example.tfbackend
 !terraform.prd.tfbackend
-!terraform.qa.tfbackend
 !terraform.root.tfbackend
 !terraform.stg.tfbackend
 *.tfstate
@@ -63,7 +69,6 @@ env/common/tmp/**
 !terraform.dev.tfvars
 !terraform.example.tfvars
 !terraform.prd.tfvars
-!terraform.qa.tfvars
 !terraform.root.tfvars
 !terraform.stg.tfvars
 **/.terraform/*
@@ -77,4 +82,5 @@ modules/**/.terraform.lock.hcl
 !.vscode/cspell-project.txt
 !.vscode/mcp.json
 !.vscode/settings-example.json
-.worktrees/
+**/worktrees/
+**/.worktrees/

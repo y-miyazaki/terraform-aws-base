@@ -367,7 +367,7 @@ function display_summary {
 
     log "INFO" ""
     log "INFO" "Next steps:"
-    log "INFO" "  Run: ./run_schemaspy.sh -e <env> -i <identifier> -n <db_name>"
+    log "INFO" "  Run: ./run_schemaspy.sh -e <env> -n <db_name>"
     log "INFO" ""
 }
 

@@ -336,7 +336,8 @@ function build_docker_image {
     fi
 
     # Build multi-platform image with specified Dockerfile and context
-    if ! docker build --platform "$DOCKER_PLATFORM" -f "$DOCKERFILE_PATH" -t "$full_image_name" "$BUILD_CONTEXT"; then
+    # The caller captures stdout for the image name, and a legacy builder prints its steps there
+    if ! docker build --platform "$DOCKER_PLATFORM" -f "$DOCKERFILE_PATH" -t "$full_image_name" "$BUILD_CONTEXT" >&2; then
         error_exit "Failed to build Docker image"
     fi
 
