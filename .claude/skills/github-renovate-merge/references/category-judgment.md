@@ -9,17 +9,23 @@ CI shows that what it runs still passes. It does not show how behavior changes f
 - Published security advisories and compromise reports for the new version
 - For a pinned commit SHA or checksum: the value published for that release
 
+## How to Read
+
+- Read public upstream sources as ordinary web pages with the web fetch or browser tool, for example `https://github.com/<owner>/<repo>/releases/tag/<tag>`, the changelog file page, `https://github.com/<owner>/<repo>/security/advisories` or the project's documentation site
+- Never read them with `gh` (`gh release view`, `gh api repos/<upstream>/...`) or `api.github.com`: in a scheduled or sandboxed run the token often covers only the target repository, so a public upstream returns 403
+- Use `gh` for the target repository (PRs, diffs, checks, merges) and for an upstream that is not public
+
 ## Hold When
 
-| Finding                                                             | Why CI misses it                         |
-| ------------------------------------------------------------------- | ---------------------------------------- |
-| Breaking change in an API, CLI, config or generated code            | The affected path may have no test       |
-| Changed default or permission                                       | Behavior changes without a failing check |
-| Deprecation or removal of something the repository or consumers use | It breaks in a later update              |
-| New hook, network access or telemetry in an agent or editor plugin  | It runs outside CI                       |
-| Advisory or compromise report that covers the new version and not the current one | CI does not check provenance |
-| SHA or checksum differs from the published one                      | The pin may not be the release           |
-| A source above cannot be read                                       | The result is unknown, not safe          |
+| Finding                                                                           | Why CI misses it                         |
+| --------------------------------------------------------------------------------- | ---------------------------------------- |
+| Breaking change in an API, CLI, config or generated code                          | The affected path may have no test       |
+| Changed default or permission                                                     | Behavior changes without a failing check |
+| Deprecation or removal of something the repository or consumers use               | It breaks in a later update              |
+| New hook, network access or telemetry in an agent or editor plugin                | It runs outside CI                       |
+| Advisory or compromise report that covers the new version and not the current one | CI does not check provenance             |
+| SHA or checksum differs from the published one                                    | The pin may not be the release           |
+| A source above cannot be read                                                     | The result is unknown, not safe          |
 
 A repository shared as a base for others is judged by what its consumers would receive, not only by what its own CI runs.
 
