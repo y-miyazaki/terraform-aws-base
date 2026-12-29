@@ -18,7 +18,7 @@ locals {
 module "aws_lambda_devops_agent_mcp_slack_reply" {
   source = "terraform-aws-modules/lambda/aws"
   # terraform-aws-modules/lambda/aws: EOL not published (semver releases); check before upgrading: https://github.com/terraform-aws-modules/terraform-aws-lambda/releases
-  version = "8.13.3"
+  version = "8.13.4"
 
   create = local.devops_agent_mcp_slack_reply_enabled
   region = var.region.primary
