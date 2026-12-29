@@ -11,7 +11,7 @@ argument-hint: "[all|range <ref>] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
-  version: "2.0.7"
+  version: "2.0.8"
 ---
 
 **UTILITY SKILL** — changelog survey and patch, not release tagging.
@@ -78,7 +78,7 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 1. Resolve scope ([category-scope.md](references/category-scope.md)). Parse detect JSON when present; otherwise resolve the detect universe from the prompt ([category-detect-scope.md](references/category-detect-scope.md)), run this skill's optional detect script with the resolved `--scope` (default `all`), then Agent-complement beyond mechanical output; if tools for detect are unavailable, gather commits/releases from the user request and repository tools instead of silent no-op. Load [category-input-schema.md](references/category-input-schema.md) when parsing detect output. On detect script non-zero exit, read stdout and stop.
 2. On the automation path, read [category-automation-envelope.md](references/category-automation-envelope.md) for Constraints, PR templates, and Session Metrics.
 3. IF detect reports `skip` OR both `commits` and `releases` are empty after gathering → emit survey no-op per [common-output-format.md](references/common-output-format.md) (Overview explains no-op); on automation path append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md); stop.
-4. Map commits and releases per [common-checklist.md](references/common-checklist.md).
+4. Map commits and releases per [common-checklist.md](references/common-checklist.md). IF `agent_edit_allowed` is `true`, `agent_edit_target` is `fix`, and `changelog_file` already covers every commit and release → emit survey no-op as in step 3; on automation path add the [Watch marker](references/common-output-format.md#watch-marker-no-edit-runs) line when its conditions hold; stop.
 5. IF `agent_edit_allowed` is `false` → emit survey shape with `### Candidates`; on automation path load `assets/pr-body-template-survey.md` at synthesis and append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md); stop — do not edit `changelog_file`.
 6. ELSE IF `agent_edit_allowed` is `true` AND `agent_edit_target` is not `fix` → emit survey shape; note expected `agent_edit_target: fix` in Overview; stop — do not edit `changelog_file`.
 7. ELSE (`agent_edit_allowed` is `true` AND `agent_edit_target` is `fix`) → first read the current `changelog_file` and copy its heading format, section order, and latest entries; then edit only `changelog_file` per [category-scope.md](references/category-scope.md); emit apply shape with `### Changes` and `## Verification`; on automation path load `assets/pr-body-template.md` at synthesis and append `## Session Metrics` per [category-automation-envelope.md](references/category-automation-envelope.md).

@@ -105,9 +105,9 @@ function get_changed_files {
         printf '%s\n' "${path}"
     done < <(
         {
-            git diff --name-only --diff-filter=ACMR -- "${prettier_globs[@]}" 2> /dev/null || true
-            git diff --cached --name-only --diff-filter=ACMR -- "${prettier_globs[@]}" 2> /dev/null || true
-            git ls-files --others --exclude-standard -- "${prettier_globs[@]}" 2> /dev/null || true
+            git -c core.quotePath=false diff --name-only --diff-filter=ACMR -- "${prettier_globs[@]}" 2> /dev/null || true
+            git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR -- "${prettier_globs[@]}" 2> /dev/null || true
+            git -c core.quotePath=false ls-files --others --exclude-standard -- "${prettier_globs[@]}" 2> /dev/null || true
         } | awk 'NF' | sort -u
     )
 }

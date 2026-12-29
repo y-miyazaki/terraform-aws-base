@@ -330,7 +330,7 @@ function prepare_build_environment {
     go mod download || error_exit "Failed to download Go modules"
 
     # BINDIR is joined into rm -rf paths; reject anything that could escape bin/ or outputs/
-    [[ $BINDIR =~ ^[A-Za-z0-9._-]+$ && $BINDIR != *..* ]] || error_exit "Invalid BINDIR: ${BINDIR} (allowed: letters, digits, '.', '_', '-'; no '..')"
+    [[ $BINDIR =~ ^[A-Za-z0-9._-]+$ && $BINDIR != *..* && $BINDIR != . ]] || error_exit "Invalid BINDIR: ${BINDIR} (allowed: letters, digits, '.', '_', '-'; no '..')"
 
     # Clean output directories
     log "INFO" "Cleaning output directories..."

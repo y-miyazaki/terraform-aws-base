@@ -215,8 +215,9 @@ function collect_yaml_map_order_targets {
         while IFS= read -r file; do
             [[ -f "${repo_root}/${file}" ]] && candidates+=("${repo_root}/${file}")
         done < <(cd "${repo_root}" && {
-            git diff --name-only HEAD 2> /dev/null || true
-            git ls-files --others --exclude-standard
+            # core.quotePath=false: git's default quoting turns a non-ASCII path into a name that matches no file
+            git -c core.quotePath=false diff --name-only HEAD 2> /dev/null || true
+            git -c core.quotePath=false ls-files --others --exclude-standard
         } | LC_ALL=C sort -u)
         if [[ ${#PATH_ARGS[@]} -eq 0 ]]; then
             pattern='^\.github/(workflows/.*\.(ya?ml)|actions/.*/action\.(ya?ml))$'

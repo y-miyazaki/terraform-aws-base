@@ -11,12 +11,12 @@
 # - Consume issue facts from environment variables
 # - Hydrate ISSUE_NUMBER from GITHUB_EVENT_PATH when unset
 # - Skip when an open/draft PR already closes the Issue (Fixes/Close/Resolve #N)
-# - Single-Issue mode reports the Issue state as the fact result.gate.entity.state (items mode: per item
-#   gate); the admission gate decides on it. Fails closed when the state cannot be read
+# - Single-Issue mode reports the Issue state, the actor and the trigger source as the facts result.gate
+#   (items mode: per item gate); the admission gate decides on them. Fails closed when the state cannot be read
 # - Scan mode (AUTOFIX_SCAN=true): list qualifying Issues as result.items (oldest first, max 50,
 #   never truncated to the platform detect_max_targets); no ISSUE_NUMBER required
 # - Scan mode qualifies Issues: open, not a PR, AUTOFIX_SOURCE_LABEL present, no autofix label,
-#   author user.type Bot, body contains AUTOFIX_SOURCE_MARKER
+#   no label of AUTOFIX_EXCLUDE_LABELS, author user.type Bot, body contains AUTOFIX_SOURCE_MARKER
 # - Scan mode excludes Issues closed by an open PR, and handled Issues (closed autofix PR whose latest
 #   closedAt is not older than the latest human comment; human = non-Bot user whose author_association is OWNER, MEMBER or COLLABORATOR)
 # - Scan mode skips when open autofix PRs (AUTOFIX_PR_LABEL + AUTOFIX_BRANCH_PREFIX head) reach
@@ -42,10 +42,12 @@
 #
 # Optional environment:
 #   ISSUE_NUMBER              Issue number (required unless GITHUB_EVENT_PATH hydrates it)
+#   GITHUB_EVENT_NAME         GitHub event name (trigger source fact; unset is reported as webhook)
 #   GITHUB_EVENT_PATH         Path to GitHub webhook event JSON
 #   GITHUB_REPOSITORY         Repository slug for gh pr list (owner/repo)
 #   GH_TOKEN / GITHUB_TOKEN   Token for gh pr list when scanning open PRs
 #   AUTOFIX_SCAN              "true" enables scan mode (list Issues as result.items)
+#   AUTOFIX_EXCLUDE_LABELS    Scan mode: comma-separated labels that keep an Issue out (unset or empty = none)
 #   AUTOFIX_SOURCE_LABEL      Scan mode (required): label an Issue must carry
 #   AUTOFIX_SOURCE_MARKER     Scan mode (required): marker string the Issue body must contain
 #   AUTOFIX_PR_LABEL          Scan mode (required): label identifying autofix PRs
@@ -75,6 +77,8 @@ source "${SCRIPT_DIR}/lib/all.sh"
 # build_gate_json: Build the result.gate facts of the Issue
 #
 # Globals:
+#   GITHUB_EVENT_NAME
+#   GITHUB_EVENT_PATH
 #   ISSUE_NUMBER
 #   ISSUE_STATE
 #
@@ -82,16 +86,23 @@ source "${SCRIPT_DIR}/lib/all.sh"
 #   None
 #
 # Outputs:
-#   {"entity":{"kind":"issue","number":N,"state":S}} on stdout (no trigger: the admission gate
-#   skips the actor and mention checks without a webhook source)
+#   {"entity":{...},"actor":{...},"trigger":{"source":S}} on stdout. The admission gate decides; without a
+#   readable event the actor facts are empty, so the gate refuses a webhook run
 #
 # Returns:
 #   0 on success
 #
 #######################################
 function build_gate_json {
-    jq -nc --argjson n "${ISSUE_NUMBER}" --arg state "${ISSUE_STATE:-}" \
-        '{entity: {kind: "issue", number: $n, state: $state}}'
+    local actor=""
+
+    if [[ -f ${GITHUB_EVENT_PATH:-} ]]; then
+        actor="$(github_event_actor_json "$(< "${GITHUB_EVENT_PATH}")" 2> /dev/null)" || actor=""
+    fi
+    [[ -n ${actor} ]] || actor="$(github_event_actor_json '{}')"
+    jq -nc --argjson n "${ISSUE_NUMBER}" --arg state "${ISSUE_STATE:-}" --argjson actor "${actor}" \
+        --arg source "$(github_event_trigger_source "${GITHUB_EVENT_NAME:-}")" \
+        '{entity: {kind: "issue", number: $n, state: $state}, actor: $actor, trigger: {source: $source}}'
 }
 
 #######################################
@@ -265,7 +276,7 @@ function open_pr_fixes_issue {
     scan_assert_below_limit "${prs}" "open"
 
     # GitHub closing keywords (tense variants) for same-repo #N
-    pattern="(?i)\\b(fix(?:e[sd])?|close[sd]?|resolve[sd]?)\\s+#${issue_number}\\b"
+    pattern="(?i)\\b(fix(?:e[sd])?|close[sd]?|resolve[sd]?)(?:\\s*:\\s*|\\s+)#${issue_number}\\b"
     jq -e --arg re "${pattern}" '
         map(select((.title + "\n" + (.body // "")) | test($re))) | length > 0
     ' <<< "${prs}" > /dev/null 2>&1 || rc=$?
@@ -481,7 +492,7 @@ function scan_build_items {
 
     while IFS= read -r number; do
         [[ -n ${number} ]] || continue
-        pattern="(?i)\\b(fix(?:e[sd])?|close[sd]?|resolve[sd]?)\\s+#${number}\\b"
+        pattern="(?i)\\b(fix(?:e[sd])?|close[sd]?|resolve[sd]?)(?:\\s*:\\s*|\\s+)#${number}\\b"
         rc=0
         jq -e --arg re "${pattern}" '
             any(.[]; ((.title // "") + "\n" + (.body // "")) | test($re))
@@ -516,6 +527,7 @@ function scan_build_items {
 #
 # Globals:
 #   GITHUB_REPOSITORY
+#   AUTOFIX_EXCLUDE_LABELS
 #   AUTOFIX_SOURCE_LABEL
 #   AUTOFIX_SOURCE_MARKER
 #   GH_TOKEN
@@ -541,11 +553,13 @@ function scan_fetch_issues {
     raw="$(gh api --paginate \
         "repos/${GITHUB_REPOSITORY}/issues?labels=${encoded}&state=open&sort=created&direction=asc&per_page=100" 2> /dev/null)" || return 1
 
-    jq -s -c --arg label "${AUTOFIX_SOURCE_LABEL}" --arg marker "${AUTOFIX_SOURCE_MARKER}" '
-        [.[] | (if type == "array" then .[] else empty end)
+    jq -s -c --arg label "${AUTOFIX_SOURCE_LABEL}" --arg marker "${AUTOFIX_SOURCE_MARKER}" \
+        --arg exclude "${AUTOFIX_EXCLUDE_LABELS:-}" '
+        ($exclude | ascii_downcase | split(",") | map(gsub("^\\s+|\\s+$"; "")) + ["autofix"]) as $excluded
+        | [.[] | (if type == "array" then .[] else empty end)
             | select((.pull_request // null) == null)
             | select(((.labels // []) | map((.name // "") | ascii_downcase) | index($label | ascii_downcase)) != null)
-            | select(((.labels // []) | map((.name // "") | ascii_downcase) | index("autofix")) == null)
+            | select(((.labels // []) | map((.name // "") | ascii_downcase) | any(IN($excluded[]))) | not)
             | select((.user.type // "") == "Bot")
             | select((.body // "") | contains($marker))
             | .number]
@@ -612,7 +626,7 @@ function scan_has_newer_human_comment {
 #
 #######################################
 function scan_latest_closed_at {
-    local pattern="(?i)\\b(fix(?:e[sd])?|close[sd]?|resolve[sd]?)\\s+#${2}\\b"
+    local pattern="(?i)\\b(fix(?:e[sd])?|close[sd]?|resolve[sd]?)(?:\\s*:\\s*|\\s+)#${2}\\b"
     jq -r --arg re "${pattern}" '
         [.[] | select(.closedAt != null)
              | select(((.title // "") + "\n" + (.body // "")) | test($re))

@@ -333,7 +333,7 @@ function collect_unpaired_sources {
         test_files+=("${file}")
         normalize_stem "${file}" true
         [[ -n ${NORMALIZED_STEM} ]] && test_stems["${NORMALIZED_STEM}"]=1
-    done < <(git ls-files)
+    done < <(git -c core.quotePath=false ls-files)
 
     while read -r count path; do
         [[ ${emitted} -ge ${top_n} ]] && break
@@ -416,7 +416,7 @@ function load_churn_counts {
         log_args+=("${SINCE_REF}..HEAD")
     fi
 
-    if ! log_output="$(git log "${log_args[@]}" 2> /dev/null)"; then
+    if ! log_output="$(git -c core.quotePath=false log "${log_args[@]}" 2> /dev/null)"; then
         WARNINGS+=("churn sensor skipped: git log failed")
         return 0
     fi

@@ -96,14 +96,21 @@ EOF
 #   0 on success; exits 0 after showing help
 #######################################
 function parse_arguments {
-    case "${1:-}" in
-        -h | --help)
-            show_usage
-            ;;
-        -*)
-            error_exit "Unknown option: $1"
-            ;;
-    esac
+    local arg positional=0
+    for arg in "$@"; do
+        case "$arg" in
+            -h | --help)
+                show_usage
+                ;;
+            -*)
+                error_exit "Unknown option: $arg"
+                ;;
+            *)
+                positional=$((positional + 1))
+                [[ $positional -le 1 ]] || error_exit "Unexpected argument: $arg"
+                ;;
+        esac
+    done
 }
 
 #######################################

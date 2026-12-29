@@ -249,8 +249,10 @@ function collect_markdown_files {
             done
         done < <(
             {
-                git -C "${root}" diff --name-only --diff-filter=d HEAD -- '*.md' 2> /dev/null || git -C "${root}" diff --name-only --diff-filter=d -- '*.md'
-                git -C "${root}" ls-files --others --exclude-standard -- '*.md'
+                # core.quotePath=false: git's default quoting turns a non-ASCII path into a name that matches no file
+                git -C "${root}" -c core.quotePath=false diff --name-only --diff-filter=d HEAD -- '*.md' 2> /dev/null \
+                    || git -C "${root}" -c core.quotePath=false diff --name-only --diff-filter=d -- '*.md'
+                git -C "${root}" -c core.quotePath=false ls-files --others --exclude-standard -- '*.md'
             } | sort -u
         )
         return
@@ -334,9 +336,9 @@ function validate_markdown_files {
             local lint_output=""
             if [[ ${FIX} == true ]]; then
                 # Rewrite fixable issues first; the status comes from the plain run below
-                markdownlint-cli2 --fix "${markdown_files[@]}" > /dev/null 2>&1 || true
+                markdownlint-cli2 --no-globs --fix "${markdown_files[@]}" > /dev/null 2>&1 || true
             fi
-            if lint_output="$(markdownlint-cli2 "${markdown_files[@]}" 2>&1)"; then
+            if lint_output="$(markdownlint-cli2 --no-globs "${markdown_files[@]}" 2>&1)"; then
                 if [[ ${VERBOSE} == true ]]; then
                     echo "${lint_output}"
                 fi

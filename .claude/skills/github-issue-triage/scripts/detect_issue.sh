@@ -195,7 +195,7 @@ function ensure_dependencies {
 #######################################
 function hydrate_issue_env_from_event {
     local event_path="${GITHUB_EVENT_PATH:-}"
-    local event_json issue_number comment_id labels_json
+    local event_json issue_number comment_id labels_json actor_json
 
     if [[ -z ${event_path} || ! -f ${event_path} ]]; then
         output_error "ISSUE_NUMBER or GITHUB_EVENT_PATH required"
@@ -215,22 +215,16 @@ function hydrate_issue_env_from_event {
     ISSUE_EVENT_ACTION="$(jq -r '.action // ""' <<< "${event_json}")"
     comment_id="$(jq -r 'if .comment.id then (.comment.id | tostring) else "" end' <<< "${event_json}")"
     ISSUE_COMMENT_ID="${comment_id}"
-    ISSUE_ACTOR="$(jq -r '.sender.login // ""' <<< "${event_json}")"
-    ISSUE_ACTOR_TYPE="$(jq -r '.sender.type // ""' <<< "${event_json}")"
+    actor_json="$(github_event_actor_json "${event_json}")"
+    ISSUE_ACTOR="$(jq -r '.login' <<< "${actor_json}")"
+    ISSUE_ACTOR_TYPE="$(jq -r '.type' <<< "${actor_json}")"
     ISSUE_STATE="$(jq -r '.issue.state // ""' <<< "${event_json}")"
     ISSUE_COMMENT_USER_TYPE="$(jq -r '.comment.user.type // ""' <<< "${event_json}")"
     if [[ -z ${ISSUE_ACTOR_ASSOCIATION:-} ]]; then
-        # An issues payload carries no association for the sender, only for the comment author and the Issue author.
-        # They are the sender on a comment and on opened/reopened; otherwise only when the sender wrote the Issue.
-        ISSUE_ACTOR_ASSOCIATION="$(jq -r '
-            (.action // "") as $a | (.sender.login // "") as $s |
-            if .comment then (.comment.author_association // "")
-            elif $a == "opened" or $a == "reopened" then (.issue.author_association // "")
-            elif $s != "" and $s == (.issue.user.login // "") then (.issue.author_association // "")
-            else "" end' <<< "${event_json}")"
+        ISSUE_ACTOR_ASSOCIATION="$(jq -r '.association' <<< "${actor_json}")"
     fi
     if [[ -z ${ISSUE_ACTOR_IS_OWNER:-} ]]; then
-        ISSUE_ACTOR_IS_OWNER="$(jq -r '(.sender.login // "") as $s | ($s != "" and $s == (.repository.owner.login // "")) | tostring' <<< "${event_json}")"
+        ISSUE_ACTOR_IS_OWNER="$(jq -r '.repository_owner' <<< "${actor_json}")"
     fi
 }
 
@@ -368,11 +362,7 @@ function output_json {
     result_json="$(build_result_json)"
     # Facts for the admission gate (it decides; this script does not): the actor, the trigger source, and the
     # entity state only when it is known. A comment author that is a bot makes the actor a bot.
-    case "${ISSUE_EVENT_NAME}" in
-        schedule) source="schedule" ;;
-        workflow_dispatch) source="dispatch" ;;
-        *) source="webhook" ;;
-    esac
+    source="$(github_event_trigger_source "${ISSUE_EVENT_NAME}")"
     actor_type="${ISSUE_ACTOR_TYPE:-}"
     if [[ ${ISSUE_EVENT_NAME} == "issue_comment" && ${ISSUE_COMMENT_USER_TYPE:-} == "Bot" ]]; then
         actor_type="Bot"

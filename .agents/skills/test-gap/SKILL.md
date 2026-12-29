@@ -12,7 +12,7 @@ argument-hint: "[paths or globs] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 **UTILITY SKILL** — add tests for under-tested code; never change production code or weaken existing tests.
@@ -82,7 +82,7 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 
 ### Edit gate
 
-1. IF no candidate remains after selection → emit survey no-op per [common-output-format.md](references/common-output-format.md) (Overview explains no-op); stop.
+1. IF no candidate remains after selection → emit survey no-op per [common-output-format.md](references/common-output-format.md) (Overview explains no-op); on automation path add the [Watch marker](references/common-output-format.md#watch-marker-no-edit-runs) line when its conditions hold; stop.
 2. IF `agent_edit_allowed` is `false` → go to Survey.
 3. ELSE IF `agent_edit_target` is not `fix` → go to Survey; note expected `agent_edit_target: fix` in Overview.
 4. ELSE → go to Apply.

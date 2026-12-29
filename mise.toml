@@ -39,22 +39,22 @@ uvx = true # Install uv/uvx via pipx for better isolation and performance.
 #   - npm:awsp: shell functions (_awsp), no executable to shim
 
 # A Runtime tools
-aqua = "v2.66.2"
+aqua = "v2.66.6"
 node = "24.24.0"
 pnpm = { version = "12.30.1", depends = ["node"] }
-python = "3.14.6" # pinned: onnxruntime (pipx:headroom-ai dependency) has no cp315 wheels yet
+python = "3.14.11" # pinned: onnxruntime (pipx:headroom-ai dependency) has no cp315 wheels yet
 
 # AI agent tools
 "github:microsoft/apm" = { version = "v1.0.0", lazy = true, lazy_bins = ["apm"] }                                 # agent package manager
 claude = { version = "2.1.357", lazy = true, lazy_bins = ["claude"] }                                              # Claude Code CLI
 "github:DeusData/codebase-memory-mcp" = { version = "v0.13.0", lazy = true, lazy_bins = ["codebase-memory-mcp"] } # codebase memory MCP server
 "aqua:betterleaks/betterleaks" = { version = "2.0.3", lazy = true, lazy_bins = ["betterleaks"] }                  # secret scanner
-"aqua:github/copilot-cli" = { version = "1.0.128", lazy = true, lazy_bins = ["copilot"] }                           # GitHub Copilot CLI
+"aqua:github/copilot-cli" = { version = "1.0.129", lazy = true, lazy_bins = ["copilot"] }                           # GitHub Copilot CLI
 "pipx:headroom-ai" = { version = "0.46.0", extras = "proxy,mcp,bedrock", depends = ["python"], lazy = true, lazy_bins = ["headroom", "headroom-cache-ttl"] }
-"github:microsoft/waza" = { version = "v0.42.5", lazy = true, lazy_bins = ["waza"] }                              # agent skill evaluator
+"github:microsoft/waza" = { version = "v0.42.9", lazy = true, lazy_bins = ["waza"] }                              # agent skill evaluator
 
 # AWS related tools
-"aqua:aws/aws-cli" = { version = "2.44.3", lazy = true, lazy_bins = ["aws", "aws_completer"] }                     # AWS CLI
+"aqua:aws/aws-cli" = { version = "2.44.6", lazy = true, lazy_bins = ["aws", "aws_completer"] }                     # AWS CLI
 "aqua:aws/aws-sam-cli" = { version = "1.175.0", lazy = true, lazy_bins = ["sam"] }                                 # SAM CLI tool
 "npm:awsp" = { version = "0.2.0", depends = [
   "node",
@@ -73,24 +73,24 @@ claude = { version = "2.1.357", lazy = true, lazy_bins = ["claude"] }           
 "aqua:zizmorcore/zizmor" = { version = "1.33.1", lazy = true, lazy_bins = ["zizmor"] }                             # GitHub Actions security auditor
 
 # Go related tools
-"aqua:air-verse/air" = { version = "1.67.7", lazy = true, lazy_bins = ["air"] }                                    # live reload
+"aqua:air-verse/air" = { version = "1.68.0", lazy = true, lazy_bins = ["air"] }                                    # live reload
 "aqua:bufbuild/buf" = { version = "1.76.0", lazy = true, lazy_bins = ["buf", "protoc-gen-buf-breaking", "protoc-gen-buf-lint"] } # protobuf linter and formatter
-"go:github.com/go-delve/delve/cmd/dlv" = { version = "v1.27.2", lazy = true, lazy_bins = ["dlv"] }                 # debugger
+"go:github.com/go-delve/delve/cmd/dlv" = { version = "v1.28.0", lazy = true, lazy_bins = ["dlv"] }                 # debugger
 "aqua:mvdan/gofumpt" = { version = "0.12.0", lazy = true, lazy_bins = ["gofumpt"] }                                # code formatter
 "aqua:golangci/golangci-lint" = { version = "2.16.0", lazy = true, lazy_bins = ["golangci-lint"] }                 # linter
 "aqua:goreleaser/goreleaser" = { version = "2.20.6", lazy = true, lazy_bins = ["goreleaser"] }                     # release automation
 "go:github.com/hashicorp/terraform-mcp-server/cmd/terraform-mcp-server" = { version = "v1.4.1", lazy = true, lazy_bins = ["terraform-mcp-server"] } # Terraform MCP server (built from the pinned tag)
 "go:golang.org/x/tools/gopls" = { version = "v0.25.0", lazy = true, lazy_bins = ["gopls"] }                        # Go language server
-"go:golang.org/x/vuln/cmd/govulncheck" = { version = "1.3.0", lazy = true, lazy_bins = ["govulncheck"] }           # vulnerability scanner
+"go:golang.org/x/vuln/cmd/govulncheck" = { version = "1.11.0", lazy = true, lazy_bins = ["govulncheck"] }          # vulnerability scanner
 "go:github.com/go-gremlins/gremlins/cmd/gremlins" = { version = "v0.9.2", lazy = true, lazy_bins = ["gremlins"] }     # mutation testing
 "aqua:ko-build/ko" = { version = "0.19.2", lazy = true, lazy_bins = ["ko"] }                                       # container builder
 "aqua:vektra/mockery" = { version = "3.9.2", lazy = true, lazy_bins = ["mockery"] }                                # mock code generator for interfaces
 "go:github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen" = { version = "v2.9.0", lazy = true, lazy_bins = ["oapi-codegen"] } # OpenAPI code generator
-"aqua:protocolbuffers/protobuf/protoc" = { version = "37.0", lazy = true, lazy_bins = ["protoc"] }                 # protobuf compiler
+"aqua:protocolbuffers/protobuf/protoc" = { version = "37.1", lazy = true, lazy_bins = ["protoc"] }                 # protobuf compiler
 "aqua:protocolbuffers/protobuf-go/protoc-gen-go" = { version = "1.36.12", lazy = true, lazy_bins = ["protoc-gen-go"] } # protobuf code generator
 "aqua:grpc/grpc-go/protoc-gen-go-grpc" = { version = "1.86.0", lazy = true, lazy_bins = ["protoc-gen-go-grpc"] }    # gRPC code generator
 "aqua:swaggo/swag" = { version = "1.16.6", lazy = true, lazy_bins = ["swag"] }                                     # API documentation generator
-"aqua:go-swagger/go-swagger" = { version = "0.37.0", lazy = true, lazy_bins = ["swagger"] }                        # API documentation generator (swagger)
+"aqua:go-swagger/go-swagger" = { version = "0.38.0", lazy = true, lazy_bins = ["swagger"] }                        # API documentation generator (swagger)
 
 # Python related tools
 "pipx:cosmic-ray" = { version = "8.9.0", depends = ["python"], lazy = true, lazy_bins = ["cosmic-ray", "cr-rate", "cr-report", "cr-filter-git"] } # Python mutation testing
@@ -104,7 +104,7 @@ claude = { version = "2.1.357", lazy = true, lazy_bins = ["claude"] }           
 "npm:markdown-link-check" = { version = "3.15.0", depends = [
   "node",
 ], install_env = { PNPM_CONFIG_IGNORE_SCRIPTS = "true" }, lazy = true, lazy_bins = ["markdown-link-check"] } # Markdown link checker
-"npm:markdownlint-cli2" = { version = "0.24.2", depends = [
+"npm:markdownlint-cli2" = { version = "0.25.0", depends = [
   "node",
 ], install_env = { PNPM_CONFIG_IGNORE_SCRIPTS = "true" }, lazy = true, lazy_bins = ["markdownlint-cli2"] } # Markdown linter
 "npm:prettier" = { version = "3.10.3", depends = [
@@ -119,7 +119,7 @@ claude = { version = "2.1.357", lazy = true, lazy_bins = ["claude"] }           
 "pipx:yamllint" = { version = "1.38.0", depends = ["python"], lazy = true, lazy_bins = ["yamllint"] }              # YAML linter
 
 # Security related tools
-"aqua:j178/prek" = { version = "0.6.1", lazy = true, lazy_bins = ["prek"] } # pre-commit compatible hook runner (Rust)
+"aqua:j178/prek" = { version = "0.6.2", lazy = true, lazy_bins = ["prek"] } # pre-commit compatible hook runner (Rust)
 "pipx:semgrep" = { version = "1.190.0", depends = ["python"], lazy = true, lazy_bins = ["semgrep", "pysemgrep"] } # SAST scanner (uvx-backed pipx)
 "aqua:aquasecurity/trivy" = { version = "0.77.0", lazy = true, lazy_bins = ["trivy"] }                             # vulnerability scanner
 
@@ -134,8 +134,8 @@ claude = { version = "2.1.357", lazy = true, lazy_bins = ["claude"] }           
 "pipx:mkdocs" = { version = "1.6.1", depends = ["python"], postinstall = "uv pip install --python $MISE_TOOL_INSTALL_PATH/mkdocs/bin/python mkdocs-material==9.8.3 mdx-truly-sane-lists==1.3", lazy = true, lazy_bins = ["mkdocs"] } # MkDocs with Material theme
 "aqua:BurntSushi/ripgrep" = { version = "16.0.0", lazy = true, lazy_bins = ["rg"] }                                # grep alternative (rg)
 "aqua:tamasfe/taplo" = { version = "0.10.0", lazy = true, lazy_bins = ["taplo"] }                                  # TOML formatter / LSP
-"aqua:jdx/usage" = { version = "7.6.0", lazy = true, lazy_bins = ["usage"] }                                      # usage CLI tool for command help and completions
-"aqua:astral-sh/uv" = "0.13.17"                                                                                    # uv/uvx
+"aqua:jdx/usage" = { version = "7.7.0", lazy = true, lazy_bins = ["usage"] }                                      # usage CLI tool for command help and completions
+"aqua:astral-sh/uv" = "0.14.0"                                                                                    # uv/uvx
 
 [tasks.mise-install]
 description = "Install tools defined in mise.toml"

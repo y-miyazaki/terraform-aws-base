@@ -9,6 +9,9 @@
 # Design Rules:
 #   - The table in pinned_sha256 is the only place that holds the digests; it is keyed
 #     by the exact download URL.
+#   - The versions below are the only definition for scripts/db; the pinned URLs stay literal, so a version
+#     bump without a new digest is refused. Renovate bumps the versions; for a JDBC or SDK jar, run
+#     scripts/self/ci/update_jar_checksums.sh afterwards (Renovate cannot compute those digests)
 #   - A file already on disk is trusted only when is_pinned_file confirms its digest; otherwise
 #     the caller downloads it again.
 #   - A download goes to <dest>.part and is moved into place only after the digest
@@ -16,6 +19,40 @@
 #   - Requires log helpers from scripts/lib/all.sh (error_exit) to be sourced first.
 #
 #######################################
+
+# Keep equal to the env of .github/workflows/cd-aws-schemaspy.yaml (checked by tool-version-alignment.bats)
+AWS_SDK_CORE_VERSION="1.12.529"
+JDBC_VERSION_MYSQL="9.1.0"
+JDBC_VERSION_POSTGRESQL="42.7.5"
+JDBC_VERSION_REDSHIFT="2.1.0.32"
+# Release tag: Renovate looks the digest up by tag
+# shellcheck disable=SC2034 # read by the scripts that source this library
+SCHEMASPY_DEFAULT_TAG="v7.0.2"
+
+#######################################
+# artifact_url: Print the download URL of a JAR at its pinned version
+#
+# Globals:
+#   AWS_SDK_CORE_VERSION, JDBC_VERSION_MYSQL, JDBC_VERSION_POSTGRESQL, JDBC_VERSION_REDSHIFT
+#
+# Arguments:
+#   $1 - aws-sdk-core, mysql, pgsql or redshift
+#
+# Outputs:
+#   The URL on stdout
+#
+# Returns:
+#   0 on success, 1 for an unknown name
+#######################################
+function artifact_url {
+    case "$1" in
+        aws-sdk-core) echo "https://repo1.maven.org/maven2/com/amazonaws/aws-java-sdk-core/${AWS_SDK_CORE_VERSION}/aws-java-sdk-core-${AWS_SDK_CORE_VERSION}.jar" ;;
+        mysql) echo "https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/${JDBC_VERSION_MYSQL}/mysql-connector-j-${JDBC_VERSION_MYSQL}.jar" ;;
+        pgsql) echo "https://jdbc.postgresql.org/download/postgresql-${JDBC_VERSION_POSTGRESQL}.jar" ;;
+        redshift) echo "https://s3.amazonaws.com/redshift-downloads/drivers/jdbc/${JDBC_VERSION_REDSHIFT}/redshift-jdbc42-${JDBC_VERSION_REDSHIFT}.jar" ;;
+        *) return 1 ;;
+    esac
+}
 
 #######################################
 # download_file: Download a pinned artifact and verify its SHA-256
@@ -112,8 +149,8 @@ function pinned_sha256 {
         "https://jdbc.postgresql.org/download/postgresql-42.7.5.jar")
             echo "69020b3bd20984543e817393f2e6c01a890ef2e37a77dd11d6d8508181d079ab" # pragma: allowlist secret
             ;;
-        "https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.0.33/mysql-connector-j-8.0.33.jar")
-            echo "e2a3b2fc726a1ac64e998585db86b30fa8bf3f706195b78bb77c5f99bf877bd9" # pragma: allowlist secret
+        "https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/9.1.0/mysql-connector-j-9.1.0.jar")
+            echo "8776e2ebc46072c9a47ea59d98298c4273bd9f16a7b26b5dfa4744535aa26c62" # pragma: allowlist secret
             ;;
         "https://s3.amazonaws.com/redshift-downloads/drivers/jdbc/2.1.0.32/redshift-jdbc42-2.1.0.32.jar")
             echo "9394ccfc25ef34176677749d2817eacd0a56acf0e2339cb04a292da265a78364" # pragma: allowlist secret

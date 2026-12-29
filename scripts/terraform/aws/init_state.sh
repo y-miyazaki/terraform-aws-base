@@ -24,7 +24,7 @@ export LC_ALL=C.UTF-8
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Load all-in-one library
-# shellcheck source=../lib/all.sh
+# shellcheck source=../../lib/all.sh
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/../../lib/all.sh"
 
@@ -109,12 +109,13 @@ EOF
 #
 #######################################
 function parse_arguments {
-    while getopts b:r:sh opt; do
+    while getopts :b:r:sh opt; do
         case $opt in
             b) BUCKET=$OPTARG ;;
             r) REGION=$OPTARG ;;
             s) IS_BUCKET_AUTO_HASH=1 ;;
             h) show_usage ;;
+            :) show_usage "Option -$OPTARG requires a value" ;;
             \?) show_usage "Invalid option: -$OPTARG" ;;
         esac
     done
@@ -127,6 +128,9 @@ function parse_arguments {
     if [ -z "${REGION}" ]; then
         show_usage "Region (-r) is required"
     fi
+
+    # Every aws call below must target the requested region, not the CLI default
+    export AWS_REGION="$REGION" AWS_DEFAULT_REGION="$REGION"
 }
 
 #######################################
@@ -161,7 +165,7 @@ function apply_bucket_policy {
     if [ -f "${policy_template}" ]; then
         log "INFO" "Creating bucket policy from template"
         local policy
-        policy=$(sed "s/BUCKET_NAME/${BUCKET}/g; s/AWS_ACCOUNT_ID/${AWS_ACCOUNT_ID}/g" "${policy_template}")
+        policy=$(sed "s/##BUCKET##/${BUCKET}/g; s/##AWS_ID##/${AWS_ACCOUNT_ID}/g" "${policy_template}")
 
         if ! echo "$policy" | aws s3api put-bucket-policy --bucket "${BUCKET}" --policy file:///dev/stdin; then
             error_exit "Failed to apply bucket policy"
@@ -169,8 +173,8 @@ function apply_bucket_policy {
 
         log "INFO" "Bucket policy applied successfully"
     else
-        log "WARN" "Policy template not found: ${policy_template}"
-        log "WARN" "Skipping bucket policy application"
+        # Without the policy the bucket has no TLS-only deny: fail instead of reporting success
+        error_exit "Policy template not found: ${policy_template}"
     fi
 }
 

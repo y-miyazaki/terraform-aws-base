@@ -24,7 +24,7 @@ export LC_ALL=C.UTF-8
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Load all-in-one library
-# shellcheck source=../lib/all.sh
+# shellcheck source=../../lib/all.sh
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/../../lib/all.sh"
 
@@ -146,16 +146,22 @@ function delete_quicksight_namespaces {
     log "INFO" "Target AWS account: $AWS_ACCOUNT_ID"
 
     local -a namespaces
-    mapfile -t namespaces < <(aws quicksight list-namespaces --aws-account-id "$AWS_ACCOUNT_ID" --output json | jq -r '.Namespaces[].Name')
+    local listed
+    # Captured first: a process substitution would report a failed listing as "No namespaces found"
+    listed="$(aws quicksight list-namespaces --aws-account-id "$AWS_ACCOUNT_ID" --output json | jq -r '.Namespaces[].Name')" \
+        || error_exit "Failed to list namespaces"
+    mapfile -t namespaces <<< "$listed"
+    [[ -n $listed ]] || namespaces=()
 
     if ((${#namespaces[@]} == 0)); then
         log "INFO" "No namespaces found"
         return 0
     fi
 
-    log "INFO" "Namespaces to delete: ${namespaces[*]}"
+    # Printed without --verbose: the list is what --dry-run and the confirmation are about
+    echo "Namespaces to delete: ${namespaces[*]}" >&2
     if [[ $DRY_RUN == true ]]; then
-        log "INFO" "DRY RUN - no namespaces were deleted"
+        echo "DRY RUN - no namespaces were deleted" >&2
         return 0
     fi
 

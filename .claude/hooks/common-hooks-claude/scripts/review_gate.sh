@@ -227,9 +227,9 @@ function get_changed_files {
         printf '%s\n' "${path}"
     done < <(
         {
-            git diff --name-only --diff-filter=ACMR 2> /dev/null || true
-            git diff --cached --name-only --diff-filter=ACMR 2> /dev/null || true
-            git ls-files --others --exclude-standard 2> /dev/null || true
+            git -c core.quotePath=false diff --name-only --diff-filter=ACMR 2> /dev/null || true
+            git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR 2> /dev/null || true
+            git -c core.quotePath=false ls-files --others --exclude-standard 2> /dev/null || true
         } | awk 'NF' \
             | grep -v -E '^(\.agents/|\.cursor/|\.claude/|\.kiro/|\.vscode/|apm_modules/)' \
             | sort -u
@@ -255,8 +255,8 @@ function get_changed_files {
 function get_review_files {
     local path
     {
-        git diff --name-only --diff-filter=ACMR HEAD 2> /dev/null || true
-        git ls-files --others --exclude-standard 2> /dev/null || true
+        git -c core.quotePath=false diff --name-only --diff-filter=ACMR HEAD 2> /dev/null || true
+        git -c core.quotePath=false ls-files --others --exclude-standard 2> /dev/null || true
     } | awk 'NF' | grep -v -E "$REVIEW_IGNORE_PATHS" | sort -u | while IFS= read -r path; do
         [[ -f $path ]] && printf '%s\n' "$path"
     done || true
@@ -662,7 +662,10 @@ function main {
     [[ ${REVIEW_GATE_DISABLED:-0} == "1" ]] && exit 0
     command -v jq > /dev/null 2>&1 || exit 0
     command -v git > /dev/null 2>&1 || exit 0
-    git rev-parse --is-inside-work-tree > /dev/null 2>&1 || exit 0
+    # git diff prints root-relative paths, so the file checks need the root as the working directory
+    local root
+    root=$(git rev-parse --show-toplevel 2> /dev/null) || exit 0
+    cd "$root" || exit 0
     [[ -n $HOOK_STDIN_DATA ]] || exit 0
 
     set_review_options "$(detect_agent)"

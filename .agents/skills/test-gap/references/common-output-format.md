@@ -65,3 +65,14 @@ Required Seams is keyed by seam, not by target, and is omitted when empty: a pro
 Apply rules: omit empty `###` headings. Report `## Verification` results per HON-01 in [common-checklist.md](common-checklist.md).
 
 - Verification `Result`: `pass` = the check ran and passed; `fail` = it ran and failed; `skip` = not run here because the caller or request says so; `blocked` = could not run (tool or input missing). State the reason in the Check cell for `skip` and `blocked`.
+
+## Watch marker (no-edit runs)
+
+The loop does not count a Watch run toward its circuit breaker, and recognizes it only by this line, outside any table or code block:
+
+```text
+Outcome: watch
+```
+
+- Emit it when no file changed, the survey completed, and no candidate is left: every target has tests or is excluded by the ledger
+- Do not emit it when a candidate is left or the survey is incomplete: a test you could not write, the test layout not found, a tool call denied, a turn or spend cap hit, or the cause unknown. That run counts as a failure

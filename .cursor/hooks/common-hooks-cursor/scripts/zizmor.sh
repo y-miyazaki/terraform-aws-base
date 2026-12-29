@@ -184,9 +184,9 @@ function get_changed_files {
         printf '%s\n' "${path}"
     done < <(
         {
-            git diff --name-only --diff-filter=ACMR -- .github/workflows/ .github/actions/ .github/dependabot.yml .github/dependabot.yaml 2> /dev/null || true
-            git diff --cached --name-only --diff-filter=ACMR -- .github/workflows/ .github/actions/ .github/dependabot.yml .github/dependabot.yaml 2> /dev/null || true
-            git ls-files --others --exclude-standard -- .github/workflows/ .github/actions/ .github/dependabot.yml .github/dependabot.yaml 2> /dev/null || true
+            git -c core.quotePath=false diff --name-only --diff-filter=ACMR -- .github/workflows/ .github/actions/ .github/dependabot.yml .github/dependabot.yaml 2> /dev/null || true
+            git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR -- .github/workflows/ .github/actions/ .github/dependabot.yml .github/dependabot.yaml 2> /dev/null || true
+            git -c core.quotePath=false ls-files --others --exclude-standard -- .github/workflows/ .github/actions/ .github/dependabot.yml .github/dependabot.yaml 2> /dev/null || true
         } | awk 'NF && /\.(yml|yaml)$/' | sort -u
     )
 }
@@ -316,7 +316,7 @@ function is_zizmor_online_audit_failure {
         return 1
     fi
 
-    if grep -qE 'request error while accessing GitHub API|couldn' <<< "$result"\''t list tags for|tcp connect error|Connection timed out|client error \(Connect\)'; then
+    if grep -qE "request error while accessing GitHub API|couldn't list tags for|tcp connect error|Connection timed out|client error \(Connect\)" <<< "$result"; then
         return 0
     fi
 

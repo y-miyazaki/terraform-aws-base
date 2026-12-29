@@ -27,7 +27,8 @@ Gate IDs are for agent self-check and Deferred reasons. Issue identity in report
 - [ ] Create a new Issue comment via `scripts/issue_comment.sh create` on each FSM transition and on re-triage after a human reply (direct run; in a message run `message.md` plays the same role)
 - [ ] Use `scripts/issue_comment.sh correct` only for minor corrections to the latest marked bot comment in the same FSM state (direct run only)
 - [ ] Do not overwrite prior triage analysis or edit human comments
-- **PASS** if the thread would retain prior bot analysis as separate comments
+- [ ] End the comment with the next step for the reader per [category-prompt-rules.md](category-prompt-rules.md) § Label guidance
+- **PASS** if the thread would retain prior bot analysis as separate comments and the last sentences say what the reader does next
 
 ## Scope
 

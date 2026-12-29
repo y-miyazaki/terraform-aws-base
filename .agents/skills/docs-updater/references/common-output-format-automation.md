@@ -90,6 +90,17 @@ No file edits.
 | `## Verification` | Required when apply phase ran                          |
 | Git alignment     | Reconcile with `git diff --name-only` before synthesis |
 
+## Watch marker (no-edit runs)
+
+The loop does not count a Watch run toward its circuit breaker, and recognizes it only by this line, outside any table or code block:
+
+```text
+Outcome: watch
+```
+
+- Emit it when no file changed, you checked every documentation file the detected changes can affect, and nothing is left to do: each touched statement matches its source, or needs an edit this loop must not make (outside the allowlist, a new document or section)
+- Do not emit it when a statement may be wrong but you could not fix it: check not finished, statement not verifiable, an edit failed, or a tool call denied. That run counts as a failure
+
 ## Session metrics (checker / logs)
 
 Separate from PR body. Emit after survey or apply work per [category-automation-envelope.md](category-automation-envelope.md):

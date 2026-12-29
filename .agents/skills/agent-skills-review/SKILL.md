@@ -62,7 +62,7 @@ Skill-local addition: unlike other review skills, this skill runs validation scr
 2. Record token budget from `waza check` when present; if count > 500, add a Q-09 advisory entry to `## Issues` and do not list Q-09 in `## Checks (Failed/Deferred Only)`. Q-09 fails only when `waza check` ran but its token count is not recorded; if `validate_waza.sh` failed, defer Q-09 per step 5. A skill compressed below sibling depth is a BP-04 finding, not Q-09.
 3. Apply checks in order: `BP-*` (best practices), `P-*` (workflow/policy), `Q-*` (quality language), `S-*` (structure). For Q-12, read every `references/` file and the option parsing of bundled `scripts/`; for P-04, compare shared rules with the sibling skills.
 4. Report failed/deferred items with ItemIDs.
-5. If one validation script fails and the other succeeds, report successful checks normally and mark unresolved checks as deferred with script name and exit status.
+5. A script fails only when it could not run or printed no result. `validate.sh` exiting 1 with its result JSON on stdout did run: report its `FAIL` entries as findings. If one validation script fails and the other succeeds, report successful checks normally and mark unresolved checks as deferred with script name and exit status.
 6. If both validation scripts fail, set `Status: failed` and include both commands, exit statuses, and stderr summaries in `## Issues`.
 
 ### Error Handling

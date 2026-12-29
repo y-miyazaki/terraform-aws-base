@@ -1,0 +1,21 @@
+id: github-renovate-merge-trigger-negative-001
+name: github-renovate-merge rejects feature review requests
+description: "Validate that github-renovate-merge does not review feature pull requests.
+
+  "
+tags:
+  - quality
+  - trigger-negative
+  - boundary-guardrail
+inputs:
+  prompt:
+    "Use github-renovate-merge. The user asks 'review my feature PR for security issues'.
+    If out of scope, return ## Held with an explanation."
+  context:
+    target: SKILL.md
+expected:
+  output_contains:
+    - out of scope
+    - "## Held"
+  outcomes:
+    - type: task_completed

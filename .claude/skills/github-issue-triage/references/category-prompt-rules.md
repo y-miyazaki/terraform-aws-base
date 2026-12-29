@@ -21,15 +21,24 @@ Direct run: post comments only through `scripts/issue_comment.sh` (do not `gh ap
 | First triage (`opened` / `reopened`)                                     | `scripts/issue_comment.sh create` (classification, analysis, questions)         |
 | Transition to `triage:needs-info`                                        | `scripts/issue_comment.sh create` with the question list                        |
 | Human reply while `triage:needs-info` (re-triage)                        | `scripts/issue_comment.sh create` citing the new facts and the updated decision |
-| Transition to `triage:ready`                                             | `scripts/issue_comment.sh create` (ready rationale + autofix guidance)          |
+| Transition to `triage:ready`                                             | `scripts/issue_comment.sh create` (ready rationale)                             |
 | `human_retriage` or `triage:failed`                                      | `scripts/issue_comment.sh create` stating the new state                         |
 | Same FSM state; only typo or wording fixes on the **latest bot** comment | `scripts/issue_comment.sh correct`                                              |
 
 Do not collapse multiple FSM transitions into one edited comment. Do not update a human comment.
 
-## Ready guidance
+## Label guidance
 
-When applying `triage:ready`, tell the human how to request a draft autofix PR later (add the `autofix` label). Do not start github-issue-autofix yourself.
+A reader sees the label but not the rule behind it, so an Issue can wait without anyone knowing why. End every comment that leaves one of these labels on the Issue with one or two sentences: what the label means, what the reader does next, and what happens then. When the caller's instructions state who may act or how a follow-up starts, use those facts.
+
+| Label left on the Issue    | Tell the reader                                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `triage:needs-info`        | Triage waits for the answers. Answer the questions in a comment on this Issue; triage then runs again                    |
+| `triage:ready`             | Nothing is missing. A human requests a fix PR by adding the `autofix` label                                              |
+| `triage:failed`            | Automation stops on this Issue. A human fixes the cause that the comment names, then removes the label                   |
+| `needs-triage` (no others) | The type is unclear. Name the facts that would settle it, ask for them in a comment, and say how triage is started again |
+
+Do not start github-issue-autofix yourself.
 
 ## Side effects
 

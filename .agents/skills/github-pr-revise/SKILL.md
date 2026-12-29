@@ -12,7 +12,7 @@ argument-hint: "<PR number or URL> <feedback text or comment URL> [survey|apply]
 license: Apache-2.0
 metadata:
   author: y-miyazaki
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 **UTILITY SKILL** — PR revise from mention-gated human feedback (branch / PR-head caller).

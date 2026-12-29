@@ -2,7 +2,7 @@
 # shellcheck disable=SC1091
 #######################################
 # Description: All-in-one library loader for shell scripts
-# This file loads all individual libraries (common.sh, aws.sh, csv.sh, terraform.sh, validation.sh)
+# This file loads all individual libraries of this directory
 # to simplify library loading and prevent missing imports
 #
 # Usage: source "${SCRIPT_DIR}/lib/all.sh"
@@ -42,6 +42,9 @@ source "${LIB_DIR}/validation.sh"
 
 # shellcheck source=./json.sh
 source "${LIB_DIR}/json.sh"
+
+# shellcheck source=./github_event.sh
+source "${LIB_DIR}/github_event.sh"
 
 # shellcheck source=./repo_paths.sh
 source "${LIB_DIR}/repo_paths.sh"

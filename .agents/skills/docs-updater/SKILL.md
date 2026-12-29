@@ -13,7 +13,7 @@ argument-hint: "[all|staged|range <ref>] [paths or globs] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
-  version: "3.5.0"
+  version: "3.5.1"
 ---
 
 **UTILITY SKILL** — automated diff-sync and drift repair: the code is the source of truth and the docs follow it. Not content authoring.
@@ -94,7 +94,7 @@ When `agent_edit_allowed` is `true`, resolve `agent_edit_target`: on the **inter
 
 ### Automation path
 
-When detect JSON and `## Constraints` are present: follow [category-automation-envelope.md](references/category-automation-envelope.md) for edit gate, report shape, and synthesis. Triage and patch per [common-checklist.md](references/common-checklist.md) and [category-documentation-maintenance.md](references/category-documentation-maintenance.md). Do not manage caller state.
+When detect JSON and `## Constraints` are present: follow [category-automation-envelope.md](references/category-automation-envelope.md) for edit gate, report shape, and synthesis. When edits are allowed but none is needed, emit the survey shape and add the [Watch marker](references/common-output-format-automation.md#watch-marker-no-edit-runs) line when its conditions hold. Triage and patch per [common-checklist.md](references/common-checklist.md) and [category-documentation-maintenance.md](references/category-documentation-maintenance.md). Do not manage caller state.
 
 ### Error Handling
 

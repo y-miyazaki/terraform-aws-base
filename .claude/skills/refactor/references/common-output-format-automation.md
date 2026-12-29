@@ -45,6 +45,17 @@ The caller extracts Overview, Summary, and Verification (when present) for PR bo
 - `### Changes` required when branch diff is non-empty
 - `## Verification` required when Phase B ran
 
+## Watch marker (no-edit runs)
+
+The loop does not count a Watch run toward its circuit breaker, and recognizes it only by this line, outside any table or code block:
+
+```text
+Outcome: watch
+```
+
+- Emit it when no file changed, you surveyed every hint, and nothing is left to do: no hint is worth a change, or the change is one this loop must not make (outside the allowlist, cross-boundary)
+- Do not emit it when a hint may be fixable here but you could not fix it: survey not finished, cause not identified, a candidate reverted after its gate failed, or a tool call denied. That run counts as a failure
+
 ## Fixes / Deferred consistency (apply only)
 
 **Deferred** means no fix remains in the working tree for that path.

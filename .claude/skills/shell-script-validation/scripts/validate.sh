@@ -465,57 +465,6 @@ function auto_fix_function_doc_order {
 #######################################
 
 #######################################
-# auto_fix_shellcheck: Function to auto-fix shellcheck issues
-#
-# Description:
-#   Function to auto-fix shellcheck issues
-#
-# Globals:
-#   AUTO_FIX - Enable auto-fix mode
-#
-# Arguments:
-#   $1 - Script path
-#
-# Outputs:
-#   None
-#
-# Returns:
-#   0 on success
-#
-# Usage:
-#   auto_fix_shellcheck "/path/to/script.sh"
-#
-#######################################
-function auto_fix_shellcheck {
-    local script="$1"
-    local script_name
-    script_name="$(basename "$script")"
-
-    if [[ $AUTO_FIX != "true" ]]; then
-        return 0
-    fi
-
-    custom_log "DEBUG" "Auto-fixing shellcheck issues for: $script_name"
-
-    # Get shellcheck suggestions in diff format for auto-fixable issues
-    local shellcheck_fixes
-    if shellcheck_fixes=$(shellcheck -e SC1091 -f diff "$script" 2> /dev/null); then
-        if [[ -n $shellcheck_fixes ]]; then
-            # Apply the diff patches
-            if echo "$shellcheck_fixes" | patch -p1 --silent 2> /dev/null; then
-                custom_log "INFO" "✅ Applied shellcheck fixes: $script_name"
-                return 0
-            else
-                custom_log "WARN" "⚠️  Failed to apply shellcheck fixes: $script_name"
-                return 1
-            fi
-        fi
-    fi
-
-    return 0
-}
-
-#######################################
 
 #######################################
 # check_complexity: Function to check script complexity

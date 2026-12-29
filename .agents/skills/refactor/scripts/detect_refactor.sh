@@ -262,7 +262,8 @@ function collect_scan_files {
 
     case "${SCOPE}" in
         staged)
-            mapfile -t candidates < <(git diff --cached --name-only --diff-filter=ACMR 2> /dev/null || true)
+            # core.quotePath=false: git's default quoting turns a non-ASCII path into a name that matches no file
+            mapfile -t candidates < <(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR 2> /dev/null || true)
             COMMIT_RANGE="staged"
             for path in "${candidates[@]}"; do
                 append_scan_file "${path}"
@@ -272,7 +273,11 @@ function collect_scan_files {
             if [[ -z ${SINCE_REF} ]]; then
                 emit_error_json "range scope requires --since"
             fi
-            mapfile -t candidates < <(git diff --name-only --diff-filter=ACMR "${SINCE_REF}"..HEAD 2> /dev/null || true)
+            # An unreadable ref would list no files and read as "nothing to do"
+            if ! git rev-parse --verify --quiet "${SINCE_REF}^{commit}" > /dev/null; then
+                emit_error_json "--since is not a commit in this repository: ${SINCE_REF}"
+            fi
+            mapfile -t candidates < <(git -c core.quotePath=false diff --name-only --diff-filter=ACMR "${SINCE_REF}"..HEAD 2> /dev/null || true)
             COMMIT_RANGE="${SINCE_REF}..$(git rev-parse HEAD 2> /dev/null || echo HEAD)"
             for path in "${candidates[@]}"; do
                 append_scan_file "${path}"
@@ -312,7 +317,7 @@ function collect_scan_files_from_globs {
     local -a globs=()
 
     if ! has_scan_globs; then
-        mapfile -t globs < <(git ls-files 2> /dev/null || true)
+        mapfile -t globs < <(git -c core.quotePath=false ls-files 2> /dev/null || true)
         for match in "${globs[@]}"; do
             append_scan_file "${match}"
         done

@@ -13,7 +13,7 @@ argument-hint: "<issue number or URL> [context] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 **UTILITY SKILL** — Issue→PR autofix on the branch caller (not entity observe).

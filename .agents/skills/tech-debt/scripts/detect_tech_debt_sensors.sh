@@ -317,7 +317,7 @@ function collect_churn_hotspots {
         return 0
     fi
 
-    if ! log_output="$(git log --since="${window}" --name-only --pretty=format: 2> /dev/null)"; then
+    if ! log_output="$(git -c core.quotePath=false log --since="${window}" --name-only --pretty=format: 2> /dev/null)"; then
         WARNINGS+=("churn sensor skipped: git log failed")
         return
     fi
@@ -999,7 +999,8 @@ function ensure_markdown_link_check {
         return 1
     fi
 
-    cache_dir="${TMPDIR:-/tmp}/tech-debt-mlc/${MLC_VERSION}"
+    # Per-user cache: a shared /tmp path would run whatever another user put there
+    cache_dir="${XDG_CACHE_HOME:-${HOME:-}/.cache}/tech-debt-mlc/${MLC_VERSION}"
     candidate_cli="${cache_dir}/node_modules/.bin/markdown-link-check"
 
     if [[ ! -x ${candidate_cli} ]]; then

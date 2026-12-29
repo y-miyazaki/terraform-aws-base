@@ -234,6 +234,10 @@ function main {
         show_usage
     fi
 
+    # A second argument (for example --dry-run) must not be dropped before a real deployment
+    [[ $# -le 1 ]] || error_exit "Unexpected argument: $2"
+    [[ $stage != -* ]] || error_exit "Unknown option: $stage"
+
     # Validate input arguments
     validate_arguments "$stage"
 

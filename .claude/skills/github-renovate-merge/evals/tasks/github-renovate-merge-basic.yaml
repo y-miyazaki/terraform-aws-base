@@ -1,0 +1,20 @@
+id: github-renovate-merge-basic-001
+name: github-renovate-merge report sections
+description: "Validate the survey report names safe and held pull requests.
+
+  "
+tags:
+  - quality
+  - output-contract
+inputs:
+  prompt:
+    "Use github-renovate-merge. Assume one patch update with green CI and one major update.
+    Return ## Safe to Merge and ## Held."
+  context:
+    target: SKILL.md
+expected:
+  output_contains:
+    - "## Safe to Merge"
+    - "## Held"
+  outcomes:
+    - type: task_completed

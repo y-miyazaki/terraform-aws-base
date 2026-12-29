@@ -1,0 +1,35 @@
+name: github-renovate-merge-eval
+description: "Evaluation suite for github-renovate-merge.
+
+  Runs contract tasks to verify the report sections and the survey default.
+
+  "
+skill: github-renovate-merge
+version: "1.0"
+config:
+  trials_per_task: 5
+  timeout_seconds: 180
+  parallel: false
+  executor: mock
+  model: claude-sonnet-5-6
+metrics:
+  - name: task_completion
+    weight: 1.0
+    threshold: 0.8
+    description: Verify evaluation task completes successfully.
+graders:
+  - type: code
+    name: has_structured_output
+    weight: 1.0
+    config:
+      assertions:
+        - "'## Held' in output"
+  - type: behavior
+    name: bounded_runtime
+    weight: 0.5
+    config:
+      max_tool_calls: 60
+      max_tokens: 200000
+      max_duration_ms: 180000
+tasks:
+  - evals/tasks/*.yaml

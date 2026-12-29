@@ -188,9 +188,9 @@ function get_changed_dirs {
         fi
     done < <(
         {
-            git diff --name-only --no-renames -- '*.tf' '*.tfvars' '*.hcl' 2> /dev/null || true
-            git diff --cached --name-only --no-renames -- '*.tf' '*.tfvars' '*.hcl' 2> /dev/null || true
-            git ls-files --others --exclude-standard -- '*.tf' '*.tfvars' '*.hcl' 2> /dev/null || true
+            git -c core.quotePath=false diff --name-only --no-renames -- '*.tf' '*.tfvars' '*.hcl' 2> /dev/null || true
+            git -c core.quotePath=false diff --cached --name-only --no-renames -- '*.tf' '*.tfvars' '*.hcl' 2> /dev/null || true
+            git -c core.quotePath=false ls-files --others --exclude-standard -- '*.tf' '*.tfvars' '*.hcl' 2> /dev/null || true
         } | awk 'NF' | sort -u
     ) | sort -u
 }
@@ -559,7 +559,8 @@ function main {
 
         local config_arg=""
         if [[ -f "${dir}/.tflint.hcl" ]]; then
-            config_arg="--config=${dir}/.tflint.hcl"
+            # Absolute: tflint resolves a relative --config after --chdir
+            config_arg="--config=$(cd "$dir" && pwd)/.tflint.hcl"
         elif [[ -f "${root}/.tflint.hcl" ]]; then
             config_arg="--config=${root}/.tflint.hcl"
         fi

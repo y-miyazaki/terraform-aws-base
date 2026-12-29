@@ -13,6 +13,8 @@
 # - Skip bot actors; require maintainer association on all intake paths when known
 # - Require @mention on comment webhooks only
 # - On comment webhooks, gather open human @mention comments into result.comments
+# - A submitted review whose summary body has the @mention adds that body, and every inline comment of the same review
+#   (one mention covers the whole review); the summary has no reactions, so only its own event processes it
 # - Exclude comments that already have an eyes reaction from a bot (claimed by a prior run; a person's eyes does not veto)
 # - Skip when gather runs and result.comments is empty (queued follow-up with nothing left)
 # - repository_dispatch / workflow_dispatch bypass mention (explicit trusted intake)
@@ -41,6 +43,7 @@
 #   PR_ACTOR          Comment or event actor login
 #   PR_ACTOR_TYPE     Comment or event actor type (User, Bot, ...)
 #   PR_ACTOR_ASSOCIATION Comment or sender author_association when present
+#   PR_REVIEW_ID      Submitted review id (hydrated from a pull_request_review event)
 #   GITHUB_EVENT_PATH Path to GitHub webhook event JSON (hydrates PR_* when PR_NUMBER unset)
 #   GITHUB_EVENT_NAME GitHub event name (mention gate applies only to comment webhooks)
 #   GITHUB_REPOSITORY owner/name (required for API gather)
@@ -103,7 +106,7 @@ function association_value_allowed {
 #   $5 - side
 #   $6 - diff_hunk
 #   $7 - in_reply_to_id (may be empty)
-#   $8 - source (issue_comment|pull_request_review_comment|dispatch)
+#   $8 - source (issue_comment|pull_request_review|pull_request_review_comment|dispatch)
 #   $9 - actor
 #   $10 - start_line (may be empty)
 #   $11 - subject_type (line or file; may be empty)
@@ -371,7 +374,7 @@ function build_trigger_comments_array {
     local obj
 
     case "${source}" in
-        issue_comment | pull_request_review_comment) ;;
+        issue_comment | pull_request_review | pull_request_review_comment) ;;
         *) source="dispatch" ;;
     esac
 
@@ -393,6 +396,10 @@ function build_trigger_comments_array {
 
 #######################################
 # build_verifier_context_markdown: Build verifier_context for batched comments
+#
+# Description:
+#   Bodies are not cut: the checker matches every change to a comment, so a request missing here
+#   would make a correct change look unrequested.
 #
 # Globals:
 #   PR_COMMENTS_JSON
@@ -435,7 +442,7 @@ function build_verifier_context_markdown {
                         else ""
                         end
                     )
-                    + " — " + ((.body // "") | gsub("\n"; " ") | .[0:160])
+                    + " — " + ((.body // "") | gsub("\n"; " "))
                     + "\n"
                 ) | join(""))
             end
@@ -604,6 +611,7 @@ function fetch_parent_comment_body {
 #
 # Globals:
 #   PR_MENTION
+#   PR_REVIEW_ID (inline comments of this review need no mention of their own)
 #
 # Arguments:
 #   $1 - Issue comments JSON array
@@ -673,7 +681,8 @@ function filter_api_comments_to_objects {
         if ! association_value_allowed "${assoc}"; then
             continue
         fi
-        if ! comment_body_contains_mention "${body}" "${mention}"; then
+        if [[ -z ${PR_REVIEW_ID:-} || $(jq -r '.pull_request_review_id // empty' <<< "${item}") != "${PR_REVIEW_ID}" ]] \
+            && ! comment_body_contains_mention "${body}" "${mention}"; then
             continue
         fi
         if [[ ${eyes} != "0" ]] && comment_claimed_by_bot "pulls/comments" "$(jq -r '.id // empty' <<< "${item}")"; then
@@ -772,6 +781,7 @@ function gather_open_loop_comments {
 #   PR_COMMENT_SIDE (set)
 #   PR_COMMENT_DIFF_HUNK (set)
 #   PR_COMMENT_IN_REPLY_TO_ID (set)
+#   PR_REVIEW_ID (set)
 #   PR_ACTOR (set)
 #   PR_ACTOR_TYPE (set)
 #   PR_ACTOR_ASSOCIATION (set)
@@ -792,7 +802,7 @@ function gather_open_loop_comments {
 function hydrate_pr_env_from_event {
     local event_path="${GITHUB_EVENT_PATH:-}"
     local pr_number comment_body comment_id comment_path comment_line comment_side comment_diff_hunk
-    local comment_in_reply_to comment_start_line comment_subject_type actor_type actor actor_association
+    local comment_in_reply_to comment_start_line comment_subject_type actor_type actor actor_association review_id
 
     if [[ -z ${event_path} || ! -f ${event_path} ]]; then
         return 0
@@ -804,7 +814,7 @@ function hydrate_pr_env_from_event {
         elif .client_payload.pr_number then (.client_payload.pr_number | tostring)
         else empty end
     ' "${event_path}")"
-    comment_body="$(jq -r '.comment.body // empty' "${event_path}")"
+    comment_body="$(jq -r '(.comment // .review).body // empty' "${event_path}")"
     if [[ -z ${comment_body} ]]; then
         comment_body="$(jq -r '.client_payload.feedback // .client_payload.comment_body // empty' "${event_path}")"
     fi
@@ -812,6 +822,7 @@ function hydrate_pr_env_from_event {
         comment_body="$(jq -r '.inputs.feedback // empty' "${event_path}")"
     fi
     comment_id="$(jq -r 'if .comment.id then (.comment.id | tostring) else empty end' "${event_path}")"
+    review_id="$(jq -r 'if .review.id then (.review.id | tostring) else empty end' "${event_path}")"
     comment_path="$(jq -r '.comment.path // empty' "${event_path}")"
     comment_line="$(jq -r '
         if (.comment.line | type) == "number" then (.comment.line | tostring)
@@ -830,9 +841,9 @@ function hydrate_pr_env_from_event {
         else empty end
     ' "${event_path}")"
     comment_subject_type="$(jq -r '.comment.subject_type // empty' "${event_path}")"
-    actor_type="$(jq -r '.comment.user.type // .sender.type // empty' "${event_path}")"
-    actor="$(jq -r '.comment.user.login // .sender.login // empty' "${event_path}")"
-    actor_association="$(jq -r '.comment.author_association // .sender.author_association // empty' "${event_path}")"
+    actor_type="$(jq -r '(.comment // .review).user.type // .sender.type // empty' "${event_path}")"
+    actor="$(jq -r '(.comment // .review).user.login // .sender.login // empty' "${event_path}")"
+    actor_association="$(jq -r '(.comment // .review).author_association // .sender.author_association // empty' "${event_path}")"
 
     if [[ -z ${PR_NUMBER:-} && -n ${pr_number} ]]; then
         PR_NUMBER="${pr_number}"
@@ -863,6 +874,9 @@ function hydrate_pr_env_from_event {
     fi
     if [[ -z ${PR_COMMENT_SUBJECT_TYPE:-} && -n ${comment_subject_type} ]]; then
         PR_COMMENT_SUBJECT_TYPE="${comment_subject_type}"
+    fi
+    if [[ -z ${PR_REVIEW_ID:-} && -n ${review_id} ]]; then
+        PR_REVIEW_ID="${review_id}"
     fi
     if [[ -z ${PR_ACTOR_TYPE:-} && -n ${actor_type} ]]; then
         PR_ACTOR_TYPE="${actor_type}"
@@ -895,10 +909,7 @@ function hydrate_pr_env_from_event {
 #
 #######################################
 function mention_gate_applies {
-    case "${GITHUB_EVENT_NAME:-}" in
-        repository_dispatch | workflow_dispatch) return 1 ;;
-        *) return 0 ;;
-    esac
+    [[ $(github_event_trigger_source "${GITHUB_EVENT_NAME:-}") != "dispatch" ]]
 }
 
 #######################################
@@ -1002,6 +1013,7 @@ function output_json {
 #   GH_TOKEN
 #   GITHUB_TOKEN
 #   PR_NUMBER
+#   PR_REVIEW_ID
 #
 # Arguments:
 #   None
@@ -1029,7 +1041,15 @@ function resolve_comments_json {
 
     if should_gather_open_comments; then
         PR_GATHER_ATTEMPTED="true"
-        PR_COMMENTS_JSON="$(gather_open_loop_comments)"
+        # output_error inside the substitution writes its JSON into the variable; pass it on
+        if ! PR_COMMENTS_JSON="$(gather_open_loop_comments)"; then
+            printf '%s\n' "${PR_COMMENTS_JSON}"
+            exit 1
+        fi
+        # The review summary is in neither comment list, so it is added here
+        if [[ -n ${PR_REVIEW_ID:-} ]]; then
+            PR_COMMENTS_JSON="$(jq -c --argjson summary "$(build_trigger_comments_array)" '$summary + .' <<< "${PR_COMMENTS_JSON}")"
+        fi
         return 0
     fi
 
@@ -1063,7 +1083,7 @@ function should_gather_open_comments {
         return 1
     fi
     case "${GITHUB_EVENT_NAME:-}" in
-        issue_comment | pull_request_review_comment) ;;
+        issue_comment | pull_request_review | pull_request_review_comment) ;;
         *) return 1 ;;
     esac
     if [[ -z ${GITHUB_REPOSITORY:-} ]]; then

@@ -65,6 +65,17 @@ Deferred subsection name for this skill: `### Skipped` (not `### Deferred`).
 - Reconcile `### Changes` with `git diff --name-only` before synthesis
 - Verification `Result`: `pass` = the check ran and passed; `fail` = it ran and failed; `skip` = not run here because the caller or request says so; `blocked` = could not run (tool or input missing). State the reason in the Check cell for `skip` and `blocked`.
 
+## Watch marker (no-edit runs)
+
+The loop does not count a Watch run toward its circuit breaker, and recognizes it only by this line, outside any table or code block:
+
+```text
+Outcome: watch
+```
+
+- Emit it when no file changed, you checked every commit and release in the input, and nothing is left to do: each one is already documented, or does not belong in the changelog
+- Do not emit it when an entry may be missing but you could not add it: check not finished, cause not identified, an edit failed, or a tool call denied. That run counts as a failure
+
 ## Session metrics (automation)
 
 On the automation path, append `## Session Metrics` per [category-automation-envelope.md](category-automation-envelope.md).

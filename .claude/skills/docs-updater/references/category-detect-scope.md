@@ -8,6 +8,8 @@
 | `all`    | None                        | Full enumeration of this skill's domain universe, then caps/filters |
 | `staged` | Index                       | Universe members in the git index — file-oriented skills only       |
 
+A `--since` value that is not a commit in the repository is an error (`status: "error"`, exit 1), never an empty result.
+
 `all` is not unbounded: skill caps still apply (hint limits, commit limits, run limits).
 
 ## File-oriented enumeration

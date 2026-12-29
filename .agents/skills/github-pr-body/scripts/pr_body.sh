@@ -863,6 +863,9 @@ function update_pr_body {
         template_headings+="$heading"$'\n'
         section=""
 
+        # Overview is already at the top
+        [[ $heading == "## Overview" ]] && continue
+
         if [[ $heading == "## Changes" ]]; then
             section="$generated_changes"
         else
@@ -894,7 +897,7 @@ function update_pr_body {
 
     # Preserve non-template H2 sections already present in current PR body.
     while IFS= read -r heading; do
-        if ! grep -Fxq -- "$heading" <<< "$template_headings"; then
+        if [[ ${heading%$'\r'} != "## Overview" ]] && ! grep -Fxq -- "$heading" <<< "$template_headings"; then
             current_section=$(extract_h2_section "$current_body" "$heading")
             if [[ -n ${current_section//[[:space:]]/} ]]; then
                 new_body+=$'\n\n'

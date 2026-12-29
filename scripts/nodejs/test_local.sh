@@ -196,6 +196,8 @@ function main {
     if [ "$module_name" == "-h" ] || [ "$module_name" == "--help" ]; then
         show_usage
     fi
+    [[ $# -le 1 ]] || error_exit "Unexpected argument: $2"
+    [[ $module_name != -* ]] || error_exit "Unknown option: $module_name"
 
     # Validate dependencies
     require_dependencies "docker"

@@ -51,7 +51,7 @@ Field set emitted by this skill's detect script or an equivalent caller-supplied
 | `failures[].head_branch`     | string  | Branch name                                                                                                                     |
 | `failures[].job_name`        | string  | Failed job name                                                                                                                 |
 | `failures[].failure_type`    | enum    | `regression`, `flake`, `infra`, or `env` (optional hint from detect script; Skill reclassifies)                                 |
-| `failures[].log_excerpt`     | string  | Truncated failed log lines                                                                                                      |
+| `failures[].log_excerpt`     | string  | Failed log lines, redacted, then cut to 4000 characters                                                                         |
 | `failures[].run_url`         | string  | Link to the workflow run                                                                                                        |
 | `failures[].source_commit`   | string  | Commit SHA for the failure (same as `head_sha` from detect script)                                                              |
 | `failures[].reason`          | string  | Human-readable failure summary                                                                                                  |

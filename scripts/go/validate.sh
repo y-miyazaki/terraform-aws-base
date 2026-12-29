@@ -66,6 +66,8 @@ RACE_FAILED=0
 COVERAGE_FAILED=0
 SECURITY_FAILED=0
 GO_BUILD_FAILED=0
+MOD_TIDY_FAILED=0
+MOD_TIDY_SKIPPED=false
 
 # Counters for issues
 LINT_ISSUES_COUNT=0
@@ -719,7 +721,7 @@ function run_coverage_tests {
     if go test -coverprofile="$coverage_file" "${TARGET_PATTERNS[@]}"; then
         local coverage_percent
         local coverage_output
-        coverage_output=$(go tool cover -func="$coverage_file" | grep total | awk '{print $3}')
+        coverage_output=$(go tool cover -func="$coverage_file" | awk '/^total:/ {print $3}')
         coverage_percent=${coverage_output%\%}
         COVERAGE_PERCENT="$coverage_percent"
 
@@ -838,13 +840,14 @@ function run_go_mod_tidy {
         return 0
     fi
 
-    # 特定ディレクトリ指定時はそのディレクトリ内に go.mod がある場合のみ実行
+    # With a scoped directory, run only when that directory has its own go.mod
     local mod_dir="."
     if [[ $IS_SCOPED == "true" ]]; then
         if [[ -f "$TARGET_DIR/go.mod" ]]; then
             mod_dir="$TARGET_DIR"
         else
             log "INFO" "Skipping go mod tidy (no go.mod in scoped directory: $TARGET_DIR)"
+            MOD_TIDY_SKIPPED=true
             return 0
         fi
     fi
@@ -852,6 +855,7 @@ function run_go_mod_tidy {
     pushd "$mod_dir" > /dev/null || {
         log "ERROR" "Failed to change directory to: $mod_dir"
         EXIT_CODE=1
+        MOD_TIDY_FAILED=1
         return 1
     }
     if [[ $FIX_MODE == "true" ]]; then
@@ -860,6 +864,7 @@ function run_go_mod_tidy {
         else
             log "ERROR" "go mod tidy failed (dir=$mod_dir)"
             EXIT_CODE=1
+            MOD_TIDY_FAILED=1
         fi
     elif grep -q -- '-diff' <<< "$(go help mod tidy 2>&1)"; then
         # Check only: validation must not rewrite go.mod / go.sum (-diff needs Go 1.23+)
@@ -868,6 +873,7 @@ function run_go_mod_tidy {
         else
             log "ERROR" "go.mod/go.sum are not tidy (dir=$mod_dir). Run with --fix or 'go mod tidy'"
             EXIT_CODE=1
+            MOD_TIDY_FAILED=1
         fi
     else
         # Older toolchains: tidy, compare, then always restore the original files
@@ -881,6 +887,7 @@ function run_go_mod_tidy {
         else
             log "ERROR" "go.mod/go.sum are not tidy (dir=$mod_dir). Run with --fix or 'go mod tidy'"
             EXIT_CODE=1
+            MOD_TIDY_FAILED=1
         fi
         cp "$backup_dir/go.mod" go.mod
         [[ -f $backup_dir/go.sum ]] && cp "$backup_dir/go.sum" go.sum
@@ -1156,7 +1163,10 @@ function main {
     elif [[ $MULTI_PATHS == "true" ]]; then
         # Checks run from each module root, so patterns are module-relative
         IS_SCOPED=false
-        mapfile -t changed_lines < <(determine_path_patterns "${TARGET_PATHS[@]}")
+        local path_lines
+        # Captured first: error_exit inside a process substitution would not stop the run
+        path_lines="$(determine_path_patterns "${TARGET_PATHS[@]}")" || exit 1
+        mapfile -t changed_lines <<< "$path_lines"
     else
         TARGET_PATTERNS=("$(determine_target_pattern "$TARGET_DIR")")
     fi
@@ -1223,7 +1233,13 @@ function main {
     if [[ $GOVULNCHECK_MISSING == "true" ]]; then
         vuln_status="SKIP|not installed"
     fi
+    local mod_tidy_status
+    mod_tidy_status="$(check_status "$MOD_TIDY_FAILED")"
+    if [[ $MOD_TIDY_SKIPPED == "true" ]]; then
+        mod_tidy_status="SKIP|no go.mod in scoped directory"
+    fi
     print_validation_result go "$elapsed" \
+        "go_mod_tidy=${mod_tidy_status}" \
         "go_build=$(check_status "$GO_BUILD_FAILED")" \
         "golangci_lint=$(check_status "$LINT_FAILED")${lint_detail}" \
         "go_test=${test_status}${test_detail}" \

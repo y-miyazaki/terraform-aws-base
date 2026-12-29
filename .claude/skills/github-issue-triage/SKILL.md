@@ -10,7 +10,7 @@ argument-hint: "<issue number or URL>"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
-  version: "0.1.5"
+  version: "0.1.6"
 ---
 
 **UTILITY SKILL** — Issue triage (labels + comments), not autofix or PR creation.
@@ -66,7 +66,7 @@ Unlike other loop entry skills, the Interactive default is **not** survey-only: 
 5. Pick the FSM event per [category-fsm.md](references/category-fsm.md) § Choosing the event (`reopened` → `opened`; a human reply while `triage:needs-info` → re-classify, then `mark_ready` or `mark_needs_info`) and compute the transition. Direct run: apply them via `gh issue edit` / `gh api`. Message run: do not run `gh issue edit` or any label write; write the transition (`label_fsm_next_state` output `{"add":[...],"remove":[...]}`) to `message_labels.json` in the message directory.
    Type labels (`bug`, `feature`, `question`, `documentation`) are outside the FSM helper: direct run — add them with `gh issue edit <n> --add-label <type>` (and `--remove-label` for a replaced type); message run — append them to the `add` list (and a replaced type to `remove`) in the same `message_labels.json`.
 6. Comment per [category-prompt-rules.md](references/category-prompt-rules.md). Direct run: post via `scripts/issue_comment.sh` — `create` on each FSM transition or re-triage; `correct` only for minor edits to the latest marked bot comment. Message run: post nothing; write the comment markdown (no preamble, status line, or leading `---`) to `message.md` in the message directory — one comment per run.
-7. When marking `triage:ready`, comment that a human may add the `autofix` label to request a draft PR — do not invoke autofix.
+7. End the comment with what the state label means and what the reader does next, per [category-prompt-rules.md](references/category-prompt-rules.md) § Label guidance. Do not invoke autofix.
 8. Emit session report. Never modify repository files.
 
 ### Error Handling

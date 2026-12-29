@@ -2,7 +2,7 @@
 #######################################
 # Description:
 #   Devcontainer onCreateCommand: one-time preparation right after the container first starts.
-#   - Adjust ownership for common config directories (.aws, .gitconfig, .local, .ssh)
+#   - Adjust ownership for common config directories (.aws, .claude, .gitconfig, .local, .ssh)
 #
 # Usage:
 #   bash env/common/scripts/on_create.sh [-h|--help]

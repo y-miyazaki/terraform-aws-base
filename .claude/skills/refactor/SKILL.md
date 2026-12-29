@@ -12,7 +12,7 @@ argument-hint: "[paths, globs, or symbols] [survey|apply]"
 license: Apache-2.0
 metadata:
   author: y-miyazaki
-  version: "2.8.7"
+  version: "2.8.8"
 ---
 
 **UTILITY SKILL** — structural refactor survey and apply, not feature work.
@@ -89,7 +89,7 @@ Discover and classify only. Emit a final report from Phase A **only** when this 
 2. Classify intent ([category-contract.md](references/category-contract.md)).
 3. **Architecture without `approved_slice`:** emit survey shape with `### Architecture Proposal` only; stop (INTENT-02). Do **not** treat as zero-actionable no-op.
 4. Discover candidates (SURVEY-01): structural → all in-scope; architecture Phase B → **only** the `approved_slice`. Read targets before classifying (SURVEY-03); route apply-worthy → Candidates, else → Watch (SURVEY-02).
-5. Structural zero actionable → emit survey no-op per [common-output-format.md](references/common-output-format.md) (Overview explains no-op); stop.
+5. Structural zero actionable → emit survey no-op per [common-output-format.md](references/common-output-format.md) (Overview explains no-op); on automation path add the [Watch marker](references/common-output-format-automation.md#watch-marker-no-edit-runs) line when its conditions hold, and Session Metrics; stop.
 
 ### Phase B — Apply (`agent_edit_allowed: true` and `agent_edit_target: fix`)
 

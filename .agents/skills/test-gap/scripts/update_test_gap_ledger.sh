@@ -13,7 +13,7 @@
 # - Always exit 0 so a ledger problem never blocks finalize (same policy as ci-sweeper update_run_ledger.sh)
 # - Record only files in git diff <base>...<EXECUTE_BRANCH>; the maker does not have to cooperate
 # - Base branch: TEST_GAP_BASE_BRANCH, else TARGET_JSON .to.branch (loop-finalize passes it), else main
-# - loop-finalize passes only EXECUTE_BRANCH, LOOP_NAME, OUTCOME, STATE_FILE, TARGET_JSON, VERDICT to this script;
+# - loop-finalize passes a fixed set of variables to this script and no TEST_GAP_* variable;
 #   TEST_GAP_LEDGER_FILE and TEST_GAP_RETENTION_DAYS therefore stay at their defaults when run from finalize
 # - Skip unchanged, error, escalated, and unknown outcomes
 # - Prune entries older than the retention window

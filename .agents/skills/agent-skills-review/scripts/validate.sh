@@ -795,6 +795,8 @@ function output_json {
     json_object \
         validation_results "$(json_array "${results[@]}")" \
         overall_status "${overall_status}"
+
+    [[ ${overall_status} == "PASS" ]]
 }
 
 #######################################
@@ -815,7 +817,7 @@ function output_json {
 #   None
 #
 # Returns:
-#   Exits with 0 on success, 1 on error
+#   Exits with 0 when every check passes, 1 on a failed check or an error
 #
 # Usage:
 #   main "$@"

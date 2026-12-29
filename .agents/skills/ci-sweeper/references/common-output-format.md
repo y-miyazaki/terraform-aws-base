@@ -68,6 +68,17 @@ No file edits. **Do not emit `### Changes`, `### Deferred`, or `## Verification`
 - Watch-class failures ([CLASS-01](common-checklist.md#class-01-failure-type-routing)) and deferred regressions go under `### Deferred`
 - Reconcile `### Changes` and `### Deferred` with `git diff --name-only` before synthesis
 
+## Watch marker (no-edit runs)
+
+The loop does not count a Watch run toward its circuit breaker, and recognizes it only by this line, outside any table or code block:
+
+```text
+Outcome: watch
+```
+
+- Emit it when no file changed and every failure needs no change from this loop: already resolved, flake, infra, env, or a fix this loop must not make (outside the allowlist, over the file cap)
+- Do not emit it when a failure may be fixable here but you could not fix it: cause not identified, log incomplete, or a tool call denied. That run counts as a failure
+
 ## Session metrics (automation)
 
 On the automation path, append `## Session Metrics` per [category-automation-envelope.md](category-automation-envelope.md).

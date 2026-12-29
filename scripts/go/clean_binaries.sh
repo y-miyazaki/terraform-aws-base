@@ -340,7 +340,7 @@ function remove_binary_files {
         fi
         if is_binary_executable "$filepath"; then
             if [[ $DRY_RUN == "true" ]]; then
-                log "INFO" "DRY-RUN: Would remove binary: ${filepath}"
+                echo "DRY-RUN: Would remove binary: ${filepath}" >&2
             else
                 rm -f "$filepath"
                 log "INFO" "Removed binary: ${filepath}"
@@ -396,7 +396,7 @@ function remove_build_dirs {
                 fi
             done
             if [[ $DRY_RUN == "true" ]]; then
-                log "INFO" "DRY-RUN: Would remove directory: ${target}"
+                echo "DRY-RUN: Would remove directory: ${target}" >&2
             else
                 rm -rf "$target"
                 log "INFO" "Removed directory: ${target}"
@@ -445,7 +445,7 @@ function remove_untracked_in_dir {
             continue
         fi
         if [[ $DRY_RUN == "true" ]]; then
-            log "INFO" "DRY-RUN: Would remove untracked file: ${filepath}"
+            echo "DRY-RUN: Would remove untracked file: ${filepath}" >&2
         else
             rm -f "$filepath"
             log "INFO" "Removed untracked file: ${filepath}"

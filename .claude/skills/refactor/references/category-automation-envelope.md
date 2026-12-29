@@ -52,7 +52,7 @@ PR body rules:
 - **Overview contract:** trigger → substance → action; write enough detail for a reviewer without opening the diff; name hint kinds and touched paths; omit Target and boilerplate
 - **Links:** At synthesis, read [category-pr-body-links.md](category-pr-body-links.md).
 - **List vs table:** one item → bullet list; two or more rows or multiple columns → markdown table; omit empty `###` headings
-- **Summary content to omit:** `**Outcome:**` one-liners, `### Suggested next action`, top-level `## Changes`, `### Validation` inside Summary (use `## Verification`)
+- **Summary content to omit:** `**Outcome:**` one-liners (except the no-edit [Watch marker](common-output-format-automation.md#watch-marker-no-edit-runs)), `### Suggested next action`, top-level `## Changes`, `### Validation` inside Summary (use `## Verification`)
 - Reconcile `### Changes` and `### Deferred` with `git diff --name-only` before synthesis — a path MUST NOT appear in both; every path in `git diff` MUST appear in **Changes**; revert edits to deferred paths before synthesis
 
 The caller extracts Overview, Summary, and Verification (when present) from the agent report for PR body composition.

@@ -33,7 +33,7 @@ export LC_ALL=C.UTF-8
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Load all-in-one library
-# shellcheck source=../lib/all.sh
+# shellcheck source=../../lib/all.sh
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/../../lib/all.sh"
 
@@ -353,6 +353,8 @@ function main {
     # Auto-detect ACCOUNT_ID and AWS_REGION from AWS CLI
     ACCOUNT_ID=$(get_aws_account_id) || error_exit "Failed to get AWS account ID"
     AWS_REGION="${AWS_REGION:-$(get_aws_region)}"
+    # Child tools (sam, ecspresso, ecschedule) read the region from the environment
+    export AWS_REGION
 
     # Resolve service path to absolute path
     local abs_path

@@ -539,6 +539,10 @@ function collect_changes {
     local diff_ref
 
     if [[ ${SCOPE} == "range" ]]; then
+        # An unreadable ref would list no files and read as "nothing to do"
+        if ! git rev-parse --verify --quiet "${SINCE_REF}^{commit}" > /dev/null; then
+            output_error "--since is not a commit in this repository: ${SINCE_REF}"
+        fi
         diff_ref="${SINCE_REF}..HEAD"
         COMMIT_RANGE="${diff_ref}"
     else
@@ -561,11 +565,12 @@ function collect_changes {
         COMMIT_RANGE="${diff_ref}"
     fi
 
-    mapfile -t CHANGED_FILES < <(git diff "${diff_ref}" --name-only --diff-filter=ACMR 2> /dev/null | repo_filter_paths || true)
-    mapfile -t DELETED_FILES < <(git diff "${diff_ref}" --name-only --diff-filter=D 2> /dev/null | repo_filter_paths || true)
+    # core.quotePath=false: git's default quoting turns a non-ASCII path into a name that matches no file
+    mapfile -t CHANGED_FILES < <(git -c core.quotePath=false diff "${diff_ref}" --name-only --diff-filter=ACMR 2> /dev/null | repo_filter_paths || true)
+    mapfile -t DELETED_FILES < <(git -c core.quotePath=false diff "${diff_ref}" --name-only --diff-filter=D 2> /dev/null | repo_filter_paths || true)
 
     local rename_lines
-    mapfile -t rename_lines < <(git diff "${diff_ref}" -M --diff-filter=R --name-status 2> /dev/null || true)
+    mapfile -t rename_lines < <(git -c core.quotePath=false diff "${diff_ref}" -M --diff-filter=R --name-status 2> /dev/null || true)
     local line
     for line in "${rename_lines[@]}"; do
         [[ -z ${line} ]] && continue

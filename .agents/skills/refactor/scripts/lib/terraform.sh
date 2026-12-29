@@ -166,7 +166,7 @@ function terraform_format {
 
     if [[ $check_mode == "check" ]]; then
         echo_section "Terraform format check"
-        if execute_command terraform fmt -check -diff; then
+        if execute_command terraform fmt -check -diff -recursive; then
             log "INFO" "Terraform files are properly formatted"
             return 0
         else
@@ -175,7 +175,7 @@ function terraform_format {
         fi
     else
         echo_section "Terraform format"
-        execute_command terraform fmt -recursive
+        execute_command terraform fmt -recursive || return 1
         log "INFO" "Terraform files formatted"
     fi
 }

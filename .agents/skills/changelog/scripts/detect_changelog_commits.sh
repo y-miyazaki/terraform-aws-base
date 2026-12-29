@@ -201,6 +201,10 @@ function collect_commits {
     fi
 
     if [[ ${SCOPE} == "range" ]]; then
+        # An unreadable ref would list no commits and read as "nothing to do"
+        if ! git rev-parse --verify --quiet "${SINCE_REF}^{commit}" > /dev/null; then
+            output_error "--since is not a commit in this repository: ${SINCE_REF}"
+        fi
         diff_ref="${SINCE_REF}..HEAD"
         COMMIT_RANGE="${diff_ref}"
     else
@@ -217,7 +221,7 @@ function collect_commits {
         if is_loop_maintenance_commit "${commit_type}" "${scope}" "${rest}"; then
             continue
         fi
-        if grep -qi 'BREAKING CHANGE' <<< "${body}"; then
+        if grep -qE '^BREAKING[ -]CHANGE:' <<< "${body}"; then
             breaking="true"
         fi
 

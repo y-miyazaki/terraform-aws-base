@@ -62,7 +62,6 @@
       "Shell(git log)",
       "Shell(git ls-files)",
       "Shell(git ls-tree)",
-      "Shell(git rebase)",
       "Shell(git remote -v)",
       "Shell(git remote show)",
       "Shell(git rev-list)",

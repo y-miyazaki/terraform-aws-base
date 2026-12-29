@@ -9,7 +9,7 @@ config:
   timeout_seconds: 180
   parallel: false
   executor: mock
-  model: claude-sonnet-4-20250514
+  model: claude-sonnet-5-6
 metrics:
   - name: task_completion
     weight: 1.0

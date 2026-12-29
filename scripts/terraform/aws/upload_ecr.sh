@@ -41,7 +41,7 @@ export LC_ALL=C.UTF-8
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Load all-in-one library
-# shellcheck source=../lib/all.sh
+# shellcheck source=../../lib/all.sh
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/../../lib/all.sh"
 
@@ -261,6 +261,7 @@ function authenticate_ecr {
 
     if [[ $DRY_RUN == "true" ]]; then
         log "INFO" "DRY RUN: Would authenticate to ECR registry: $registry_url"
+        echo "$registry_url"
         return 0
     fi
 

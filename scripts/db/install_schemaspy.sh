@@ -13,8 +13,8 @@
 #     --skip-graphviz      Skip Graphviz installation check/install
 #     --skip-schemaspy     Skip SchemaSpy download
 #     --skip-jdbc          Skip JDBC driver download
-#     --schemaspy-version  SchemaSpy version to install (default: 7.0.2; the version must be pinned in lib/pinned_download.sh)
-#     --install-dir        Installation directory (default: $SCHEMASPY_CACHE_DIR or ~/.cache/schemaspy)
+#     --schemaspy-version  SchemaSpy version to install (default: the version pinned in lib/pinned_download.sh; any other must be pinned there)
+#     --install-dir        Installation directory (default: \$SCHEMASPY_CACHE_DIR or ~/.cache/schemaspy)
 #
 # Output:
 # - Installs Java (OpenJDK) if not present
@@ -60,14 +60,9 @@ SKIP_JAVA=false
 SKIP_GRAPHVIZ=false
 SKIP_SCHEMASPY=false
 SKIP_JDBC=false
-SCHEMASPY_VERSION="7.0.2"
+SCHEMASPY_VERSION="${SCHEMASPY_DEFAULT_TAG#v}"
 # Outside the repository tree (tmp/ is not gitignored in every repository); shared with run_schemaspy.sh
 INSTALL_DIR="${SCHEMASPY_CACHE_DIR:-${XDG_CACHE_HOME:-${HOME:-/tmp}/.cache}/schemaspy}"
-
-# JDBC driver versions
-JDBC_VERSION_POSTGRESQL="42.7.5"
-JDBC_VERSION_MYSQL="8.0.33"
-JDBC_VERSION_REDSHIFT="2.1.0.32"
 
 #######################################
 # show_usage: Display usage information
@@ -107,8 +102,8 @@ Optional Options:
   --skip-graphviz      Skip Graphviz installation check/install
   --skip-schemaspy     Skip SchemaSpy download
   --skip-jdbc          Skip JDBC driver download
-  --schemaspy-version  SchemaSpy version (default: 7.0.2; the version must be pinned in lib/pinned_download.sh)
-  --install-dir        Installation directory (default: $SCHEMASPY_CACHE_DIR or ${XDG_CACHE_HOME:-~/.cache}/schemaspy)
+  --schemaspy-version  SchemaSpy version (default: the version pinned in lib/pinned_download.sh; any other must be pinned there)
+  --install-dir        Installation directory (default: \$SCHEMASPY_CACHE_DIR or ${XDG_CACHE_HOME:-~/.cache}/schemaspy)
 
 Examples:
   $(basename "$0")                          # Install everything with defaults
@@ -448,7 +443,8 @@ function download_mysql_jdbc {
     log "INFO" "Checking MySQL JDBC driver..."
 
     local jdbc_jar="${INSTALL_DIR}/mysql-jdbc.jar"
-    local download_url="https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/${JDBC_VERSION_MYSQL}/mysql-connector-j-${JDBC_VERSION_MYSQL}.jar"
+    local download_url
+    download_url="$(artifact_url mysql)"
 
     if is_pinned_file "${download_url}" "${jdbc_jar}" && [ "${FORCE_INSTALL}" = false ]; then
         log "INFO" "MySQL JDBC driver is already downloaded: ${jdbc_jar}"
@@ -497,7 +493,8 @@ function download_postgresql_jdbc {
     log "INFO" "Checking PostgreSQL JDBC driver..."
 
     local jdbc_jar="${INSTALL_DIR}/pgsql-jdbc.jar"
-    local download_url="https://jdbc.postgresql.org/download/postgresql-${JDBC_VERSION_POSTGRESQL}.jar"
+    local download_url
+    download_url="$(artifact_url pgsql)"
 
     if is_pinned_file "${download_url}" "${jdbc_jar}" && [ "${FORCE_INSTALL}" = false ]; then
         log "INFO" "PostgreSQL JDBC driver is already downloaded: ${jdbc_jar}"
@@ -548,7 +545,8 @@ function download_redshift_jdbc {
     log "INFO" "Checking Redshift JDBC driver..."
 
     local jdbc_jar="${INSTALL_DIR}/redshift-jdbc.jar"
-    local download_url="https://s3.amazonaws.com/redshift-downloads/drivers/jdbc/${JDBC_VERSION_REDSHIFT}/redshift-jdbc42-${JDBC_VERSION_REDSHIFT}.jar"
+    local download_url
+    download_url="$(artifact_url redshift)"
 
     if is_pinned_file "${download_url}" "${jdbc_jar}" && [ "${FORCE_INSTALL}" = false ]; then
         log "INFO" "Redshift JDBC driver is already downloaded: ${jdbc_jar}"
