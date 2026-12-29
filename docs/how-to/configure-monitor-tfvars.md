@@ -12,9 +12,9 @@ Configuration for **monitoring and observability**. Sets up CloudWatch alarms, l
 
 ## Required Settings
 
-| Variable (tfvars path) | Description        | Example            |
-| ---------------------- | ------------------ | ------------------ |
-| `region`               | Primary AWS region | `"ap-northeast-1"` |
+| Variable (tfvars path)              | Description                       | Example                                                |
+| ----------------------------------- | --------------------------------- | ------------------------------------------------------ |
+| `region.primary` / `region.targets` | Primary region and target regions | `"ap-northeast-1"` / `["ap-northeast-1", "us-east-1"]` |
 
 ## Optional Settings
 
@@ -44,14 +44,14 @@ cloudwatch_log_group = {
 <details markdown>
 <summary>Available override services</summary>
 
-| Service Name                      | Description                    | Recommended |
-| --------------------------------- | ------------------------------ | ----------- |
-| `cloudwatch_event_ec2`            | EC2 events via EventBridge     | 7 days      |
-| `common_lambda_log`               | CloudWatch alarms to Slack     | 7–14 days   |
-| `common_lambda_metric`            | Kinesis Data Firehose metrics  | 14 days     |
-| `common_lambda_vpc_flow_log`      | VPC Flow Logs processing       | 7 days      |
-| `metric_log_application`          | Application errors report      | 14 days     |
-| `metric_log_postgresql_slowquery` | PostgreSQL slow query analyzer | 14–30 days  |
+| Service Name                      | Description                       | Recommended |
+| --------------------------------- | --------------------------------- | ----------- |
+| `cloudwatch_event_ec2`            | EC2 events via EventBridge        | 7 days      |
+| `common_lambda_log`               | CloudWatch alarms to Slack        | 7–14 days   |
+| `common_lambda_metric`            | CloudWatch metric alarms to Slack | 14 days     |
+| `common_lambda_vpc_flow_log`      | VPC Flow Logs processing          | 7 days      |
+| `metric_log_application`          | Application errors report         | 14 days     |
+| `metric_log_postgresql_slowquery` | PostgreSQL slow query analyzer    | 14–30 days  |
 
 </details>
 
@@ -78,7 +78,7 @@ slack = {
 | `apigateway_report_csp`           | Content Security Policy violation reports |
 | `cloudwatch_event_ec2`            | EC2 instance state changes                |
 | `common_lambda_log`               | CloudWatch alarms → SNS → Slack           |
-| `common_lambda_metric`            | Kinesis Data Firehose metrics             |
+| `common_lambda_metric`            | CloudWatch metric alarms → SNS → Slack    |
 | `metric_log_application`          | Application errors report                 |
 | `metric_log_postgresql_slowquery` | PostgreSQL slow query alerts              |
 

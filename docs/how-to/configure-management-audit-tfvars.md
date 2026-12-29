@@ -29,11 +29,11 @@ Configuration for the **Audit account** in an AWS Control Tower landing zone. Th
 
 ## Required Settings
 
-| Variable (tfvars path)                   | Description                              | Example            |
-| ---------------------------------------- | ---------------------------------------- | ------------------ |
-| `region`                                 | Primary AWS region                       | `"ap-northeast-1"` |
-| `security_notification.slack_channel_id` | Slack channel for security notifications | `"C0XXXXXXXXX"`    |
-| `security_notification.slack_team_id`    | Slack workspace ID                       | `"xxxxxxxxxxx"`    |
+| Variable (tfvars path)                   | Description                              | Example                                                |
+| ---------------------------------------- | ---------------------------------------- | ------------------------------------------------------ |
+| `region.primary` / `region.targets`      | Primary region and target regions        | `"ap-northeast-1"` / `["ap-northeast-1", "us-east-1"]` |
+| `security_notification.slack_channel_id` | Slack channel for security notifications | `"C0XXXXXXXXX"`                                        |
+| `security_notification.slack_team_id`    | Slack workspace ID                       | `"xxxxxxxxxxx"`                                        |
 
 ## Optional Settings
 
@@ -72,20 +72,21 @@ Add an allowlist only to a region that is newly added to `region.targets`. Addin
 
 ### Tags and Naming
 
-| Variable (tfvars path) | Description          | Default            |
-| ---------------------- | -------------------- | ------------------ |
-| `tags.env`             | Environment name     | `"audit"`          |
-| `tags.service`         | Service/project name | `"security-audit"` |
-| `name_prefix`          | Resource name prefix | `"audit-"`         |
+| Variable (tfvars path) | Description          | Default     |
+| ---------------------- | -------------------- | ----------- |
+| `tags.env`             | Environment name     | `"example"` |
+| `tags.service`         | Service/project name | `"base"`    |
+| `name_prefix`          | Resource name prefix | `"base-"`   |
 
 ### KMS
 
 ```hcl
 kms = {
-  description             = "This key used for SNS."
-  deletion_window_in_days = 7
-  enable_key_rotation     = true
-  alias_name              = "audit-sns"
+  audit = {
+    description             = "This key used for audit default."
+    deletion_window_in_days = 7
+    is_enabled              = true
+  }
 }
 ```
 
@@ -121,6 +122,7 @@ oidc_github = {
 
 ```hcl
 securityhub_organization = {
+  is_enabled                    = true
   is_enabled_finding_aggregator = false
   configuration_policy = {
     service_enabled = true
@@ -143,6 +145,7 @@ Enables threat detection features across all member accounts.
 
 ```hcl
 guardduty_organization = {
+  is_enabled                       = true
   auto_enable_organization_members = "ALL"
   features = {
     AI_PROTECTION          = { auto_enable = "ALL" }
@@ -176,6 +179,8 @@ inspector2_organization = {
 
 ```hcl
 macie_organization = {
+  is_enabled                   = true
+  auto_enable                  = true
   status                       = "ENABLED"
   finding_publishing_frequency = "FIFTEEN_MINUTES"
   classification_jobs          = []

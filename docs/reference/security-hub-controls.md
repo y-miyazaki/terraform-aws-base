@@ -85,9 +85,9 @@ These controls are from CIS v1.2/v1.4 Section 4. They were removed from CIS v3.0
 
 Reference: [Security Hub controls for AWS Config](https://docs.aws.amazon.com/securityhub/latest/userguide/config-controls.html)
 
-| Control ID | CIS v5.0 | Description                                                                         | Scope | Status | Module / Configuration               | Notes                                          |
-| ---------- | -------- | ----------------------------------------------------------------------------------- | ----- | ------ | ------------------------------------ | ---------------------------------------------- |
-| Config.1   | 3.9      | AWS Config should be enabled and use the service-linked role for resource recording | Base  | ✅     | `modules/aws/security/config/create` | Config recorder in primary region + us-east-1. |
+| Control ID | CIS v5.0 | Description                                                                         | Scope | Status | Module / Configuration               | Notes                                                |
+| ---------- | -------- | ----------------------------------------------------------------------------------- | ----- | ------ | ------------------------------------ | ---------------------------------------------------- |
+| Config.1   | 3.9      | AWS Config should be enabled and use the service-linked role for resource recording | Base  | ✅     | `modules/aws/security/config/create` | Config recorder in every region in `region.targets`. |
 
 ## EC2 Controls
 

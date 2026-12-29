@@ -52,14 +52,9 @@ All monitoring resources are toggled via `is_enabled` flags in `terraform/monito
 
 ### EventBridge Events
 
-| Event Source  | Events Monitored                             | Notification   |
-| ------------- | -------------------------------------------- | -------------- |
-| EC2           | Spot interruption, rebalance recommendation  | Lambda → Slack |
-| ECS Service   | Deployment state, task placement failures    | Lambda → Slack |
-| ECS Scheduled | Scheduled task execution status              | Lambda → Slack |
-| Batch         | Job state changes (FAILED, SUCCEEDED)        | Lambda → Slack |
-| RDS Cluster   | Failover, maintenance, configuration changes | Lambda → Slack |
-| Redshift      | Maintenance, snapshot, configuration changes | Lambda → Slack |
+| Event Source | Events Monitored                            | Notification   |
+| ------------ | ------------------------------------------- | -------------- |
+| EC2          | Spot interruption, rebalance recommendation | Lambda → Slack |
 
 ## Architecture
 
@@ -146,9 +141,11 @@ metric_log_application = {
   ]
 }
 
-# EventBridge events
-eventbridge_scheduler_ecs_service = {
-  is_enabled = true
+# EventBridge Scheduler start/stop
+eventbridge = {
+  ecs_service = {
+    is_enabled = true
+  }
 }
 ```
 

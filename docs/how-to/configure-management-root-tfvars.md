@@ -28,20 +28,20 @@ Configuration for the **Management (Root) account** — the top-level account th
 
 ## Required Settings
 
-| Variable (tfvars path)       | Description                       | Example                 |
-| ---------------------------- | --------------------------------- | ----------------------- |
-| `region`                     | Primary AWS region                | `"ap-northeast-1"`      |
-| `subscriber_email_addresses` | Email(s) for budget notifications | `["admin@example.com"]` |
+| Variable (tfvars path)                                                 | Description                       | Example                                                |
+| ---------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------ |
+| `region.primary` / `region.targets`                                    | Primary region and target regions | `"ap-northeast-1"` / `["ap-northeast-1", "us-east-1"]` |
+| `budgets.aws_budgets_budget.notification[].subscriber_email_addresses` | Email(s) for budget notifications | `["admin@example.com"]`                                |
 
 ## Optional Settings
 
 ### Tags and Naming
 
-| Variable (tfvars path) | Description          | Default        |
-| ---------------------- | -------------------- | -------------- |
-| `tags.env`             | Environment name     | `"root"`       |
-| `tags.service`         | Service/project name | `"management"` |
-| `name_prefix`          | Resource name prefix | `"root-"`      |
+| Variable (tfvars path) | Description          | Default     |
+| ---------------------- | -------------------- | ----------- |
+| `tags.env`             | Environment name     | `"example"` |
+| `tags.service`         | Service/project name | `"base"`    |
+| `name_prefix`          | Resource name prefix | `"base-"`   |
 
 ### CloudWatch Log Groups
 
@@ -77,10 +77,11 @@ slack = {
 
 ```hcl
 kms = {
-  description             = "This key used for SNS."
-  deletion_window_in_days = 7
-  enable_key_rotation     = true
-  alias_name              = "root-sns"
+  root = {
+    description             = "This key used for root default."
+    deletion_window_in_days = 7
+    is_enabled              = true
+  }
 }
 ```
 
@@ -177,6 +178,7 @@ Just-In-Time privileged access via Slack with automatic revocation.
 
 ```hcl
 jit_access = {
+  is_enabled                  = true
   cleanup_schedule_expression = "rate(15 minutes)"
   profiles = {
     Production-AWSAdministratorAccess = {
@@ -187,11 +189,13 @@ jit_access = {
       description          = "production administrator access"
     }
   }
-  approver_channel_id = "CXXXXXXXXXX"
+  slack = {
+    approver_channel_id = "CXXXXXXXXXX"
+    user_mappings       = {}
+    workflow_enabled    = false # true creates /workflow/request; the secret is jit_access.workflow_secret in the SOPS file
+  }
   # bot_token is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
   # signing_secret is not set here; it is kept in terraform/management/root/sops/root.enc.yaml
-  user_mappings       = {}
-  workflow_enabled    = false # true creates /workflow/request; the secret is jit_access.workflow_secret in the SOPS file
 }
 ```
 
@@ -238,18 +242,18 @@ Manages Identity Center groups, users, permission sets and account assignments w
 
 ## Validation Checklist
 
-| Category   | Check                                              |
-| ---------- | -------------------------------------------------- |
-| Slack      | OAuth token valid, default channel set             |
-| Budget     | `limit_amount` appropriate for account spend       |
-| Budget     | At least one subscriber email configured           |
-| CloudTrail | Metric filters configured for critical events      |
-| GitHub     | OIDC repositories listed, admin policy disabled    |
-| KMS        | Key rotation enabled, deletion window set          |
-| JIT Access | `bot_token` and `signing_secret` in SOPS           |
-| JIT Access | `approver_channel_id` correct                      |
-| JIT Access | At least one profile with valid Permission Set ARN |
-| JIT Access | Lambda zip exists at expected path                 |
+| Category   | Check                                               |
+| ---------- | --------------------------------------------------- |
+| Slack      | OAuth token valid, default channel set              |
+| Budget     | `limit_amount` appropriate for account spend        |
+| Budget     | At least one subscriber email configured            |
+| CloudTrail | Metric filters configured for critical events       |
+| GitHub     | OIDC repositories listed, admin policy disabled     |
+| KMS        | Key rotation enabled, deletion window set           |
+| JIT Access | `bot_token` and `signing_secret` in SOPS            |
+| JIT Access | `approver_channel_id` correct                       |
+| JIT Access | At least one profile with valid permission set name |
+| JIT Access | Lambda zip exists at expected path                  |
 
 ## Related Documents
 

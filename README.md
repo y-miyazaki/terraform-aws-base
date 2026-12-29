@@ -157,16 +157,16 @@ CloudWatch Logs metric filters detect patterns and notify via Lambda → Slack.
 
 ### Monitoring: Events
 
-EventBridge rules monitor service state changes and notify via Lambda → Slack.
+EC2 events are notified via Lambda → Slack. For the other services, EventBridge Scheduler starts and stops resources on a schedule.
 
-| Event Source       | Events Monitored                             |
-| ------------------ | -------------------------------------------- |
-| Batch              | Job state changes (FAILED, SUCCEEDED, etc.)  |
-| EC2                | Spot interruption, rebalance recommendation  |
-| ECS Scheduled Task | Scheduled task execution status              |
-| ECS Service        | Deployment state, task placement failures    |
-| RDS Cluster        | Failover, maintenance, configuration changes |
-| Redshift           | Maintenance, snapshot, configuration changes |
+| Event Source       | Events Monitored                            |
+| ------------------ | ------------------------------------------- |
+| Batch              | Scheduled enable and disable of job queues  |
+| EC2                | Spot interruption, rebalance recommendation |
+| ECS Scheduled Task | Scheduled enable and disable of task rules  |
+| ECS Service        | Scheduled start and stop                    |
+| RDS Cluster        | Scheduled start and stop                    |
+| Redshift           | Scheduled pause and resume                  |
 
 ### Monitoring: Athena
 
@@ -202,7 +202,6 @@ AWS DevOps Agent investigates alarms (started from the alarm Lambda through a ge
 | terraform/base/       | Base infrastructure configurations for core AWS resources              |
 | terraform/management/ | Management-level configurations (audit and root)                       |
 | terraform/monitor/    | Monitoring, metrics, and DevOps Agent configurations                   |
-| test/                 | Test configurations and resources                                      |
 
 ## Documentation
 

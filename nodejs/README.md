@@ -17,14 +17,14 @@ To address vulnerabilities reported by `npm audit` (including `fast-xml-parser`)
 ### Pinned Dependencies
 
 - `s3_notification_s3_object_created_for_athena`
-  - `@aws-sdk/client-s3`: `3.1011.0`
+  - `@aws-sdk/client-s3`: `3.1195.0`
 - `kinesis_data_firehose_cloudwatch_logs_processor`
-  - `@aws-sdk/client-firehose`: `3.1011.0`
-  - `@aws-sdk/client-kinesis`: `3.1011.0`
+  - `@aws-sdk/client-firehose`: `3.1195.0`
+  - `@aws-sdk/client-kinesis`: `3.1195.0`
 
 ### Override
 
-- `fast-xml-parser`: `5.5.6`
+- `fast-xml-parser`: `5.12.1`
 
 ## Validation Steps
 

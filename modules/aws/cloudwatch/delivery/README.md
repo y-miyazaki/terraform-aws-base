@@ -164,7 +164,6 @@ module "log_delivery_encrypted" {
   log_group_names = ["/aws/lambda/my-function"]
 
   s3_bucket_arn = "arn:aws:s3:::my-log-bucket"
-  kms_key_arn   = "arn:aws:kms:ap-northeast-1:123456789012:key/12345678-1234-1234-1234-123456789012"
 
   aws_kinesis_firehose_delivery_stream = {
     server_side_encryption = {
@@ -212,7 +211,7 @@ No direct resources are created by this module. All resources are managed by sub
 | aws_iam_role_kinesis_firehose        | IAM role configuration for Kinesis Firehose.                                                                                                                                                    | `any`          | n/a        |   yes    |
 | aws_kinesis_firehose_delivery_stream | Configuration for Kinesis Firehose delivery stream.                                                                                                                                             | `any`          | n/a        |   yes    |
 | name_prefix                          | Name prefix for all resources.                                                                                                                                                                  | `string`       | n/a        |   yes    |
-| region                               | AWS region.                                                                                                                                                                                     | `string`       | n/a        |   yes    |
+| region                               | AWS region.                                                                                                                                                                                     | `string`       | `null`     |    no    |
 | s3_bucket_arn                        | ARN of the S3 bucket where logs will be delivered.                                                                                                                                              | `string`       | n/a        |   yes    |
 | auto_log_group_names_exclude_list    | If create_auto_log_group_names is set to true, a list of log group name will be automatically registered, but at that time, specify the log group name you want to exclude using partial match. | `list(string)` | `[]`       |    no    |
 | auto_log_group_names_include_list    | If create_auto_log_group_names is set to true and this list is not empty, only log group names matching any of these patterns (partial match) will be included.                                 | `list(string)` | `[]`       |    no    |
@@ -220,7 +219,6 @@ No direct resources are created by this module. All resources are managed by sub
 | distribution                         | Distribution method for the subscription filter.                                                                                                                                                | `string`       | `"Random"` |    no    |
 | filter_pattern                       | Filter pattern for the CloudWatch Logs subscription filter.                                                                                                                                     | `string`       | `""`       |    no    |
 | is_enabled                           | Enable or disable the log delivery resources.                                                                                                                                                   | `bool`         | `true`     |    no    |
-| kms_key_arn                          | ARN of the KMS key for server-side encryption. Required if encryption is enabled with CUSTOMER_MANAGED_CMK.                                                                                     | `string`       | `null`     |    no    |
 | lambda_processor_arn                 | ARN of the Lambda function for processing logs in Kinesis Firehose. If null, processing is disabled.                                                                                            | `string`       | `null`     |    no    |
 | log_group_names                      | If create_auto_log_group_names is set to false, List of CloudWatch Log Group names to subscribe.                                                                                                | `list(string)` | `[]`       |    no    |
 | tags                                 | A mapping of tags to assign to the resources.                                                                                                                                                   | `map(any)`     | `{}`       |    no    |
@@ -229,11 +227,8 @@ No direct resources are created by this module. All resources are managed by sub
 
 | Name                                   | Description                                        |
 | -------------------------------------- | -------------------------------------------------- |
-| cloudwatch_subscription_filter_names   | Names of the CloudWatch Logs subscription filters. |
-| iam_role_cloudwatch_logs_arn           | ARN of the IAM role for CloudWatch Logs.           |
 | iam_role_kinesis_firehose_arn          | ARN of the IAM role for Kinesis Firehose.          |
 | kinesis_firehose_delivery_stream_arns  | ARNs of the Kinesis Firehose delivery streams.     |
-| kinesis_firehose_delivery_stream_names | Names of the Kinesis Firehose delivery streams.    |
 
 ## Notes
 

@@ -42,7 +42,7 @@ Reference: [What Is Amazon EventBridge?](https://docs.aws.amazon.com/eventbridge
 
 ### Batch
 
-AWS Batch job events are monitored via EventBridge. This includes job state changes (SUBMITTED, PENDING, RUNNABLE, STARTING, RUNNING, SUCCEEDED, FAILED).
+AWS Batch job queues are disabled and enabled on a schedule by EventBridge Scheduler.
 
 ### EC2
 
@@ -53,19 +53,19 @@ The following events are monitored:
 
 ### ECS Scheduled Task
 
-ECS scheduled task events are monitored via EventBridge. This tracks scheduled task execution status and failures.
+The EventBridge rules of ECS scheduled tasks are disabled and enabled on a schedule by EventBridge Scheduler.
 
 ### ECS Service
 
-ECS service events are monitored via EventBridge. This includes service deployment state changes, task placement failures, and service steady state notifications.
+ECS services are stopped and started on a schedule by EventBridge Scheduler.
 
 ### RDS Cluster
 
-RDS Aurora cluster events are monitored via EventBridge. This includes failover events, maintenance notifications, and configuration changes.
+RDS Aurora clusters are stopped and started on a schedule by EventBridge Scheduler.
 
 ### Redshift
 
-Redshift cluster events are monitored via EventBridge. This includes cluster maintenance events, snapshot events, and configuration changes.
+Redshift clusters are paused and resumed on a schedule by EventBridge Scheduler.
 
 ## Athena
 
@@ -271,7 +271,7 @@ The native Slack integration cannot reply to a specific existing message, and th
 | Item       | Location                                                                                                                                                                                                 |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Terraform  | `terraform/monitor/main_central_lambda_devops_agent_mcp_slack_reply.tf` (Lambda function URL with IAM authentication) and `main_central_iam_lambda_devops_agent_mcp_slack_reply.tf` (dedicated IAM role) |
-| Lambda zip | `lambda/outputs/go_mcp_slack_reply.zip`                                                                 |
+| Lambda zip | `lambda/outputs/go_mcp_slack_reply.zip`                                                                                                                                                                  |
 | Setting    | `devops_agent.primary.mcp_slack_reply` (`is_enabled`, `memory_size`, `timeout`); `terraform.dev.tfvars` enables it                                                                                       |
 | Tool       | `slack_reply_to_thread` (`channel_id`, `thread_ts`, `text`); it cannot post a new message to a channel                                                                                                   |
 

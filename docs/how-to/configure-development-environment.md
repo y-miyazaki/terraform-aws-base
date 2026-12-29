@@ -13,7 +13,7 @@ The project is structured to manage multiple environments and components, includ
   - **Audit (`terraform/management/audit/`)**
   - Focuses on security auditing tools like Chatbot for notifications, GuardDuty, and Security Hub.
   - **Root (`terraform/management/root/`)**
-    Manages root-level resources such as budgets, Lambda functions, CloudTrail, and organizational policies.
+    Manages root-level resources such as budgets, Lambda functions, CloudTrail.
 - **Monitoring and Metrics (`terraform/monitor/`)**  
   Provides comprehensive monitoring solutions, including CloudWatch metrics and logs for various AWS services (e.g., EC2, RDS, Lambda, ELB (ALB), API Gateway, CloudFront, SES, SQS), Athena for query-based analytics, Synthetics Canary for endpoint monitoring, and EventBridge for event-driven automation.
 
@@ -38,11 +38,10 @@ The project is structured to manage multiple environments and components, includ
 | nodejs/                 | Node.js function outputs and related files.                                                   |
 | scripts/                | Automation scripts for validation, deployment, and resource management.                       |
 | terraform/              | Environment-specific Terraform configurations (e.g., application, base).                      |
-| test/                   | Test configurations and resources.                                                            |
 | .editorconfig           | Editor configuration for consistent coding styles.                                            |
 | .gitignore              | Git ignore rules for the repository.                                                          |
-| .gitleaks.toml          | Configuration for Gitleaks secret scanning.                                                   |
-| .markdownlint.json      | Configuration for markdownlint.                                                               |
+| .betterleaks.toml       | Configuration for betterleaks secret scanning.                                                |
+| .markdownlint-cli2.yaml | Configuration for markdownlint.                                                               |
 | .pre-commit-config.yaml | Configuration for pre-commit hooks.                                                           |
 | .textlintrc.json        | Configuration for textlint.                                                                   |
 | trivy-secret.yaml       | Configuration for Trivy secret scanning.                                                      |

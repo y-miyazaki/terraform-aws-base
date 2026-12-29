@@ -15,27 +15,28 @@ This module configures AWS Systems Manager (SSM) Automation settings for securit
 module "ssm_automation" {
   source = "../../modules/aws/security/ssm_automation"
 
-  is_enabled        = true
-  log_group_name    = "/aws/ssm/automation/executeScript"
-  retention_in_days = 14
-  kms_key_id        = null
-  tags              = var.tags
+  is_enabled                             = true
+  cloudwatch_log_group_name              = "/aws/ssm/automation/executeScript"
+  cloudwatch_log_group_retention_in_days = 14
+  cloudwatch_log_group_kms_key_id        = null
+  tags                                   = var.tags
 }
 ```
 
 ## Requirements
 
-- Terraform >= 1.4
-- AWS Provider >= 6.0
+- Terraform >= 1.5.7
+- AWS Provider >= 6.0.0, < 7.0.0
 
 ## Inputs
 
 | Name              | Description                            | Type       | Default                               | Required |
 | ----------------- | -------------------------------------- | ---------- | ------------------------------------- | :------: |
 | is_enabled        | Enable/disable SSM Automation settings | `bool`     | `true`                                |    no    |
-| log_group_name    | Name of the CloudWatch Log Group       | `string`   | `"/aws/ssm/automation/executeScript"` |    no    |
-| retention_in_days | Log retention period in days           | `number`   | `14`                                  |    no    |
-| kms_key_id        | KMS key ARN for log encryption         | `string`   | `null`                                |    no    |
+| cloudwatch_log_group_name | Name of the CloudWatch Log Group | `string` | `"/aws/ssm/automation/executeScript"` | no |
+| region | AWS region for SSM Service Settings | `string` | `null` | no |
+| cloudwatch_log_group_retention_in_days | Log retention period in days | `number` | `14` | no |
+| cloudwatch_log_group_kms_key_id | KMS key ARN for log encryption | `string` | `null` | no |
 | tags              | Resource tags                          | `map(any)` | `null`                                |    no    |
 
 ## Outputs

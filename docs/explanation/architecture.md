@@ -20,6 +20,7 @@ The audit account is delegated admin for:
 - `access-analyzer.amazonaws.com`
 - `guardduty.amazonaws.com`
 - `inspector2.amazonaws.com`
+- `macie.amazonaws.com`
 - `securityhub.amazonaws.com`
 
 Terraform verifies delegation status at plan time via `module.delegated_services`. If the account is not delegated for a service, the corresponding resources are skipped automatically.

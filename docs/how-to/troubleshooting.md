@@ -31,7 +31,7 @@ terraform init -upgrade -backend-config=terraform.<env>.tfbackend
 
 ## GuardDuty Detector Already Exists
 
-**Cause**: A GuardDuty detector was created outside Terraform (e.g., via AWS Console or Control Tower). The external data source script detects the existing detector and skips creation.
+**Cause**: A GuardDuty detector was created outside Terraform (e.g., via AWS Console or Control Tower). Creation fails because a detector already exists.
 
 **Resolution**:
 
@@ -44,7 +44,7 @@ aws guardduty list-detectors --region <region>
 2. If the detector should be managed by Terraform, import it:
 
 ```sh
-terraform import 'module.aws_security_guardduty[0].aws_guardduty_detector.this[0]' <detector-id>
+terraform import 'module.guardduty["<region>"].aws_guardduty_detector.this[0]' <detector-id>
 ```
 
 3. If managed by Control Tower, set `control_tower.managed_services.guardduty = true` in tfvars.
@@ -96,10 +96,9 @@ terraform show plan.tfplan
 **Resolution**:
 
 ```sh
-cd nodejs/<function_name>
-npm install
-npm run build
-cd ../../terraform/<layer>
+# Go: check that the zip exists in lambda/outputs/
+# Node.js: Terraform runs npm itself, so node, npm and python3 must be installed
+cd terraform/<layer>
 terraform apply -var-file=terraform.<env>.tfvars
 ```
 
@@ -120,7 +119,7 @@ If a global service (Scheduler/Lambda) is accidentally deployed to multiple regi
 **Resolution**:
 
 1. Verify the Slack app is installed in the workspace and added to the channel.
-2. Confirm `slack_channel_id` in tfvars and `slack.oauth_access_token` in `terraform/<stack>/sops/<env>.enc.yaml` (`sops decrypt`; the output shows the secret) are correct.
+2. Confirm `slack.channel_id` (audit: `security_notification.slack_channel_id`) in tfvars and `slack.oauth_access_token` in `terraform/<stack>/sops/<env>.enc.yaml` (`sops decrypt`; the output shows the secret) are correct.
 3. Check Lambda CloudWatch Logs for error messages:
 
 ```sh

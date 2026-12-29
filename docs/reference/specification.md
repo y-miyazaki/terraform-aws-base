@@ -41,13 +41,13 @@ External dependencies:
 
 Lifecycle-sensitive resources requiring extra care:
 
-| Resource                 | Risk                                          | Mitigation                                  |
-| ------------------------ | --------------------------------------------- | ------------------------------------------- |
-| KMS keys (CloudTrail)    | Deletion causes permanent data loss           | `prevent_destroy` lifecycle rule            |
-| GuardDuty detector       | Recreation loses finding history              | External data source checks before creation |
-| Access Analyzer          | Organization analyzer conflicts with existing | Shell script idempotency check              |
-| CloudTrail               | Recreation causes audit gap                   | Import existing resources                   |
-| S3 buckets (log storage) | Deletion loses audit logs                     | Bucket policy + versioning                  |
+| Resource                 | Risk                                          | Mitigation                                                    |
+| ------------------------ | --------------------------------------------- | ------------------------------------------------------------- |
+| KMS keys (CloudTrail)    | Deletion causes permanent data loss           | `prevent_destroy` lifecycle rule                              |
+| GuardDuty detector       | Recreation loses finding history              | Organization module reuses an existing detector (data source) |
+| Access Analyzer          | Organization analyzer conflicts with existing | Shell script idempotency check                                |
+| CloudTrail               | Recreation causes audit gap                   | Import existing resources                                     |
+| S3 buckets (log storage) | Deletion loses audit logs                     | Bucket policy + versioning                                    |
 
 Destructive replacement risks:
 
@@ -98,12 +98,12 @@ terraform validate
 tflint --init
 tflint --recursive
 trivy config .
-gitleaks detect
+betterleaks git
 ```
 
 CI/CD validation flow:
 
-1. Pre-commit hooks: format, validate, docs, lint
+1. Pre-commit hooks: format, docs, lint, security scan
 2. PR pipeline: `terraform plan` with output review
 3. Apply requires explicit approval for production environments
 

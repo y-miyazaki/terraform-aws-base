@@ -23,11 +23,13 @@ module "scheduler_helper" {
 
   is_enabled                  = var.is_enabled
   create_auto_schedules       = var.create_auto_schedules
-  auto_discovered_data        = try(data.external.list[0].result, null)
+  source_schedules            = local.source_schedules
+  primary_key                 = "ecs_service" # key used for filtering
   auto_schedules_include_list = var.auto_schedules_include_list
   auto_schedules_exclude_list = var.auto_schedules_exclude_list
   manual_schedules            = var.schedules
-  schedule_type               = "ecs_service"  # or "rds_cluster" or "ec2_instance"
+  schedule_expression_start   = var.schedule_expression_start
+  schedule_expression_stop    = var.schedule_expression_stop
 }
 
 locals {
@@ -41,11 +43,13 @@ locals {
 | ----------------------------- | ------------ | ------------------------------- |
 | `is_enabled`                  | bool         | モジュール全体の有効/無効フラグ |
 | `create_auto_schedules`       | bool         | auto-discoveryを使用するか      |
-| `auto_discovered_data`        | any          | 外部スクリプトからの生データ    |
+| `source_schedules` | map(any) | フィルタリング対象のスケジュール |
+| `primary_key` | string | フィルタリングに使うキー名（必須） |
 | `auto_schedules_include_list` | list(string) | 含めるパターンリスト            |
 | `auto_schedules_exclude_list` | list(string) | 除外するパターンリスト          |
-| `manual_schedules`            | any          | 手動定義のスケジュール          |
-| `schedule_type`               | string       | スケジュールタイプ（必須）      |
+| `manual_schedules` | map(any) | 手動定義のスケジュール |
+| `schedule_expression_start` | string | start の既定スケジュール式 |
+| `schedule_expression_stop` | string | stop の既定スケジュール式 |
 
 ## 出力
 

@@ -114,25 +114,25 @@ Each feature has an `is_enabled` flag. Set to `false` to disable.
 | Budgets              | `budgets.is_enabled`                  | `true`  | Cost alerts                       |
 | IAM Users/Groups     | `iam.is_enabled`                      | `false` | User and group management         |
 | Compute Optimizer    | `compute_optimizer.is_enabled`        | `true`  | Resource optimization             |
-| GuardDuty            | `guardduty.is_enabled`                | `false` | Threat detection (~$1/GB)         |
+| GuardDuty            | `guardduty.is_enabled`                | `true`  | Threat detection (~$1/GB)         |
 | Health Events        | `health.is_enabled`                   | `true`  | AWS Health notifications          |
 | Trusted Advisor      | `trusted_advisor.is_enabled`          | `false` | Requires Business/Enterprise plan |
 | IAM Password Expired | `iam_password_expired.is_enabled`     | `false` | Password expiry alerts            |
 | Access Analyzer      | `security_access_analyzer.is_enabled` | `true`  | External access detection         |
 | Athena (Security)    | `security_athena.is_enabled`          | `true`  | Security query workgroup          |
-| CloudTrail           | `security_cloudtrail.is_enabled`      | `false` | API audit logging                 |
-| Config               | `security_config.is_enabled`          | `false` | Compliance monitoring             |
+| CloudTrail           | `security_cloudtrail.is_enabled`      | `true`  | API audit logging                 |
+| Config               | `security_config.is_enabled`          | `true`  | Compliance monitoring             |
 | Default VPC          | `security_default_vpc.is_enabled`     | `true`  | VPC hardening                     |
 | EBS                  | `security_ebs.is_enabled`             | `true`  | Encryption by default             |
 | EC2 Metadata         | `security_ec2_metadata.is_enabled`    | `true`  | IMDSv2 enforcement                |
 | ECR                  | `security_ecr.is_enabled`             | `true`  | Native image scanning             |
-| GuardDuty (Security) | `security_guardduty.is_enabled`       | `false` | Account-level GuardDuty           |
+| GuardDuty (Security) | `security_guardduty.is_enabled`       | `true`  | Account-level GuardDuty           |
 | IAM Security         | `security_iam.is_enabled`             | `true`  | Password policy + Support role    |
 | S3                   | `security_s3.is_enabled`              | `true`  | Account-level public access block |
-| Security Hub         | `security_securityhub.is_enabled`     | `false` | Security posture dashboard        |
+| Security Hub         | `security_securityhub.is_enabled`     | `true`  | Security posture dashboard        |
 | SSM Automation       | `security_ssm_automation.is_enabled`  | `true`  | Automated remediation             |
-| Inspector2           | `security_inspector2.is_enabled`      | `false` | Vulnerability scanning            |
-| Macie                | `security_macie.is_enabled`           | varies  | Sensitive data discovery          |
+| Inspector2           | `security_inspector2.is_enabled`      | `true`  | Vulnerability scanning            |
+| Macie                | `security_macie.is_enabled`           | `true`  | Sensitive data discovery          |
 
 When `security_cloudtrail` is enabled, the module also creates the `security-service-disable` alarm, which fires when GuardDuty, Security Hub, Macie, Inspector or Access Analyzer is disabled, deleted or detached from its administrator account. In Control Tower environments `security_cloudtrail` is disabled, and the organization trail alarms of the management root stack cover all accounts. See [Management Root Terraform Configuration Guide](./configure-management-root-tfvars.md#cloudtrail).
 

@@ -1,6 +1,6 @@
 ## Secrets (SOPS)
 
-Secret values are not kept in `terraform.<env>.tfvars`. They are stored encrypted with [SOPS](https://github.com/getsops/sops) in `sops/<env>.enc.yaml` and decrypted by Terraform at plan time (`data "sops_file"` in `main_common_data.tf`) with an AWS KMS key. Keys in the file: `slack.oauth_access_token` and, when the DevOps Agent generic webhook is used, `devops_agent.webhook_hmac_secret`.
+Secret values are not kept in `terraform.<env>.tfvars`. They are stored encrypted with [SOPS](https://github.com/getsops/sops) in `sops/<env>.enc.yaml` and decrypted by Terraform at plan time (`ephemeral "sops_file"` in `main_regional_secretsmanager.tf`) with an AWS KMS key. Keys in the file: `slack.oauth_access_token`, `slack.version_unencrypted`, `devops_agent.webhook_url`, `devops_agent.webhook_hmac_secret` and `devops_agent.version_unencrypted`.
 
 Set up a new environment (details and the full commands: [`sops/README.md`](sops/README.md)):
 
