@@ -7,8 +7,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-common
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/common
   is_virtual: true
@@ -375,7 +375,7 @@ dependencies:
     .cursor/rules/cursor-settings.mdc: sha256:b378c35c346391e8bdca73a094ae1d5e9035d2b44950875b10be33a9aef17545
     .cursor/rules/instructions.mdc: sha256:4b6ca0b6a5d4f03231ab1686ac27399666255e04dc2659b340b5ef149229f4b2
     .cursor/rules/markdown.mdc: sha256:e12bc88827ea2fba350dbfff27cd3159b91848f527beb92b13f9f163a8fdcf9c
-  content_hash: sha256:754964d8888562f6d396beb14a5335a666780b54dc5f3dd00e41a0ac656d2a69
+  content_hash: sha256:45df198e38eb5729e208aa8210ded473d30226a5acb1892ae1b2b65503976d03
   declared_license: Apache-2.0
   carried_licenses:
   - path: .apm/skills/agent-skills-review/LICENSE
@@ -396,8 +396,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-repo-maintenance
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/repo-maintenance
   is_virtual: true
@@ -1544,8 +1544,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-github
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/github
   is_virtual: true
@@ -2239,8 +2239,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-github-actions
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/github-actions
   is_virtual: true
@@ -2442,8 +2442,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: common-hooks-claude
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 2.0.0
   virtual_path: .apm/packages/common-hooks-claude
   is_virtual: true
@@ -2479,8 +2479,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: common-hooks-cursor
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 2.0.0
   virtual_path: .apm/packages/common-hooks-cursor
   is_virtual: true
@@ -2516,8 +2516,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-aws
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/aws
   is_virtual: true
@@ -2531,8 +2531,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-shell-script
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/shell-script
   is_virtual: true
@@ -2766,8 +2766,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: shell-script-hooks-claude
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/shell-script-hooks-claude
   is_virtual: true
@@ -2789,8 +2789,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: shell-script-hooks-cursor
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/shell-script-hooks-cursor
   is_virtual: true
@@ -2812,8 +2812,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-terraform
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/terraform
   is_virtual: true
@@ -3083,8 +3083,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: terraform-hooks-claude
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/terraform-hooks-claude
   is_virtual: true
@@ -3106,8 +3106,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: terraform-hooks-cursor
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/terraform-hooks-cursor
   is_virtual: true
@@ -3129,8 +3129,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-terraform-aws
   host: github.com
-  resolved_commit: bf697a3864dbb3abad6e060b60a351d9709e79a8
-  resolved_ref: v1.12.35
+  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
+  resolved_ref: v1.12.36
   version: 1.0.0
   virtual_path: .apm/packages/terraform-aws
   is_virtual: true
@@ -16116,7 +16116,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:15c1e5fdd8e88fd9c68978110557f95c512d1d9fe39aa940130b801562378cbc
+  content_hash: sha256:1b7502d877040d4cd23d9b20a394ee978ff3c01b4f14a88e08dbb0fbc07b4840
 - kind: uri
   target: mcp
   value: fetch
@@ -16188,7 +16188,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:15c1e5fdd8e88fd9c68978110557f95c512d1d9fe39aa940130b801562378cbc
+  content_hash: sha256:1b7502d877040d4cd23d9b20a394ee978ff3c01b4f14a88e08dbb0fbc07b4840
 - kind: uri
   target: mcp
   value: fetch
@@ -16263,7 +16263,7 @@ mcp_configs:
     transport: stdio
     args:
     - -y
-    - '@upstash/context7-mcp@4.9.15'
+    - '@upstash/context7-mcp@4.9.19'
     registry: false
     command: npx
   fetch:

@@ -39,7 +39,7 @@ repos:
           - --allow-signature=betterleaks:allow
           - "--allow-signature=pragma: allowlist secret"
   - repo: https://github.com/semgrep/pre-commit
-    rev: 4d4783a59d394cd5ec148149cfb84f7c163a5e42 # frozen: v1.189.0 # pragma: allowlist secret
+    rev: 1e97a62fff340ff14be12be6322297723a4662f0 # frozen: v1.190.0 # pragma: allowlist secret
     hooks:
       - id: semgrep
         # pass_filenames must be false so .semgrepignore applies; explicit file
@@ -112,7 +112,7 @@ repos:
       - id: markdown-link-check
         args: [--quiet, -c, .markdown-link-check.json]
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: 916ad0aaa108c64d294101002066f530ea170b10 # frozen: v0.23.3 # pragma: allowlist secret
+    rev: f9ea9a3fc0aa417e7aa0eef0d2477acbc75278c3 # frozen: v0.25.0 # pragma: allowlist secret
     hooks:
       - id: markdownlint-cli2
         args: ["--fix"]
@@ -170,7 +170,7 @@ repos:
   # For Renovate
   # --------------------------------------------------------------
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 342bf99c20de24148a1673982d322a1993966da6 # frozen: 45.47.4 # pragma: allowlist secret
+    rev: f84cd0556e8e9463085bc0957ffd0b0e9e451a23 # frozen: 45.49.5 # pragma: allowlist secret
     hooks:
       - id: renovate-config-validator
         # The hook default only matches renovate.json(c|5) / .renovaterc; also cover shared presets under renovate/.

@@ -39,7 +39,7 @@ concurrency:
 
 jobs:
   github-actions-workflow-ci:
-    uses: y-miyazaki/config/.github/workflows/ci-github-actions-workflow.yaml@bf697a3864dbb3abad6e060b60a351d9709e79a8 # v1.12.35
+    uses: y-miyazaki/config/.github/workflows/ci-github-actions-workflow.yaml@2adf40e618adf15f58f5b8596a2b5126dccdf699 # v1.12.36
 
     permissions:
       contents: read

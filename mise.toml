@@ -55,7 +55,7 @@ claude = { version = "2.1.357", lazy = true, lazy_bins = ["claude"] }           
 
 # AWS related tools
 "aqua:aws/aws-cli" = { version = "2.44.7", lazy = true, lazy_bins = ["aws", "aws_completer"] }                     # AWS CLI
-"aqua:aws/aws-sam-cli" = { version = "1.175.0", lazy = true, lazy_bins = ["sam"] }                                 # SAM CLI tool
+"aqua:aws/aws-sam-cli" = { version = "1.176.0", lazy = true, lazy_bins = ["sam"] }                                 # SAM CLI tool
 "npm:awsp" = { version = "0.2.0", depends = [
   "node",
 ], install_env = { NPM_CONFIG_IGNORE_SCRIPTS = "true" } } # AWS profile switcher
@@ -82,7 +82,7 @@ claude = { version = "2.1.357", lazy = true, lazy_bins = ["claude"] }           
 "go:github.com/hashicorp/terraform-mcp-server/cmd/terraform-mcp-server" = { version = "v1.4.1", lazy = true, lazy_bins = ["terraform-mcp-server"] } # Terraform MCP server (built from the pinned tag)
 "go:golang.org/x/tools/gopls" = { version = "v0.25.0", lazy = true, lazy_bins = ["gopls"] }                        # Go language server
 "go:golang.org/x/vuln/cmd/govulncheck" = { version = "1.11.0", lazy = true, lazy_bins = ["govulncheck"] }          # vulnerability scanner
-"go:github.com/go-gremlins/gremlins/cmd/gremlins" = { version = "v0.9.2", lazy = true, lazy_bins = ["gremlins"] }     # mutation testing
+"go:github.com/go-gremlins/gremlins/cmd/gremlins" = { version = "v0.10.1", lazy = true, lazy_bins = ["gremlins"] }     # mutation testing
 "aqua:ko-build/ko" = { version = "0.19.2", lazy = true, lazy_bins = ["ko"] }                                       # container builder
 "aqua:vektra/mockery" = { version = "3.9.2", lazy = true, lazy_bins = ["mockery"] }                                # mock code generator for interfaces
 "go:github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen" = { version = "v2.9.0", lazy = true, lazy_bins = ["oapi-codegen"] } # OpenAPI code generator
