@@ -122,6 +122,7 @@ oidc_github = {
 
 ```hcl
 securityhub_organization = {
+  is_enabled                    = true
   is_enabled_finding_aggregator = false
   configuration_policy = {
     service_enabled = true
@@ -144,6 +145,7 @@ Enables threat detection features across all member accounts.
 
 ```hcl
 guardduty_organization = {
+  is_enabled                       = true
   auto_enable_organization_members = "ALL"
   features = {
     AI_PROTECTION          = { auto_enable = "ALL" }
@@ -177,6 +179,8 @@ inspector2_organization = {
 
 ```hcl
 macie_organization = {
+  is_enabled                   = true
+  auto_enable                  = true
   status                       = "ENABLED"
   finding_publishing_frequency = "FIFTEEN_MINUTES"
   classification_jobs          = []

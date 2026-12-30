@@ -44,14 +44,14 @@ cloudwatch_log_group = {
 <details markdown>
 <summary>Available override services</summary>
 
-| Service Name                      | Description                    | Recommended |
-| --------------------------------- | ------------------------------ | ----------- |
-| `cloudwatch_event_ec2`            | EC2 events via EventBridge     | 7 days      |
-| `common_lambda_log`               | CloudWatch alarms to Slack     | 7–14 days   |
-| `common_lambda_metric`            | Kinesis Data Firehose metrics  | 14 days     |
-| `common_lambda_vpc_flow_log`      | VPC Flow Logs processing       | 7 days      |
-| `metric_log_application`          | Application errors report      | 14 days     |
-| `metric_log_postgresql_slowquery` | PostgreSQL slow query analyzer | 14–30 days  |
+| Service Name                      | Description                       | Recommended |
+| --------------------------------- | --------------------------------- | ----------- |
+| `cloudwatch_event_ec2`            | EC2 events via EventBridge        | 7 days      |
+| `common_lambda_log`               | CloudWatch alarms to Slack        | 7–14 days   |
+| `common_lambda_metric`            | CloudWatch metric alarms to Slack | 14 days     |
+| `common_lambda_vpc_flow_log`      | VPC Flow Logs processing          | 7 days      |
+| `metric_log_application`          | Application errors report         | 14 days     |
+| `metric_log_postgresql_slowquery` | PostgreSQL slow query analyzer    | 14–30 days  |
 
 </details>
 
@@ -78,7 +78,7 @@ slack = {
 | `apigateway_report_csp`           | Content Security Policy violation reports |
 | `cloudwatch_event_ec2`            | EC2 instance state changes                |
 | `common_lambda_log`               | CloudWatch alarms → SNS → Slack           |
-| `common_lambda_metric`            | Kinesis Data Firehose metrics             |
+| `common_lambda_metric`            | CloudWatch metric alarms → SNS → Slack    |
 | `metric_log_application`          | Application errors report                 |
 | `metric_log_postgresql_slowquery` | PostgreSQL slow query alerts              |
 
@@ -170,7 +170,7 @@ Automatic resource scheduling (stop at night, start in morning).
 | `devops_agent.secondary.primary_account_id`                                       | `null`  | Required when `secondary.is_enabled`. Account ID of the primary account                                                                                                                                                                                                                                                                  |
 | `devops_agent.secondary.primary_agent_space_arn`                                  | `null`  | Required when `secondary.is_enabled`. ARN of the Agent Space in the primary account (`terraform output -json devops_agent_agent_space_arns` in the primary account)                                                                                                                                                                      |
 | `devops_agent.secondary.additional_policy_statements`                             | `[]`    | Extra IAM statements for the cross-account role on top of `AIDevOpsAgentAccessPolicy` (never allow `secretsmanager:GetSecretValue`)                                                                                                                                                                                                      |
-| `kms.monitor_devops_agent.is_enabled`                                             | `true`  | One KMS key shared by all Agent Spaces (and the webhook secrets), declared in the `kms` variable next to `kms.monitor` (`true` is the value in `terraform.example.tfvars`; `kms` has no default); immutable after an Agent Space is created                                                                                                                                                                        |
+| `kms.monitor_devops_agent.is_enabled`                                             | `true`  | One KMS key shared by all Agent Spaces (and the webhook secrets), declared in the `kms` variable next to `kms.monitor` (`true` is the value in `terraform.example.tfvars`; `kms` has no default); immutable after an Agent Space is created                                                                                              |
 | `devops_agent.primary.github_registrations`                                       | `{}`    | Map of GitHub registrations (account level, one per GitHub user / organization / GitHub Enterprise Server instance, registered in the console first): `service_id`, `owner`, `owner_type`                                                                                                                                                |
 | `devops_agent.primary.mcp_slack_reply`                                            | `{}`    | Slack reply MCP server (Lambda function URL + dedicated IAM role): `is_enabled` (`false`), `memory_size` (`128`), `timeout` (`30`). Terraform also registers it in AWS DevOps Agent and attaches it to every Agent Space with the tool `slack_reply_to_thread` (no entry in `mcp_servers` needed; the key `mcp_slack_reply` is reserved) |
 | `devops_agent.primary.mcp_server_registrations`                                   | `{}`    | Map of MCP server registrations (account level; e.g. GitHub MCP server for Issue / Draft PR, Linear MCP server): `service_id`, `name`, `endpoint`, `description`. Register with `aws devops-agent register-service --service mcpserver` first (credential never enters the state)                                                        |

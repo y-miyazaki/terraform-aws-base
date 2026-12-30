@@ -104,7 +104,7 @@ prek run betterleaks-system
 
 CI/CD validation flow:
 
-1. Pre-commit hooks: format, validate, docs, lint
+1. Pre-commit hooks: format, docs, lint, security scan
 2. PR pipeline: `terraform plan` with output review
 3. Apply requires explicit approval for production environments
 

@@ -7,7 +7,7 @@ Secrets of the `terraform/management/audit` stack, one SOPS file (`audit.enc.yam
 The stack has no secrets yet (the Slack channel and team IDs in `terraform.audit.tfvars` are not secret), so `audit.enc.yaml` is an empty scaffold (`secrets: {}`) and Terraform does not read it. To use it:
 
 1. Add the secrets as top-level keys with `sops edit terraform/management/audit/sops/audit.enc.yaml`.
-2. Add the `carlpett/sops` provider to `main_provider.tf`, and a `data "sops_file"` and `local.sops_secrets` to `main_common_data.tf`, as in `terraform/management/root`.
+2. Add the `carlpett/sops` provider to `main_provider.tf`, and an `ephemeral "sops_file"`, as in `terraform/management/root/main_central_secretsmanager.tf`.
 3. Add `terraform/management/audit/sops/**` to the `paths` of `.github/workflows/on-ci-push-management-audit.yaml`.
 
 ## Contents of a file

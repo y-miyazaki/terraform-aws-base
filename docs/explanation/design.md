@@ -18,8 +18,7 @@ terraform/<layer>/
 ├── locals.tf                     # Derived values and flag computation
 ├── variables.tf                  # All input variable declarations
 ├── terraform.<env>.tfvars        # Environment-specific variable values
-├── terraform.<env>.tfbackend     # Environment-specific S3 backend config
-└── .tflint.hcl                   # TFLint configuration
+└── terraform.<env>.tfbackend     # Environment-specific S3 backend config
 ```
 
 **File naming rule**: One `main_<service>.tf` file per logical service group. File prefixes: `main_regional_*` (multi-region), `main_central_*` (single location), `main_common_*` (data sources).

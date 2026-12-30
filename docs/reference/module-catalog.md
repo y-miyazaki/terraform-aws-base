@@ -19,7 +19,7 @@ This document catalogs all reusable Terraform modules under `modules/aws/`, incl
 | config/rule              | security/config/rule              | base                   | AWS Config rules (for example S3)                      |
 | config/ssm_automation    | security/config/ssm_automation    | —                      | IAM role for AWS Config remediation via SSM Automation |
 | cloudtrail/cloudtrail    | security/cloudtrail/cloudtrail    | base                   | Account CloudTrail (without Control Tower)             |
-| cloudtrail/controltower  | security/cloudtrail/controltower  | management/root        | Organization CloudTrail for Control Tower              |
+| cloudtrail/controltower  | security/cloudtrail/controltower  | management/root        | Alarms on the Control Tower organization trail         |
 | iam                      | security/iam                      | base                   | IAM password policy, AWS Support role                  |
 | default_vpc              | security/default_vpc              | base                   | Default VPC hardening                                  |
 | ebs                      | security/ebs                      | base                   | EBS default encryption, snapshot public access block   |

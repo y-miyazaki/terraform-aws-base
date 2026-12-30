@@ -58,7 +58,7 @@ Priority order:
 
 ## S3 Bucket Naming Convention
 
-Receive buckets follow: `{env}-recieve-{account_id}` (note: "recieve" is a known typo of "receive", kept for backward compatibility).
+Log buckets follow: `{name_prefix}{bucket}-{account_id}`.
 
 ## Terraform State Management
 
@@ -103,12 +103,12 @@ Each Member Account (via base/ terraform):
 EC2 Instance Metadata Service v2 is enforced at the account level via `aws_ec2_instance_metadata_defaults`. This sets `http_tokens = "required"` so all new EC2 instances default to IMDSv2 without needing per-instance configuration.
 
 - Security Hub: EC2.8
-- Applied per-region (default region + us-east-1)
+- Applied to every region in `region.targets`
 - Existing instances are not affected; only new launches
 
 ## ECR Basic Scan Type
 
-ECR account setting `BASIC_SCAN_TYPE_VERSION` is set to `AWS_NATIVE` to use AWS's native scanning technology. This is an account-level setting applied once per account (not per-region).
+ECR account setting `BASIC_SCAN_TYPE_VERSION` is set to `AWS_NATIVE` to use AWS's native scanning technology. This is an account-level setting applied once per region in `region.targets`.
 
 ## Default Security Group — Lambda VPC
 

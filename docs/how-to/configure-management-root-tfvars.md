@@ -244,18 +244,18 @@ Manages Identity Center groups, users, permission sets and account assignments w
 
 ## Validation Checklist
 
-| Category   | Check                                              |
-| ---------- | -------------------------------------------------- |
-| Slack      | OAuth token valid, default channel set             |
-| Budget     | `limit_amount` appropriate for account spend       |
-| Budget     | At least one subscriber email configured           |
-| CloudTrail | Metric filters configured for critical events      |
-| GitHub     | OIDC repositories listed, admin policy disabled    |
-| KMS        | Key rotation enabled, deletion window set          |
-| JIT Access | `bot_token` and `signing_secret` in SOPS           |
-| JIT Access | `approver_channel_id` correct                      |
-| JIT Access | At least one profile with valid Permission Set ARN |
-| JIT Access | Lambda zip exists at expected path                 |
+| Category   | Check                                               |
+| ---------- | --------------------------------------------------- |
+| Slack      | OAuth token valid, default channel set              |
+| Budget     | `limit_amount` appropriate for account spend        |
+| Budget     | At least one subscriber email configured            |
+| CloudTrail | Metric filters configured for critical events       |
+| GitHub     | OIDC repositories listed, admin policy disabled     |
+| KMS        | Key rotation enabled, deletion window set           |
+| JIT Access | `bot_token` and `signing_secret` in SOPS            |
+| JIT Access | `approver_channel_id` correct                       |
+| JIT Access | At least one profile with valid permission set name |
+| JIT Access | Lambda zip exists at expected path                  |
 
 ## Related Documents
 
