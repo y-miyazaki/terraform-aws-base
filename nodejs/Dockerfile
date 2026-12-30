@@ -9,13 +9,13 @@ WORKDIR /app
 ARG MODULE_NAME
 
 # Copy necessary files (maintain directory structure)
-COPY ${MODULE_NAME}/package.json ./
+COPY ${MODULE_NAME}/package.json ${MODULE_NAME}/package-lock.json ./
 COPY ${MODULE_NAME}/index.mjs ./
 COPY ${MODULE_NAME}/test-local.js ./
 COPY ${MODULE_NAME}/test/ ./test/
 
-# Install dependencies
-RUN npm install --ignore-scripts
+# Install the exact versions of package-lock.json
+RUN npm ci --ignore-scripts
 
 # Create non-root user for security
 RUN groupadd -r nodeuser && useradd -r -g nodeuser nodeuser

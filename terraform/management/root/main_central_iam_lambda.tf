@@ -80,14 +80,14 @@ locals {
             "arn:aws:account::${data.aws_caller_identity.current.account_id}:account",
           ]
         },
-        # TODO: Consider narrowing support:* to the Support API actions the Lambda actually calls
-        # (for example support:Describe* and support:RefreshTrustedAdvisorCheck). Not narrowed yet because the Lambda
-        # source is not in this repository and the exact API usage has not been confirmed.
+        # Note: Only cloudwatch_schedule_trusted_advisor_to_slack (go-lambda) calls the Support API, with these three actions.
         {
           Sid    = "AllowSupports"
           Effect = "Allow"
           Action = [
-            "support:*",
+            "support:DescribeTrustedAdvisorCheckResult",
+            "support:DescribeTrustedAdvisorChecks",
+            "support:RefreshTrustedAdvisorCheck",
           ]
           Resource = [
             "*",

@@ -76,7 +76,7 @@ Terraform has been successfully initialized!
 
 If initialization fails with an S3 access error, verify:
 
-1. The AWS CLI profile has `s3:GetObject` and `s3:PutObject` on the state bucket
+1. The AWS CLI profile has `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` (the lock file) on the state bucket
 2. The bucket name in the backend file is correct
 3. The region matches the bucket's actual region
 

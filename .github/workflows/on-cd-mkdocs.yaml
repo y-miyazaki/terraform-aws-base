@@ -23,7 +23,7 @@ jobs:
     with:
       artifact_name: mkdocs-site
       config_file: mkdocs.yml
-      pip_packages: mkdocs-material mdx-truly-sane-lists
+      pip_packages: mkdocs-material==9.8.3 mdx-truly-sane-lists==1.3
 
   deploy:
     needs: build
