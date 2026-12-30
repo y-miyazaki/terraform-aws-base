@@ -3,14 +3,28 @@
   "dockerFile": "../env/common/Dockerfile",
   "remoteUser": "vscode",
   "containerEnv": {
+    // Claude Code: 1 uses fullscreen rendering (no flicker, mouse support); 0 uses the classic renderer.
     "CLAUDE_CODE_NO_FLICKER": "1",
+    // Claude Code: directory for user settings, session history and plugins. It is the devcontainer-claude volume in mounts; change both together.
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    // Permission mode Claude Code starts in. Not a Claude Code variable: post_create.sh writes it to permissions.defaultMode in the
+    // container's user settings, because Claude Code ignores "auto" in a repository's .claude/settings.json. Rebuild the container after a change.
+    // Values: auto (a safety classifier decides instead of prompting), default (prompt), acceptEdits, plan, dontAsk.
+    // Empty leaves the user settings as they are; to go back to prompting, set default. bypassPermissions is refused (this container can reach the host Docker socket).
+    "CLAUDE_DEFAULT_PERMISSION_MODE": "auto",
+    // Workspace path inside the container; the lifecycle scripts (env/common/scripts) find the repository root from it.
     "CONTAINER_WORKSPACE_FOLDER": "${containerWorkspaceFolder}",
+    // Claude Code: any non-empty value (even 0) turns error reporting off; remove the line to turn it on.
     "DISABLE_ERROR_REPORTING": "1",
+    // Claude Code: any non-empty value (even 0) turns usage telemetry off, and feature-flag fetching with it; remove the line to turn it on.
     "DISABLE_TELEMETRY": "1",
+    // Headroom (context compression proxy): off stops the anonymous summary sent to Headroom Labs, which is on by default.
     "HEADROOM_BEACON": "off",
+    // Headroom: 1 asks the model for terse answers to save output tokens (off by default).
     "HEADROOM_OUTPUT_SHAPER": "1",
+    // Headroom: on collects the local statistics shown by /stats; nothing leaves the machine (off by default).
     "HEADROOM_TELEMETRY": "on",
+    // Workspace path on the host. Bind mounts of docker run need it, because the Docker daemon runs on the host.
     "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}",
     // Review gate Stop hook (optional): empty keeps the session model and the agent's default review command.
     // Per agent: REVIEW_GATE_MODEL_<AGENT> / REVIEW_GATE_COMMAND_<AGENT> (CLAUDE, COPILOT, CURSOR) win over these.
@@ -86,6 +100,7 @@
   "updateContentCommand": "/bin/bash env/common/scripts/update_content.sh",
   "waitFor": "postCreateCommand",
   "remoteEnv": {
+    // Puts the mise-managed tools on PATH for the editor and its hooks, which do not read .bashrc. The real node directory comes first: prek cannot run node through the mise shim.
     "PATH": "/home/vscode/.local/share/mise/installs/node/latest/bin:/home/vscode/.local/share/mise/shims:${containerEnv:PATH}"
   },
   "workspaceMount": "",

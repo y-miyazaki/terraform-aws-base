@@ -2,6 +2,7 @@
 #######################################
 # Description:
 #   Devcontainer postCreateCommand: one-time user configuration after the tools are installed.
+#   - Write CLAUDE_DEFAULT_PERMISSION_MODE to the Claude user settings
 #   - Copy the Claude and Cursor statusline scripts into the home directory
 #   - Set up the GitHub credential helper for repositories with GitHub remotes
 #   - Install the Claude Code marketplaces and plugins listed in env/common/claude_plugins.txt
@@ -79,11 +80,14 @@ Usage: post_create.sh [-h|--help]
 
 Description:
     Devcontainer postCreateCommand. Writes user-level configuration once after the tools are installed
-    (statuslines, GitHub credential helper, Claude Code plugins from env/common/claude_plugins.txt).
+    (Claude permission mode, statuslines, GitHub credential helper, Claude Code plugins from env/common/claude_plugins.txt).
     Every step is optional and best effort.
 
 Environment:
-    CONTAINER_WORKSPACE_FOLDER  Workspace folder (default: /workspace)
+    CLAUDE_CONFIG_DIR               Claude user settings directory (default: ~/.claude)
+    CLAUDE_DEFAULT_PERMISSION_MODE  Permission mode Claude Code starts in: acceptEdits, auto, default,
+                                    dontAsk or plan (default: empty, settings unchanged)
+    CONTAINER_WORKSPACE_FOLDER      Workspace folder (default: /workspace)
 
 Options:
     -h, --help  Show this help
@@ -114,6 +118,7 @@ function main {
     # shellcheck disable=SC2034 # read by the step functions in lib/init_steps.sh
     REPO_ROOT="$(resolve_repo_root)"
 
+    configure_claude_permission_mode
     configure_claude_statusline
     configure_cursor_statusline
     configure_github_credentials

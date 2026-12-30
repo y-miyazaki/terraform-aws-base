@@ -49,6 +49,63 @@ function adjust_ownership {
 }
 
 #######################################
+# configure_claude_permission_mode: Write CLAUDE_DEFAULT_PERMISSION_MODE to the Claude user settings
+#
+# Description:
+#   Claude Code has no environment variable for the default permission mode and ignores "auto" in
+#   project settings, so the value goes to permissions.defaultMode in the user settings. Other keys
+#   are kept. bypassPermissions is refused because the container can reach the host Docker socket.
+#
+# Globals:
+#   CLAUDE_CONFIG_DIR              - Claude user settings directory (default ~/.claude)
+#   CLAUDE_DEFAULT_PERMISSION_MODE - Mode to write; unset or empty leaves the settings unchanged
+#   HOME                           - Home directory holding the default settings directory
+#
+# Arguments:
+#   None
+#
+# Outputs:
+#   Warning on stderr when the mode is not accepted, jq is missing or the settings cannot be updated
+#
+# Returns:
+#   0
+#######################################
+function configure_claude_permission_mode {
+    local mode="${CLAUDE_DEFAULT_PERMISSION_MODE:-}"
+    local settings="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/settings.json"
+    local current="{}" merged
+    [[ -n ${mode} ]] || return 0
+    case "${mode}" in
+        acceptEdits | auto | default | dontAsk | plan) ;;
+        *)
+            echo "[warn] CLAUDE_DEFAULT_PERMISSION_MODE '${mode}' is not accepted; Claude settings unchanged" >&2
+            return 0
+            ;;
+    esac
+    if ! command -v jq > /dev/null 2>&1; then
+        echo "[warn] jq is required to set the Claude permission mode; skipping" >&2
+        return 0
+    fi
+    if [[ -s ${settings} ]] && ! current="$(cat "${settings}" 2> /dev/null)"; then
+        echo "[warn] could not read ${settings}; Claude permission mode not set" >&2
+        return 0
+    fi
+    # Written only after the merge succeeds, so a broken settings file is never replaced
+    if ! merged="$(jq --arg mode "${mode}" '.permissions.defaultMode = $mode' <<< "${current}" 2> /dev/null)" \
+        || [[ -z ${merged} ]]; then
+        echo "[warn] ${settings} is not valid settings JSON; Claude permission mode not set" >&2
+        return 0
+    fi
+    # Written to a temporary file first, so a failed write (for example a full disk) keeps the old settings
+    if ! mkdir -p "$(dirname "${settings}")" || ! printf '%s\n' "${merged}" > "${settings}.tmp" \
+        || ! mv "${settings}.tmp" "${settings}"; then
+        rm -f "${settings}.tmp"
+        echo "[warn] could not write ${settings}; Claude permission mode not set" >&2
+    fi
+    return 0
+}
+
+#######################################
 # configure_claude_statusline: Copy the Claude statusline script into ~/.claude
 #
 # Globals:
