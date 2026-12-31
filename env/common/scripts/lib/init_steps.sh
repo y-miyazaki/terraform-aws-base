@@ -324,7 +324,7 @@ function install_apm {
         cd "${REPO_ROOT}" || exit
         if ! apm install --frozen; then
             echo "[warn] apm install --frozen failed: apm.lock.yaml may be out of date with apm.yml." >&2
-            echo "[warn] Run 'apm install' (without --frozen) in ${REPO_ROOT} and commit apm.lock.yaml." >&2
+            echo "[warn] Run 'apm install --no-frozen' in ${REPO_ROOT} and commit apm.lock.yaml." >&2
         fi
     )
 }

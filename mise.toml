@@ -45,8 +45,8 @@ pnpm = { version = "12.30.1", depends = ["node"] }
 python = "3.14.11" # pinned: onnxruntime (pipx:headroom-ai dependency) has no cp315 wheels yet
 
 # AI agent tools
-"github:microsoft/apm" = { version = "v1.0.0", lazy = true, lazy_bins = ["apm"] }                                 # agent package manager
-claude = { version = "2.1.357", lazy = true, lazy_bins = ["claude"] }                                              # Claude Code CLI
+"github:microsoft/apm" = { version = "v1.0.1", lazy = true, lazy_bins = ["apm"] }                                 # agent package manager
+claude = { version = "2.1.358", lazy = true, lazy_bins = ["claude"] }                                              # Claude Code CLI
 "github:DeusData/codebase-memory-mcp" = { version = "v0.13.0", lazy = true, lazy_bins = ["codebase-memory-mcp"] } # codebase memory MCP server
 "aqua:betterleaks/betterleaks" = { version = "2.0.3", lazy = true, lazy_bins = ["betterleaks"] }                  # secret scanner
 "aqua:github/copilot-cli" = { version = "1.0.129", lazy = true, lazy_bins = ["copilot"] }                           # GitHub Copilot CLI
@@ -54,7 +54,7 @@ claude = { version = "2.1.357", lazy = true, lazy_bins = ["claude"] }           
 "github:microsoft/waza" = { version = "v0.42.9", lazy = true, lazy_bins = ["waza"] }                              # agent skill evaluator
 
 # AWS related tools
-"aqua:aws/aws-cli" = { version = "2.44.7", lazy = true, lazy_bins = ["aws", "aws_completer"] }                     # AWS CLI
+"aqua:aws/aws-cli" = { version = "2.44.8", lazy = true, lazy_bins = ["aws", "aws_completer"] }                     # AWS CLI
 "aqua:aws/aws-sam-cli" = { version = "1.176.0", lazy = true, lazy_bins = ["sam"] }                                 # SAM CLI tool
 "npm:awsp" = { version = "0.2.0", depends = [
   "node",
