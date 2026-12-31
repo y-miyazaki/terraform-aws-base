@@ -198,10 +198,11 @@ module "log_delivery_encrypted" {
 
 ## Modules
 
-| Name                        | Source                    | Version |
-| --------------------------- | ------------------------- | ------- |
-| aws_cloudwatch_subscription | ../subscription           | n/a     |
-| aws_kinesis_firehose_s3     | ../../kinesis/firehose/s3 | n/a     |
+| Name                        | Source                                | Version |
+| --------------------------- | ------------------------------------- | ------- |
+| aws_cloudwatch_subscription | ../subscription                       | n/a     |
+| aws_kinesis_firehose_s3     | ../../kinesis/firehose/s3             | n/a     |
+| filter                      | ../../_internal/auto_discovery_filter | n/a     |
 
 ## Resources
 

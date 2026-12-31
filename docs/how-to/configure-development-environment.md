@@ -55,6 +55,12 @@ This section describes how to use a VS Code devcontainer to create a reproducibl
 
 `.devcontainer/devcontainer.json` is provided from [env/example](https://github.com/y-miyazaki/terraform-aws-base/tree/main/env/example) and does not need to be copied by hand. Modify it as needed and build the local environment.
 
+`env/example/.devcontainer/` holds VS Code (`vscode/`) and Cursor (`cursor/`) variants (`default`, `minimal`, `minimal-go`, `minimal-terraform`) that differ only in the editor extensions.
+
+`containerEnv` in `devcontainer.json` documents each variable in a comment. Check this one before you build:
+
+- `CLAUDE_DEFAULT_PERMISSION_MODE` (default `auto`): the permission mode Claude Code starts in. `env/common/scripts/post_create.sh` writes it to `permissions.defaultMode` in the container's user settings, so rebuild the container after a change. Accepted values are `auto`, `default`, `acceptEdits`, `plan` and `dontAsk`; `bypassPermissions` is refused. An empty value leaves the user settings unchanged, so set `default` to return to prompting.
+
 ### Create Local Development Environment
 
 - Create devcontainer
@@ -64,7 +70,7 @@ This section describes how to use a VS Code devcontainer to create a reproducibl
   mkdir -p env/common/tmp/gh
   touch env/common/tmp/.gitconfig
   cp -p .vscode/settings-example.json .vscode/settings.json
-  cp -p env/example/.aws/config env/common/tmp/.aws/config
+  touch env/common/tmp/.aws/config
   ```
 
 - Fix .aws/config  

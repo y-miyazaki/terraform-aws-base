@@ -31,7 +31,7 @@ Expected result:
 
 ### 2. Run Local Tests (`test-local.js`)
 
-Make sure AWS credentials are configured in your local environment before running tests.
+The tests make no AWS call (mock S3 client; the Kinesis sample event needs no re-ingestion), so AWS credentials are not needed.
 Do not commit profile names, account IDs, or credential values into this repository.
 
 #### kinesis_data_firehose_cloudwatch_logs_processor
@@ -49,6 +49,14 @@ npm test
 ```
 
 `npm test` runs the `node:test` suite (`test/move-objects.test.mjs`, mock S3 client) and then `test-local.js` (sample event). A failed copy or delete makes the handler throw so the asynchronous invocation is retried; `NoSuchKey` on copy (object already moved by an earlier attempt) is not an error.
+
+### 3. Run Local Tests in Docker
+
+Without a local Node.js, `scripts/nodejs/test_local.sh` builds an image from `nodejs/Dockerfile` (dependencies installed with `npm ci` from `package-lock.json`) and runs the module's `test-local.js` in the container. Only Docker is required. The default module is `kinesis_data_firehose_cloudwatch_logs_processor`.
+
+```bash
+/workspace/scripts/nodejs/test_local.sh s3_notification_s3_object_created_for_athena
+```
 
 ## Packaging
 
