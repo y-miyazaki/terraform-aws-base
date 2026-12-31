@@ -12,6 +12,6 @@
     "@aws-sdk/client-kinesis": "3.1197.0"
   },
   "overrides": {
-    "fast-xml-parser": "5.12.1"
+    "fast-xml-parser": "5.12.2"
   }
 }
