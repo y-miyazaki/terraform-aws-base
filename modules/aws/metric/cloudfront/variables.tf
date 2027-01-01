@@ -76,7 +76,7 @@ variable "create_auto_dimensions" {
 
 variable "auto_dimensions_exclude_list" {
   type        = list(string)
-  description = "(Optional) If create_auto_dimensions is set to true, a list of CloudFronts will be automatically registered, but at that time, specify the CloudFront name you want to exclude using partial match."
+  description = "(Optional) If create_auto_dimensions is set to true, a list of CloudFronts will be automatically registered, but at that time, specify the CloudFront distribution ID you want to exclude using partial match."
   default     = []
 }
 

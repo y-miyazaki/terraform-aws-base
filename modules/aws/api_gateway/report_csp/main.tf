@@ -1,7 +1,7 @@
 #--------------------------------------------------------------
 # Module: aws/api_gateway/report_csp
 # Purpose: Expose a POST /report-csp endpoint via API Gateway integrated with a Lambda to send CSP violation reports to Slack.
-# Notes: Adds deployment and stage with optional access logs; tagging to be unified via future refactor (currently passed through); future improvement: enable access logging and WAF association.
+# Notes: Adds deployment and stage with optional access logs and WAF association; tagging to be unified via future refactor (currently passed through).
 #--------------------------------------------------------------
 data "aws_region" "current" {}
 

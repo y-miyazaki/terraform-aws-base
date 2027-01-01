@@ -305,7 +305,7 @@ variable "security_ec2_metadata" {
 }
 
 variable "security_ecr" {
-  description = "(Required) ECR account-level security defaults (enhanced scanning)."
+  description = "(Required) ECR account-level security defaults (AWS native basic scanning)."
   type = object({
     is_enabled = bool
   })

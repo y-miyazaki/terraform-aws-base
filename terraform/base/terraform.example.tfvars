@@ -226,9 +226,6 @@ kms = {
 # OpenID Connect for AWS and GitHub Actions
 # Terraform module to configure GitHub Actions as an IAM OIDC identity provider in AWS.
 # Allows GitHub Actions workflows to authenticate with AWS without storing long-lived credentials.
-# The target ARN is output(oidc_github_iam_role_arn) for the target ARN.
-# ex) oidc_github_iam_role_arn = "arn:aws:iam::{aws_account_id}:role/{iam_role_name}"
-#
 # SECURITY NOTE: dangerously_attach_admin_policy attaches AdministratorAccess.
 # This OIDC role is used for Terraform deployment (apply). Restricting its permissions requires adding
 # permissions for every newly managed resource type, which is not sustainable to maintain,
@@ -388,7 +385,7 @@ health = {
 #--------------------------------------------------------------
 trusted_advisor = {
   # CUSTOMIZE: need to set is_enabled for settings of Trusted Advisor.
-  // If you are not in a business or enterprise plan with a support plan, set is_enable to false as notifications will fail. If not, set it to true.
+  # If you are not in a business or enterprise plan with a support plan, set is_enabled to false as notifications will fail. If not, set it to true.
   is_enabled = false
   aws_eventbridge_schedule = {
     name                = "trusted-advisor-sch"
@@ -2048,7 +2045,7 @@ security_default_vpc = {
   # CUSTOMIZE: need to set is_enabled for settings of default VPC security.
   is_enabled           = true
   is_enabled_flow_logs = true
-  # A boolean flag to enable/disable VPC Endpoint for [EC2.10]. Defaults true."
+  # A boolean flag to enable/disable VPC Endpoint for [EC2.10]. Defaults false.
   # https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp-controls.html#ec2-10-remediation
   # If true, the EC2-10 indication will be resolved.
   # If false, Security Hub will point out Severity: Medium on EC2-10.

@@ -3,7 +3,7 @@
 #--------------------------------------------------------------
 variable "is_enabled" {
   type        = bool
-  description = "(Optional) A boolean flag to enable/disable Trusted Advisor. Defaults true."
+  description = "(Optional) A boolean flag to enable/disable the switch role resources. Defaults true."
   default     = true
 }
 

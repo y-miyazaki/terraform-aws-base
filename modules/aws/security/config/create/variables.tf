@@ -59,7 +59,7 @@ variable "s3_bucket" {
       versioning                           = any
     }
   )
-  description = "(Optional) If you have a new S3 to create, please specify this one. Yes to the variable:aws_s3_bucket_existing."
+  description = "(Optional) If you have a new S3 to create, please specify this one. It is exclusive to the variable:aws_s3_bucket_existing."
   default = {
     bucket                               = "s3-log"
     lifecycle_rule                       = []
@@ -78,7 +78,7 @@ variable "aws_s3_bucket_existing" {
       bucket_arn = string
     }
   )
-  description = "(Optional) If you have an S3 that already exists, please specify this one. It is exclusive to the variable:aws_s3_bucket."
+  description = "(Optional) If you have an S3 that already exists, please specify this one. It is exclusive to the variable:s3_bucket."
   default     = null
 }
 
