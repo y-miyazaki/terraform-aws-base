@@ -33,11 +33,11 @@ The project is structured to manage multiple environments and components, includ
 | .github/                | GitHub Actions workflows and related configurations.                                          |
 | .vscode/                | VS Code workspace settings and extensions.                                                    |
 | env/                    | Contains environment-specific configurations and devcontainer settings for local development. |
-| lambda/                 | Lambda function outputs and related files.                                                    |
+| lambda/                 | Prebuilt Go Lambda zip files (`lambda/outputs/`).                                             |
 | modules/                | Reusable Terraform modules for AWS services like EC2, S3, IAM, etc.                           |
-| nodejs/                 | Node.js function outputs and related files.                                                   |
+| nodejs/                 | Source of the Node.js Lambda functions and Synthetics canaries.                               |
 | scripts/                | Automation scripts for validation, deployment, and resource management.                       |
-| terraform/              | Environment-specific Terraform configurations (e.g., application, base).                      |
+| terraform/              | Terraform root modules (`base`, `management/audit`, `management/root`, `monitor`).            |
 | .editorconfig           | Editor configuration for consistent coding styles.                                            |
 | .gitignore              | Git ignore rules for the repository.                                                          |
 | .betterleaks.toml       | Configuration for Betterleaks secret scanning.                                                |
@@ -60,6 +60,8 @@ This section describes how to use a VS Code devcontainer to create a reproducibl
 `containerEnv` in `devcontainer.json` documents each variable in a comment. Check this one before you build:
 
 - `CLAUDE_DEFAULT_PERMISSION_MODE` (default `auto`): the permission mode Claude Code starts in. `env/common/scripts/post_create.sh` writes it to `permissions.defaultMode` in the container's user settings, so rebuild the container after a change. Accepted values are `auto`, `default`, `acceptEdits`, `plan` and `dontAsk`; `bypassPermissions` is refused. An empty value leaves the user settings unchanged, so set `default` to return to prompting.
+
+The Claude Code marketplaces and plugins installed into the container are listed in `env/common/claude_plugins.txt`; the file header describes the format, how to apply a change and how to uninstall.
 
 ### Create Local Development Environment
 

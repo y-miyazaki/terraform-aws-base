@@ -8,7 +8,7 @@ The stack has no secrets yet (the Slack channel and team IDs in `terraform.audit
 
 1. Add the secrets as top-level keys with `sops edit terraform/management/audit/sops/audit.enc.yaml`.
 2. Add the `carlpett/sops` provider to `main_provider.tf`, and an `ephemeral "sops_file"`, as in `terraform/management/root/main_central_secretsmanager.tf`.
-3. Add `terraform/management/audit/sops/**` to the `paths` of `.github/workflows/on-ci-push-management-audit.yaml`.
+3. Add `terraform/management/audit/sops/**` to the `paths` filter of the CI workflow that plans this stack.
 
 ## Contents of a file
 
