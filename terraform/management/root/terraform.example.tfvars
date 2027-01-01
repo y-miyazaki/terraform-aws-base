@@ -146,7 +146,7 @@ kms = {
 # OpenID Connect for AWS and GitHub Actions
 # Terraform module to configure GitHub Actions as an IAM OIDC identity provider in AWS.
 # Allows GitHub Actions workflows to authenticate with AWS without storing long-lived credentials.
-# The target ARN is output(oidc_github_iam_role_arn) for the target ARN.
+# The IAM role ARN to set in GitHub Actions is exposed as the output oidc_github_iam_role_arn.
 # ex) oidc_github_iam_role_arn = "arn:aws:iam::{aws_account_id}:role/{iam_role_name}"
 #
 # SECURITY NOTE: dangerously_attach_admin_policy attaches AdministratorAccess.
