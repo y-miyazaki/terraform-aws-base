@@ -2618,9 +2618,9 @@ eventbridge = {
     schedule_expression_start = "cron(0 1 ? * MON-FRI *)"
     # (Optional) Automatically discover EventBridge rules targeting ECS tasks to create schedules. If true, schedules variable is ignored.
     create_auto_schedules = true
-    # (Optional) List of patterns to exclude from auto-discovery (partial match on rule name).
+    # (Optional) List of patterns to exclude from auto-discovery (partial match on task definition family or rule name).
     auto_schedules_exclude_list = []
-    # (Optional) List of patterns to include in auto-discovery (partial match). If empty, all are included.
+    # (Optional) List of patterns to include in auto-discovery (partial match on task definition family or rule name). If empty, all are included.
     auto_schedules_include_list = []
     # (Optional) If create_auto_schedules is set to false, need to set schedules for enable and disable ECS Scheduled Task Rule.
     # Specify the instance of the target EventBridge Rule to be scheduled by Map.

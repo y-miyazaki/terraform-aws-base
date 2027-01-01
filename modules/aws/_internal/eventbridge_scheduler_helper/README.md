@@ -11,7 +11,7 @@
 
 ## サポートするスケジュールタイプ
 
-呼び出し側がフィルタリングに使うキー名を`primary_key`で指定する。
+呼び出し側がフィルタリングに使うキー名を`primary_key`で指定する。include/excludeのパターンは`additional_filter_keys`の値にも照合する。
 
 - `ecs_service`: ECSサービスのstart/stop
 - `task_definition`: ECSスケジュールタスク（EventBridgeルール）のenable/disable
@@ -51,6 +51,7 @@ locals {
 | `source_schedules`            | map(any)     | 呼び出し側で解析済みのスケジュール |
 | `auto_schedules_include_list` | list(string) | 含めるパターンリスト               |
 | `auto_schedules_exclude_list` | list(string) | 除外するパターンリスト             |
+| `additional_filter_keys`      | list(string) | パターンを照合する追加のキー名     |
 | `manual_schedules`            | map(any)     | 手動定義のスケジュール             |
 | `schedule_expression_start`   | string       | start式の既定値（省略時に適用）    |
 | `schedule_expression_stop`    | string       | stop式の既定値（省略時に適用）     |
@@ -118,6 +119,7 @@ No resources.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_additional_filter_keys"></a> [additional\_filter\_keys](#input\_additional\_filter\_keys) | (Optional) Other keys of each schedule object whose values include/exclude patterns are also matched against | `list(string)` | `[]` | no |
 | <a name="input_auto_schedules_exclude_list"></a> [auto\_schedules\_exclude\_list](#input\_auto\_schedules\_exclude\_list) | (Optional) Exclude filter list | `list(string)` | `[]` | no |
 | <a name="input_auto_schedules_include_list"></a> [auto\_schedules\_include\_list](#input\_auto\_schedules\_include\_list) | (Optional) Include filter list (empty = include all) | `list(string)` | `[]` | no |
 | <a name="input_create_auto_schedules"></a> [create\_auto\_schedules](#input\_create\_auto\_schedules) | (Optional) Whether to create auto-discovered schedules (true) or use manual schedules (false) | `bool` | `false` | no |
