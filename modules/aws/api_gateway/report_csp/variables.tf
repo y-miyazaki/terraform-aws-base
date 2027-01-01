@@ -63,7 +63,7 @@ variable "lambda_function_environment" {
 
 variable "tags" {
   type        = map(any)
-  description = "(Optional) Key-value map of resource tags for the workgroup. If configured with a provider default_tags configuration block present, tags with matching keys will overwrite those defined at the provider-level."
+  description = "(Optional) Key-value map of resource tags for the API Gateway resources. If configured with a provider default_tags configuration block present, tags with matching keys will overwrite those defined at the provider-level."
   default     = null
 }
 

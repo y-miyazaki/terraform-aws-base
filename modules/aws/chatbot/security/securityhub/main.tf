@@ -316,7 +316,7 @@ resource "aws_cloudwatch_event_target" "step_functions" {
 }
 
 #--------------------------------------------------------------
-# Step Functions for MA
+# Step Functions
 # Terraform module which creates Step Functions on AWS
 #--------------------------------------------------------------
 module "step_functions" {

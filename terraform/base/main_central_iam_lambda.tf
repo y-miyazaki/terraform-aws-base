@@ -10,7 +10,7 @@ locals {
     name = "${var.name_prefix}${var.common_lambda.aws_iam_policy.name}"
     # Note: logs:CreateLogGroup is intentionally not granted; log groups are created by Terraform.
     # https://advancedweb.hu/how-to-manage-lambda-log-groups-with-terraform/
-    # AllowBudgets for cost notification .
+    # AllowBudgets for cost notification.
     # AllowSupports for Trusted Advisor notification.
     policy = jsonencode({
       Version = "2012-10-17"

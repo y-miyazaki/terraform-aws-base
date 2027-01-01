@@ -176,7 +176,7 @@ variable "create_auto_dimensions" {
 
 variable "auto_dimensions_exclude_list" {
   type        = list(string)
-  description = "(Optional) If create_auto_dimensions is set to true, a list of EC2s will be automatically registered, but at that time, specify the EC2 name you want to exclude using partial match."
+  description = "(Optional) If create_auto_dimensions is set to true, a list of EC2s will be automatically registered, but at that time, specify the EC2 instance ID you want to exclude using partial match."
   default     = []
 }
 

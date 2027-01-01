@@ -62,13 +62,13 @@ variable "desired_count" {
 
 variable "autoscaling_min_capacity" {
   type        = number
-  description = "(Optional) Default minimum capacity for Application Auto Scaling when starting ECS services. Set to 0 to skip autoscaling adjustment."
+  description = "(Optional) Default minimum capacity for Application Auto Scaling when starting ECS services. Used when the discovered value is 0 or unavailable; values below 1 are raised to 1."
   default     = 1
 }
 
 variable "autoscaling_max_capacity" {
   type        = number
-  description = "(Optional) Default maximum capacity for Application Auto Scaling when starting ECS services. Set to 0 to skip autoscaling adjustment."
+  description = "(Optional) Default maximum capacity for Application Auto Scaling when starting ECS services. Used when the discovered value is 0 or unavailable; raised to at least the minimum capacity."
   default     = 0
 }
 

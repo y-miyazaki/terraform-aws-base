@@ -136,7 +136,7 @@ slack = {
   #
   # Available function overrides:
   # - common_lambda_log: CloudWatch Alarms to Slack
-  # - common_lambda_metric: Kinesis Data Firehose CloudWatch Logs Processor
+  # - common_lambda_metric: CloudWatch Metric Alarms to Slack
   # - cloudwatch_event_ec2: EC2 Events to Slack
   # - metric_log_application: Application Errors Report to Slack
   # - metric_log_postgresql_slowquery: PostgreSQL Slow Query to Slack
@@ -2573,9 +2573,9 @@ eventbridge = {
     auto_schedules_exclude_list = []
     # (Optional) List of patterns to include in auto-discovery (partial match). If empty, all are included.
     auto_schedules_include_list = []
-    # CUSTOMIZE: need to set autoscaling_min_capacity for start ecs service with autoscaling (set to 0 to skip autoscaling adjustment).
+    # CUSTOMIZE: need to set autoscaling_min_capacity for start ecs service with autoscaling (used when the discovered value is 0; values below 1 are raised to 1).
     autoscaling_min_capacity = 1
-    # CUSTOMIZE: need to set autoscaling_max_capacity for start ecs service with autoscaling (set to 0 to use discovered value).
+    # CUSTOMIZE: need to set autoscaling_max_capacity for start ecs service with autoscaling (used when the discovered value is 0; raised to at least the minimum capacity).
     autoscaling_max_capacity = 10
     # CUSTOMIZE: need to set desired_count for start ecs service.
     desired_count = 1
@@ -2590,9 +2590,9 @@ eventbridge = {
     #       ecs_cluster   = "example-cluster"
     #       # CUSTOMIZE: (Required) need to set ecs_service for stop and start ecs service.
     #       ecs_service   = "example-service"
-    #       # CUSTOMIZE: (Optional) if you want to override autoscaling_min_capacity for start ecs service with autoscaling (set to 0 to skip autoscaling adjustment).
+    #       # CUSTOMIZE: (Optional) if you want to override autoscaling_min_capacity for start ecs service with autoscaling (used when the discovered value is 0; values below 1 are raised to 1).
     #       autoscaling_min_capacity = 1
-    #       # CUSTOMIZE: (Optional) if you want to override autoscaling_max_capacity for start ecs service with autoscaling (set to 0 to use discovered value).
+    #       # CUSTOMIZE: (Optional) if you want to override autoscaling_max_capacity for start ecs service with autoscaling (used when the discovered value is 0; raised to at least the minimum capacity).
     #       autoscaling_max_capacity = 10
     #       # CUSTOMIZE: (Optional) if you want to override desired_count for start ecs service.
     #       desired_count = 1

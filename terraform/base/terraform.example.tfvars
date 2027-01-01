@@ -388,7 +388,7 @@ health = {
 #--------------------------------------------------------------
 trusted_advisor = {
   # CUSTOMIZE: need to set is_enabled for settings of Trusted Advisor.
-  // If you are not in a business or enterprise plan with a support plan, set is_enable to false as notifications will fail. If not, set it to true.
+  # If you are not in a business or enterprise plan with a support plan, set is_enabled to false as notifications will fail. If not, set it to true.
   is_enabled = false
   aws_eventbridge_schedule = {
     name                = "trusted-advisor-sch"
@@ -2048,7 +2048,7 @@ security_default_vpc = {
   # CUSTOMIZE: need to set is_enabled for settings of default VPC security.
   is_enabled           = true
   is_enabled_flow_logs = true
-  # A boolean flag to enable/disable VPC Endpoint for [EC2.10]. Defaults true."
+  # A boolean flag to enable/disable VPC Endpoint for [EC2.10]. Defaults false.
   # https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp-controls.html#ec2-10-remediation
   # If true, the EC2-10 indication will be resolved.
   # If false, Security Hub will point out Severity: Medium on EC2-10.

@@ -9,7 +9,7 @@ variable "name_prefix" {
 
 variable "is_enabled" {
   type        = bool
-  description = "(Optional) A boolean flag to enable/disable settings of GuardDuty. Defaults true."
+  description = "(Optional) A boolean flag to enable/disable settings of Security Hub. Defaults true."
   default     = true
 }
 
