@@ -1,5 +1,5 @@
 lockfile_version: '4'
-apm_version: 1.0.0
+apm_version: 1.0.1
 manifest_targets:
 - claude
 - cursor
@@ -7,8 +7,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-common
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/common
   is_virtual: true
@@ -396,8 +396,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-repo-maintenance
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/repo-maintenance
   is_virtual: true
@@ -1544,8 +1544,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-github
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/github
   is_virtual: true
@@ -2032,12 +2032,12 @@ dependencies:
     .agents/skills/github-pr-revise/scripts/lib/validation.sh: sha256:90d4a03121954f13303571b84e4590976040d42d47015fbc0b591d0315d8a502
     .agents/skills/github-pr-revise/scripts/lib/yaml_map_order.py: sha256:5918c130a91e0c29ee52e6631c86e47e5a7ecddb96d54ab0c425c620ce08b074
     .agents/skills/github-renovate-merge/LICENSE: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
-    .agents/skills/github-renovate-merge/SKILL.md: sha256:c29396cbddbe89e155b43a892942ae7fe840165016ad2c5a4447016eabdbf68f
+    .agents/skills/github-renovate-merge/SKILL.md: sha256:ecb0480c1a4f09c716c8ce9ffec88c2c39d7800d80137ae09c06b5070e03d670
     .agents/skills/github-renovate-merge/eval.yaml: sha256:8bf8004a012474018885322aa39809919bcd21d96da350760ad7d0f97cb66037
     .agents/skills/github-renovate-merge/evals/tasks/github-renovate-merge-basic.yaml: sha256:16f4dc426d463683272bb289cad9b91be8b4d76bc9619a90f50a2c061b28b19c
     .agents/skills/github-renovate-merge/evals/tasks/github-renovate-merge-trigger-negative.yaml: sha256:8293ad816413c6fa6f5c6f9b8016f985feb7481e79f77fb9553e623ec0b2269b
     .agents/skills/github-renovate-merge/references/category-judgment.md: sha256:9078192397e13df3944879ad22ab1db012eabf8bd282b5e7c2baa28f6ad5a104
-    .agents/skills/github-renovate-merge/references/common-checklist.md: sha256:c653d130cbdccbc61236bb948485bca8df8d0cb6c8e5764210222caf0dd150f6
+    .agents/skills/github-renovate-merge/references/common-checklist.md: sha256:dd88d9d49ac9e96aa34bb412e3774f9c7eb9f8d3963c91b435efac0d39430989
     .agents/skills/github-renovate-merge/references/common-output-format.md: sha256:02685581539d7030bcc6b8512fcc8ba5a3a62f32f3413958da66e3b224203001
     .agents/skills/github-renovate-merge/scripts/lib/all.sh: sha256:503ddd0e9866443e7f628bc4f08ee53a99227ffb451b1c0cfcd4fa398b724a4b
     .agents/skills/github-renovate-merge/scripts/lib/aws.sh: sha256:255ff94ce1ec3e2c6fab08530e4e2a8fdba4b0365a2bfb8f03ae758b23789b23
@@ -2049,7 +2049,7 @@ dependencies:
     .agents/skills/github-renovate-merge/scripts/lib/terraform.sh: sha256:0208941cfdfb9eb99ab33004e9b4cff8922aa5144b7b721153d5e1587dccebb9
     .agents/skills/github-renovate-merge/scripts/lib/validation.sh: sha256:90d4a03121954f13303571b84e4590976040d42d47015fbc0b591d0315d8a502
     .agents/skills/github-renovate-merge/scripts/lib/yaml_map_order.py: sha256:5918c130a91e0c29ee52e6631c86e47e5a7ecddb96d54ab0c425c620ce08b074
-    .agents/skills/github-renovate-merge/scripts/merge.sh: sha256:08bf624f17c852cf7f044f692e7f6b6ea39aadb14dab6c332216229cc5e4bed2
+    .agents/skills/github-renovate-merge/scripts/merge.sh: sha256:6ab4fccf96f686876afc6868e27970391e5e246e7ce62be93861be4ef63074cf
     .claude/skills/github-issue-autofix/LICENSE: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
     .claude/skills/github-issue-autofix/SKILL.md: sha256:5d660d53995cc4eb9ef8d2358c72f16f491e41657efee4ef030d500611f4c45c
     .claude/skills/github-issue-autofix/assets/pr-body-template-survey.md: sha256:d2da730cf9b807960ebe170c04d1e415eaaef6887f8fb32d698989767d194b68
@@ -2194,12 +2194,12 @@ dependencies:
     .claude/skills/github-pr-revise/scripts/lib/validation.sh: sha256:90d4a03121954f13303571b84e4590976040d42d47015fbc0b591d0315d8a502
     .claude/skills/github-pr-revise/scripts/lib/yaml_map_order.py: sha256:5918c130a91e0c29ee52e6631c86e47e5a7ecddb96d54ab0c425c620ce08b074
     .claude/skills/github-renovate-merge/LICENSE: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
-    .claude/skills/github-renovate-merge/SKILL.md: sha256:c29396cbddbe89e155b43a892942ae7fe840165016ad2c5a4447016eabdbf68f
+    .claude/skills/github-renovate-merge/SKILL.md: sha256:ecb0480c1a4f09c716c8ce9ffec88c2c39d7800d80137ae09c06b5070e03d670
     .claude/skills/github-renovate-merge/eval.yaml: sha256:8bf8004a012474018885322aa39809919bcd21d96da350760ad7d0f97cb66037
     .claude/skills/github-renovate-merge/evals/tasks/github-renovate-merge-basic.yaml: sha256:16f4dc426d463683272bb289cad9b91be8b4d76bc9619a90f50a2c061b28b19c
     .claude/skills/github-renovate-merge/evals/tasks/github-renovate-merge-trigger-negative.yaml: sha256:8293ad816413c6fa6f5c6f9b8016f985feb7481e79f77fb9553e623ec0b2269b
     .claude/skills/github-renovate-merge/references/category-judgment.md: sha256:9078192397e13df3944879ad22ab1db012eabf8bd282b5e7c2baa28f6ad5a104
-    .claude/skills/github-renovate-merge/references/common-checklist.md: sha256:c653d130cbdccbc61236bb948485bca8df8d0cb6c8e5764210222caf0dd150f6
+    .claude/skills/github-renovate-merge/references/common-checklist.md: sha256:dd88d9d49ac9e96aa34bb412e3774f9c7eb9f8d3963c91b435efac0d39430989
     .claude/skills/github-renovate-merge/references/common-output-format.md: sha256:02685581539d7030bcc6b8512fcc8ba5a3a62f32f3413958da66e3b224203001
     .claude/skills/github-renovate-merge/scripts/lib/all.sh: sha256:503ddd0e9866443e7f628bc4f08ee53a99227ffb451b1c0cfcd4fa398b724a4b
     .claude/skills/github-renovate-merge/scripts/lib/aws.sh: sha256:255ff94ce1ec3e2c6fab08530e4e2a8fdba4b0365a2bfb8f03ae758b23789b23
@@ -2211,8 +2211,8 @@ dependencies:
     .claude/skills/github-renovate-merge/scripts/lib/terraform.sh: sha256:0208941cfdfb9eb99ab33004e9b4cff8922aa5144b7b721153d5e1587dccebb9
     .claude/skills/github-renovate-merge/scripts/lib/validation.sh: sha256:90d4a03121954f13303571b84e4590976040d42d47015fbc0b591d0315d8a502
     .claude/skills/github-renovate-merge/scripts/lib/yaml_map_order.py: sha256:5918c130a91e0c29ee52e6631c86e47e5a7ecddb96d54ab0c425c620ce08b074
-    .claude/skills/github-renovate-merge/scripts/merge.sh: sha256:08bf624f17c852cf7f044f692e7f6b6ea39aadb14dab6c332216229cc5e4bed2
-  content_hash: sha256:fc2cdace17dca26cdedac4de532e5dc9c065062d88ea969e479d7afe0795b117
+    .claude/skills/github-renovate-merge/scripts/merge.sh: sha256:6ab4fccf96f686876afc6868e27970391e5e246e7ce62be93861be4ef63074cf
+  content_hash: sha256:f2c522ced8e8605205c13aa050a77fd0d44617690a580a527efef09a816382e3
   declared_license: Apache-2.0
   carried_licenses:
   - path: .apm/skills/github-issue-autofix/LICENSE
@@ -2239,8 +2239,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-github-actions
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/github-actions
   is_virtual: true
@@ -2442,8 +2442,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: common-hooks-claude
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 2.0.0
   virtual_path: .apm/packages/common-hooks-claude
   is_virtual: true
@@ -2479,8 +2479,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: common-hooks-cursor
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 2.0.0
   virtual_path: .apm/packages/common-hooks-cursor
   is_virtual: true
@@ -2516,8 +2516,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-aws
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/aws
   is_virtual: true
@@ -2531,8 +2531,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-shell-script
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/shell-script
   is_virtual: true
@@ -2766,8 +2766,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: shell-script-hooks-claude
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/shell-script-hooks-claude
   is_virtual: true
@@ -2789,8 +2789,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: shell-script-hooks-cursor
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/shell-script-hooks-cursor
   is_virtual: true
@@ -2812,8 +2812,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-terraform
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/terraform
   is_virtual: true
@@ -3083,8 +3083,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: terraform-hooks-claude
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/terraform-hooks-claude
   is_virtual: true
@@ -3106,8 +3106,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: terraform-hooks-cursor
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/terraform-hooks-cursor
   is_virtual: true
@@ -3129,8 +3129,8 @@ dependencies:
 - repo_url: y-miyazaki/config
   name: config-terraform-aws
   host: github.com
-  resolved_commit: 2adf40e618adf15f58f5b8596a2b5126dccdf699
-  resolved_ref: v1.12.36
+  resolved_commit: 914aa2d19c9514891d705d28ce38da74db1a1f58
+  resolved_ref: v1.12.38
   version: 1.0.0
   virtual_path: .apm/packages/terraform-aws
   is_virtual: true
@@ -6702,7 +6702,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:c29396cbddbe89e155b43a892942ae7fe840165016ad2c5a4447016eabdbf68f
+  content_hash: sha256:ecb0480c1a4f09c716c8ce9ffec88c2c39d7800d80137ae09c06b5070e03d670
 - kind: project-relative
   target: claude
   value: .claude/skills/github-renovate-merge/eval.yaml
@@ -6747,7 +6747,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:c653d130cbdccbc61236bb948485bca8df8d0cb6c8e5764210222caf0dd150f6
+  content_hash: sha256:dd88d9d49ac9e96aa34bb412e3774f9c7eb9f8d3963c91b435efac0d39430989
 - kind: project-relative
   target: claude
   value: .claude/skills/github-renovate-merge/references/common-output-format.md
@@ -6855,7 +6855,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:08bf624f17c852cf7f044f692e7f6b6ea39aadb14dab6c332216229cc5e4bed2
+  content_hash: sha256:6ab4fccf96f686876afc6868e27970391e5e246e7ce62be93861be4ef63074cf
 - kind: project-relative
   target: claude
   value: .claude/skills/instructions-review
@@ -12948,7 +12948,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:c29396cbddbe89e155b43a892942ae7fe840165016ad2c5a4447016eabdbf68f
+  content_hash: sha256:ecb0480c1a4f09c716c8ce9ffec88c2c39d7800d80137ae09c06b5070e03d670
 - kind: project-relative
   target: cursor
   value: .agents/skills/github-renovate-merge/eval.yaml
@@ -12993,7 +12993,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:c653d130cbdccbc61236bb948485bca8df8d0cb6c8e5764210222caf0dd150f6
+  content_hash: sha256:dd88d9d49ac9e96aa34bb412e3774f9c7eb9f8d3963c91b435efac0d39430989
 - kind: project-relative
   target: cursor
   value: .agents/skills/github-renovate-merge/references/common-output-format.md
@@ -13101,7 +13101,7 @@ deployments:
   owners:
   - y-miyazaki/config/.apm/packages/github
   active_owner: y-miyazaki/config/.apm/packages/github
-  content_hash: sha256:08bf624f17c852cf7f044f692e7f6b6ea39aadb14dab6c332216229cc5e4bed2
+  content_hash: sha256:6ab4fccf96f686876afc6868e27970391e5e246e7ce62be93861be4ef63074cf
 - kind: project-relative
   target: cursor
   value: .agents/skills/instructions-review

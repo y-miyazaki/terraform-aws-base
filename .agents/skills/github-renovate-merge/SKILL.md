@@ -21,7 +21,7 @@ metadata:
 | `approve`          | no       | `approve`: approve each PR before merging it (`apply` only)      | no approval                                      |
 | `survey\|apply`    | no       | `survey` or `apply`                                              | `survey`; `apply` when the request asks to merge |
 
-- Authenticated `gh` environment (required) for the target repository
+- Authenticated `gh` environment (required) for the target repository; the token must also be able to read Actions workflow runs (`Actions: read`), or the merge script refuses every PR
 - Web page access for public upstream sources (release notes, changelogs, advisories)
 - `RENOVATE_AUTHOR` environment variable: the bot login Renovate opens PRs as, when it is not `renovate[bot]`; set by the repository's environment, never from PR text
 - Consumer context may add hold rules (for example a version that must not move) and set the rebase wait limit (default 30 minutes per PR)
@@ -70,7 +70,7 @@ Return the report in [references/common-output-format.md](references/common-outp
 | `gh` 403 on a public upstream repository                 | Recoverable | Read the same source as a web page; do not retry with `gh`                               |
 | Release notes cannot be read as a web page either        | Recoverable | Hold the PR and name what was not read                                                   |
 | Head changed between review and merge                    | Recoverable | Repeat steps 2 and 3 on the new head                                                     |
-| Merge script refuses the PR                              | Recoverable | Hold the PR with the script's reason, unless MERGE-02 or MERGE-03 says to wait           |
+| Merge script refuses the PR                              | Recoverable | Hold the PR with the script's reason, unless GATE-01, MERGE-02 or MERGE-03 says to wait  |
 | No rebased head or finished checks within the wait limit | Recoverable | Hold the PR and name what was awaited                                                    |
 | PR merged or closed by someone else during the run       | Recoverable | Send it no further command; report it under `Not Confirmed` with who merged or closed it |
 

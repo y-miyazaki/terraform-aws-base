@@ -28,7 +28,8 @@
 #   the author must also be a bot account, so it cannot name a person
 # - Refuse unless the PR is open, not a draft, authored by Renovate, in the
 #   target repository, at the reviewed commit, reported clean by the forge,
-#   passing every check with at least one success, and not behind its base
+#   passing every check with at least one success, without an unfinished or
+#   failed workflow run, and not behind its base
 # - Refuse on anything that cannot be read (fail closed)
 # - REST only: the merge names the reviewed commit, so a head that moved is
 #   refused by the forge as well
@@ -41,7 +42,8 @@
 # - jq
 #
 # Environment:
-#   GH_TOKEN / GITHUB_TOKEN   Token that may merge pull requests (used by gh)
+#   GH_TOKEN / GITHUB_TOKEN   Token that may merge pull requests and read checks,
+#                             commit statuses and Actions workflow runs (used by gh)
 #   RENOVATE_AUTHOR           Bot login Renovate opens pull requests as (default: renovate[bot])
 #######################################
 
@@ -157,8 +159,8 @@ function parse_arguments {
 }
 
 #######################################
-# Refuse unless every check run and commit status of the reviewed commit has
-# passed and at least one succeeded
+# Refuse unless every workflow run, check run and commit status of the reviewed
+# commit has passed and at least one check run or commit status succeeded
 # Globals:
 #   API_REPO - read
 #   HEAD_SHA - read
@@ -170,18 +172,21 @@ function parse_arguments {
 #   None
 #
 # Returns:
-#   Exits 1 when a check is unfinished or failed, or none succeeded
+#   Exits 1 when a workflow run or check is unfinished or failed, or no check succeeded
 #######################################
 function check_checks {
-    local runs statuses reason
+    local workflows runs statuses reason
+    # Read first: once every workflow run has finished, the check runs read next are complete.
+    workflows="$(gh api --paginate "${API_REPO}/actions/runs?head_sha=${HEAD_SHA}&per_page=100")" || refuse "cannot read the workflow runs of ${HEAD_SHA}"
     runs="$(gh api --paginate "${API_REPO}/commits/${HEAD_SHA}/check-runs?per_page=100")" || refuse "cannot read the check runs of ${HEAD_SHA}"
     statuses="$(gh api --paginate "${API_REPO}/commits/${HEAD_SHA}/status?per_page=100")" || refuse "cannot read the commit statuses of ${HEAD_SHA}"
     # Each response is parsed on its own: a page that is missing or has another shape fails the step.
+    workflows="$(jq -s 'if length == 0 then error("empty") else [.[].workflow_runs[] | {name: "workflow \(.name)", result: (if .status == "completed" then .conclusion else .status end)}] end' <<< "${workflows}")" || refuse "cannot parse the workflow runs of ${HEAD_SHA}"
     runs="$(jq -s 'if length == 0 then error("empty") else [.[].check_runs[] | {name, result: (if .status == "completed" then .conclusion else .status end)}] end' <<< "${runs}")" || refuse "cannot parse the check runs of ${HEAD_SHA}"
     statuses="$(jq -s 'if length == 0 then error("empty") else [.[].statuses[] | {name: .context, result: .state}] end' <<< "${statuses}")" || refuse "cannot parse the commit statuses of ${HEAD_SHA}"
-    reason="$(jq -rn --argjson runs "${runs}" --argjson statuses "${statuses}" '
+    reason="$(jq -rn --argjson workflows "${workflows}" --argjson runs "${runs}" --argjson statuses "${statuses}" '
         ($runs + $statuses) as $all
-        | ($all | map(select(.result != "success" and .result != "neutral" and .result != "skipped") | "\(.name) is \(.result)")) as $bad
+        | ($workflows + $all | map(select(.result != "success" and .result != "neutral" and .result != "skipped") | "\(.name) is \(.result)")) as $bad
         | if ($bad | length) > 0 then "checks have not passed: " + ($bad | join(", "))
           elif any($all[]; .result == "success") | not then "no check has succeeded"
           else empty end')" || refuse "cannot parse the checks of ${HEAD_SHA}"
