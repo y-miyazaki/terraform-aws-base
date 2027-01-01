@@ -134,6 +134,7 @@ CloudWatch Logs metric filters with Lambda → Slack notification.
 | PostgreSQL            | `metric_log_postgresql.is_enabled`           | `false` | —                                        |
 | PostgreSQL slow query | `metric_log_postgresql_slowquery.is_enabled` | `false` | `metric_log_postgresql_slowquery_report` |
 | WAF                   | `metric_log_waf.is_enabled`                  | `false` | —                                        |
+| WAF (`us-east-1`)     | `metric_log_waf_us_east_1.is_enabled`        | `false` | —                                        |
 
 To change the filter pattern or alarm settings of specific log groups, set `metric_log_application.log_group_override` (key: exact log group name). Each entry can set `enabled`, `pattern`, `threshold`, `evaluation_periods`, `datapoints_to_alarm`, and `period`; unspecified values fall back to the common `aws_cloudwatch_log_metric_filter` and `aws_cloudwatch_metric_alarm`. `pattern` replaces the whole filter pattern, so copy the common pattern and add the exclusions. `enabled = false` creates neither the metric filter nor the alarm for that log group.
 
@@ -158,11 +159,14 @@ Automatic resource scheduling (stop at night, start in morning).
 
 #### Other
 
-| Feature                 | Variable                  | Default |
-| ----------------------- | ------------------------- | ------- |
-| Athena (CloudFront/SES) | `athena.is_enabled`       | `false` |
-| Delivery Log (S3)       | `delivery_log.is_enabled` | `false` |
-| Report CSP              | `report_csp.is_enabled`   | `false` |
+| Feature                        | Variable                            | Default |
+| ------------------------------ | ----------------------------------- | ------- |
+| Athena (CloudFront/SES)        | `athena.is_enabled`                 | `false` |
+| Delivery Log (S3)              | `delivery_log.is_enabled`           | `false` |
+| Delivery Log (S3, `us-east-1`) | `delivery_log_us_east_1.is_enabled` | `false` |
+| Report CSP                     | `report_csp.is_enabled`             | `false` |
+
+`delivery_log_us_east_1` takes effect only when `region.primary` is not `us-east-1`, which avoids a duplicate of `delivery_log`.
 
 ### AWS DevOps Agent
 
