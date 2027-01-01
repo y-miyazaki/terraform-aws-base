@@ -25,6 +25,8 @@ locals {
     for key, rule_names in local.discovered_rules_map : key => {
       ecs_cluster     = try(split("/", key)[0], "")
       task_definition = try(split("/", key)[1], "")
+      # Only used by the include/exclude filter
+      rule_names = rule_names
     }
     if length(split("/", key)) == 2
   } : {}

@@ -19,6 +19,12 @@ variable "source_schedules" {
   default     = {}
 }
 
+variable "additional_filter_keys" {
+  description = "(Optional) Other keys of each schedule object whose values include/exclude patterns are also matched against"
+  type        = list(string)
+  default     = []
+}
+
 variable "auto_schedules_include_list" {
   description = "(Optional) Include filter list (empty = include all)"
   type        = list(string)

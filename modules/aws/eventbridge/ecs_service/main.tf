@@ -19,6 +19,7 @@ module "scheduler_helper" {
 
   is_enabled = var.is_enabled
 
+  additional_filter_keys      = ["ecs_cluster"]
   auto_schedules_exclude_list = var.auto_schedules_exclude_list
   auto_schedules_include_list = var.auto_schedules_include_list
   create_auto_schedules       = var.create_auto_schedules

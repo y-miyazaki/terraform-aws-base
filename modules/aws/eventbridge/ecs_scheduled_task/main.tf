@@ -20,11 +20,12 @@ module "scheduler_helper" {
 
   is_enabled = var.is_enabled
 
+  additional_filter_keys      = ["rule_names"]
   auto_schedules_exclude_list = var.auto_schedules_exclude_list
   auto_schedules_include_list = var.auto_schedules_include_list
   create_auto_schedules       = var.create_auto_schedules
   manual_schedules            = var.schedules
-  primary_key                 = "task_definition" # Filter by task definition family name
+  primary_key                 = "task_definition" # Filter by task definition family name (and rule names)
   schedule_expression_start   = var.schedule_expression_start
   schedule_expression_stop    = var.schedule_expression_stop
   source_schedules            = local.auto_discovered_schedules
