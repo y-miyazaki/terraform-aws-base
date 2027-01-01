@@ -20,16 +20,16 @@ module "scheduler_helper" {
 
   is_enabled = var.is_enabled
 
-  additional_filter_keys      = ["rule_names"]
-  auto_schedules_exclude_list = var.auto_schedules_exclude_list
-  auto_schedules_include_list = var.auto_schedules_include_list
-  create_auto_schedules       = var.create_auto_schedules
-  manual_schedules            = var.schedules
-  primary_key                 = "task_definition" # Filter by task definition family name (and rule names)
-  schedule_expression_start   = var.schedule_expression_start
-  schedule_expression_stop    = var.schedule_expression_stop
-  source_schedules            = local.auto_discovered_schedules
+  create_auto_schedules     = var.create_auto_schedules
+  manual_schedules          = var.schedules
+  primary_key               = "task_definition" # Filter by task definition family name
+  schedule_expression_start = var.schedule_expression_start
+  schedule_expression_stop  = var.schedule_expression_stop
+  source_schedules          = local.auto_discovered_schedules
 }
+
+# include/exclude lists are not passed to the helper: they are applied per rule below,
+# so that one rule's match does not affect the other rules of the same task definition.
 
 #--------------------------------------------------------------
 # Locals
@@ -52,7 +52,11 @@ locals {
         ecs_cluster               = v.ecs_cluster
         task_definition           = v.task_definition
       }
-      if rule_name != ""
+      # Include/exclude patterns match the task definition family or the rule name (auto-discovery only)
+      if rule_name != "" && (!var.create_auto_schedules || (
+        (length(var.auto_schedules_include_list) == 0 || anytrue([for pattern in var.auto_schedules_include_list : strcontains(v.task_definition, pattern) || strcontains(rule_name, pattern)])) &&
+        !anytrue([for pattern in var.auto_schedules_exclude_list : strcontains(v.task_definition, pattern) || strcontains(rule_name, pattern)])
+      ))
     ]
   ])
 

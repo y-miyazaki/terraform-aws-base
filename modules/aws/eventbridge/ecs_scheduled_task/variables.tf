@@ -44,7 +44,7 @@ variable "create_auto_schedules" {
 
 variable "auto_schedules_exclude_list" {
   type        = list(string)
-  description = "(Optional) List of patterns to exclude from auto-discovery (partial match on task definition family or rule name; a match excludes every rule of that cluster and task definition)."
+  description = "(Optional) List of patterns to exclude from auto-discovery (partial match on task definition family or rule name)."
   default     = []
 }
 

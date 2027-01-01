@@ -2618,7 +2618,7 @@ eventbridge = {
     schedule_expression_start = "cron(0 1 ? * MON-FRI *)"
     # (Optional) Automatically discover EventBridge rules targeting ECS tasks to create schedules. If true, schedules variable is ignored.
     create_auto_schedules = true
-    # (Optional) List of patterns to exclude from auto-discovery (partial match on task definition family or rule name; a match excludes every rule of that cluster and task definition).
+    # (Optional) List of patterns to exclude from auto-discovery (partial match on task definition family or rule name).
     auto_schedules_exclude_list = []
     # (Optional) List of patterns to include in auto-discovery (partial match on task definition family or rule name). If empty, all are included.
     auto_schedules_include_list = []
