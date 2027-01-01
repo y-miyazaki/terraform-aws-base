@@ -1,12 +1,12 @@
 #!/bin/bash
 #######################################
-# Description: List SNS topic ARNs as a JSON object
+# Description: List SNS topic names as a JSON object
 #
 # Usage: ./list.sh [region]
 #   region: (Optional) AWS region
 #
 # Output:
-# - JSON object with "list" key (comma-separated topic ARNs)
+# - JSON object with "list" key (comma-separated topic names)
 # - Used by Terraform external data source
 #
 # Design Rules:
@@ -37,7 +37,7 @@ function show_usage {
     cat << USAGE
 Usage: $(basename "$0") [region]
 
-Description: List SNS topic ARNs as a JSON object.
+Description: List SNS topic names as a JSON object.
 
 Arguments:
   region        (Optional) AWS region
@@ -101,9 +101,9 @@ function main {
     local list
     list=$("${aws_cmd[@]}")
 
-    # Convert JSON array to comma-separated string
+    # CloudWatch's TopicName dimension is the topic name, the last segment of the ARN
     local joined
-    joined=$(echo "$list" | jq -r 'join(",")')
+    joined=$(echo "$list" | jq -r '[.[] | split(":") | last] | join(",")')
 
     # Output as JSON - all values must be strings for Terraform external data source
     jq -n --arg l "$joined" '{list: $l}'
