@@ -190,6 +190,18 @@ function parse_arguments {
 #
 #######################################
 function deploy_service {
+    # Read the config via service-config.entry.jsonnet (includes globalConfig defaults)
+    local service_config
+    service_config=$(jsonnet \
+        -V ENV="$ENV" \
+        -V NAME="$SERVICE_NAME" \
+        -V ACCOUNT_ID="$ACCOUNT_ID" \
+        -V AWS_REGION="$AWS_REGION" \
+        "../../templates/service-config.entry.jsonnet")
+
+    # Before the diff check: an existing log group needs the retention even when the service is unchanged
+    set_task_log_retention "$service_config"
+
     echo_section "Checking diffs before deploy"
 
     # Check for changes in task definition or service definition
@@ -218,15 +230,7 @@ function deploy_service {
 
     echo_section "Deploying ECS service"
 
-    # Read auto-scaling config via service-config.entry.jsonnet (includes globalConfig defaults)
-    local service_config min_capacity max_capacity
-    service_config=$(jsonnet \
-        -V ENV="$ENV" \
-        -V NAME="$SERVICE_NAME" \
-        -V ACCOUNT_ID="$ACCOUNT_ID" \
-        -V AWS_REGION="$AWS_REGION" \
-        "../../templates/service-config.entry.jsonnet")
-
+    local min_capacity max_capacity
     min_capacity=$(echo "$service_config" | jq -r '.auto_scaling.min_capacity')
     max_capacity=$(echo "$service_config" | jq -r '.auto_scaling.max_capacity')
 

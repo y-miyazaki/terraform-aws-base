@@ -1,12 +1,14 @@
 # CLAUDE.md
 
-Behavioral rules for `scripts/**` and the root installers (`install.sh`). Generic shell rules live in the companion Shell Script rules (`.claude/rules/shell-script.md`); this file holds only what is specific to this repository. Tests: [test/bats/CLAUDE.md](../test/bats/CLAUDE.md).
+Behavioral rules for `scripts/**` and the root installers (`install.sh`). Generic shell rules live in the companion Shell Script rules (`.claude/rules/shell-script.md`); this file holds only what is specific to these scripts. Tests: `test/bats/CLAUDE.md`.
+
+**Where these rules apply:** `scripts/` is maintained in `y-miyazaki/config` and copied to other repositories (without `scripts/self/`). "This repository", and every path outside `scripts/` named below (`CLAUDE.md`, `.apm/`, `.github/`, `test/`), mean `y-miyazaki/config`; a copy may not have those files. Do not edit a copy: change the script in `config`.
 
 ---
 
 ## Source of truth and sync (MUST)
 
-Edit `scripts/lib/*.sh`, `scripts/{shell-script,go,python,terraform}/validate.sh` and their paired helpers here; the skill copies are synced by the Stop hook and never hand-edited (table: [CLAUDE.md § Edit routing](../CLAUDE.md#edit-routing-must)). `scripts/self/**` is repository-only tooling and is not distributed.
+Edit `scripts/lib/*.sh`, `scripts/{shell-script,go,python,terraform}/validate.sh` and their paired helpers here; the skill copies are synced by the Stop hook and never hand-edited (table: `CLAUDE.md` § Edit routing). `scripts/self/**` is repository-only tooling and is not distributed.
 
 ## Library contracts are public (MUST)
 
@@ -21,11 +23,11 @@ Edit `scripts/lib/*.sh`, `scripts/{shell-script,go,python,terraform}/validate.sh
 
 A script checks the tools it needs (`require_dependencies`, `command -v`) at the start, before it looks at the work. A missing tool then fails every run the same way, on a developer machine and in CI, instead of passing quietly on runs that happen to have nothing to do and failing later on the first change that needs the tool. Do not move the check behind a no-op exit to make a test pass.
 
-The environment is the test's job: a suite that needs go, golangci-lint, node or any other CLI mocks it (`mock_tool_write` in `test/bats/support/shell_tool_mock.bash`) or skips, and a suite that proves the missing-tool report runs with a system-only `PATH` (see [test/bats/CLAUDE.md](../test/bats/CLAUDE.md)).
+The environment is the test's job: a suite that needs go, golangci-lint, node or any other CLI mocks it (`mock_tool_write` in `test/bats/support/shell_tool_mock.bash`) or skips, and a suite that proves the missing-tool report runs with a system-only `PATH` (see `test/bats/CLAUDE.md`).
 
 ## Temporary files (MUST)
 
-Where disposable files go is set in [CLAUDE.md § Conventions](../CLAUDE.md#conventions). In a script, create them with `mktemp` and remove them on exit (`trap`); never write them into the repository or the repo-level `tmp/`. A path derived from `$PWD` or the repository root is not a temp location.
+Where disposable files go is set in `CLAUDE.md` § Conventions. In a script, create them with `mktemp` and remove them on exit (`trap`); never write them into the repository or the repo-level `tmp/`. A path derived from `$PWD` or the repository root is not a temp location.
 
 ## Failure behavior (MUST)
 
@@ -38,7 +40,7 @@ Where disposable files go is set in [CLAUDE.md § Conventions](../CLAUDE.md#conv
 
 A path argument resolves against the caller's current working directory, and absolute paths are accepted; a default target is the current directory or a fixed repository location (for example `.github/workflows` of the repository root) that the help states. A script that needs the repository root derives it itself but never re-resolves a path the caller gave against another base (the repository root or the script's own location); a script or tool that always scans the whole repository (for example actionlint) changes to the repository root itself, so the result does not depend on the directory it is started in. A path that does not exist is an error (see Failure behavior). State the default target in the script's help and in the skill's Input.
 
-A script passes an argument to an external tool only when that tool's own help or documentation defines it (check `--help`); an argument the tool silently ignores makes the script look scoped when it is not. Defaults in a script distributed with a skill follow the portability rules in [.apm/CLAUDE.md](../.apm/CLAUDE.md#skill-design-must) (no path or glob of this repository).
+A script passes an argument to an external tool only when that tool's own help or documentation defines it (check `--help`); an argument the tool silently ignores makes the script look scoped when it is not. Defaults in a script distributed with a skill follow the portability rules in `.apm/CLAUDE.md` § Skill design (no path or glob of this repository).
 
 Audited: `scripts/go/validate.sh`, `scripts/python/validate.sh`, and `scripts/terraform/validate.sh` resolve a path argument against the current directory and follow this rule.
 
@@ -46,10 +48,10 @@ Known deviation: `scripts/shell-script/validate.sh` resolves a path against a ro
 
 ## File naming (MUST)
 
-The directory states the domain, so a file name starts with the verb: `scripts/terraform/aws/deploy_ecs_service.sh`, `scripts/go/build.sh`. Do not repeat the directory's domain as a prefix (`aws_deploy_ecs_service.sh` in `terraform/`); when a prefix would be needed to tell files apart, make a subdirectory (`terraform/aws/`) and move the files into it. A support directory that serves one script group moves with it (`aws/files/init_state/`). Moving a script changes its `SCRIPT_DIR`-relative paths and its Bats suite path (the suite mirrors the script path). Exceptions: a helper that a distributed skill copies next to its `validate.sh` keeps the name the skill documents (for example `fix_function_doc_order.sh`), and a module in `scripts/lib/` is named for what it provides (a noun: `aws.sh`, `csv.sh`), not a verb. Workflow and action names follow the opposite order (domain first) because they cannot nest: see [.github/workflows/CLAUDE.md](../.github/workflows/CLAUDE.md#names-carry-the-domain-first-must).
+The directory states the domain, so a file name starts with the verb: `scripts/terraform/aws/deploy_ecs_service.sh`, `scripts/go/build.sh`. Do not repeat the directory's domain as a prefix (`aws_deploy_ecs_service.sh` in `terraform/`); when a prefix would be needed to tell files apart, make a subdirectory (`terraform/aws/`) and move the files into it. A support directory that serves one script group moves with it (`aws/files/init_state/`). Moving a script changes its `SCRIPT_DIR`-relative paths and its Bats suite path (the suite mirrors the script path). Exceptions: a helper that a distributed skill copies next to its `validate.sh` keeps the name the skill documents (for example `fix_function_doc_order.sh`), and a module in `scripts/lib/` is named for what it provides (a noun: `aws.sh`, `csv.sh`), not a verb. Workflow and action names follow the opposite order (domain first) because they cannot nest: see `.github/workflows/CLAUDE.md` § Names carry the domain first.
 
 ---
 
 ## Pairing (MUST)
 
-Every script and every `scripts/lib/*.sh` has a Bats suite under `test/bats/` that mirrors its path and carries the `# Tests for <repo-relative path>` header (layout, header and Stop hooks: [test/bats/CLAUDE.md](../test/bats/CLAUDE.md)). Entry scripts keep the `if [[ ${BASH_SOURCE[0]} == "$0" ]]; then main "$@"; fi` guard so a suite can source them and call one function.
+Every script and every `scripts/lib/*.sh` has a Bats suite under `test/bats/` that mirrors its path and carries the `# Tests for <repo-relative path>` header (layout, header and Stop hooks: `test/bats/CLAUDE.md`). Entry scripts keep the `if [[ ${BASH_SOURCE[0]} == "$0" ]]; then main "$@"; fi` guard so a suite can source them and call one function.

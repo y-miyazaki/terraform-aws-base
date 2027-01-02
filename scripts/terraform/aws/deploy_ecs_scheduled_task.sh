@@ -214,6 +214,19 @@ function apply_scheduled_task {
     local prune
     prune=$(get_prune_option "$tmp_config")
 
+    # Projects without the shared entry template keep their log groups as they are
+    local entry="../../templates/scheduled-task-config.entry.jsonnet"
+    if [[ -f $entry ]]; then
+        local task_config
+        task_config=$(jsonnet \
+            -V ENV="$ENV" \
+            -V NAME="$SCHEDULED_TASK_NAME" \
+            -V ACCOUNT_ID="$ACCOUNT_ID" \
+            -V AWS_REGION="$AWS_REGION" \
+            "$entry")
+        set_task_log_retention "$task_config"
+    fi
+
     # Task definition diff: empty stdout = no changes
     local td_changed=false td_diff actual_td_diff
     if td_diff=$(ecspresso diff \

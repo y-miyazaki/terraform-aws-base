@@ -1069,6 +1069,46 @@ function resolve_ec2_tagged_resource_name {
 }
 
 #######################################
+# set_task_log_retention: Set the retention of an ECS task log group
+#
+# Description:
+#   The awslogs driver creates log groups that never expire. When the rendered
+#   task config has log_retention_days, creates the log group if it does not
+#   exist and sets that retention. Does nothing without log_retention_days.
+#
+# Globals:
+#   AWS_REGION - Read by the AWS CLI
+#
+# Arguments:
+#   $1 - Rendered task config JSON (log_retention_days and
+#        task.container_definitions.log_configuration.options.log_group)
+#
+# Outputs:
+#   Writes progress to stdout and AWS CLI errors to stderr
+#
+# Returns:
+#   0 on success or nothing to do, non-zero if the config or CloudWatch Logs fails
+#
+# Usage:
+#   set_task_log_retention "$config_json"
+#
+#######################################
+function set_task_log_retention {
+    local config="$1" days group output
+    days=$(jq -r '.log_retention_days // empty' <<< "$config") || return 1
+    group=$(jq -r '.task.container_definitions.log_configuration.options.log_group // empty' <<< "$config") || return 1
+    [[ -n $days && -n $group ]] || return 0
+
+    if ! output=$(aws logs create-log-group --log-group-name "$group" 2>&1) \
+        && [[ $output != *ResourceAlreadyExistsException* ]]; then
+        echo "$output" >&2
+        return 1
+    fi
+    aws logs put-retention-policy --log-group-name "$group" --retention-in-days "$days" || return 1
+    log "INFO" "Log retention: ${group} = ${days} days"
+}
+
+#######################################
 # validate_aws_config: Validate AWS CLI configuration
 #
 # Description:
