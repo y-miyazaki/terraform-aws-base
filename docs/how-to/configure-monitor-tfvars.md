@@ -157,6 +157,19 @@ Automatic resource scheduling (stop at night, start in morning).
 | RDS Cluster        | `eventbridge.rds_cluster.is_enabled`        | `false` |
 | Redshift           | `eventbridge.redshift.is_enabled`           | `false` |
 
+Schedule targets are in `region.primary`. The Terraform runner needs the AWS CLI and `jq` for the automatic discovery of Batch, ECS Service, and Redshift, and for ECS Scheduled Task whenever it is enabled.
+
+With `create_auto_schedules = true` (the value in `terraform.example.tfvars`), Terraform discovers the targets at plan time and ignores `schedules`. With `false`, list the targets in `schedules`. `auto_schedules_include_list` and `auto_schedules_exclude_list` filter discovered targets only, by case-sensitive partial match. An empty include list selects every target, and an exclude match takes precedence over an include match.
+
+| Feature            | Discovered targets                                | Values matched by the include and exclude lists |
+| ------------------ | ------------------------------------------------- | ----------------------------------------------- |
+| Batch Job Queue    | Job queues                                        | Job queue name                                  |
+| EC2 Instance       | Instances (pending, running, stopping, stopped)   | Instance ID or `Name` tag                       |
+| ECS Service        | Services in every cluster                         | Service name or cluster name                    |
+| ECS Scheduled Task | EventBridge rules with an ECS target              | Task definition family or rule name             |
+| RDS Cluster        | Clusters of `aurora-mysql` or `aurora-postgresql` | Cluster identifier                              |
+| Redshift           | Clusters                                          | Cluster identifier                              |
+
 #### Other
 
 | Feature                        | Variable                            | Default |

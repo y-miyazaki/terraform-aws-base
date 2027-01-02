@@ -3,7 +3,8 @@
 ## Status
 
 ✅ **ACCEPTED** (2026-06-18)  
-📝 **UPDATED** (2026-06-19) — Consolidated region variables into single `region` object; removed all provider aliases.
+📝 **UPDATED** (2026-06-19) — Consolidated region variables into single `region` object; removed all provider aliases.  
+📝 **UPDATED** (2027-01-02) — `region.global` no longer exists; the global region is `local.region_global` (`us-east-1`).
 
 ## Context
 
@@ -31,7 +32,6 @@ Previously, the Terraform configuration in `terraform/base` used a dual-file pat
 ```hcl
 variable "region" {
   type = object({
-    global  = string       # CloudFront, WAF, ACM — us-east-1 (AWS constraint)
     primary = string       # Development base, provider fallback, log aggregation
     targets = list(string) # All regions for regional resource deployment
   })
@@ -42,6 +42,9 @@ Validations enforce:
 
 - `primary` must be included in `targets`
 - `targets` must have at least one region
+- `targets` must include `us-east-1` (`terraform/base` only)
+
+The global region (CloudFront, WAF, ACM) is not a variable. `locals.tf` defines it as `local.region_global = "us-east-1"` (AWS constraint).
 
 ### Provider Configuration
 
@@ -59,7 +62,7 @@ provider "aws" {
 | Pattern                | Region Source                          | Example                    |
 | ---------------------- | -------------------------------------- | -------------------------- |
 | `main_regional_*.tf`   | `for_each = toset(var.region.targets)` | GuardDuty, Config, KMS     |
-| `main_central_*.tf`    | `region = var.region.global`           | Budgets Lambda, CloudTrail |
+| `main_central_*.tf`    | `region = local.region_global`         | Budgets Lambda, CloudTrail |
 | `main_common_*.tf`     | `region = var.region.primary`          | S3 log buckets             |
 | `main_central_iam*.tf` | (none — regionless)                    | IAM roles, OIDC            |
 
@@ -76,7 +79,7 @@ module "aws_security_guardduty" {
 # Global service with regional components (Lambda, Scheduler)
 module "lambda_function_budgets" {
   source = "terraform-aws-modules/lambda/aws"
-  region = var.region.global
+  region = local.region_global
 }
 
 # Common shared resource
@@ -107,9 +110,9 @@ module "s3_log" {
 | ------------------------------------ | ------------------------------------------ |
 | `var.region`                         | `var.region.primary`                       |
 | `var.target_regions`                 | `var.region.targets`                       |
-| `var.global_resource_region`         | `var.region.global`                        |
-| `provider = aws.global`              | `region = var.region.global`               |
-| `provider = aws.us-east-1`           | `region = var.region.global`               |
+| `var.global_resource_region`         | `local.region_global`                      |
+| `provider = aws.global`              | `region = local.region_global`             |
+| `provider = aws.us-east-1`           | `region = local.region_global`             |
 | `main_<service>_us_east_1.tf`        | Deleted (merged into `main_regional_*.tf`) |
 | `locals.is_default_region_us_east_1` | Deleted (no longer needed)                 |
 | `locals.regional_providers`          | Deleted (no longer needed)                 |
@@ -119,7 +122,6 @@ module "s3_log" {
 ```hcl
 # terraform.dev.tfvars
 region = {
-  global  = "us-east-1"
   primary = "ap-northeast-1"
   targets = ["ap-northeast-1", "us-east-1"]
 }
@@ -133,5 +135,5 @@ region = {
 ---
 
 **Document Version**: 2.0  
-**Last Updated**: 2026-06-19  
+**Last Updated**: 2027-01-02  
 **Status**: ACCEPTED

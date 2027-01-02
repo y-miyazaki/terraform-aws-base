@@ -3,7 +3,8 @@
 ## Status
 
 ✅ **ACCEPTED** (2026-06-18)  
-📝 **UPDATED** (2026-06-19) — Aligned with ADR-0001 v2.0 (unified `region` object, no provider aliases).
+📝 **UPDATED** (2026-06-19) — Aligned with ADR-0001 v2.0 (unified `region` object, no provider aliases).  
+📝 **UPDATED** (2027-01-02) — Replaced `var.region.global` with `local.region_global`.
 
 ## Context
 
@@ -19,12 +20,12 @@ During implementation of multi-region Terraform architecture (ADR-0001), a desig
 
 **Classify resources into three tiers based on AWS service behavior:**
 
-| Tier       | File Pattern           | Region Source        | Criteria                                                               |
-| ---------- | ---------------------- | -------------------- | ---------------------------------------------------------------------- |
-| Regional   | `main_regional_*.tf`   | `var.region.targets` | Resource has independent per-region state                              |
-| Global     | `main_central_*.tf`    | `var.region.global`  | AWS-constrained to us-east-1, or account-wide with regional components |
-| Common     | `main_central_log.tf`  | `var.region.primary` | Shared infrastructure (logs, buckets) placed at development base       |
-| Regionless | `main_central_iam*.tf` | (none)               | IAM, OIDC, S3 account settings — truly global                          |
+| Tier       | File Pattern           | Region Source         | Criteria                                                               |
+| ---------- | ---------------------- | --------------------- | ---------------------------------------------------------------------- |
+| Regional   | `main_regional_*.tf`   | `var.region.targets`  | Resource has independent per-region state                              |
+| Global     | `main_central_*.tf`    | `local.region_global` | AWS-constrained to us-east-1, or account-wide with regional components |
+| Common     | `main_central_log.tf`  | `var.region.primary`  | Shared infrastructure (logs, buckets) placed at development base       |
+| Regionless | `main_central_iam*.tf` | (none)                | IAM, OIDC, S3 account settings — truly global                          |
 
 ### Classification Method
 
@@ -53,7 +54,7 @@ For each AWS resource, check Terraform documentation:
 | SSM Automation (`aws_ssm_service_setting`)          | `main_regional_ssm_automation.tf`           |
 | Default VPC hardening                               | `main_regional_security_default_vpc.tf`     |
 
-### Global Services (`region = var.region.global`)
+### Global Services (`region = local.region_global`)
 
 | Resource                                  | File                                   | Why Global                                  |
 | ----------------------------------------- | -------------------------------------- | ------------------------------------------- |
@@ -92,7 +93,7 @@ module "lambda_function_budgets" {
 
 # ✅ CORRECT: Reports once from global region
 module "lambda_function_budgets" {
-  region = var.region.global
+  region = local.region_global
 }
 ```
 
@@ -117,5 +118,5 @@ module "lambda_function_budgets" {
 ---
 
 **Document Version**: 2.0  
-**Last Updated**: 2026-06-19  
+**Last Updated**: 2027-01-02  
 **Status**: ACCEPTED

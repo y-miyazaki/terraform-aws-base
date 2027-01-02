@@ -16,9 +16,9 @@ We follow the [MADR (Markdown Any Decision Record)](https://adr.github.io/madr/)
 
 ### ADR-0001: Multi-Region Terraform Architecture Using AWS Provider v6 Region Attribute
 
-**Status**: ✅ ACCEPTED (2026-06-18, updated 2026-06-19)
+**Status**: ✅ ACCEPTED (2026-06-18, updated 2027-01-02)
 
-**Summary**: Adopted AWS Provider v6's resource-level `region` attribute with a unified `region` object variable (`global`, `primary`, `targets`). All resources explicitly declare their region. No provider aliases are used.
+**Summary**: Adopted AWS Provider v6's resource-level `region` attribute with a unified `region` object variable (`primary`, `targets`). All resources explicitly declare their region. No provider aliases are used.
 
 **Key Benefits**:
 
@@ -30,7 +30,7 @@ We follow the [MADR (Markdown Any Decision Record)](https://adr.github.io/madr/)
 **Region Tiers**:
 
 - `main_regional_*.tf` — `for_each = toset(var.region.targets)`
-- `main_central_*.tf` — `region = var.region.global`
+- `main_central_*.tf` — `region = local.region_global`
 - `main_common_*.tf` — `region = var.region.primary`
 - `main_central_iam*.tf` — regionless (IAM, OIDC)
 
@@ -43,9 +43,9 @@ We follow the [MADR (Markdown Any Decision Record)](https://adr.github.io/madr/)
 
 ### ADR-0002: Global vs Regional Resource Classification
 
-**Status**: ✅ ACCEPTED (2026-06-18, updated 2026-06-19)
+**Status**: ✅ ACCEPTED (2026-06-18, updated 2027-01-02)
 
-**Summary**: Classifies resources into Regional, Global, Common, and Regionless tiers based on AWS service behavior. Prevents data duplication by ensuring account-wide services (Budgets, Trusted Advisor) run once from `var.region.global`.
+**Summary**: Classifies resources into Regional, Global, Common, and Regionless tiers based on AWS service behavior. Prevents data duplication by ensuring account-wide services (Budgets, Trusted Advisor) run once from `local.region_global`.
 
 **See**: [ADR-0002: Global vs Regional Resource Classification](./0002-global-vs-regional-resource-classification.md)
 
@@ -89,4 +89,4 @@ We follow the [MADR (Markdown Any Decision Record)](https://adr.github.io/madr/)
 
 ---
 
-**Last Updated**: 2026-06-19
+**Last Updated**: 2027-01-02
